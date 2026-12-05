@@ -1,0 +1,21 @@
+Company ID,Fintech subsector,Status,Failure type / outcome,Failure date,Reference date (survivors),Accounts date used,Accounts type (Full / Abridged / Micro),Age at accounts date (years),Fixed assets,Stocks,Debtors,Current assets,Creditors due within 1 year,Creditors due after 1 year,Provisions,Profit and loss reserve,Total shareholders' funds,Turnover,Operating profit/(loss),Profit/(loss) for the year,Cash at bank,"Cash at bank, prior year-end",Going concern warning (Yes/No)
+F01,Lending,Failed,Administration,2021-02-24,,2017-05-31,Abridged,5.4,95522,0,596528,1042621,77536,400,0,-186703,1060207,,,,446093,142072,No
+F02,Other fintech,Failed,Administration,2024-03-15,,2020-12-31,"Small, no P&L filed",1.9,0,0,1211409,1213322,951019,0,0,262203,262303,,,,1913,1644,No
+F03,Insurtech,Failed,Administration,2024-06-24,,2020-07-31,"Small, no P&L filed",7,105774,0,696394,1458858,765167,0,0,-4700637,799465,,,,762464,1006513,No
+F04,Banking infrastructure,Failed,Administration,2023-03-09,,2019-12-31,"Group accounts, company P&L not presented",3.8,2841100,0,4786345,5832178,1367951,0,0,-4055334,7305327,,,,1045833,412224,No
+F05,Lending,Failed,Administration,2024-12-04,,2020-12-31,"Group accounts, company P&L not presented",5.8,555904,0,1688026,4722241,1091567,38252981,0,-34067976,-34066403,,,,3034215,2517439,No
+F06,Payments,Failed,Administration,2022-02-11,,2018-12-31,Full,19,0,0,87309200,91802373,88993748,0,228145,1176689,2580480,3104905,282270,229773,4493173,3546013,No
+F07,Payments,Failed,Creditors voluntary liquidation,2024-06-18,,2021-03-31,"Small, no P&L filed",10.4,474750,0,289496,316241,321860,444159,0,-2157029,24972,,,,26745,151282,No
+F08,Payments,Failed,Creditors voluntary liquidation,2024-01-16,,2020-12-31,Micro,2.9,536343,,,188711,31121,333000,0,,360933,,,,,,Not disclosed (micro accounts)
+F09,Payments,Failed,Creditors voluntary liquidation,2024-05-29,,2020-08-31,"Small, no P&L filed",6,161679,0,879236,1375457,2417043,50000,0,-44424621,-929907,,,,466103,164407,Yes
+F10,Wealth and investment,Failed,Administration,2025-07-07,,2021-08-31,"Group accounts, company P&L not presented",7,12813756,0,211235,4521308,15007406,1500000,0,-10919144,827658,,,,4310073,1344538,No
+S01,Lending,Survivor,Active (survivor),,2020-06-30,2017-06-30,"Full (audited, 15-month period)",4.3,998245,0,2208931,2383298,4136689,0,0,-880246,-755146,66511,-880246,-880246,174367,100,No
+S02,Other fintech,Survivor,Active (survivor),,2023-12-31,2020-12-31,"Abridged, no P&L filed",5.1,0,0,64948,1376182,338828,0,0,-5822898,1037354,,,,1311234,399448,No
+S03,Insurtech,Survivor,Active (survivor),,2023-12-31,2020-12-31,"Small, no P&L filed",6.4,124635,0,619633,953324,229490,575193,0,-1790655,273276,,,,333691,13,No
+S04,Banking infrastructure,Survivor,Active (survivor),,2022-12-31,2019-12-31,Full,4.1,0,0,5240663,5993363,10948628,0,0,-4955266,-4955265,6123310,-2336398,-2336398,752700,155590,No
+S05,Lending,Survivor,Active (survivor),,2023-12-31,2020-12-31,"Full (small company, audited)",4.9,633883,0,3813589,6158218,713007,0,0,2912819,6079094,599580,-1996623,-2011503,2344629,3400952,No
+S06,Payments,Survivor,"Survived window, struck off 2026",,2021-12-31,2018-12-31,"Full (audited, disclaimer of opinion)",15.7,9404269,464,46919731,52238025,62231770,15518740,0,-65344734,-16108216,5165239,-7738384,-8592156,5317830,21528209,Yes
+S07,Payments,Survivor,Active (survivor),,2024-03-31,2021-03-31,"Small, no P&L filed (audited)",5.8,941256,0,468569,845065,392009,42500,0,1350812,1351812,,,,376496,98479,No
+S08,Payments,Survivor,Active (survivor),,2024-01-31,2021-01-31,"Small, no P&L filed",2.1,7024,0,25032,449415,21596,0,0,-280962,434843,,,,424383,810,No
+S09,Insurtech,Survivor,Active (survivor),,2023-09-30,2020-09-30,"Small, no P&L filed",4,17554,0,403270,3380868,443942,46825,0,-4881649,2907655,,,,2977598,1695363,No
+S10,Wealth and investment,Survivor,Active (survivor),,2024-12-31,2021-12-31,"Small, no P&L filed",7.6,190369,0,1120678,7289790,3872672,2074685,0,-27950231,1532802,,,,6169112,4364069,Yes

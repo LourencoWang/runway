@@ -1,0 +1,21 @@
+company_id,ai_risk,ai_band,code,recognised_company,tool_uses,model_used,date_run,ai_risk_no_gc
+F01,30,Medium,C20,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,35
+F02,38,Medium,C12,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,38
+F03,40,Medium,C13,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,45
+F04,45,Medium,C04,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,45
+F05,60,High,C08,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,62
+F06,20,Low,C01,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,20
+F07,62,High,C03,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,68
+F08,35,Medium,C15,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,42
+F09,72,High,C11,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,72
+F10,52,Medium,C14,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,62
+S01,65,High,C10,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,65
+S02,50,Medium,C09,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,48
+S03,45,Medium,C16,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,45
+S04,58,High,C19,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,62
+S05,38,Medium,C06,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,40
+S06,72,High,C02,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,65
+S07,12,Low,C05,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,12
+S08,35,Medium,C17,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,35
+S09,40,Medium,C07,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,42
+S10,62,High,C18,no,0,"Claude Opus 5.5 (isolated agent, no tools)",2026-12-05,45

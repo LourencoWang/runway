@@ -1,0 +1,16 @@
+{
+  "seed": 42,
+  "n_boot": 2000,
+  "model": "Logistic regression",
+  "threshold": 0.46698019428064075,
+  "medium_cut": 0.505518676650834,
+  "polish_holdout_auc": 0.7037230446321355,
+  "polish_holdout_auc_ci": [
+    0.6472360341678525,
+    0.7557940165894711
+  ],
+  "sklearn": "1.6.1",
+  "shap": "0.54.1",
+  "uk_source": "sheet",
+  "high_cut": 0.6084132645771805
+}

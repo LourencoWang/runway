@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runway distress check</title>
+<meta name="description" content="Enter a UK startup's balance sheet and see its distress risk, the ratios driving it and survival levers to consider. A research prototype by Lourenço Wang, University of Warwick.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Crect width=%2748%27 height=%2748%27 rx=%2712%27 fill=%27%23000%27/%3E%3Cpath d=%27M11 40 L21.5 14 M37 40 L26.5 14%27 stroke=%27%23f5f5f2%27 stroke-width=%274%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2724%27 cy=%279%27 r=%273.6%27 fill=%27%23ffd479%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+/* VOICE a small product studio's site: confident, warm, precise, a little wry
+   IDEA a night airfield: black ground, one row of amber runway lights, the company as a light moving down the strip
+   PICTURE the runway instrument, large, inside the live tool
+   COLOUR black #000, off-white ink, amber runway lights #ffd479, royal blue #4169e1 for the italic words, green and coral for risk
+   TYPE Manrope 300 for statements, DM Serif Display italic in taxiway blue for the human words, IBM Plex Mono for figures
+   LAYOUT hero statement and numbers; then the tool (form left, result right); then findings, method, maker */
+:root{color-scheme:dark;--bg:#000;--ink:#f5f5f2;--soft:#9a9a94;--line:#262626;--card:#0e0e0e;--card2:#161616;--light:#ffd479;--accent:#4169e1;--calm:#7bd88f;--amber:#ffd479;--brick:#ff7a6b;--blue:#9ec5ff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:300;letter-spacing:-.045em;line-height:1.02;text-wrap:balance}
+em,.serif{font-family:"DM Serif Display",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.02em;color:var(--accent)}
+.mono,input,td.n,th.n{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,18px)}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--light);outline-offset:3px}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 22px;border-radius:999px;background:var(--ink);color:#000;font:500 15px Manrope,sans-serif;text-decoration:none;border:0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,#000 82%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:600 22px Manrope,sans-serif;letter-spacing:-.04em;text-decoration:none}
+.navr{display:flex;align-items:center;gap:22px;font-size:15px}
+.navr a:not(.pill){text-decoration:none;color:var(--soft)}
+.navr a:not(.pill):hover{color:var(--ink)}
+.hero{padding:clamp(56px,10vw,128px) 0 clamp(40px,6vw,72px);text-align:center}
+.hero h1{font-size:clamp(44px,8vw,104px);max-width:13ch;margin:0 auto}
+.hero h1 em{color:var(--accent)}
+.hero p{max-width:56ch;margin:28px auto 0;color:var(--soft);font-size:clamp(17px,1.6vw,19px)}
+.hero .pill{margin-top:32px}
+.lights{display:flex;justify-content:center;gap:14px;margin-top:clamp(40px,6vw,64px)}
+.lights i{width:7px;height:7px;border-radius:50%;background:var(--light);opacity:.25;animation:blink 2.4s infinite}
+@keyframes blink{0%,100%{opacity:.18}12%{opacity:1;box-shadow:0 0 14px var(--light)}30%{opacity:.18}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border-top:1px solid var(--line);padding:36px 0 8px;margin-top:clamp(40px,6vw,64px)}
+.stats p{margin:0;font:300 clamp(38px,5vw,60px)/1 Manrope,sans-serif;letter-spacing:-.045em}
+.stats span{display:block;font:400 15px/1.4 Manrope,sans-serif;letter-spacing:0;color:var(--soft);margin-top:10px}
+</style>
+<nav><div class="wrap">
+  <a class="logo" href="#top" aria-label="Runway home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 42 L20.5 14 M39 42 L27.5 14" stroke="#f5f5f2" stroke-width="3.6" stroke-linecap="round"/><circle cx="24" cy="8.5" r="3.4" fill="#ffd479"/></svg>runway</a>
+  <div class="navr"><a href="#findings">Findings</a><a href="#method">Method</a><a class="pill" href="#tool">Check a company</a></div>
+</div></nav>
+
+<header class="wrap hero" id="top">
+  <h1>How much <em>runway</em> does a startup really have?</h1>
+  <p>Type in a balance sheet. Runway scores it with a model trained on thousands of companies, tells you which numbers worry it, and suggests what a founder could do about them. It's also honest about how often it's wrong.</p>
+  <a class="pill" href="#tool">Check a company</a>
+  <div class="lights" aria-hidden="true"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i><i style="animation-delay:.6s"></i><i style="animation-delay:.75s"></i><i style="animation-delay:.9s"></i></div>
+  <div class="stats">
+    <p>8,402<span>companies the model learned from</span></p>
+    <p>20<span>UK fintechs it was tested on, 10 failed</span></p>
+    <p>0.57<span>its honest score on UK startups (0.5 is a coin flip)</span></p>
+  </div>
+</header>
+
+<style>
+.tool{padding:clamp(48px,7vw,96px) 0;border-top:1px solid var(--line)}
+.sec h2{font-size:clamp(34px,4.6vw,56px);max-width:18ch}
+.sec .lede{color:var(--soft);max-width:60ch;margin:16px 0 0;font-size:17px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:20px;align-items:start;margin-top:40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,2.6vw,30px)}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 14px Manrope,sans-serif;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}
+button:hover{border-color:#555}
+button[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink)}
+.note{font-size:13px;color:var(--soft);margin:10px 0 0}
+fieldset{border:0;margin:22px 0 0;padding:0}
+legend{font:400 22px/1 "DM Serif Display",serif;font-style:italic;color:var(--ink);padding:0;margin-bottom:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 11em;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row.sub label{padding-left:16px;color:var(--soft)}
+.row label{font-size:15px}
+.row .hint{display:block;font-size:12.5px;color:var(--soft)}
+.num{position:relative}
+.num span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--soft);pointer-events:none;font-size:14px}
+input,select{font-size:16px;width:100%;min-height:42px;border:1px solid var(--line);border-radius:12px;background:#050505;color:var(--ink);padding:8px 12px 8px 26px;text-align:right;font-variant-numeric:tabular-nums}
+select{padding-left:12px;text-align:left;font-family:Manrope,sans-serif}
+input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--light) 18%,transparent)}
+.check{font-size:14px;margin:16px 0 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--amber) 12%,transparent);color:#ffe7ad}
+.check:empty{display:none}
+</style>
+<main class="tool" id="tool">
+  <div class="wrap sec">
+    <h2>Check a <em>company</em></h2>
+    <p class="lede">Copy the figures from the balance sheet in the company's latest accounts on Companies House. Everything runs in your browser, so nothing you type is sent anywhere.</p>
+    <div class="main">
+      <form class="panel ledger" id="f" autocomplete="off" novalidate>
+        <div class="presets" role="group" aria-label="Examples">
+          <button type="button" data-p="burn">A cash-strapped payments startup</button>
+          <button type="button" data-p="seed">A freshly funded seed startup</button>
+          <button type="button" data-p="clear">Clear</button>
+        </div>
+        <p class="note">Both examples are made up. Amounts in pounds; use brackets or a minus sign for negatives, and leave a box empty if the accounts don't show it.</p>
+        <fieldset><legend>What it owns</legend>
+          <div class="row"><label for="fixed">Fixed assets</label><div class="num"><span>£</span><input id="fixed" inputmode="decimal"></div></div>
+          <div class="row"><label for="current">Current assets</label><div class="num"><span>£</span><input id="current" inputmode="decimal"></div></div>
+          <div class="row sub"><label for="stocks">of which stocks</label><div class="num"><span>£</span><input id="stocks" inputmode="decimal"></div></div>
+          <div class="row sub"><label for="debtors">of which debtors due within a year</label><div class="num"><span>£</span><input id="debtors" inputmode="decimal"></div></div>
+          <div class="row sub"><label for="cash">of which cash at bank</label><div class="num"><span>£</span><input id="cash" inputmode="decimal"></div></div>
+        </fieldset>
+        <fieldset><legend>What it owes</legend>
+          <div class="row"><label for="credShort">Creditors due within one year</label><div class="num"><span>£</span><input id="credShort" inputmode="decimal"></div></div>
+          <div class="row"><label for="credLong">Creditors due after one year</label><div class="num"><span>£</span><input id="credLong" inputmode="decimal"></div></div>
+          <div class="row"><label for="provisions">Provisions</label><div class="num"><span>£</span><input id="provisions" inputmode="decimal"></div></div>
+        </fieldset>
+        <fieldset><legend>What's left for the owners</legend>
+          <div class="row"><label for="equity">Total shareholders' funds<span class="hint">Net assets</span></label><div class="num"><span>£</span><input id="equity" inputmode="decimal"></div></div>
+          <div class="row"><label for="reserve">Profit and loss reserve<span class="hint">Accumulated profit or loss</span></label><div class="num"><span>£</span><input id="reserve" inputmode="decimal"></div></div>
+        </fieldset>
+        <fieldset><legend>For the warnings</legend>
+          <div class="row"><label for="cashPrior">Cash at the previous year-end</label><div class="num"><span>£</span><input id="cashPrior" inputmode="decimal"></div></div>
+          <div class="row"><label for="goingConcern">Going concern warning in the accounts?</label><select id="goingConcern"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Not disclosed</option></select></div>
+        </fieldset>
+        <p class="check" id="check" aria-live="polite"></p>
+      </form>
+
+<style>
+.res{position:sticky;top:88px;display:grid;gap:18px}
+.verdict b{display:block;font:300 clamp(48px,6vw,76px)/.95 Manrope,sans-serif;letter-spacing:-.05em}
+.verdict b em{font-size:1.06em}
+.verdict span{display:block;color:var(--soft);font-size:15px;margin-top:10px}
+.fig{position:relative;height:132px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:400 12px "IBM Plex Mono",monospace}
+.duty{border-radius:14px;padding:12px 16px;background:color-mix(in srgb,var(--brick) 14%,transparent);color:#ffd2cc;font-size:15px;margin:0}
+.duty[hidden]{display:none}
+.res h3{font:400 24px/1.1 "DM Serif Display",serif;font-style:italic;letter-spacing:0}
+.cards{display:grid;gap:10px;margin-top:10px}
+.card{border-radius:16px;background:var(--card2);padding:14px 16px}
+.card h4{margin:0;font:500 16px/1.3 Manrope,sans-serif;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.card h4::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--amber);transform:translateY(-1px)}
+.card.rule h4::before{background:var(--brick)}
+.tag{font:400 12.5px "IBM Plex Mono",monospace;color:var(--soft)}
+.card p{margin:6px 0 8px;font-size:15px;color:#cfcfca}
+.card ul{margin:0;padding-left:18px;font-size:15px}
+.card li{margin:3px 0}
+.card li::marker{color:var(--soft)}
+.empty{font-size:15px;color:var(--soft);border-radius:16px;border:1px dashed var(--line);padding:14px 16px}
+</style>
+      <section class="panel res" aria-live="polite">
+        <div class="verdict"><b id="band">-</b><span id="score"></span></div>
+        <div class="fig" id="strip" role="img" aria-label="Risk score shown as a light on a runway"><svg></svg></div>
+        <p class="duty" id="duty" hidden>At least one severe signal is showing. Once a company is likely to become insolvent, UK directors have to put creditors' interests first, so this is the moment to talk to an accountant or insolvency practitioner.</p>
+        <div>
+          <h3>What's worrying it</h3>
+          <div class="cards" id="cards"></div>
+        </div>
+        <p class="note">For information only. Not financial advice.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<style>
+.find{padding:clamp(56px,8vw,112px) 0;border-top:1px solid var(--line)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px}
+.fcard b{display:block;font:300 52px/1 Manrope,sans-serif;letter-spacing:-.045em}
+.fcard h3{font:500 17px/1.3 Manrope,sans-serif;letter-spacing:0;margin:16px 0 8px}
+.fcard p{margin:0;color:var(--soft);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 13px Manrope,sans-serif;color:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.flag td{color:var(--amber)}
+.scroll{overflow-x:auto}
+.dots{position:relative;height:124px;margin:14px 0 0}
+.dots svg{position:absolute;inset:0;width:100%;height:100%}
+.dots text{font:400 12px "IBM Plex Mono",monospace}
+.panel h3.t{font:400 30px/1.05 "DM Serif Display",serif;font-style:italic;letter-spacing:0;margin-bottom:10px}
+.panel p.s{color:var(--soft);font-size:15px;margin:0 0 14px}
+</style>
+<section class="find" id="findings">
+  <div class="wrap sec">
+    <h2>What we <em>found</em> when we tested it</h2>
+    <p class="lede">The model was trained on Polish companies, then tested once on 20 UK fintechs: 10 that went into administration or liquidation, and 10 similar ones that survived. The short version: three years out, a balance sheet doesn't say much about who makes it.</p>
+    <div class="grid3">
+      <div class="fcard"><b>0.70</b><h3>Good on familiar ground</h3><p>On 2,100 Polish companies it had never seen, it ranked the failures above the survivors 70% of the time.</p></div>
+      <div class="fcard"><b>0.57</b><h3>Shaky on UK startups</h3><p>On the 20 UK fintechs it barely beat a coin flip. A modified Altman Z'' did about the same (0.60).</p></div>
+      <div class="fcard"><b>0.44</b><h3>An AI analyst did worse</h3><p>An AI reading the same anonymised accounts scored 0.44. It trusted warning signs that parent-backed survivors also had.</p></div>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3 class="t">Every company, one dot</h3>
+        <p class="s">Where the model placed the 20 UK fintechs. If it worked well, the coral dots would sit on the right and the white ones on the left.</p>
+        <div class="dots" id="dots" role="img" aria-label="Scores of 10 failed and 10 surviving UK fintechs overlap heavily"><svg></svg></div>
+      </div>
+      <div class="panel">
+        <h3 class="t">Your ratios</h3>
+        <p class="s">The eight numbers the model reads, for the company above. Amber means it sits in the worst quarter of the companies the model learned from.</p>
+        <div class="scroll"><table id="ratios"><thead><tr><th>Ratio</th><th class="n">This company</th><th class="n">Typical</th><th class="n">Worst quarter</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.method{padding:clamp(56px,8vw,112px) 0;border-top:1px solid var(--line)}
+.steps{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.steps li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:12px;padding:22px 0;border-top:1px solid var(--line)}
+.steps li span{font:400 30px/1 "DM Serif Display",serif;font-style:italic;color:var(--accent)}
+.steps h3{font:500 17px/1.3 Manrope,sans-serif;letter-spacing:0;margin:0 0 6px}
+.steps p{margin:0;color:var(--soft);font-size:15px}
+</style>
+<section class="method" id="method">
+  <div class="wrap sec">
+    <h2>How it <em>works</em></h2>
+    <ol class="steps">
+      <li><span>1</span><div><h3>Learn from 10,503 companies</h3><p>The UCI Polish bankruptcy data, 3-year file. 8,402 to train on, 2,101 held back to test. Every cleaning rule comes from the training set only.</p></div></li>
+      <li><span>2</span><div><h3>Read eight balance-sheet ratios</h3><p>Leverage, liquidity, short-term debt and accumulated losses. Only ratios a small UK company's accounts actually show.</p></div></li>
+      <li><span>3</span><div><h3>Pick the simplest model that wins</h3><p>Logistic regression beat a random forest and gradient boosting in cross-validation, and it is easy to explain line by line.</p></div></li>
+      <li><span>4</span><div><h3>Explain it without fooling anyone</h3><p>Related ratios are grouped, and a worry is named only if the company is in the worst quarter for it. No telling a debt-free firm its debt is too high.</p></div></li>
+      <li><span>5</span><div><h3>Add the obvious rules separately</h3><p>Short cash runway, a going concern warning and negative equity are flagged as plain rules, labelled as outside the model.</p></div></li>
+      <li><span>6</span><div><h3>Test it where it's hard</h3><p>20 UK fintechs, matched by sector, age and size, checked on Companies House, with confidence intervals on everything.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
+.maker{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:end}
+.maker h2{font-size:clamp(30px,4vw,48px)}
+.maker p{color:var(--soft);margin:16px 0 0;max-width:52ch}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;font-size:15px}
+.cols b{display:block;font-weight:500;margin-bottom:6px}
+.cols p{margin:0;color:var(--soft)}
+.base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+</style>
+<footer>
+  <div class="wrap">
+    <div class="maker">
+      <div>
+        <h2>Made by a <em>first-year</em> who wanted to know</h2>
+        <p>I'm Lourenço Wang, studying Management at Warwick Business School. I built Runway to find out whether the tools used to predict company failure work on the startups I care about. Mostly, they don't. That turned out to be the interesting part.</p>
+      </div>
+      <div class="cols">
+        <div><b>Get in touch</b><p><a href="https://www.linkedin.com/in/lourencowang">Message me on LinkedIn</a></p></div>
+        <div><b>What it can't see</b><p>Funding rounds, parent support and client money. In testing, those decided most outcomes.</p></div>
+      </div>
+    </div>
+    <div class="base"><span>Runway, a research prototype. Not financial advice.</span><span>University of Warwick, 2026</span></div>
+  </div>
+</footer>
+
+<script>
+const MODEL = {"model_name":"Logistic regression","features":["X2","X3","X4","X6","X8","X10","X40","X51"],"mean":{"X2":0.5114094211675791,"X3":0.19824235775648655,"X4":3.101146414044276,"X6":-0.0011528956811533075,"X8":3.061462832567008,"X10":0.4723203269695311,"X40":1.0084685649116885,"X51":0.38945609973220663},"scale":{"X2":0.357955153754562,"X3":0.33841518257082565,"X4":5.019644103907354,"X6":0.35186414784529263,"X8":6.343812544139344,"X10":0.3567802617681075,"X40":2.5938400862077797,"X51":0.2998785369900225},"coef":{"X2":-0.3961931005138064,"X3":-0.117794690392143,"X4":-0.03635633766759493,"X6":-0.1814687187155667,"X8":0.07491507757530325,"X10":-0.5820874786006262,"X40":0.0023065838964308853,"X51":0.220214688641184},"intercept":-0.12627049005352423,"median":{"X2":0.46386,"X3":0.197595,"X4":1.6066,"X6":0.0,"X8":1.10975,"X10":0.5152749999999999,"X40":0.19892,"X51":0.324315},"lo":{"X2":0.017172490000000002,"X3":-1.089388,"X4":0.18720119999999998,"X6":-2.095949,"X8":-0.5460339,"X10":-1.1777689999999998,"X40":0.0015707319999999996,"X51":0.01053627},"hi":{"X2":2.168743999999999,"X3":0.8998208999999998,"X4":38.266040000000096,"X6":0.853144699999999,"X8":46.672130000000024,"X10":0.9790183,"X40":18.820320000000088,"X51":1.750554999999999},"high_cut":0.6084132645771805,"medium_cut":0.505518676650834,"threshold":0.46698019428064075,"drivers":{"X4":["D01","Liquidity"],"X40":["D02","Liquidity"],"X3":["D03","Liquidity"],"X2":["D04","Leverage"],"X10":["D05","Leverage"],"X8":["D06","Leverage"],"X51":["D07","Short-term debt"],"X6":["D08","Track record"]},"driver_thresholds":{"X4":["below",1.0365],"X40":["below",0.055519],"X3":["below",0.01553375],"X2":["above",0.68925],"X10":["below",0.2973825],"X8":["below",0.43282],"X51":["above",0.5224375],"X6":["below",0.0]}};
+const LEVERS = {"D01":{"id":"D01","label":"Short-term bills exceed short-term assets","explanation":"What you own that turns into cash within a year is less than what you owe within a year.","levers":["Agree longer payment terms with key suppliers","Speed up collection: invoice earlier, chase overdue debtors","Arrange a working capital facility before it is urgent"]},"D02":{"id":"D02","label":"Very little cash to cover short-term bills","explanation":"Excluding stock and money owed to you, your liquid assets cover only a small share of what is due within a year.","levers":["Build a 13-week cash flow forecast and review it weekly","Cut monthly burn now","Raise a bridge round from existing investors"]},"D03":{"id":"D03","label":"Negative working capital","explanation":"Your short-term debts are larger than your short-term assets, so day-to-day running depends on new money coming in.","levers":["Reprice or shorten customer payment terms","Move suppliers to longer terms or staged payments","Secure committed funding before the gap widens"]},"D04":{"id":"D04","label":"Debts are high relative to assets","explanation":"Most of what the company owns is funded by what it owes, leaving little buffer if things go wrong.","levers":["Renegotiate repayment terms or holidays with lenders","Convert debt or investor loans to equity","Sell or license non-core assets to repay debt"]},"D05":{"id":"D05","label":"Thin equity cushion","explanation":"Shareholders' funds are a small share of total assets, so small losses can wipe out the company's net worth.","levers":["Raise new equity, even a small top-up from existing investors","Convert shareholder or director loans into shares","Agree a minimum cash buffer with the board before new spending"]},"D06":{"id":"D06","label":"Equity small compared with liabilities","explanation":"For every pound owed, the company has little of its own capital behind it.","levers":["Raise new equity to rebalance funding","Convert debt to equity","Avoid taking on new debt until equity is rebuilt"]},"D07":{"id":"D07","label":"Debt is concentrated in the short term","explanation":"A large share of what you owe is due within a year, so refinancing pressure arrives soon.","levers":["Refinance short-term debt into longer-term facilities","Spread or stage large upcoming payments","Talk to lenders early, before covenants or due dates are hit"]},"D08":{"id":"D08","label":"Accumulated losses","explanation":"Past losses have used up more capital than past profits created. Common in startups, but it means survival depends on outside funding.","levers":["Set a clear path to break-even with a target date","Focus on the products or customers with the best margins","Line up the next funding round early, with 12+ months of runway"]},"R01":{"id":"R01","label":"Short cash runway","explanation":"At the current burn rate, your cash runs out soon. Runway = cash divided by average monthly net burn.","levers":["Cut monthly burn now","Raise a bridge round from existing investors","Delay hiring and other new commitments"]},"R02":{"id":"R02","label":"Going concern warning in the accounts","explanation":"The accounts say there is significant doubt about whether the company can keep trading for the next 12 months.","levers":["Secure committed funding (signed, not just in discussion)","Prepare a contingency plan, including a managed wind-down option","Take advice from an accountant or insolvency practitioner"]},"R03":{"id":"R03","label":"Negative equity","explanation":"Liabilities exceed assets on the balance sheet. This is a balance-sheet insolvency signal.","levers":["Take advice from an accountant or insolvency practitioner","Raise equity or convert debt to restore net assets","Document board decisions and the creditor position"]}};
+const UK = {failed:[.330,.535,.709,.411,.811,.633,.774,.386,.934,.734],survived:[.768,.619,.621,.909,.273,.793,.306,.381,.495,.742]};
+</script>
+<script>
+// Runway scoring engine: a line-for-line port of the notebook (logistic regression, cleaning rules,
+// group SHAP drivers with worst-quarter thresholds) plus the lever table's rule warnings.
+const RunwayEngine = (MODEL, LEVERS) => {
+  const F = MODEL.features;
+  const num = v => (v === "" || v === null || v === undefined || Number.isNaN(+v)) ? NaN : +v;
+  const div = (a, b) => (Number.isNaN(a) || Number.isNaN(b) || b === 0) ? NaN : a / b;
+
+  // Same formulas as the Ratios tab of the data template
+  function ratios(i) {
+    const fa = num(i.fixed), ca = num(i.current), st = num(i.stocks), de = num(i.debtors);
+    const cl = num(i.credShort), cd = num(i.credLong), pr = num(i.provisions);
+    const re = num(i.reserve), sf = num(i.equity);
+    const ta = fa + ca, tl = cl + cd + pr;
+    return {
+      X2: div(tl, ta), X3: div(ca - cl, ta), X4: div(ca, cl), X6: div(re, ta),
+      X8: div(sf, tl), X10: div(sf, ta), X40: div(ca - st - de, cl), X51: div(cl, ta),
+      _ta: ta,
+    };
+  }
+
+  function score(i) {
+    const raw = ratios(i);
+    const missing = F.filter(x => Number.isNaN(raw[x]));
+    const clean = {}, z = {}, sv = {};
+    let logit = MODEL.intercept;
+    for (const x of F) {
+      let v = Number.isNaN(raw[x]) || !Number.isFinite(raw[x]) ? MODEL.median[x] : raw[x];
+      v = Math.min(Math.max(v, MODEL.lo[x]), MODEL.hi[x]);
+      clean[x] = v;
+      z[x] = (v - MODEL.mean[x]) / MODEL.scale[x];
+      sv[x] = MODEL.coef[x] * z[x];
+      logit += sv[x];
+    }
+    const risk = 1 / (1 + Math.exp(-logit));
+    const band = risk >= MODEL.high_cut ? "High" : risk >= MODEL.medium_cut ? "Medium" : "Low";
+
+    // Group drivers: summed SHAP per group, named only if the ratio is in the worst quarter
+    const breach = x => {
+      const v = raw[x];
+      if (Number.isNaN(v)) return 0;
+      const [dir, t] = MODEL.driver_thresholds[x];
+      return (dir === "below" ? t - v : v - t) / MODEL.scale[x];
+    };
+    const groups = {};
+    for (const x of F) (groups[MODEL.drivers[x][1]] ||= []).push(x);
+    let drivers = [];
+    for (const [g, xs] of Object.entries(groups)) {
+      const gs = xs.reduce((s, x) => s + sv[x], 0);
+      if (gs <= 0) continue;
+      const best = xs.reduce((a, b) => breach(b) > breach(a) ? b : a);
+      if (breach(best) > 0) drivers.push({ id: MODEL.drivers[best][0], ratio: best, value: raw[best], push: gs });
+    }
+    drivers.sort((a, b) => b.push - a.push);
+    const modelTop3 = drivers.slice(0, 3).map(d => d.id);   // what the notebook reports
+
+    // Rule warnings (outside the model)
+    const cash = num(i.cash), prior = num(i.cashPrior);
+    let runway = { band: null, months: null, burn: null };
+    if (!Number.isNaN(cash) && !Number.isNaN(prior)) {
+      const burn = (prior - cash) / 12;
+      runway = burn > 0
+        ? { burn, months: cash / burn, band: cash / burn < 6 ? "High" : cash / burn <= 12 ? "Medium" : "Low" }
+        : { burn, months: null, band: "Low" };
+    }
+    const rules = [];
+    if (runway.band === "High" || runway.band === "Medium") rules.push("R01");
+    if (i.goingConcern === "yes") rules.push("R02");
+    if (num(i.equity) < 0) rules.push("R03");
+
+    // Lever table show condition: D08 only with D09, D10 or R01 at Medium/High (D09, D10 need a P&L, not used here)
+    drivers = drivers.filter(d => d.id !== "D08" || rules.includes("R01")).slice(0, 3);
+
+    const severe = rules.includes("R02") || rules.includes("R03") || runway.band === "High" || raw.X2 > 1;
+    const seen = new Set();
+    const cards = [...drivers.map(d => ({ ...LEVERS[d.id], kind: "model", d })), ...rules.map(r => ({ ...LEVERS[r], kind: "rule" }))]
+      .map(c => ({ ...c, levers: c.levers.filter(l => !seen.has(l) && seen.add(l)) }));
+    return { raw, clean, missing, risk, band, sv, drivers, modelTop3, rules, runway, severe, cards };
+  }
+  return { ratios, score };
+};
+
+
+</script>
+<script>
+{
+const E = RunwayEngine(MODEL, LEVERS);
+const IDS = ["fixed","current","stocks","debtors","cash","credShort","credLong","provisions","equity","reserve","cashPrior"];
+const PRESETS = {
+  burn:{fixed:"420,000",current:"610,000",stocks:"0",debtors:"455,000",cash:"155,000",credShort:"720,000",credLong:"350,000",provisions:"0",equity:"(40,000)",reserve:"(3,900,000)",cashPrior:"980,000",goingConcern:"no"},
+  seed:{fixed:"35,000",current:"1,840,000",stocks:"0",debtors:"120,000",cash:"1,720,000",credShort:"140,000",credLong:"0",provisions:"0",equity:"1,735,000",reserve:"(610,000)",cashPrior:"260,000",goingConcern:"no"},
+};
+const NAMES = {X2:"Liabilities / assets",X3:"Working capital / assets",X4:"Current assets / short-term debt",X6:"Accumulated profit / assets",X8:"Equity / liabilities",X10:"Equity / assets",X40:"Quick assets / short-term debt",X51:"Short-term debt / assets"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const parse = s => { s = String(s ?? "").trim().replace(/[£,\s]/g, ""); if (!s) return ""; const neg = /^\(.*\)$/.test(s); s = s.replace(/[()]/g, ""); const v = Number(s); return Number.isNaN(v) ? NaN : (neg ? -v : v); };
+const fmt = v => Number.isFinite(v) ? v.toFixed(2) : "n/a";
+const tone = b => b === "High" ? "var(--brick)" : b === "Medium" ? "var(--amber)" : "var(--calm)";
+const WORD = {High:"High", Medium:"Medium", Low:"Low"};
+
+function read() { const o = {}; for (const id of IDS) o[id] = parse($(id).value); o.goingConcern = $("goingConcern").value; return o; }
+function checks(i) {
+  const m = [];
+  if (IDS.some(id => Number.isNaN(i[id]))) m.push("One box isn't a number. Use digits, commas and brackets only.");
+  const ta = (+i.fixed || 0) + (+i.current || 0);
+  if (i.current !== "" && i.stocks !== "" && i.debtors !== "" && i.cash !== "" && i.stocks + i.debtors + i.cash > i.current * 1.02) m.push("Stocks, debtors and cash add up to more than current assets.");
+  if (i.equity !== "" && i.credShort !== "" && ta > 0) { const implied = ta - (+i.credShort || 0) - (+i.credLong || 0) - (+i.provisions || 0); if (Math.abs(implied - i.equity) > Math.max(1000, Math.abs(ta) * .02)) m.push(`Assets minus liabilities comes to £${Math.round(implied).toLocaleString("en-GB")}, but shareholders' funds says £${Math.round(i.equity).toLocaleString("en-GB")}. Worth checking the balance sheet balances.`); }
+  return m.join(" ");
+}
+
+let last = null;
+function render() {
+  const i = read(); $("check").textContent = checks(i);
+  const needed = ["fixed","current","credShort","equity"].every(k => i[k] !== "" && !Number.isNaN(i[k]));
+  if (!needed) {
+    last = null; $("band").textContent = "Waiting"; $("band").style.color = "var(--soft)";
+    $("score").textContent = "Fill in at least fixed assets, current assets, short-term creditors and shareholders' funds.";
+    $("duty").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = ""; drawStrip(); save(); return;
+  }
+  const r = E.score(i); last = r;
+  $("band").innerHTML = `${WORD[r.band]} <em style="color:${tone(r.band)}">risk</em>`; $("band").style.color = "";
+  $("score").textContent = `Scores ${r.risk.toFixed(2)} on a scale from 0 to 1` + (r.missing.length ? `, with ${r.missing.length} ratio${r.missing.length > 1 ? "s" : ""} filled in with typical values` : "") + ".";
+  $("duty").hidden = !r.severe;
+  $("cards").innerHTML = r.cards.length ? r.cards.map(c => `<div class="card ${c.kind}"><h4>${esc(c.label)}<span class="tag">${c.kind === "rule" ? "simple rule, outside the model" : esc(NAMES[c.d.ratio].toLowerCase()) + " " + fmt(c.d.value)}</span></h4><p>${esc(c.explanation)}</p>${c.levers.length ? `<ul>${c.levers.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="note">Its levers are already listed above.</p>`}</div>`).join("")
+    : `<p class="empty">Nothing stands out on its own. The score comes from the mix of ratios, and none of them is in the worst quarter of the companies the model learned from.</p>`;
+  if (r.runway.band) { const rw = r.runway; const extra = rw.months ? `At last year's net burn, the cash lasts about ${rw.months.toFixed(1)} months.` : "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn."; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
+  $("ratios").tBodies[0].innerHTML = MODEL.features.map(x => { const [d, t] = MODEL.driver_thresholds[x]; const v = r.raw[x]; const bad = Number.isFinite(v) && (d === "below" ? v < t : v > t); return `<tr class="${bad ? "flag" : ""}"><td>${NAMES[x]}</td><td class="n">${fmt(v)}</td><td class="n">${fmt(MODEL.median[x])}</td><td class="n">${d} ${fmt(t)}</td></tr>`; }).join("");
+  drawStrip(); save();
+}
+
+function drawStrip() {
+  const box = $("strip"), s = box.querySelector("svg"), W = box.clientWidth, H = box.clientHeight;
+  if (!W) return;
+  const L = 6, R = W - 6, y0 = 30, h = 44, x = v => L + v * (R - L), narrow = W < 420;
+  const mc = MODEL.medium_cut, hc = MODEL.high_cut;
+  let g = `<rect x="${L}" y="${y0}" width="${R - L}" height="${h}" rx="10" fill="#141414" stroke="#262626"/>`;
+  for (let p = L + 24; p < R - 18; p += 30) g += `<rect x="${p}" y="${y0 + h / 2 - 1}" width="14" height="2" rx="1" fill="#3a3a3a"/>`;
+  [[0, mc, "var(--calm)"], [mc, hc, "var(--amber)"], [hc, 1, "var(--brick)"]].forEach(([a, b, c]) => { for (let p = x(a) + 6; p < x(b) - 2; p += 12) { g += `<circle cx="${p}" cy="${y0 - 8}" r="2" fill="${c}" opacity=".55"/><circle cx="${p}" cy="${y0 + h + 8}" r="2" fill="${c}" opacity=".55"/>`; } });
+  const lab = [["Low", 0, mc], [narrow ? "Med" : "Medium", mc, hc], ["High", hc, 1]];
+  for (const [t, a, b] of lab) g += `<text x="${(x(a) + x(b)) / 2}" y="${y0 + h + 32}" text-anchor="middle" fill="#9a9a94">${t}</text>`;
+  if (last) {
+    const px = Math.max(L + 16, Math.min(R - 16, x(last.risk))), cy = y0 + h / 2, col = tone(last.band);
+    g += `<circle cx="${px}" cy="${cy}" r="16" fill="${col}" opacity=".18"/><circle cx="${px}" cy="${cy}" r="7" fill="${col}"/>`;
+    g += `<text x="${px}" y="${y0 - 18}" text-anchor="${px < 50 ? "start" : px > W - 50 ? "end" : "middle"}" fill="#f5f5f2">${last.risk.toFixed(2)}</text>`;
+  }
+  s.innerHTML = g;
+}
+function drawDots() {
+  const box = $("dots"), s = box.querySelector("svg"), W = box.clientWidth; if (!W) return;
+  const L = 84, R = W - 10, x = v => L + v * (R - L), rows = [["Failed", UK.failed, "var(--brick)", 30], ["Survived", UK.survived, "#f5f5f2", 74]];
+  let g = "";
+  for (const c of [MODEL.medium_cut, MODEL.high_cut]) g += `<line x1="${x(c)}" x2="${x(c)}" y1="10" y2="94" stroke="#333" stroke-dasharray="2 4"/>`;
+  for (const [lab, vals, c, y] of rows) { g += `<text x="0" y="${y + 4}" fill="#9a9a94">${lab}</text><line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="#262626"/>`; vals.forEach(v => g += `<circle cx="${x(v)}" cy="${y}" r="6.5" fill="${c}" fill-opacity=".8"/>`); }
+  g += `<text x="${L}" y="116" fill="#9a9a94">0</text><text x="${R}" y="116" text-anchor="end" fill="#9a9a94">1</text><text x="${(x(MODEL.medium_cut) + x(MODEL.high_cut)) / 2}" y="116" text-anchor="middle" fill="#9a9a94">medium</text>`;
+  s.innerHTML = g;
+}
+function save() { try { const o = {}; for (const id of [...IDS, "goingConcern"]) o[id] = $(id).value; localStorage.setItem("runway-inputs", JSON.stringify(o)); } catch (e) {} }
+function load(p) { for (const id of [...IDS, "goingConcern"]) $(id).value = p[id] ?? (id === "goingConcern" ? "no" : ""); render(); }
+
+document.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => { const k = b.dataset.p; load(k === "clear" ? {} : PRESETS[k]); document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", String(o === b && k !== "clear"))); }));
+$("f").addEventListener("input", () => { document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false")); render(); });
+$("f").addEventListener("submit", e => e.preventDefault());
+const ro = new ResizeObserver(() => { drawStrip(); drawDots(); }); ro.observe($("strip")); ro.observe($("dots"));
+
+let saved = null; try { saved = JSON.parse(localStorage.getItem("runway-inputs") || "null"); } catch (e) {}
+if (saved && IDS.some(id => saved[id])) load(saved); else { load(PRESETS.burn); document.querySelector('[data-p="burn"]').setAttribute("aria-pressed", "true"); }
+}
+</script>
+<style>
+@media (max-width:900px){.main,.two,.maker{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}.grid3{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.stats{grid-template-columns:minmax(0,1fr);gap:28px}.row{grid-template-columns:minmax(0,1fr) 9.5em}.navr a:not(.pill){display:none}.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</body>
+</html>

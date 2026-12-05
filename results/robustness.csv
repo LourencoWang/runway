@@ -1,0 +1,5 @@
+check,n_failed,n_survivor,ML (Logistic regression),Modified Z'' baseline
+All 20 (main result),10,10,0.57 (0.30-0.81),0.60 (0.34-0.84)
+Strict matches only (level 1),4,4,0.62 (0.12-1.00),0.69 (0.25-1.00)
+Drop S06 (going concern disclaimer),10,9,0.61 (0.34-0.86),0.61 (0.34-0.86)
+Drop companies with imputed values,9,10,0.60 (0.32-0.84),0.62 (0.36-0.87)
