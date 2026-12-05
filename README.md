@@ -71,8 +71,16 @@ To reproduce: open `notebook/Runway_Model_Notebook.ipynb` in Google Colab and ch
 - The training data is older, mostly non-tech Polish companies.
 - Burn is measured as the fall in cash over a year, which a funding round hides.
 - Payment firms can hold client money on their balance sheets, which distorts liquidity and leverage ratios.
+- Because related ratios overlap, a few individual weights take counterintuitive signs (for example equity / liabilities has a small positive weight), so a debt-free company can score marginally higher than the same company with some debt. Explanations are grouped to avoid misleading readers, but the scores themselves keep this quirk.
 
 Runway is a research prototype, not financial advice.
+
+## Sources and licences
+
+- Tomczak, S. (2016). *Polish Companies Bankruptcy* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5F600. Licensed CC BY 4.0.
+- Zięba, M., Tomczak, S. K. and Tomczak, J. M. (2016). Ensemble boosted trees with synthetic features generation in application to bankruptcy prediction. *Expert Systems with Applications*, 58, 93-101.
+- UK company figures are taken from public Companies House filings.
+- Code in this repository is released under the MIT License (see `LICENSE`).
 
 ## Author
 

@@ -63,7 +63,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
   <div class="stats">
     <p>8,402<span>companies the model learned from</span></p>
     <p>20<span>UK fintechs it was tested on, 10 failed</span></p>
-    <p>0.57<span>its honest score on UK startups (0.5 is a coin flip)</span></p>
+    <p>0.57<span>its honest AUC on UK startups (95% CI 0.30 to 0.81; 0.5 is a coin flip)</span></p>
   </div>
 </header>
 
@@ -96,7 +96,7 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 <main class="tool" id="tool">
   <div class="wrap sec">
     <h2>Check a <em>company</em></h2>
-    <p class="lede">Copy the figures from the balance sheet in the company's latest accounts on Companies House. Everything runs in your browser, so nothing you type is sent anywhere.</p>
+    <p class="lede">Copy the figures from the balance sheet in the company's latest accounts on Companies House. The model runs in your browser: nothing you type is sent to a server, and your inputs are saved only in this browser.</p>
     <div class="main">
       <form class="panel ledger" id="f" autocomplete="off" novalidate>
         <div class="presets" role="group" aria-label="Examples">
@@ -154,7 +154,7 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
       <section class="panel res" aria-live="polite">
         <div class="verdict"><b id="band">-</b><span id="score"></span></div>
         <div class="fig" id="strip" role="img" aria-label="Risk score shown as a light on a runway"><svg></svg></div>
-        <p class="duty" id="duty" hidden>At least one severe signal is showing. Once a company is likely to become insolvent, UK directors have to put creditors' interests first, so this is the moment to talk to an accountant or insolvency practitioner.</p>
+        <p class="duty" id="duty" hidden>At least one severe signal is showing. Once a company is insolvent or close to it, or an insolvent liquidation or administration is probable, UK directors must take creditors' interests into account, and put them first once that outcome can't be avoided (BTI v Sequana, 2022). Get advice from a licensed insolvency practitioner.</p>
         <div>
           <h3>What's worrying it</h3>
           <div class="cards" id="cards"></div>
@@ -170,7 +170,8 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px}
 .fcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px}
 .fcard b{display:block;font:300 52px/1 Manrope,sans-serif;letter-spacing:-.045em}
-.fcard h3{font:500 17px/1.3 Manrope,sans-serif;letter-spacing:0;margin:16px 0 8px}
+.fcard .ci{font:400 13px "IBM Plex Mono",monospace;color:var(--soft);margin-top:8px}
+.fcard h3{font:500 17px/1.3 Manrope,sans-serif;letter-spacing:0;margin:14px 0 8px}
 .fcard p{margin:0;color:var(--soft);font-size:15px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -190,9 +191,9 @@ tr.flag td{color:var(--amber)}
     <h2>What we <em>found</em> when we tested it</h2>
     <p class="lede">The model was trained on Polish companies, then tested once on 20 UK fintechs: 10 that went into administration or liquidation, and 10 similar ones that survived. The short version: three years out, a balance sheet doesn't say much about who makes it.</p>
     <div class="grid3">
-      <div class="fcard"><b>0.70</b><h3>Good on familiar ground</h3><p>On 2,100 Polish companies it had never seen, it ranked the failures above the survivors 70% of the time.</p></div>
-      <div class="fcard"><b>0.57</b><h3>Shaky on UK startups</h3><p>On the 20 UK fintechs it barely beat a coin flip. A modified Altman Z'' did about the same (0.60).</p></div>
-      <div class="fcard"><b>0.44</b><h3>An AI analyst did worse</h3><p>An AI reading the same anonymised accounts scored 0.44. It trusted warning signs that parent-backed survivors also had.</p></div>
+      <div class="fcard"><b>0.70</b><div class="ci">95% CI 0.65 to 0.76</div><h3>Good on familiar ground</h3><p>On 2,101 Polish companies it had never seen, it ranked the failures above the survivors 70% of the time.</p></div>
+      <div class="fcard"><b>0.57</b><div class="ci">95% CI 0.30 to 0.81</div><h3>Shaky on UK startups</h3><p>On the 20 UK fintechs it barely beat a coin flip. A modified Altman Z'' did about the same: 0.60 (95% CI 0.34 to 0.84).</p></div>
+      <div class="fcard"><b>0.44</b><div class="ci">95% CI 0.19 to 0.70</div><h3>The AI analyst did no better</h3><p>An AI reading the same anonymised accounts scored 0.44, not significantly different from the model. It leaned on warning signs that parent-backed survivors also had.</p></div>
     </div>
     <div class="two">
       <div class="panel">
@@ -202,7 +203,7 @@ tr.flag td{color:var(--amber)}
       </div>
       <div class="panel">
         <h3 class="t">Your ratios</h3>
-        <p class="s">The eight numbers the model reads, for the company above. Amber means it sits in the worst quarter of the companies the model learned from.</p>
+        <p class="s">The eight numbers the model reads, for the company above. Amber means it sits in the worst quarter of the companies the model learned from. The typical accumulated profit ratio is exactly 0, so any company with accumulated losses is marked on that row.</p>
         <div class="scroll"><table id="ratios"><thead><tr><th>Ratio</th><th class="n">This company</th><th class="n">Typical</th><th class="n">Worst quarter</th></tr></thead><tbody></tbody></table></div>
       </div>
     </div>
@@ -239,7 +240,8 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;font-size:15px}
 .cols b{display:block;font-weight:500;margin-bottom:6px}
 .cols p{margin:0;color:var(--soft)}
-.base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+.src{margin:48px 0 0;color:var(--soft);font-size:13px;max-width:100ch}
+.base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 </style>
 <footer>
   <div class="wrap">
@@ -253,12 +255,13 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
         <div><b>What it can't see</b><p>Funding rounds, parent support and client money. In testing, those decided most outcomes.</p></div>
       </div>
     </div>
-    <div class="base"><span>Runway, a research prototype. Not financial advice.</span><span>University of Warwick, 2026</span></div>
+    <p class="src">Sources: Tomczak, S. (2016). Polish Companies Bankruptcy [Dataset]. UCI Machine Learning Repository, CC BY 4.0. <a href="https://doi.org/10.24432/C5F600">doi.org/10.24432/C5F600</a>. Zięba, M., Tomczak, S. K. and Tomczak, J. M. (2016). Ensemble boosted trees with synthetic features generation in application to bankruptcy prediction. Expert Systems with Applications, 58, 93-101. UK company figures from Companies House filings. <a href="https://github.com/LourencoWang/runway">Code and data on GitHub</a>.</p>
+    <div class="base"><span>Runway, a research prototype. Not financial advice. Fonts load from Google Fonts; your inputs stay in this browser.</span><span>University of Warwick, 2026</span></div>
   </div>
 </footer>
 
 <script>
-const MODEL = {"model_name":"Logistic regression","features":["X2","X3","X4","X6","X8","X10","X40","X51"],"mean":{"X2":0.5114094211675791,"X3":0.19824235775648655,"X4":3.101146414044276,"X6":-0.0011528956811533075,"X8":3.061462832567008,"X10":0.4723203269695311,"X40":1.0084685649116885,"X51":0.38945609973220663},"scale":{"X2":0.357955153754562,"X3":0.33841518257082565,"X4":5.019644103907354,"X6":0.35186414784529263,"X8":6.343812544139344,"X10":0.3567802617681075,"X40":2.5938400862077797,"X51":0.2998785369900225},"coef":{"X2":-0.3961931005138064,"X3":-0.117794690392143,"X4":-0.03635633766759493,"X6":-0.1814687187155667,"X8":0.07491507757530325,"X10":-0.5820874786006262,"X40":0.0023065838964308853,"X51":0.220214688641184},"intercept":-0.12627049005352423,"median":{"X2":0.46386,"X3":0.197595,"X4":1.6066,"X6":0.0,"X8":1.10975,"X10":0.5152749999999999,"X40":0.19892,"X51":0.324315},"lo":{"X2":0.017172490000000002,"X3":-1.089388,"X4":0.18720119999999998,"X6":-2.095949,"X8":-0.5460339,"X10":-1.1777689999999998,"X40":0.0015707319999999996,"X51":0.01053627},"hi":{"X2":2.168743999999999,"X3":0.8998208999999998,"X4":38.266040000000096,"X6":0.853144699999999,"X8":46.672130000000024,"X10":0.9790183,"X40":18.820320000000088,"X51":1.750554999999999},"high_cut":0.6084132645771805,"medium_cut":0.505518676650834,"threshold":0.46698019428064075,"drivers":{"X4":["D01","Liquidity"],"X40":["D02","Liquidity"],"X3":["D03","Liquidity"],"X2":["D04","Leverage"],"X10":["D05","Leverage"],"X8":["D06","Leverage"],"X51":["D07","Short-term debt"],"X6":["D08","Track record"]},"driver_thresholds":{"X4":["below",1.0365],"X40":["below",0.055519],"X3":["below",0.01553375],"X2":["above",0.68925],"X10":["below",0.2973825],"X8":["below",0.43282],"X51":["above",0.5224375],"X6":["below",0.0]}};
+const MODEL = {"model_name":"Logistic regression","features":["X2","X3","X4","X6","X8","X10","X40","X51"],"mean":{"X2":0.5114094211675791,"X3":0.19824235775648655,"X4":3.101146414044276,"X6":-0.0011528956811533075,"X8":3.061462832567008,"X10":0.4723203269695311,"X40":1.0084685649116885,"X51":0.38945609973220663},"scale":{"X2":0.357955153754562,"X3":0.33841518257082565,"X4":5.019644103907354,"X6":0.35186414784529263,"X8":6.343812544139344,"X10":0.3567802617681075,"X40":2.5938400862077797,"X51":0.2998785369900225},"coef":{"X2":-0.3961931005138064,"X3":-0.117794690392143,"X4":-0.03635633766759493,"X6":-0.1814687187155667,"X8":0.07491507757530325,"X10":-0.5820874786006262,"X40":0.0023065838964308853,"X51":0.220214688641184},"intercept":-0.12627049005352423,"median":{"X2":0.46386,"X3":0.197595,"X4":1.6066,"X6":0.0,"X8":1.10975,"X10":0.5152749999999999,"X40":0.19892,"X51":0.324315},"lo":{"X2":0.017172490000000002,"X3":-1.089388,"X4":0.18720119999999998,"X6":-2.095949,"X8":-0.5460339,"X10":-1.1777689999999998,"X40":0.0015707319999999996,"X51":0.01053627},"hi":{"X2":2.168743999999999,"X3":0.8998208999999998,"X4":38.266040000000096,"X6":0.853144699999999,"X8":46.672130000000024,"X10":0.9790183,"X40":18.820320000000088,"X51":1.750554999999999},"high_cut":0.6084132645771805,"medium_cut":0.505518676650834,"drivers":{"X4":["D01","Liquidity"],"X40":["D02","Liquidity"],"X3":["D03","Liquidity"],"X2":["D04","Leverage"],"X10":["D05","Leverage"],"X8":["D06","Leverage"],"X51":["D07","Short-term debt"],"X6":["D08","Track record"]},"driver_thresholds":{"X4":["below",1.0365],"X40":["below",0.055519],"X3":["below",0.01553375],"X2":["above",0.68925],"X10":["below",0.2973825],"X8":["below",0.43282],"X51":["above",0.5224375],"X6":["below",0.0]}};
 const LEVERS = {"D01":{"id":"D01","label":"Short-term bills exceed short-term assets","explanation":"What you own that turns into cash within a year is less than what you owe within a year.","levers":["Agree longer payment terms with key suppliers","Speed up collection: invoice earlier, chase overdue debtors","Arrange a working capital facility before it is urgent"]},"D02":{"id":"D02","label":"Very little cash to cover short-term bills","explanation":"Excluding stock and money owed to you, your liquid assets cover only a small share of what is due within a year.","levers":["Build a 13-week cash flow forecast and review it weekly","Cut monthly burn now","Raise a bridge round from existing investors"]},"D03":{"id":"D03","label":"Negative working capital","explanation":"Your short-term debts are larger than your short-term assets, so day-to-day running depends on new money coming in.","levers":["Reprice or shorten customer payment terms","Move suppliers to longer terms or staged payments","Secure committed funding before the gap widens"]},"D04":{"id":"D04","label":"Debts are high relative to assets","explanation":"Most of what the company owns is funded by what it owes, leaving little buffer if things go wrong.","levers":["Renegotiate repayment terms or holidays with lenders","Convert debt or investor loans to equity","Sell or license non-core assets to repay debt"]},"D05":{"id":"D05","label":"Thin equity cushion","explanation":"Shareholders' funds are a small share of total assets, so small losses can wipe out the company's net worth.","levers":["Raise new equity, even a small top-up from existing investors","Convert shareholder or director loans into shares","Agree a minimum cash buffer with the board before new spending"]},"D06":{"id":"D06","label":"Equity small compared with liabilities","explanation":"For every pound owed, the company has little of its own capital behind it.","levers":["Raise new equity to rebalance funding","Convert debt to equity","Avoid taking on new debt until equity is rebuilt"]},"D07":{"id":"D07","label":"Debt is concentrated in the short term","explanation":"A large share of what you owe is due within a year, so refinancing pressure arrives soon.","levers":["Refinance short-term debt into longer-term facilities","Spread or stage large upcoming payments","Talk to lenders early, before covenants or due dates are hit"]},"D08":{"id":"D08","label":"Accumulated losses","explanation":"Past losses have used up more capital than past profits created. Common in startups, but it means survival depends on outside funding.","levers":["Set a clear path to break-even with a target date","Focus on the products or customers with the best margins","Line up the next funding round early, with 12+ months of runway"]},"R01":{"id":"R01","label":"Short cash runway","explanation":"At the current burn rate, your cash runs out soon. Runway = cash divided by average monthly net burn.","levers":["Cut monthly burn now","Raise a bridge round from existing investors","Delay hiring and other new commitments"]},"R02":{"id":"R02","label":"Going concern warning in the accounts","explanation":"The accounts say there is significant doubt about whether the company can keep trading for the next 12 months.","levers":["Secure committed funding (signed, not just in discussion)","Prepare a contingency plan, including a managed wind-down option","Take advice from an accountant or insolvency practitioner"]},"R03":{"id":"R03","label":"Negative equity","explanation":"Liabilities exceed assets on the balance sheet. This is a balance-sheet insolvency signal.","levers":["Take advice from an accountant or insolvency practitioner","Raise equity or convert debt to restore net assets","Document board decisions and the creditor position"]}};
 const UK = {failed:[.330,.535,.709,.411,.811,.633,.774,.386,.934,.734],survived:[.768,.619,.621,.909,.273,.793,.306,.381,.495,.742]};
 </script>
@@ -268,12 +271,15 @@ const UK = {failed:[.330,.535,.709,.411,.811,.633,.774,.386,.934,.734],survived:
 const RunwayEngine = (MODEL, LEVERS) => {
   const F = MODEL.features;
   const num = v => (v === "" || v === null || v === undefined || Number.isNaN(+v)) ? NaN : +v;
-  const div = (a, b) => (Number.isNaN(a) || Number.isNaN(b) || b === 0) ? NaN : a / b;
+  // A zero denominator with a positive numerator (e.g. no short-term debt) is the best possible value: return +Infinity,
+// which cleaning caps at the training 99th percentile. 0/0 stays missing.
+  const div = (a, b) => (Number.isNaN(a) || Number.isNaN(b)) ? NaN : b === 0 ? (a > 0 ? Infinity : a < 0 ? -Infinity : NaN) : a / b;
+  const nil = v => { const n = num(v); return Number.isNaN(n) ? 0 : n; };   // blank liability lines in small accounts mean nil
 
   // Same formulas as the Ratios tab of the data template
   function ratios(i) {
     const fa = num(i.fixed), ca = num(i.current), st = num(i.stocks), de = num(i.debtors);
-    const cl = num(i.credShort), cd = num(i.credLong), pr = num(i.provisions);
+    const cl = num(i.credShort), cd = nil(i.credLong), pr = nil(i.provisions);
     const re = num(i.reserve), sf = num(i.equity);
     const ta = fa + ca, tl = cl + cd + pr;
     return {
@@ -289,7 +295,7 @@ const RunwayEngine = (MODEL, LEVERS) => {
     const clean = {}, z = {}, sv = {};
     let logit = MODEL.intercept;
     for (const x of F) {
-      let v = Number.isNaN(raw[x]) || !Number.isFinite(raw[x]) ? MODEL.median[x] : raw[x];
+      let v = Number.isNaN(raw[x]) ? MODEL.median[x] : raw[x] === Infinity ? MODEL.hi[x] : raw[x] === -Infinity ? MODEL.lo[x] : raw[x];
       v = Math.min(Math.max(v, MODEL.lo[x]), MODEL.hi[x]);
       clean[x] = v;
       z[x] = (v - MODEL.mean[x]) / MODEL.scale[x];
@@ -320,19 +326,20 @@ const RunwayEngine = (MODEL, LEVERS) => {
 
     // Rule warnings (outside the model)
     const cash = num(i.cash), prior = num(i.cashPrior);
-    let runway = { band: null, months: null, burn: null };
-    if (!Number.isNaN(cash) && !Number.isNaN(prior)) {
+    let runway = { band: null, months: null, burn: null, state: null };
+    if (!Number.isNaN(cash) && cash <= 0) runway = { band: "High", months: 0, burn: null, state: "noCash" };
+    else if (!Number.isNaN(cash) && !Number.isNaN(prior)) {
       const burn = (prior - cash) / 12;
-      runway = burn > 0
-        ? { burn, months: cash / burn, band: cash / burn < 6 ? "High" : cash / burn <= 12 ? "Medium" : "Low" }
-        : { burn, months: null, band: "Low" };
+      if (burn > 0) runway = { burn, months: cash / burn, band: cash / burn < 6 ? "High" : cash / burn <= 12 ? "Medium" : "Low", state: "burn" };
+      else runway = { burn, months: null, band: "Low", state: burn === 0 ? "flat" : "rose" };
     }
     const rules = [];
     if (runway.band === "High" || runway.band === "Medium") rules.push("R01");
     if (i.goingConcern === "yes") rules.push("R02");
     if (num(i.equity) < 0) rules.push("R03");
 
-    // Lever table show condition: D08 only with D09, D10 or R01 at Medium/High (D09, D10 need a P&L, not used here)
+    // Lever table show condition: D08 (accumulated losses) only alongside a short runway (R01 at Medium/High).
+    // The lever table also allows the P&L drivers D09 and D10, which this app does not use, as it reads balance sheets only.
     drivers = drivers.filter(d => d.id !== "D08" || rules.includes("R01")).slice(0, 3);
 
     const severe = rules.includes("R02") || rules.includes("R03") || runway.band === "High" || raw.X2 > 1;
@@ -357,8 +364,8 @@ const PRESETS = {
 const NAMES = {X2:"Liabilities / assets",X3:"Working capital / assets",X4:"Current assets / short-term debt",X6:"Accumulated profit / assets",X8:"Equity / liabilities",X10:"Equity / assets",X40:"Quick assets / short-term debt",X51:"Short-term debt / assets"};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const parse = s => { s = String(s ?? "").trim().replace(/[£,\s]/g, ""); if (!s) return ""; const neg = /^\(.*\)$/.test(s); s = s.replace(/[()]/g, ""); const v = Number(s); return Number.isNaN(v) ? NaN : (neg ? -v : v); };
-const fmt = v => Number.isFinite(v) ? v.toFixed(2) : "n/a";
+const parse = s => { s = String(s ?? "").trim().replace(/[£,\s]/g, ""); if (!s) return ""; const neg = /^\(.*\)$/.test(s); s = s.replace(/[()]/g, ""); const v = Number(s); return Number.isNaN(v) ? NaN : (neg ? -Math.abs(v) : v); };
+const fmt = v => Number.isFinite(v) ? v.toFixed(2) : v === Infinity ? "no debt" : "n/a";
 const tone = b => b === "High" ? "var(--brick)" : b === "Medium" ? "var(--amber)" : "var(--calm)";
 const WORD = {High:"High", Medium:"Medium", Low:"Low"};
 
@@ -383,11 +390,11 @@ function render() {
   }
   const r = E.score(i); last = r;
   $("band").innerHTML = `${WORD[r.band]} <em style="color:${tone(r.band)}">risk</em>`; $("band").style.color = "";
-  $("score").textContent = `Scores ${r.risk.toFixed(2)} on a scale from 0 to 1` + (r.missing.length ? `, with ${r.missing.length} ratio${r.missing.length > 1 ? "s" : ""} filled in with typical values` : "") + ".";
+  $("score").textContent = `Relative risk score ${r.risk.toFixed(2)}, not a probability of failure. High means the top 10% of training companies.` + (r.missing.length ? ` ${r.missing.length} ratio${r.missing.length > 1 ? "s were" : " was"} filled in with typical values.` : "");
   $("duty").hidden = !r.severe;
   $("cards").innerHTML = r.cards.length ? r.cards.map(c => `<div class="card ${c.kind}"><h4>${esc(c.label)}<span class="tag">${c.kind === "rule" ? "simple rule, outside the model" : esc(NAMES[c.d.ratio].toLowerCase()) + " " + fmt(c.d.value)}</span></h4><p>${esc(c.explanation)}</p>${c.levers.length ? `<ul>${c.levers.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="note">Its levers are already listed above.</p>`}</div>`).join("")
     : `<p class="empty">Nothing stands out on its own. The score comes from the mix of ratios, and none of them is in the worst quarter of the companies the model learned from.</p>`;
-  if (r.runway.band) { const rw = r.runway; const extra = rw.months ? `At last year's net burn, the cash lasts about ${rw.months.toFixed(1)} months.` : "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn."; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
+  if (r.runway.state) { const rw = r.runway; const extra = { noCash: "There was no cash at bank at the year-end.", burn: `At last year's net burn, the cash lasts about ${(rw.months || 0).toFixed(1)} months.`, flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
   $("ratios").tBodies[0].innerHTML = MODEL.features.map(x => { const [d, t] = MODEL.driver_thresholds[x]; const v = r.raw[x]; const bad = Number.isFinite(v) && (d === "below" ? v < t : v > t); return `<tr class="${bad ? "flag" : ""}"><td>${NAMES[x]}</td><td class="n">${fmt(v)}</td><td class="n">${fmt(MODEL.median[x])}</td><td class="n">${d} ${fmt(t)}</td></tr>`; }).join("");
   drawStrip(); save();
 }
