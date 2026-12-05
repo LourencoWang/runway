@@ -81,4 +81,4 @@ Counts at every filter step, the exclusion rate, the iXBRL drop rate per group, 
 
 ## Changes after this commit
 
-None yet.
+1. **2026-12-05, after the smoke test (100 companies), before any model was fitted on real data.** 10 of the original 20 filed paper accounts, which the iXBRL reader cannot read. For those 10, the balance sheet comes from the figures entered by hand from the same accounts in v1; the filing signals still come from the API. Each record notes its source (`bs_source`). Reason: without this, the secondary test would cover only 10 companies, and the hand-entered figures are the same ones v1 was scored on. This applies to the original 20 only; training, validation and the main test set still use iXBRL accounts only, as registered.
