@@ -26,6 +26,8 @@ All figures are copied from the notebook outputs. AUC intervals are 95% stratifi
 
 The original 20 v1 companies are excluded from training and validation. 24-month dataset: 8,053 companies, 1,318 failed.
 
+**Why the splits hold 909 failures, not 980.** Survivors' accounts are drawn only from those filed January 2012 to November 2025, so all 7,279 survivors fall inside the splits. A failed company's accounts are its last ones before the insolvency case, wherever they fall, so 71 failures have accounts filed before 2012 or after November 2025 and sit outside every split. They are not used.
+
 ### Splits (12 months)
 
 | Split | Filed | Companies | Failed |

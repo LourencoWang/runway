@@ -218,7 +218,7 @@ tr.flag td{color:var(--amber)}
 <section class="find" id="findings">
   <div class="wrap sec">
     <h2>What we <em>found</em> when we tested it</h2>
-    <p class="lede">The model learned from UK fintech and tech companies with accounts filed up to 2023, then was tested once on 2,021 companies whose accounts were filed in 2024 and 2025, 275 of which entered insolvency within a year. The rules were committed to GitHub before any of this data was downloaded.</p>
+    <p class="lede">The model learned from UK fintech and tech companies with accounts filed up to 2023, then was tested once on 2,021 companies whose accounts were filed in 2024 and 2025, 275 of which entered insolvency within a year. The rules were committed to GitHub before any v2.1 model was fitted or any 2024 to 2025 company was scored.</p>
     <div class="grid3">
       <div class="fcard"><b>0.73</b><div class="ci">95% CI 0.70 to 0.76</div><h3>Useful on companies it never saw</h3><p>Given one company that failed within a year and one that didn't, it ranked the failure as riskier 73% of the time.</p></div>
       <div class="fcard"><b>+0.08</b><div class="ci">95% CI +0.04 to +0.12</div><h3>Clearly beats the Polish-trained model</h3><p>The original model, trained on 8,402 Polish companies, scored 0.66 on the same UK companies. Training on UK filings made a real, measurable difference.</p></div>
@@ -264,7 +264,7 @@ tr.flag td{color:var(--amber)}
       <li><span>3</span><div><h3>Never learn from the future</h3><p>Split by filing date: learn from accounts filed up to 2022, choose the model on 2023, test once on 2024 and 2025.</p></div></li>
       <li><span>4</span><div><h3>Pick the simplest model that wins</h3><p>Logistic regression beat four gradient boosting versions on the 2023 companies, and it is easy to explain line by line.</p></div></li>
       <li><span>5</span><div><h3>Explain it without fooling anyone</h3><p>Related measures are grouped, and a worry is named only if the company is in the riskiest quarter for it. No telling a debt-free firm its debt is too high.</p></div></li>
-      <li><span>6</span><div><h3>Commit the rules first</h3><p>Both UK versions had their rules committed to GitHub before their data was downloaded, so the test rules were fixed before any results existed.</p></div></li>
+      <li><span>6</span><div><h3>Commit the rules first</h3><p>Both UK versions had their rules committed to GitHub before any of their models were fitted. GitHub's server-side push times are listed in the repo.</p></div></li>
     </ol>
   </div>
 </section>

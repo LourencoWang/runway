@@ -9,7 +9,7 @@
 
 Trained on 6,167 UK fintech and tech companies and tested once on 2,021 companies it had never seen (accounts filed January 2024 to November 2025), Runway ranks companies that entered insolvency within a year above those that didn't with **AUC 0.731 (95% CI 0.700 to 0.762)**. A model trained on 8,402 Polish companies scored 0.655 on the same companies. The difference, **+0.075 (95% CI +0.035 to +0.119), is significant.**
 
-Every rule (labels, filters, features, splits, models, the test set) was [committed to GitHub](v2/PREREGISTRATION_v2.1.md) before any of the data was downloaded.
+Every rule (labels, filters, features, splits, models, the test set) was [committed to GitHub](v2/PREREGISTRATION_v2.1.md) before any v2.1 model was fitted or any 2024 to 2025 company was scored. GitHub's server-side push times are listed in [`v2/TIMESTAMPS.md`](v2/TIMESTAMPS.md).
 
 ## What it does
 
@@ -53,7 +53,7 @@ Full numbers: [`results/RESULTS.md`](results/RESULTS.md).
 | v2 | 178 UK companies, ratios and filing signals | 584 UK companies, 1 to 4 years | 0.68 (0.63 to 0.73); vs Polish model +0.034, not significant | [pre-registration](v2/PREREGISTRATION.md) |
 | **v2.1** | **6,167 UK companies**, one-year horizon | **2,021 UK companies** | **0.73 (0.70 to 0.76)**; vs Polish model +0.075, significant | [pre-registration](v2/PREREGISTRATION_v2.1.md) |
 
-v1 asked whether bankruptcy signals learned from established foreign companies transfer to UK startups: on 20 fintechs, no method beat chance. v2 trained on UK data but a £100,000 size floor and a long horizon left only 178 training companies. v2.1, written after the v2 results and before its own data was downloaded, lowered the floor to £10,000, used a one-year horizon, sampled more companies and tested on a fresh period. More UK data, not a cleverer model, made the difference.
+v1 asked whether bankruptcy signals learned from established foreign companies transfer to UK startups: on 20 fintechs, no method beat chance. v2 trained on UK data but a £100,000 size floor and a long horizon left only 178 training companies. v2.1, written after the v2 results and before any v2.1 model was fitted, lowered the floor to £10,000, used a one-year horizon, sampled more companies (reusing v2's downloads) and tested on a fresh period. More training data and the filing signals both helped; a more complex model did not.
 
 ## Method (v2.1)
 
@@ -90,7 +90,9 @@ To reproduce v2.1: open `v2/Runway_v2.1_Notebook.ipynb` in Google Colab, add a f
 - **Counterintuitive weights.** Related ratios overlap, so a few weights take unexpected signs (for example a higher current ratio slightly raises the score). Explanations are grouped to avoid misleading readers, but the scores keep these quirks.
 - **Two signals never occurred.** No training company had an auditor change or a withdrawn strike-off in its window, so those inputs have no effect.
 - **Test score below validation.** 0.731 on 2024 to 2025 against 0.783 on 2023: conditions change from year to year, and the test score is the honest one.
-- **Excluded outcomes.** Companies struck off without an insolvency case (56,729 in the sample) are excluded, though some were quiet failures.
+- **Excluded outcomes.** Companies struck off without an insolvency case (56,729 in the sample) are excluded, though some were quiet failures. Leaving them out probably removes some of the hardest cases, so the AUC may be higher than on all closing companies.
+- **Sampling.** Every company currently in liquidation, administration or receivership was included, but only a sample of dissolved and active companies. AUC doesn't depend on how many failures there are, but the failures in the sample lean towards recent ones, whose cases are still open.
+- **Timestamps.** Git commit dates can be edited, so [`v2/TIMESTAMPS.md`](v2/TIMESTAMPS.md) lists GitHub's own server-side push times for each pre-registration.
 
 Runway is a research prototype, not financial advice.
 
