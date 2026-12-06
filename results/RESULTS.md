@@ -112,3 +112,47 @@ Months between filing the scored accounts and the insolvency date, for companies
 | All | 275 | 7.0 | 3.9 to 9.4 | 81% | 57% |
 
 High-rated failures come sooner than the others, which fits a model that picks up companies already close to the edge. The gap is capped at 12 months by design, because a failure is defined as insolvency within 12 months of filing, so these figures describe how much time a reader had to act, not how early the model spots trouble. The website calls it "time to act" for that reason.
+
+## Exploratory analyses (not pre-registered)
+
+Run after the main test with `v2/extra_analyses_v21.py`. Treat as exploratory.
+
+### Which filing signals matter (drop one group, refit)
+
+AUC lost when each group is removed. Primary: fit on train, measured on 2023 validation. Test: refit on train plus validation, measured on the test set after the fact.
+
+| Group removed | Validation loss (95% CI) | Test loss (95% CI) |
+|---|---|---|
+| Filing late (accounts, previous accounts, confirmation statements) | 0.032 (0.015 to 0.052) | -0.003 (-0.014 to 0.010) |
+| Leadership changes (directors leaving, office moves, auditor changes) | 0.014 (-0.004 to 0.035) | 0.020 (0.004 to 0.035) |
+| New secured borrowing (charges) | 0.010 (0.001 to 0.020) | 0.004 (-0.003 to 0.012) |
+| Strike-off warnings | 0.003 (-0.006 to 0.013) | 0.002 (-0.004 to 0.007) |
+| Cash change | 0.002 (-0.006 to 0.011) | -0.003 (-0.007 to 0.001) |
+| Share allotments | 0.001 (-0.003 to 0.005) | 0.000 (-0.002 to 0.003) |
+| Age and accounts type | 0.016 (-0.004 to 0.037) | 0.013 (-0.003 to 0.030) |
+| All 14 filing signals | 0.103 (0.061 to 0.147) | 0.041 (0.006 to 0.076) |
+
+Late filing led on validation but added nothing on the test set once the other signals were in; leadership changes led on the test set. The signals overlap, so no single group is a reliable driver.
+
+### Fintech against general tech (test set)
+
+| Segment | Companies | Failed | AUC (95% CI) |
+|---|---|---|---|
+| Fintech (SIC 64, 66) | 889 | 87 | 0.697 (0.633 to 0.761) |
+| General tech only (SIC 62, 63) | 1,132 | 188 | 0.742 (0.706 to 0.776) |
+
+### Against simple rules (test set; model AUC 0.731)
+
+| Rule | AUC (95% CI) | Model ahead by (95% CI) | Share flagged | Share of failures flagged |
+|---|---|---|---|---|
+| Filed these accounts late | 0.561 (0.532 to 0.591) | +0.170 (+0.133 to +0.206) | 17.5% | 28.0% |
+| Negative equity | 0.617 (0.585 to 0.647) | +0.114 (+0.077 to +0.152) | 18.4% | 38.5% |
+| Late filing or negative equity | 0.650 (0.618 to 0.680) | +0.081 (+0.046 to +0.116) | 31.6% | 57.5% |
+| Any filing red flag | 0.553 (0.522 to 0.584) | +0.178 (+0.140 to +0.215) | 49.4% | 58.5% |
+| Balance sheet ratios only (model R) | 0.690 (0.657 to 0.721) | +0.041 (+0.006 to +0.076) | | |
+
+The model's High band flagged 13.2% of test companies and 33.1% of failures.
+
+### Probability shown on the website
+
+Platt scaling on out-of-fold training scores: p_sample = sigmoid(-2.157 + 0.773 x logit(score)), training failure rate 10.28%. The site then shifts the log-odds from 10.28% to the Insolvency Service rate of 52.9 per 10,000 companies a year. Check on the test set (shifted to its 13.6% failure rate, by tenth of predicted risk): predicted 6.1% to 45.5%, observed 3.5% to 38.6%; it overstates risk for the safest tenths. Brier score 0.109.

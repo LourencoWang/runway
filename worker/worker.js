@@ -2,7 +2,9 @@
 // It keeps the API key secret (set it with `wrangler secret put CH_API_KEY`), only answers the Runway site,
 // and caches each answer for a day so the 600-requests-per-5-minutes limit is never close.
 //
-// GET /lookup?company=12345678  ->  { company, filing, balanceSheet, notes }
+// GET /lookup?company=12345678            ->  { company, filing, balanceSheet, notes, history }
+// GET /lookup?company=12345678&history=0  ->  the same without history (used by the batch check, to save requests)
+// history: up to two earlier sets of accounts, each { filing, balanceSheet }, counted as of their own filing date.
 // Phase 1 (filing record) comes from the profile and filing history and is reliable.
 // Phase 2 (balance sheet) reads tagged (iXBRL) accounts with the same rules as the v2.1 notebook,
 // and returns nothing for paper accounts, so the form's manual fields stay the fallback.
@@ -26,13 +28,14 @@ export default {
     const number = normalise(url.searchParams.get("company"));
     if (!number) return json({ error: "Enter an 8-character company number, like 01234567 or SC123456." }, 400, cors);
 
-    const cacheKey = new Request(`https://runway-lookup.cache/${number}`);
+    const withHistory = url.searchParams.get("history") !== "0";
+    const cacheKey = new Request(`https://runway-lookup.cache/v2/${number}${withHistory ? "" : "/nohistory"}`);
     const cache = caches.default;
     const hit = await cache.match(cacheKey);
     if (hit) return withHeaders(hit, cors);
 
     try {
-      const result = await lookup(number, env.CH_API_KEY);
+      const result = await lookup(number, env.CH_API_KEY, withHistory);
       const res = json(result, result.error ? 404 : 200);
       if (!result.error) ctx.waitUntil(cache.put(cacheKey, res.clone()));
       return withHeaders(res, cors);
@@ -74,7 +77,7 @@ const iso = d => d ? d.toISOString().slice(0, 10) : null;
 const daysLate = a => Math.max(0, Math.round((a.filed - a.madeUp) / 864e5) - 274);   // due 9 months (274 days) after the year-end
 const accKind = desc => { desc = (desc || "").toLowerCase(); return desc.includes("micro") ? "micro" : (desc.includes("full") || desc.includes("group")) ? "full" : "small"; };
 
-export async function lookup(number, key) {
+export async function lookup(number, key, withHistory = true) {
   const pr = await ch(`/company/${number}`, key);
   if (pr.status === 404) return { error: "No company with that number on Companies House." };
   if (!pr.ok) throw new Error("profile " + pr.status);
@@ -97,9 +100,29 @@ export async function lookup(number, key) {
   const notes = [];
   const company = { number, name: profile.company_name, status: profile.company_status, incorporated: profile.date_of_creation || null, insolvencyHistory: !!profile.has_insolvency_history };
   if (company.status !== "active") notes.push(`Companies House lists this company as ${String(company.status).replace(/-/g, " ")}.`);
-  if (!accts.length) return { company, filing: null, balanceSheet: null, notes: [...notes, "No accounts found in the filing history."] };
+  if (!accts.length) return { company, filing: null, balanceSheet: null, notes: [...notes, "No accounts found in the filing history."], history: [] };
 
   const a = accts[0];
+  const latest = await snapshot(a, accts, filings, company, key);
+  if (latest.note) notes.push(latest.note);
+
+  // Earlier accounts for the trend: the two before the latest, each with a distinct balance sheet date
+  const history = [];
+  if (withHistory) {
+    let last = a.madeUp;
+    for (const b of accts.slice(1)) {
+      if (history.length >= 2) break;
+      if (!(b.madeUp < last)) continue;
+      last = b.madeUp;
+      const snap = await snapshot(b, accts, filings, company, key);
+      if (snap.balanceSheet) history.push({ filing: snap.filing, balanceSheet: snap.balanceSheet });
+    }
+  }
+  return { company, filing: latest.filing, balanceSheet: latest.balanceSheet, notes, history };
+}
+
+// The filing record and balance sheet for one set of accounts, counted as of the day those accounts were filed
+async function snapshot(a, accts, filings, company, key) {
   const prev = accts.filter(b => b.madeUp < a.madeUp).sort((x, y) => y.madeUp - x.madeUp)[0];
   const lo = new Date(a.filed - 24 * 30.44 * 864e5);
   const win = filings.map(f => ({ f, d: day(f.date) })).filter(x => x.d && x.d >= lo && x.d <= a.filed);
@@ -118,17 +141,17 @@ export async function lookup(number, key) {
     dsWithdrawn: win.filter(({ f, d }) => f.type === "DS02" && ds01.some(x => x <= d)).length,
   };
 
-  let balanceSheet = null;
+  let balanceSheet = null, note = null;
   if (a.meta) {
     const mr = await ch(a.meta, key);
     const meta = mr.ok ? await mr.json() : null;
     if (meta && meta.resources && meta.resources["application/xhtml+xml"] && meta.links && meta.links.document) {
       const dr = await ch(meta.links.document, key, "application/xhtml+xml");
       if (dr.ok) balanceSheet = balanceSheetFrom(parseIxbrl(await dr.text()), iso(a.madeUp));
-      if (!balanceSheet) notes.push("The latest accounts are tagged but the balance sheet couldn't be read. Type the figures in from the accounts.");
-    } else notes.push("The latest accounts were filed on paper, so the balance sheet can't be read automatically. Type the figures in from the accounts.");
+      if (!balanceSheet) note = "The latest accounts are tagged but the balance sheet couldn't be read. Type the figures in from the accounts.";
+    } else note = "The latest accounts were filed on paper, so the balance sheet can't be read automatically. Type the figures in from the accounts.";
   }
-  return { company, filing, balanceSheet, notes };
+  return { filing, balanceSheet, note };
 }
 
 // ---- iXBRL reader: same rules as parse_ixbrl() and balance_sheet() in the v2.1 notebook ----

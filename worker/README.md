@@ -20,3 +20,8 @@ Or from a terminal: `npx wrangler deploy` in this folder, then `npx wrangler sec
 ## Test
 
 The reader was checked against the notebook's Python reader on four sample documents (no differences) and the origin lock, caching and filing counts were checked against a fake Companies House.
+
+
+## History and batch (December 2026)
+
+`/lookup` now also returns `history`: up to two earlier sets of accounts, each with its filing record counted as of its own filing date, so the site can show whether the score is rising or falling. This costs up to 4 extra Companies House requests per new lookup. The batch check on the site calls `/lookup?company=...&history=0` to skip it. Cached answers are stored under a new key, so old cached answers without history are ignored.
