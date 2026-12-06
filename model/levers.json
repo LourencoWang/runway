@@ -108,5 +108,45 @@
    "Raise equity or convert debt to restore net assets",
    "Document board decisions and the creditor position"
   ]
+ },
+ "D11": {
+  "id": "D11",
+  "label": "Filings are late",
+  "explanation": "Accounts or confirmation statements went in late, or Companies House has issued a strike-off warning. Late filing is one of the clearest public warning signs before insolvency.",
+  "levers": [
+   "File any overdue accounts and confirmation statements now",
+   "Ask your accountant to start the accounts well before the 9-month deadline",
+   "Put every Companies House deadline in the board calendar"
+  ]
+ },
+ "D12": {
+  "id": "D12",
+  "label": "Recent leadership changes",
+  "explanation": "Directors have left, the registered office has moved or the auditor has changed in the last two years. Changes like these often come before trouble.",
+  "levers": [
+   "Tell investors and lenders about leadership changes before they hear elsewhere",
+   "Check the board still has the finance and sector experience it needs",
+   "Record the reasons for any auditor change"
+  ]
+ },
+ "D13": {
+  "id": "D13",
+  "label": "New secured borrowing",
+  "explanation": "A lender has registered a charge over the company's assets in the last two years, which can mean unsecured funding was harder to get.",
+  "levers": [
+   "List every secured loan's covenants and repayment dates",
+   "Plan how to repay or refinance before each maturity",
+   "Avoid adding more secured debt without a clear use for it"
+  ]
+ },
+ "D14": {
+  "id": "D14",
+  "label": "Cash fell sharply",
+  "explanation": "Cash at the year-end was well below the year before, relative to the size of the company.",
+  "levers": [
+   "Build a 13-week cash flow forecast and review it weekly",
+   "Cut monthly burn now",
+   "Raise a bridge round from existing investors"
+  ]
  }
 }

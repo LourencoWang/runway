@@ -1,85 +1,103 @@
 <p align="center"><img src="assets/runway-wordmark.png" alt="Runway" width="480"></p>
 
-<p align="center"><b>A balance-sheet distress check for UK startups, and an honest test of whether it works.</b><br>
+<p align="center"><b>Predicting which UK fintech and tech startups enter insolvency within a year, from public Companies House filings.</b><br>
 <a href="https://lourencowang.github.io/runway/">Try it live</a></p>
 
 ---
 
-## What it is
+## Headline
 
-Runway takes the figures from a startup's balance sheet and returns:
+Trained on 6,167 UK fintech and tech companies and tested once on 2,021 companies it had never seen (accounts filed January 2024 to November 2025), Runway ranks companies that entered insolvency within a year above those that didn't with **AUC 0.731 (95% CI 0.700 to 0.762)**. A model trained on 8,402 Polish companies scored 0.655 on the same companies. The difference, **+0.075 (95% CI +0.035 to +0.119), is significant.**
 
-1. **A risk band** (Low, Medium or High) from a logistic regression trained on 8,402 companies.
-2. **Up to three distress drivers**, the groups of ratios pushing the score up.
-3. **Survival levers** for each driver, from a fixed, reviewable rule table.
-4. **Rule warnings** for short cash runway, a going concern warning and negative equity, kept separate from the model.
+Every rule (labels, filters, features, splits, models, the test set) was [committed to GitHub](v2/PREREGISTRATION_v2.1.md) before any of the data was downloaded.
 
-Everything runs in the browser. Nothing a visitor types is sent anywhere.
+## What it does
 
-## The research question
+Enter a company's balance sheet and a few facts from its Companies House filing history. Runway returns:
 
-> Do bankruptcy signals learned from established companies carry over to UK fintech startups?
+1. **A risk band** (Low, Medium or High) for insolvency within 12 months, from a logistic regression on 22 features.
+2. **Up to three drivers**: groups of features pushing the score up, named only when the company is in the riskiest quarter of training companies for one of them.
+3. **Survival levers** for each driver, from a fixed, reviewable lever table.
+4. **Rule warnings** for a short cash runway, a going concern warning and negative equity, kept separate from the model.
 
-The model was trained on the UCI Polish bankruptcy dataset (3-year file) and tested once on 20 UK fintechs: 10 that entered administration or insolvent liquidation, and 10 survivors matched by subsector, age and size, all checked on Companies House.
+Everything runs in the browser. Nothing a visitor types is sent anywhere. The browser engine matches the notebook to within 1e-14 on 40 test companies (`node model/parity.js`).
 
 ## Results
 
-AUC is the chance a method ranks a random failed company above a random survivor (0.5 is a coin flip). Intervals are 95% stratified bootstrap intervals (2,000 resamples).
+AUC is the chance the model ranks a random failed company above a random survivor (0.5 is a coin flip). Intervals are 95% stratified bootstrap intervals (2,000 resamples); differences use a paired bootstrap on the same companies.
 
-| Method | Test set | AUC | 95% CI |
+**Primary: insolvency within 12 months, test set of 2,021 companies (275 failed)**
+
+| Model | AUC | 95% CI |
+|---|---|---|
+| **Runway v2.1** (logistic regression, ratios and filing signals) | **0.731** | 0.700 to 0.762 |
+| v1 model, trained on Polish companies | 0.655 | 0.618 to 0.692 |
+
+| Comparison | Difference | 95% CI | |
 |---|---|---|---|
-| Logistic regression | 2,101 held-out Polish companies | 0.70 | 0.65 to 0.76 |
-| Logistic regression | 20 UK fintechs | 0.57 | 0.30 to 0.81 |
-| Modified Altman Z'' (no EBIT term) | 20 UK fintechs | 0.60 | 0.34 to 0.84 |
-| AI reading the anonymised accounts | 20 UK fintechs | 0.44 | 0.19 to 0.70 |
-| Same AI, going-concern line removed | 20 UK fintechs | 0.53 | 0.27 to 0.78 |
+| v2.1 minus Polish model | +0.075 | +0.035 to +0.119 | significant |
+| v2.1 minus the same model on balance-sheet ratios only | +0.041 | +0.006 to +0.076 | significant |
+| The six new v2.1 signals (chosen model with vs without them) | -0.002 | -0.012 to +0.008 | not significant |
 
-**Finding:** the signal largely fails to transfer. On UK startups no method beats chance, and none differs significantly from the others. Three years before failure, a startup's balance sheet does not show what decided most outcomes in this sample: whether new funding or parent support kept arriving.
+**Secondary: insolvency within 24 months** (1,030 companies, 164 failed): v2.1 **0.780** (0.743 to 0.817), Polish model 0.710 (0.667 to 0.753).
 
-The real Altman Z'' could only be computed for the 5 companies that file a profit and loss account (1 failure, 4 survivors), so it is reported descriptively in the notebook, with no AUC claimed.
+**Model choice, on accounts filed in 2023 (1,158 companies, 140 failed):** logistic regression with ratios and signals 0.783; four gradient boosting settings 0.736 to 0.761; ratios only 0.680. The chosen model was refit on 2012 to 2023 and scored once on the test set.
 
-## Method
+Full numbers: [`results/RESULTS.md`](results/RESULTS.md).
+
+## How it got here
+
+| Version | Trained on | Tested on | AUC | Record |
+|---|---|---|---|---|
+| v1 | 8,402 Polish companies (UCI), 8 balance-sheet ratios | 20 UK fintechs, 3-year horizon | 0.57 (0.30 to 0.81) | [`v1/`](v1/) |
+| v2 | 178 UK companies, ratios and filing signals | 584 UK companies, 1 to 4 years | 0.68 (0.63 to 0.73); vs Polish model +0.034, not significant | [pre-registration](v2/PREREGISTRATION.md) |
+| **v2.1** | **6,167 UK companies**, one-year horizon | **2,021 UK companies** | **0.73 (0.70 to 0.76)**; vs Polish model +0.075, significant | [pre-registration](v2/PREREGISTRATION_v2.1.md) |
+
+v1 asked whether bankruptcy signals learned from established foreign companies transfer to UK startups: on 20 fintechs, no method beat chance. v2 trained on UK data but a £100,000 size floor and a long horizon left only 178 training companies. v2.1, written after the v2 results and before its own data was downloaded, lowered the floor to £10,000, used a one-year horizon, sampled more companies and tested on a fresh period. More UK data, not a cleverer model, made the difference.
+
+## Method (v2.1)
 
 | Step | Detail |
 |---|---|
-| Training data | UCI Polish companies, `3year.arff` only (10,503 companies, 495 bankrupt). 80/20 stratified split, seed 42. |
-| Features | 8 balance-sheet ratios that small UK accounts show: X2, X3, X4, X6, X8, X10, X40, X51. Size (X29) excluded. |
-| Cleaning | Infinite values treated as missing; missing values filled with training medians; each ratio winsorised at the training 1st and 99th percentiles. |
-| Model choice | Logistic regression (CV AUC 0.68) beat random forest (0.64) and gradient boosting (0.63) in 5-fold cross-validation on the training set only. |
-| Threshold and bands | Recall threshold from Youden's J on out-of-fold training scores. Display bands: top 10% of training scores High, next 20% Medium. |
-| Explanations | SHAP values summed within driver groups (liquidity, leverage, short-term debt, track record). A driver is named only if its group raises the score and the company's ratio is in the worst quarter of training companies. This avoids misleading single-ratio explanations from correlated features. |
-| UK sample | Failure = administration, compulsory or creditors' voluntary liquidation, or dissolution with creditors unpaid. Accounts 3 to 4 years before failure; survivors still trading 3 years after their accounts. Matching levels and robustness checks in `results/`. |
-| AI test | Each company scored by a fresh, isolated model session with zero tool access, given only anonymised figures under a random code. None recognised its company. |
+| Universe | 174,401 private limited companies incorporated 2008 to 2019 with fintech or software SIC codes (64921, 64922, 64929, 64999, 66110, 66120, 66190, 66220, 66290, 66300, 62012, 63110, 63120), from the Companies House advanced search. |
+| Sample | All 1,591 companies in liquidation, administration or receivership, 60,000 dissolved and 15,000 active, drawn with seed 42. |
+| Labels | Failed: administration, creditors' voluntary liquidation, compulsory liquidation or receivership starting within 12 months of the accounts being filed. Not failed: no such case within 12 months, with at least 12 months of follow-up. Struck-off companies without a case and members' voluntary liquidations are excluded. |
+| Accounts | Balance sheets read from iXBRL filings. Companies with paper-only accounts are dropped (3,726). |
+| Filters | Total assets at least £10,000; at least a year old; six of the eight ratios computable. 8,259 companies remain, 980 failed. |
+| Features | 8 balance-sheet ratios (X2, X3, X4, X6, X8, X10, X40, X51, as in the Polish dataset), plus filing signals counted from filings before the accounts were filed: days late, previous accounts' days late, share allotments, new charges, directors leaving, late confirmation statements, registered office changes, strike-off warnings, auditor changes, withdrawn strike-offs, cash change, age and accounts type. |
+| Splits | By filing date: train 2012 to 2022, validate 2023, test January 2024 to November 2025, used once. |
+| Cleaning | Training medians fill gaps; every feature is winsorised at the training 1st and 99th percentiles; rules learnt from training data only. |
+| Bands | High is the top 10% of out-of-fold training scores, Medium the next 20%. |
+| Explanations | Signed contributions (coefficient times standardised value) summed within groups. A group is named only if it raises the score and one of its features is in the riskiest quarter of training companies. |
 
 ## Repository
 
 | Path | Contents |
 |---|---|
-| `index.html` | The live site, with the model embedded |
-| `notebook/` | Colab notebook: training, testing, SHAP drivers, robustness checks |
-| `model/` | Trained model (`.joblib`), exported parameters, lever table, scoring engine |
-| `data/` | The 20 UK companies (anonymised as F01 to S10) and the matching table |
-| `results/` | Per-company results, model comparison, robustness checks, run settings |
-| `ai/` | The exact AI prompts, the code key and every score |
+| `index.html` | The live site, with the v2.1 model embedded |
+| `model/` | v2.1 model parameters, scoring engine, lever table, parity test |
+| `results/` | v2.1 and v2 results |
+| `v2/` | Both pre-registrations, the v2 and v2.1 notebooks, and the model export script |
+| `v1/` | The original study: Polish-trained model, notebook, 20 UK fintechs, AI analyst test |
 | `assets/` | Logo files |
 
-To reproduce: open `notebook/Runway_Model_Notebook.ipynb` in Google Colab and choose Runtime > Run all. It downloads the Polish data from UCI and reads the UK companies from the project's data template (or, with `UK_SOURCE = "csv"`, from its Ratios and Matching tabs exported as CSV). The raw balance-sheet lines for all 20 companies are in `data/`.
+To reproduce v2.1: open `v2/Runway_v2.1_Notebook.ipynb` in Google Colab, add a free Companies House API key as the secret `CH_API_KEY`, add a cell with `SMOKE_OVERRIDE = False` and choose Runtime > Run all. The download takes about 14 hours at the API's rate limit and resumes after a disconnect.
 
 ## Limitations
 
-- 20 UK companies is a small test set; every UK interval is wide.
-- The training data is older, mostly non-tech Polish companies.
-- Burn is measured as the fall in cash over a year, which a funding round hides.
-- Payment firms can hold client money on their balance sheets, which distorts liquidity and leverage ratios.
-- Because related ratios overlap, a few individual weights take counterintuitive signs (for example equity / liabilities has a small positive weight), so a debt-free company can score marginally higher than the same company with some debt. Explanations are grouped to avoid misleading readers, but the scores themselves keep this quirk.
+- **Small companies dominate.** Most training companies file micro-entity or abridged accounts, which leave out lines such as stocks and the profit and loss reserve. The reserve (ratio X6) was missing for most companies and filled with the training median.
+- **Public filings only.** The model can't see funding rounds in progress, parent support, client money or anything not yet filed.
+- **Counterintuitive weights.** Related ratios overlap, so a few weights take unexpected signs (for example a higher current ratio slightly raises the score). Explanations are grouped to avoid misleading readers, but the scores keep these quirks.
+- **Two signals never occurred.** No training company had an auditor change or a withdrawn strike-off in its window, so those inputs have no effect.
+- **Test score below validation.** 0.731 on 2024 to 2025 against 0.783 on 2023: conditions change from year to year, and the test score is the honest one.
+- **Excluded outcomes.** Companies struck off without an insolvency case (56,729 in the sample) are excluded, though some were quiet failures.
 
 Runway is a research prototype, not financial advice.
 
 ## Sources and licences
 
-- Tomczak, S. (2016). *Polish Companies Bankruptcy* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5F600. Licensed CC BY 4.0.
-- Zięba, M., Tomczak, S. K. and Tomczak, J. M. (2016). Ensemble boosted trees with synthetic features generation in application to bankruptcy prediction. *Expert Systems with Applications*, 58, 93-101.
-- UK company figures are taken from public Companies House filings.
+- Companies House public data API. Contains public sector information licensed under the Open Government Licence v3.0.
+- Comparison model (v1): Tomczak, S. (2016). *Polish Companies Bankruptcy* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5F600. Licensed CC BY 4.0. Zięba, M., Tomczak, S. K. and Tomczak, J. M. (2016). Ensemble boosted trees with synthetic features generation in application to bankruptcy prediction. *Expert Systems with Applications*, 58, 93-101.
 - Code in this repository is released under the MIT License (see `LICENSE`).
 
 ## Author

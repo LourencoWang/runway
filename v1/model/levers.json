@@ -1,0 +1,112 @@
+{
+ "D01": {
+  "id": "D01",
+  "label": "Short-term bills exceed short-term assets",
+  "explanation": "What you own that turns into cash within a year is less than what you owe within a year.",
+  "levers": [
+   "Agree longer payment terms with key suppliers",
+   "Speed up collection: invoice earlier, chase overdue debtors",
+   "Arrange a working capital facility before it is urgent"
+  ]
+ },
+ "D02": {
+  "id": "D02",
+  "label": "Very little cash to cover short-term bills",
+  "explanation": "Excluding stock and money owed to you, your liquid assets cover only a small share of what is due within a year.",
+  "levers": [
+   "Build a 13-week cash flow forecast and review it weekly",
+   "Cut monthly burn now",
+   "Raise a bridge round from existing investors"
+  ]
+ },
+ "D03": {
+  "id": "D03",
+  "label": "Negative working capital",
+  "explanation": "Your short-term debts are larger than your short-term assets, so day-to-day running depends on new money coming in.",
+  "levers": [
+   "Reprice or shorten customer payment terms",
+   "Move suppliers to longer terms or staged payments",
+   "Secure committed funding before the gap widens"
+  ]
+ },
+ "D04": {
+  "id": "D04",
+  "label": "Debts are high relative to assets",
+  "explanation": "Most of what the company owns is funded by what it owes, leaving little buffer if things go wrong.",
+  "levers": [
+   "Renegotiate repayment terms or holidays with lenders",
+   "Convert debt or investor loans to equity",
+   "Sell or license non-core assets to repay debt"
+  ]
+ },
+ "D05": {
+  "id": "D05",
+  "label": "Thin equity cushion",
+  "explanation": "Shareholders' funds are a small share of total assets, so small losses can wipe out the company's net worth.",
+  "levers": [
+   "Raise new equity, even a small top-up from existing investors",
+   "Convert shareholder or director loans into shares",
+   "Agree a minimum cash buffer with the board before new spending"
+  ]
+ },
+ "D06": {
+  "id": "D06",
+  "label": "Equity small compared with liabilities",
+  "explanation": "For every pound owed, the company has little of its own capital behind it.",
+  "levers": [
+   "Raise new equity to rebalance funding",
+   "Convert debt to equity",
+   "Avoid taking on new debt until equity is rebuilt"
+  ]
+ },
+ "D07": {
+  "id": "D07",
+  "label": "Debt is concentrated in the short term",
+  "explanation": "A large share of what you owe is due within a year, so refinancing pressure arrives soon.",
+  "levers": [
+   "Refinance short-term debt into longer-term facilities",
+   "Spread or stage large upcoming payments",
+   "Talk to lenders early, before covenants or due dates are hit"
+  ]
+ },
+ "D08": {
+  "id": "D08",
+  "label": "Accumulated losses",
+  "explanation": "Past losses have used up more capital than past profits created. Common in startups, but it means survival depends on outside funding.",
+  "levers": [
+   "Set a clear path to break-even with a target date",
+   "Focus on the products or customers with the best margins",
+   "Line up the next funding round early, with 12+ months of runway"
+  ]
+ },
+ "R01": {
+  "id": "R01",
+  "label": "Short cash runway",
+  "explanation": "At the current burn rate, your cash runs out soon. Runway = cash divided by average monthly net burn.",
+  "levers": [
+   "Cut monthly burn now",
+   "Raise a bridge round from existing investors",
+   "Delay hiring and other new commitments"
+  ]
+ },
+ "R02": {
+  "id": "R02",
+  "label": "Going concern warning in the accounts",
+  "explanation": "The accounts say there is significant doubt about whether the company can keep trading for the next 12 months.",
+  "levers": [
+   "Secure committed funding (signed, not just in discussion)",
+   "Prepare a contingency plan, including a managed wind-down option",
+   "Take advice from an accountant or insolvency practitioner"
+  ]
+ },
+ "R03": {
+  "id": "R03",
+  "label": "Negative equity",
+  "explanation": "Liabilities exceed assets on the balance sheet. This is a balance-sheet insolvency signal.",
+  "levers": [
+   "Take advice from an accountant or insolvency practitioner",
+   "Raise equity or convert debt to restore net assets",
+   "Document board decisions and the creditor position"
+  ]
+ }
+}
