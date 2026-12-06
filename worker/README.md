@@ -12,7 +12,7 @@ Each lookup costs about 4 to 8 Companies House requests and is cached for a day.
 1. Cloudflare dashboard > **Workers & Pages** > **Create** > **Create Worker**. Name it `runway-lookup` and click **Deploy**.
 2. Click **Edit code**, replace everything with the contents of `worker.js`, and click **Deploy**.
 3. **Settings** > **Variables and Secrets** > **Add**: type **Secret**, name `CH_API_KEY`, value your Companies House API key (pasted once). Save.
-4. Copy the Worker's address (it ends in `workers.dev`) and set it as `LOOKUP_URL` near the top of the script in `index.html`. The lookup box appears once that's set.
+4. Copy the Worker's address (it ends in `workers.dev`) and set it as `LOOKUP_URL` near the top of the script in `index.html`. The lookup box appears once that's set. The live site uses `https://runway-lookup.wanglourenco.workers.dev`.
 5. Recommended: put the Worker on a subdomain of a domain you already have on Cloudflare (Settings > Domains & Routes, e.g. `runway-api.viewprep.net`) and add a rate-limiting rule for it (Security > WAF > Rate limiting rules; the free plan includes one). The Worker only answers pages on `lourencowang.github.io`, but a script can fake that header, so the rate limit protects the API key's quota.
 
 Or from a terminal: `npx wrangler deploy` in this folder, then `npx wrangler secret put CH_API_KEY`.
