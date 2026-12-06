@@ -96,10 +96,13 @@ input,select{font-size:16px;width:100%;min-height:42px;border:1px solid var(--li
 select{padding-left:12px;text-align:left;font-family:Manrope,sans-serif}
 input.plain{padding-left:12px}
 .lookup{margin:32px 0 0}
-.lookup .lk{max-width:560px}
+.lookup .lk{max-width:720px}
 .main{margin-top:20px}
 .lookup label{display:block;font:400 22px/1.2 "DM Serif Display",serif;font-style:italic;margin-bottom:10px}
-.lk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.lk{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.lk button.demo{background:transparent;color:var(--ink);border-color:var(--line)}
+.lk button.demo:hover{border-color:var(--soft)}
+@media (max-width:600px){.lk{grid-template-columns:minmax(0,1fr) auto}.lk button.demo{grid-column:1/-1}}
 .lk input{text-align:left;text-transform:uppercase}
 .lk input::placeholder{text-transform:none}
 .lk button{background:var(--ink);color:#000;border-color:var(--ink)}
@@ -122,9 +125,8 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
     <p class="lede">Copy the figures from the company's latest accounts and its filing history on Companies House. Or type in a company number to fill most of it in. The model runs in your browser: the figures you type are never sent anywhere. A company number you look up is sent only to fetch that company's public filings.</p>
     <div class="lookup panel" id="lookup" hidden>
           <label for="cn">Fill in from Companies House</label>
-          <div class="lk"><input id="cn" class="plain" placeholder="Company number" autocomplete="off" spellcheck="false"><button type="button" id="cnGo">Look up</button></div>
+          <div class="lk"><input id="cn" class="plain" placeholder="Company number" autocomplete="off" spellcheck="false"><button type="button" id="cnGo">Look up</button><button type="button" class="demo" data-demo>Try a company that failed</button></div>
           <p class="note" id="cnMsg" aria-live="polite"></p>
-          <p class="note" id="cnDemo">No number to hand? <button type="button" class="linkbtn" data-demo>Try Spark Change Group</button>, scored from the accounts it filed 11 months before entering liquidation.</p>
         </div>
     <div class="main">
       <form class="panel ledger" id="f" autocomplete="off" novalidate>
@@ -752,7 +754,6 @@ function runDemo() {
   document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false"));
   $("cn").value = DEMO.number;
   $("cnMsg").innerHTML = `This is <a href="https://find-and-update.company-information.service.gov.uk/company/11308894" target="_blank" rel="noopener">Spark Change Group Limited</a> as Runway saw it: the accounts it filed on 28 Apr 2025, from the test set the model never trained on. It entered creditors' voluntary liquidation on 31 Mar 2026, 11 months later. Type your own company number above to check another.`;
-  $("cnDemo").hidden = true;
   $("lookup").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
 }
 document.querySelectorAll("[data-demo]").forEach(b => b.addEventListener("click", runDemo));
