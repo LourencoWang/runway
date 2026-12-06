@@ -99,3 +99,16 @@ Labels: insolvency 12 to 48 months after the balance sheet date. Filters: total 
 ## v1
 
 See `v1/` and `v1/results/`. Polish-trained logistic regression: 0.70 (0.65 to 0.76) on 2,101 held-out Polish companies; 0.57 (0.30 to 0.81) on 20 UK fintechs.
+
+### Warning time (12-month test set, final model, website bands)
+
+Months between filing the scored accounts and the insolvency date, for companies that entered insolvency within a year (`v2/warning_time_v21.py`):
+
+| Band | Failed | Median | Middle half | Over 3 months | Over 6 months |
+|---|---|---|---|---|---|
+| High | 91 | 5.7 | 3.2 to 8.1 | 76% | 47% |
+| Medium | 98 | 7.5 | 4.2 to 10.0 | 83% | 60% |
+| Low | 86 | 7.3 | 4.1 to 9.3 | 85% | 64% |
+| All | 275 | 7.0 | 3.9 to 9.4 | 81% | 57% |
+
+High-rated failures come sooner than the others, which fits a model that picks up companies already close to the edge.
