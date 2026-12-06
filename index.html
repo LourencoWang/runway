@@ -67,7 +67,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 </style>
 <nav><div class="wrap">
   <a class="logo" href="#top" aria-label="Runway home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 42 L20.5 14 M39 42 L27.5 14" stroke="#f5f5f2" stroke-width="3.6" stroke-linecap="round"/><circle cx="24" cy="8.5" r="3.4" fill="#ffd479"/></svg>runway</a>
-  <div class="navr"><a href="#caught">Caught early</a><a href="#findings">Findings</a><a href="#method">Method</a><a class="pill" href="#tool">Check a company</a></div>
+  <div class="navr"><a href="#caught">Caught in time</a><a href="#findings">Findings</a><a href="#method">Method</a><a class="pill" href="#tool">Check a company</a></div>
 </div></nav>
 
 <header class="wrap hero" id="top">
@@ -77,7 +77,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
   <p class="hint">One click loads the real accounts of a company that entered liquidation 11 months later.</p>
   <div class="stats">
     <p>1 in 3<span>companies that failed within a year were flagged High, but only 1 in 10 that survived</span></p>
-    <p>5.7 months<span>typical gap between a company filing the accounts Runway rated High and entering insolvency</span></p>
+    <p>5.7 months<span>typical time to act between the accounts going public and insolvency, for failures rated High</span></p>
     <p>73%<span>of the time it ranked a company that failed above one that survived <small class="mono">(AUC 0.73, 95% CI 0.70 to 0.76)</small></span></p>
   </div>
 </header>
@@ -287,7 +287,7 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 </style>
 <section class="caught" id="caught">
   <div class="wrap sec">
-    <h2>Caught <em>early</em></h2>
+    <h2>Caught in <em>time</em></h2>
     <p class="lede">How Runway rated the 2,021 test companies from the accounts they filed in 2024 and 2025, split by whether they entered insolvency within the next year.</p>
     <div class="bars" role="img" aria-label="Rated High: 33% of failures, 10% of survivors. Medium: 36% of failures, 24% of survivors. Low: 31% of failures, 66% of survivors.">
       <div class="bar"><span>High<small>failed, 91 of 275</small></span><div class="track"><div class="fill" style="width:33.1%;background:var(--brick)"></div></div><span class="n">33%</span></div>
@@ -299,14 +299,14 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
     </div>
     <p class="note" style="max-width:760px">Coral bars are companies that entered insolvency within a year; grey bars are those that didn't. Read each colour across the three bands. The test sample deliberately includes far more insolvencies than real life (14% of test companies, against about 1 in 190 companies on the register in England and Wales each year, according to the <a href="https://www.gov.uk/government/statistics/company-insolvencies-september-2025" target="_blank" rel="noopener">Insolvency Service</a>), so the share of High-rated companies that fail is much lower in practice than it would be in this sample. Treat High as "look closer", not a prediction that the company will fail.</p>
 
-    <div class="typical"><b>5.7 months</b><p>is the typical warning across all 91 failures rated High: the median gap between filing the accounts Runway scored and the insolvency. Half fell between 3.2 and 8.1 months, and three in four had more than 3 months' notice. The three below are among the longest.</p></div>
+    <div class="typical"><b>5.7 months</b><p>is the typical time to act for the 91 failures rated High: the median gap between the scored accounts going public and the insolvency. Half fell between 3.2 and 8.1 months. A failure here means insolvency within 12 months of filing, so the gap can never be longer than that, and High-rated companies failed sooner than the rest (Medium 7.5 months, Low 7.3): the model is best at spotting companies already close to the edge. The three below gave the most time to act.</p></div>
     <div class="cases">
       <article class="case"><span class="tagh" style="background:color-mix(in srgb,var(--brick) 18%,transparent);color:#ffb3a8">Rated High, 0.98</span><h3><a href="https://find-and-update.company-information.service.gov.uk/company/11308894" target="_blank" rel="noopener">Spark Change Group Limited</a></h3><div class="lead">11 months<span>between filing the accounts Runway scored and entering creditors' voluntary liquidation</span></div><div class="when"><span>Accounts filed</span><b>28 Apr 2025</b><span>Liquidation</span><b>31 Mar 2026</b></div></article>
       <article class="case"><span class="tagh" style="background:color-mix(in srgb,var(--brick) 18%,transparent);color:#ffb3a8">Rated High, 0.98</span><h3><a href="https://find-and-update.company-information.service.gov.uk/company/06759752" target="_blank" rel="noopener">Feed It Back Limited</a></h3><div class="lead">10.6 months<span>between filing the accounts Runway scored and entering administration</span></div><div class="when"><span>Accounts filed</span><b>27 Aug 2024</b><span>Administration</span><b>17 Jul 2025</b></div></article>
       <article class="case"><span class="tagh" style="background:color-mix(in srgb,var(--brick) 18%,transparent);color:#ffb3a8">Rated High, 0.95</span><h3><a href="https://find-and-update.company-information.service.gov.uk/company/08997051" target="_blank" rel="noopener">Hampshire Community BNK Ltd.</a></h3><div class="lead">8.5 months<span>between filing the accounts Runway scored and entering administration</span></div><div class="when"><span>Accounts filed</span><b>12 Mar 2024</b><span>Administration</span><b>26 Nov 2024</b></div></article>
     </div>
     <div class="miss"><div><span class="tagh" style="background:color-mix(in srgb,var(--calm) 16%,transparent);color:#bfeec9">Rated Low, 0.24</span><h3 style="font:500 17px/1.3 Manrope,sans-serif;letter-spacing:0;margin-top:10px"><a href="https://find-and-update.company-information.service.gov.uk/company/11995702" target="_blank" rel="noopener">Zhoosh Health Ltd</a></h3></div><p>And one it missed. Its accounts, filed 23 May 2025, looked unremarkable to the model. A winding-up petition was presented on 17 Mar 2026, and the court's winding up began on 9 Jun 2026. A balance sheet and a filing record can't see everything.</p></div>
-    <p class="note">All four come from the test set, which the model never trained on. The three above were picked from the 91 High-rated failures for their long warning times, so they are better than typical; the miss is one of the 86 failures rated Low. Public Companies House records (names link to each company's page); scores are from the accounts named. For liquidations and administrations, the insolvency date is the earliest date on the case, which for a compulsory liquidation is the petition date.</p>
+    <p class="note">All four come from the test set, which the model never trained on. The three above were picked from the 91 High-rated failures for giving the most time to act, so they are better than typical; the miss is one of the 86 failures rated Low. Public Companies House records (names link to each company's page); scores are from the accounts named. For liquidations and administrations, the insolvency date is the earliest date on the case, which for a compulsory liquidation is the petition date.</p>
   </div>
 </section>
 

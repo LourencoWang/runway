@@ -100,7 +100,7 @@ Labels: insolvency 12 to 48 months after the balance sheet date. Filters: total 
 
 See `v1/` and `v1/results/`. Polish-trained logistic regression: 0.70 (0.65 to 0.76) on 2,101 held-out Polish companies; 0.57 (0.30 to 0.81) on 20 UK fintechs.
 
-### Warning time (12-month test set, final model, website bands)
+### Time to act (12-month test set, final model, website bands)
 
 Months between filing the scored accounts and the insolvency date, for companies that entered insolvency within a year (`v2/warning_time_v21.py`):
 
@@ -111,4 +111,4 @@ Months between filing the scored accounts and the insolvency date, for companies
 | Low | 86 | 7.3 | 4.1 to 9.3 | 85% | 64% |
 | All | 275 | 7.0 | 3.9 to 9.4 | 81% | 57% |
 
-High-rated failures come sooner than the others, which fits a model that picks up companies already close to the edge.
+High-rated failures come sooner than the others, which fits a model that picks up companies already close to the edge. The gap is capped at 12 months by design, because a failure is defined as insolvency within 12 months of filing, so these figures describe how much time a reader had to act, not how early the model spots trouble. The website calls it "time to act" for that reason.
