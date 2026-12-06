@@ -49,6 +49,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border-top:1px solid var(--line);padding:36px 0 8px;margin-top:clamp(40px,6vw,64px)}
 .stats p{margin:0;font:300 clamp(38px,5vw,60px)/1 Manrope,sans-serif;letter-spacing:-.045em}
 .stats span{display:block;font:400 15px/1.4 Manrope,sans-serif;letter-spacing:0;color:var(--soft);margin-top:10px}
+.stats small{display:block;font-size:12.5px;margin-top:4px}
 </style>
 <nav><div class="wrap">
   <a class="logo" href="#top" aria-label="Runway home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 42 L20.5 14 M39 42 L27.5 14" stroke="#f5f5f2" stroke-width="3.6" stroke-linecap="round"/><circle cx="24" cy="8.5" r="3.4" fill="#ffd479"/></svg>runway</a>
@@ -59,11 +60,10 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
   <h1>How much <em>runway</em> does a startup really have?</h1>
   <p>Type in a balance sheet and a filing record. Runway scores the risk of insolvency within a year with a model trained on 6,167 UK fintech and tech companies, tells you what worries it, and suggests what a founder could do about it. It's also honest about how often it's wrong.</p>
   <a class="pill" href="#tool">Check a company</a>
-  <div class="lights" aria-hidden="true"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i><i style="animation-delay:.6s"></i><i style="animation-delay:.75s"></i><i style="animation-delay:.9s"></i></div>
   <div class="stats">
     <p>6,167<span>UK companies the model learned from</span></p>
     <p>2,021<span>companies it had never seen, tested once</span></p>
-    <p>0.73<span>its AUC on them (95% CI 0.70 to 0.76; 0.5 is a coin flip)</span></p>
+    <p>73%<span>of the time it ranked the company that failed above one that survived <small class="mono">(AUC 0.73, 95% CI 0.70 to 0.76)</small></span></p>
   </div>
 </header>
 
@@ -90,6 +90,12 @@ legend{font:400 22px/1 "DM Serif Display",serif;font-style:italic;color:var(--in
 input,select{font-size:16px;width:100%;min-height:42px;border:1px solid var(--line);border-radius:12px;background:#050505;color:var(--ink);padding:8px 12px 8px 26px;text-align:right;font-variant-numeric:tabular-nums}
 select{padding-left:12px;text-align:left;font-family:Manrope,sans-serif}
 input.plain{padding-left:12px}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;list-style:none;display:grid;gap:2px;position:relative;padding-right:28px;font:400 22px/1.2 "DM Serif Display",serif;font-style:italic}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";position:absolute;right:0;top:2px;font:300 24px/1 Manrope,sans-serif;font-style:normal;color:var(--soft)}
+details[open] summary::before{content:"\2212"}
+summary .hint{font:400 13px Manrope,sans-serif;font-style:normal;color:var(--soft)}
 input[type=date]{text-align:left;font-family:"IBM Plex Mono",monospace;font-size:15px}
 input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--light) 18%,transparent)}
 .check{font-size:14px;margin:16px 0 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--amber) 12%,transparent);color:#ffe7ad}
@@ -131,11 +137,12 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
           <div class="row"><label for="madeUp">Balance sheet date<span class="hint">"Made up to" date of these accounts</span></label><input id="madeUp" type="date" class="plain"></div>
           <div class="row"><label for="filed">Date the accounts were filed</label><input id="filed" type="date" class="plain"></div>
           <div class="row"><label for="incorporated">Incorporation date</label><input id="incorporated" type="date" class="plain"></div>
-          <div class="row"><label for="kind">Type of accounts</label><select id="kind"><option value="small">Small or abridged</option><option value="micro">Micro-entity</option><option value="full">Full or group</option></select></div>
+          <div class="row"><label for="kind">Type of accounts<span class="hint">Small includes abridged; full includes group</span></label><select id="kind"><option value="small">Small</option><option value="micro">Micro</option><option value="full">Full</option></select></div>
           <div class="row"><label for="prevDaysLate">Days late, previous accounts<span class="hint">0 if on time; due 9 months after the year-end</span></label><input id="prevDaysLate" inputmode="numeric" class="plain" placeholder="0"></div>
         </fieldset>
-        <fieldset><legend>In the 2 years before filing</legend>
-          <p class="note" style="margin:0 0 6px">Count these on the company's filing history page. Leave 0 if none.</p>
+        <details id="counts"><summary><span>Filing history in the 2 years before filing</span><span class="hint">Optional. Counts as none unless you fill it in.</span></summary>
+        <fieldset style="margin-top:8px">
+          <p class="note" style="margin:0 0 6px">Count these on the company's filing history page on Companies House.</p>
           <div class="row"><label for="tm01">Directors leaving<span class="hint">TM01 and TM02 filings</span></label><input id="tm01" inputmode="numeric" class="plain" placeholder="0"></div>
           <div class="row"><label for="mr01">New charges registered<span class="hint">MR01, secured borrowing</span></label><input id="mr01" inputmode="numeric" class="plain" placeholder="0"></div>
           <div class="row"><label for="sh01">Share allotments<span class="hint">SH01, new shares issued</span></label><input id="sh01" inputmode="numeric" class="plain" placeholder="0"></div>
@@ -145,11 +152,15 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
           <div class="row"><label for="aud">Auditor changes<span class="hint">Auditors category</span></label><input id="aud" inputmode="numeric" class="plain" placeholder="0"></div>
           <div class="row"><label for="dsWithdrawn">Withdrawn strike-off applications<span class="hint">DS02 after a DS01</span></label><input id="dsWithdrawn" inputmode="numeric" class="plain" placeholder="0"></div>
         </fieldset>
+        </details>
         <p class="check" id="check" aria-live="polite"></p>
       </form>
 
 <style>
-.res{position:sticky;top:88px;display:grid;gap:18px}
+.res{position:sticky;top:88px;display:grid;gap:18px;max-height:calc(100vh - 108px);overflow:auto;overscroll-behavior:contain}
+.mini{position:fixed;left:12px;right:12px;bottom:12px;z-index:6;display:none;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-radius:999px;background:#161616;border:1px solid var(--line);box-shadow:0 8px 30px #000;text-decoration:none;font-size:15px}
+.mini b{font-weight:500}
+.mini .mono{color:var(--soft)}
 .verdict b{display:block;font:300 clamp(48px,6vw,76px)/.95 Manrope,sans-serif;letter-spacing:-.05em}
 .verdict b em{font-size:1.06em}
 .verdict span{display:block;color:var(--soft);font-size:15px;margin-top:10px}
@@ -171,7 +182,7 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 .card li::marker{color:var(--soft)}
 .empty{font-size:15px;color:var(--soft);border-radius:16px;border:1px dashed var(--line);padding:14px 16px}
 </style>
-      <section class="panel res" aria-live="polite">
+      <section class="panel res" id="top-result" aria-live="polite">
         <div class="verdict"><b id="band">-</b><span id="score"></span></div>
         <div class="fig" id="strip" role="img" aria-label="Risk score shown as a light on a runway"><svg></svg></div>
         <p class="duty" id="duty" hidden>At least one severe signal is showing. Once a company is insolvent or close to it, or an insolvent liquidation or administration is probable, UK directors must take creditors' interests into account, and put them first once that outcome can't be avoided (BTI v Sequana, 2022). Get advice from a licensed insolvency practitioner.</p>
@@ -181,6 +192,7 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
         </div>
         <p class="note">For information only. Not financial advice.</p>
       </section>
+      <a class="mini" id="mini" href="#top-result" aria-hidden="true" tabindex="-1"><span><b id="miniBand">-</b> risk</span><span class="mono" id="miniScore"></span></a>
     </div>
   </div>
 </main>
@@ -215,18 +227,21 @@ tr.flag td{color:var(--amber)}
     <div class="two">
       <div class="panel">
         <h3 class="t">How it got here</h3>
-        <p class="s">Three versions, each tested on companies it had never seen. Both UK versions had their rules committed to GitHub before their data was downloaded.</p>
+        <p class="s">Three versions, each tested on companies it had never seen. Each AUC comes from a different test set, so read the rows as separate checks, not a trend.</p>
         <div class="scroll"><table><thead><tr><th>Version</th><th>Trained on</th><th class="n">Tested on</th><th class="n">AUC</th></tr></thead><tbody>
           <tr><td>v1</td><td>8,402 Polish companies, balance sheet only</td><td class="n">20 UK fintechs</td><td class="n">0.57</td></tr>
           <tr><td>v2</td><td>178 UK companies, plus filing signals</td><td class="n">584</td><td class="n">0.68</td></tr>
           <tr class="flag"><td>v2.1</td><td>6,167 UK companies, one-year horizon</td><td class="n">2,021</td><td class="n">0.73</td></tr>
         </tbody></table></div>
-        <p class="s" style="margin-top:14px">The biggest jump came from more UK data, not cleverer models. Filing behaviour, like late accounts and directors leaving, added real power on top of the balance sheet. Six extra warning signs tried in v2.1 added nothing.</p>
+        <h3 class="t" style="margin-top:26px;font-size:24px">Like for like</h3>
+        <p class="s">On the same 2,021 test companies, the Polish-trained model scored 0.66 and v2.1 scored 0.73, a difference of +0.08 (95% CI +0.04 to +0.12).</p>
+        <p class="s">What helped: far more UK training companies, and filing behaviour like late accounts and directors leaving, which added +0.04 over the balance sheet alone. Six extra warning signs tried in v2.1 added nothing.</p>
       </div>
       <div class="panel">
         <h3 class="t">Your numbers</h3>
         <p class="s">What the model reads for the company above. Amber means it sits in the riskiest quarter of the companies the model learned from.</p>
         <div class="scroll"><table id="ratios"><thead><tr><th>Measure</th><th class="n">This company</th><th class="n">Typical</th><th class="n">Riskiest quarter</th></tr></thead><tbody></tbody></table></div>
+        <p class="note">This table describes the company; it isn't the model's working. Related ratios overlap, so the model gives a few of them unexpected weights. For example, it gives a higher current ratio slightly more risk, even though a ratio below 1 is flagged here.</p>
       </div>
     </div>
   </div>
@@ -249,7 +264,7 @@ tr.flag td{color:var(--amber)}
       <li><span>3</span><div><h3>Never learn from the future</h3><p>Split by filing date: learn from accounts filed up to 2022, choose the model on 2023, test once on 2024 and 2025.</p></div></li>
       <li><span>4</span><div><h3>Pick the simplest model that wins</h3><p>Logistic regression beat four gradient boosting versions on the 2023 companies, and it is easy to explain line by line.</p></div></li>
       <li><span>5</span><div><h3>Explain it without fooling anyone</h3><p>Related measures are grouped, and a worry is named only if the company is in the riskiest quarter for it. No telling a debt-free firm its debt is too high.</p></div></li>
-      <li><span>6</span><div><h3>Commit the rules first</h3><p>Both UK versions had their rules committed to GitHub before their data was downloaded, so the test can't have been tuned to the answer.</p></div></li>
+      <li><span>6</span><div><h3>Commit the rules first</h3><p>Both UK versions had their rules committed to GitHub before their data was downloaded, so the test rules were fixed before any results existed.</p></div></li>
     </ol>
   </div>
 </section>
@@ -603,10 +618,12 @@ function render() {
   const miss = r.missing.filter(x => !["prev_days_late"].includes(x)).length;
   $("score").textContent = `Relative risk score ${r.risk.toFixed(2)} for insolvency within a year, not a probability. High means the top 10% of training companies.` + (miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing and filled in with typical values.` : "");
   $("duty").hidden = !r.severe;
-  $("cards").innerHTML = r.cards.length ? r.cards.map(c => `<div class="card ${c.kind}"><h4>${esc(c.label)}<span class="tag">${c.kind === "rule" ? "simple rule, outside the model" : esc(NAMES[c.d.feature].toLowerCase()) + " " + fmtF(c.d.feature, c.d.value)}</span></h4><p>${esc(c.explanation)}</p>${c.levers.length ? `<ul>${c.levers.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="note">Its levers are already listed above.</p>`}</div>`).join("")
+  const rwTitle = r.runway.state === "noCash" ? ": no cash left" : r.runway.state === "burn" ? `: about ${r.runway.months < 1 ? "under 1 month" : Math.round(r.runway.months) + (Math.round(r.runway.months) === 1 ? " month" : " months")}` : "";
+  $("cards").innerHTML = r.cards.length ? r.cards.map(c => `<div class="card ${c.kind}"><h4>${esc(c.label + (c.id === "R01" ? rwTitle : ""))}<span class="tag">${c.kind === "rule" ? "simple rule, outside the model" : esc(NAMES[c.d.feature].toLowerCase()) + " " + fmtF(c.d.feature, c.d.value)}</span></h4><p>${esc(c.explanation)}</p>${c.levers.length ? `<ul>${c.levers.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="note">Its levers are already listed above.</p>`}</div>`).join("")
     : `<p class="empty">Nothing stands out on its own. The score comes from the mix of measures, and none is in the riskiest quarter of the companies the model learned from.</p>`;
-  if (r.runway.state) { const rw = r.runway; const extra = { noCash: "There was no cash at bank at the year-end.", burn: `At last year's net burn, the cash lasts about ${(rw.months || 0).toFixed(1)} months.`, flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
+  if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { noCash: "There was no cash at bank at the year-end.", burn: `At last year's net burn, the cash lasts about ${(rw.months || 0).toFixed(1)} months.`, flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
   $("ratios").tBodies[0].innerHTML = SHOWN.map(x => { const t = MODEL.driver_thresholds[x]; const v = r.raw[x]; const bad = t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); return `<tr class="${bad ? "flag" : ""}"><td>${NAMES[x]}</td><td class="n">${fmtF(x, v)}</td><td class="n">${fmtF(x, MODEL.rules.median[x])}</td><td class="n">${t ? t.dir + " " + fmtF(x, t.value) : ""}</td></tr>`; }).join("");
+  $("miniBand").textContent = r.band; $("miniBand").style.color = tone(r.band); $("miniScore").textContent = r.risk.toFixed(2);
   drawStrip(); save();
 }
 
@@ -629,19 +646,27 @@ function drawStrip() {
 }
 const KEY = "runway-v21-inputs";
 function save() { try { const o = {}; for (const id of ALL) o[id] = $(id).value; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
-function load(p) { for (const id of ALL) $(id).value = p[id] ?? (id === "goingConcern" ? "no" : id === "kind" ? "small" : ""); render(); }
+function load(p) { for (const id of ALL) $(id).value = p[id] ?? (id === "goingConcern" ? "no" : id === "kind" ? "small" : ""); $("counts").open = COUNTS.filter(id => id !== "prevDaysLate").some(id => +parse(p[id] || 0) > 0); render(); }
 
 document.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => { const k = b.dataset.p; load(k === "clear" ? {} : PRESETS[k]); document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", String(o === b && k !== "clear"))); }));
 $("f").addEventListener("input", () => { document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false")); render(); });
 $("f").addEventListener("submit", e => e.preventDefault());
 new ResizeObserver(drawStrip).observe($("strip"));
+// Mobile: when the result panel is off screen, show a small score bar at the bottom
+const mq = matchMedia("(max-width:900px)");
+let resVisible = true, formVisible = false;
+const showMini = () => { $("mini").style.display = (mq.matches && last && !resVisible && formVisible) ? "flex" : "none"; };
+new IntersectionObserver(e => { resVisible = e[0].isIntersecting; showMini(); }).observe($("top-result"));
+new IntersectionObserver(e => { formVisible = e[0].isIntersecting; showMini(); }).observe($("f"));
+mq.addEventListener("change", showMini);
+$("f").addEventListener("input", showMini);
 
 let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
 if (saved && MONEY.some(id => saved[id])) load(saved); else { load(PRESETS.burn); document.querySelector('[data-p="burn"]').setAttribute("aria-pressed", "true"); }
 }
 </script>
 <style>
-@media (max-width:900px){.main,.two,.maker{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}.grid3{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.main,.two,.maker{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1;max-height:none;overflow:visible}.grid3{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.stats{grid-template-columns:minmax(0,1fr);gap:28px}.row{grid-template-columns:minmax(0,1fr) 9.5em}.navr a:not(.pill){display:none}.cols{grid-template-columns:minmax(0,1fr)}}
 </style>
 </body>
