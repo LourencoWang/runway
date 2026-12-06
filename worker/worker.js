@@ -1,0 +1,208 @@
+// Runway company lookup: a Cloudflare Worker that fills the Runway form from Companies House.
+// It keeps the API key secret (set it with `wrangler secret put CH_API_KEY`), only answers the Runway site,
+// and caches each answer for a day so the 600-requests-per-5-minutes limit is never close.
+//
+// GET /lookup?company=12345678  ->  { company, filing, balanceSheet, notes }
+// Phase 1 (filing record) comes from the profile and filing history and is reliable.
+// Phase 2 (balance sheet) reads tagged (iXBRL) accounts with the same rules as the v2.1 notebook,
+// and returns nothing for paper accounts, so the form's manual fields stay the fallback.
+
+const API = "https://api.company-information.service.gov.uk";
+const ALLOWED_ORIGINS = ["https://lourencowang.github.io"];
+const CACHE_SECONDS = 86400;
+
+export default {
+  async fetch(request, env, ctx) {
+    const origin = request.headers.get("Origin") || "";
+    const cors = ALLOWED_ORIGINS.includes(origin)
+      ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } : {};
+    if (request.method === "OPTIONS") return new Response(null, { status: cors["Access-Control-Allow-Origin"] ? 204 : 403, headers: { ...cors, "Access-Control-Allow-Methods": "GET" } });
+    // Browsers always send Origin on cross-site requests, so other websites can't use this key.
+    // Scripts can fake the header, so also add a Cloudflare rate-limiting rule on this route (see worker/README.md).
+    if (!cors["Access-Control-Allow-Origin"]) return json({ error: "Not allowed" }, 403);
+
+    const url = new URL(request.url);
+    if (url.pathname !== "/lookup") return json({ error: "Not found" }, 404, cors);
+    const number = normalise(url.searchParams.get("company"));
+    if (!number) return json({ error: "Enter an 8-character company number, like 01234567 or SC123456." }, 400, cors);
+
+    const cacheKey = new Request(`https://runway-lookup.cache/${number}`);
+    const cache = caches.default;
+    const hit = await cache.match(cacheKey);
+    if (hit) return withHeaders(hit, cors);
+
+    try {
+      const result = await lookup(number, env.CH_API_KEY);
+      const res = json(result, result.error ? 404 : 200);
+      if (!result.error) ctx.waitUntil(cache.put(cacheKey, res.clone()));
+      return withHeaders(res, cors);
+    } catch (e) {
+      return json({ error: "Companies House didn't answer. Try again in a minute." }, 502, cors);
+    }
+  },
+};
+
+function normalise(s) {
+  s = String(s || "").toUpperCase().replace(/\s/g, "");
+  if (/^\d{1,8}$/.test(s)) return s.padStart(8, "0");
+  return /^[A-Z]{2}\d{6}$/.test(s) ? s : null;
+}
+function json(body, status = 200, headers = {}) {
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${CACHE_SECONDS}`, ...headers } });
+}
+function withHeaders(res, headers) {
+  const r = new Response(res.body, res);
+  for (const [k, v] of Object.entries(headers)) r.headers.set(k, v);
+  return r;
+}
+
+async function ch(path, key, accept) {
+  const r = await fetch(path.startsWith("http") ? path : API + path, {
+    headers: { Authorization: "Basic " + btoa(key + ":"), ...(accept ? { Accept: accept } : {}) }, redirect: "manual",
+  });
+  if (r.status >= 300 && r.status < 400 && r.headers.get("Location")) {
+    // The document API redirects to a signed storage URL that must be fetched without our key
+    return fetch(r.headers.get("Location"), accept ? { headers: { Accept: accept } } : {});
+  }
+  return r;
+}
+
+const day = s => s ? new Date(String(s).slice(0, 10) + "T00:00:00Z") : null;
+const iso = d => d ? d.toISOString().slice(0, 10) : null;
+const daysLate = a => Math.max(0, Math.round((a.filed - a.madeUp) / 864e5) - 274);   // due 9 months (274 days) after the year-end
+const accKind = desc => { desc = (desc || "").toLowerCase(); return desc.includes("micro") ? "micro" : (desc.includes("full") || desc.includes("group")) ? "full" : "small"; };
+
+export async function lookup(number, key) {
+  const pr = await ch(`/company/${number}`, key);
+  if (pr.status === 404) return { error: "No company with that number on Companies House." };
+  if (!pr.ok) throw new Error("profile " + pr.status);
+  const profile = await pr.json();
+
+  // Filing history, newest first (up to 500 filings)
+  let filings = [];
+  for (let start = 0; start < 500; start += 100) {
+    const r = await ch(`/company/${number}/filing-history?items_per_page=100&start_index=${start}`, key);
+    if (!r.ok) break;
+    const page = await r.json();
+    filings = filings.concat(page.items || []);
+    if (!(page.items || []).length || filings.length >= (page.total_count || 0)) break;
+  }
+
+  const accts = filings
+    .filter(f => f.category === "accounts" && f.date && f.description_values && f.description_values.made_up_date)
+    .map(f => ({ madeUp: day(f.description_values.made_up_date), filed: day(f.date), kind: accKind(f.description), meta: f.links && f.links.document_metadata }))
+    .sort((a, b) => b.filed - a.filed);
+  const notes = [];
+  const company = { number, name: profile.company_name, status: profile.company_status, incorporated: profile.date_of_creation || null, insolvencyHistory: !!profile.has_insolvency_history };
+  if (company.status !== "active") notes.push(`Companies House lists this company as ${String(company.status).replace(/-/g, " ")}.`);
+  if (!accts.length) return { company, filing: null, balanceSheet: null, notes: [...notes, "No accounts found in the filing history."] };
+
+  const a = accts[0];
+  const prev = accts.filter(b => b.madeUp < a.madeUp).sort((x, y) => y.madeUp - x.madeUp)[0];
+  const lo = new Date(a.filed - 24 * 30.44 * 864e5);
+  const win = filings.map(f => ({ f, d: day(f.date) })).filter(x => x.d && x.d >= lo && x.d <= a.filed);
+  const count = test => win.filter(({ f }) => test(f)).length;
+  const ds01 = win.filter(({ f }) => f.type === "DS01").map(x => x.d);
+  const filing = {
+    madeUp: iso(a.madeUp), filed: iso(a.filed), incorporated: company.incorporated, kind: a.kind,
+    daysLate: daysLate(a), prevDaysLate: prev ? daysLate(prev) : 0,
+    tm01: count(f => f.type === "TM01" || f.type === "TM02"),
+    mr01: count(f => f.type === "MR01"),
+    sh01: count(f => f.type === "SH01"),
+    confLate: win.filter(({ f, d }) => (f.type === "CS01" || f.type === "AR01") && f.description_values && f.description_values.made_up_date && (d - day(f.description_values.made_up_date)) / 864e5 > 14).length,
+    ad01: count(f => f.type === "AD01"),
+    gaz1: count(f => (f.type || "").startsWith("GAZ1")),
+    aud: count(f => f.category === "auditors"),
+    dsWithdrawn: win.filter(({ f, d }) => f.type === "DS02" && ds01.some(x => x <= d)).length,
+  };
+
+  let balanceSheet = null;
+  if (a.meta) {
+    const mr = await ch(a.meta, key);
+    const meta = mr.ok ? await mr.json() : null;
+    if (meta && meta.resources && meta.resources["application/xhtml+xml"] && meta.links && meta.links.document) {
+      const dr = await ch(meta.links.document, key, "application/xhtml+xml");
+      if (dr.ok) balanceSheet = balanceSheetFrom(parseIxbrl(await dr.text()), iso(a.madeUp));
+      if (!balanceSheet) notes.push("The latest accounts are tagged but the balance sheet couldn't be read. Type the figures in from the accounts.");
+    } else notes.push("The latest accounts were filed on paper, so the balance sheet can't be read automatically. Type the figures in from the accounts.");
+  }
+  return { company, filing, balanceSheet, notes };
+}
+
+// ---- iXBRL reader: same rules as parse_ixbrl() and balance_sheet() in the v2.1 notebook ----
+const attr = (tag, name) => { const m = tag.match(new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, "i")); return m ? (m[2] ?? m[3]) : null; };
+const text = s => s.replace(/<[^>]*>/g, "").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").trim();
+
+export function parseIxbrl(doc) {
+  if (!doc) return null;
+  const ctx = {};
+  for (const m of doc.matchAll(/<(?:[\w-]+:)?context\b([^>]*)>([\s\S]*?)<\/(?:[\w-]+:)?context>/gi)) {
+    const id = attr(m[1], "id"); const body = m[2];
+    const dims = [...body.matchAll(/<(?:[\w-]+:)?explicitMember\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?explicitMember>/gi)].map(x => text(x[1]));
+    const inst = body.match(/<(?:[\w-]+:)?instant\b[^>]*>([\s\S]*?)</i), end = body.match(/<(?:[\w-]+:)?endDate\b[^>]*>([\s\S]*?)</i);
+    ctx[id] = [((inst ? inst[1] : end ? end[1] : "") || "").trim().slice(0, 10), dims.join(" ")];
+  }
+  const facts = {};
+  for (const m of doc.matchAll(/<(?:[\w-]+:)?nonFraction\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:[\w-]+:)?nonFraction>)/gi)) {
+    const tag = m[1], name = (attr(tag, "name") || "").split(":").pop(), ref = attr(tag, "contextRef");
+    if (!(ref in ctx)) continue;
+    const v = num(tag, text(m[2] || ""));
+    if (v === null) continue;
+    const [d, dims] = ctx[ref];
+    let key = name;
+    if (dims) {
+      if (!(name.includes("Creditors") || dims.includes("Creditor"))) continue;
+      if (/WithinOneYear|AmountsFallingDueWithinOneYear/.test(dims)) key = name + "|WithinOneYear";
+      else if (/AfterOneYear|AfterMoreThanOneYear/.test(dims)) key = name + "|AfterOneYear";
+      else continue;
+    }
+    facts[d] ||= {};
+    if (!(key in facts[d])) facts[d][key] = v;
+  }
+  return facts;
+}
+function num(tag, txt) {
+  const fmt = (attr(tag, "format") || "").toLowerCase();
+  let v;
+  if (fmt.includes("zero") || fmt.includes("nil") || ["-", "", "nil"].includes(txt)) v = 0;
+  else {
+    let t = txt.replace(/[^\d.,]/g, "");
+    t = fmt.includes("numcommadecimal") ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+    v = t ? Number(t) : 0;
+    if (Number.isNaN(v)) return null;
+  }
+  v *= 10 ** Number(attr(tag, "scale") || 0);
+  return attr(tag, "sign") === "-" ? -v : v;
+}
+const ALIASES = {
+  fixed: ["FixedAssets", "NoncurrentAssets"],
+  current: ["CurrentAssets"],
+  stocks: ["Stocks", "TotalInventories", "Inventories", "StocksInventory"],
+  debtors: ["Debtors", "TradeDebtorsTradeReceivables"],
+  cash: ["CashBankOnHand", "CashBankInHand", "CashAtBankAndInHand", "CashCashEquivalents"],
+  cl: ["Creditors|WithinOneYear", "CreditorsDueWithinOneYear", "CreditorsAmountsFallingDueWithinOneYear"],
+  cd: ["Creditors|AfterOneYear", "CreditorsDueAfterOneYear", "CreditorsAmountsFallingDueAfterMoreThanOneYear"],
+  prov: ["ProvisionsForLiabilitiesBalanceSheetSubtotal", "ProvisionsForLiabilitiesCharges", "ProvisionsForLiabilities"],
+  equity: ["Equity", "ShareholderFunds", "NetAssetsLiabilities", "NetAssetsLiabilitiesIncludingPensionAssetLiability"],
+  reserve: ["RetainedEarningsAccumulatedLosses", "ProfitLossAccountReserve", "ProfitLossAccount"],
+  nca: ["NetCurrentAssetsLiabilities"],
+  talcl: ["TotalAssetsLessCurrentLiabilities"],
+};
+const pick = (f, k) => { for (const a of ALIASES[k]) if (a in f) return f[a]; return null; };
+export function balanceSheetFrom(facts, madeUp) {
+  if (!facts) return null;
+  const dates = Object.keys(facts).filter(Boolean).sort();
+  const d = madeUp in facts ? madeUp : dates[dates.length - 1];
+  if (!d) return null;
+  const f = facts[d], prior = dates.filter(x => x < d), pf = prior.length ? facts[prior[prior.length - 1]] : {};
+  const bs = Object.fromEntries(Object.keys(ALIASES).map(k => [k, pick(f, k)]));
+  bs.cash_prior = pick(pf, "cash");
+  if (bs.current === null && bs.nca !== null && bs.cl !== null) bs.current = bs.nca + bs.cl;
+  if (bs.cl === null && bs.current !== null && bs.nca !== null) bs.cl = bs.current - bs.nca;
+  if (bs.fixed === null && bs.talcl !== null && bs.nca !== null) bs.fixed = bs.talcl - bs.nca;
+  if (bs.fixed === null && bs.current !== null) bs.fixed = 0;
+  if (bs.cd === null && bs.talcl !== null && bs.equity !== null) bs.cd = Math.max(bs.talcl - bs.equity - (bs.prov || 0), 0);
+  if (bs.current === null) return null;
+  return { date: d, fixed: bs.fixed, current: bs.current, stocks: bs.stocks, debtors: bs.debtors, cash: bs.cash,
+           credShort: bs.cl, credLong: bs.cd, provisions: bs.prov, equity: bs.equity, reserve: bs.reserve, cashPrior: bs.cash_prior };
+}

@@ -9,7 +9,7 @@
 
 Trained on 6,167 UK fintech and tech companies and tested once on 2,021 companies it had never seen (accounts filed January 2024 to November 2025), Runway ranks companies that entered insolvency within a year above those that didn't with **AUC 0.731 (95% CI 0.700 to 0.762)**. A model trained on 8,402 Polish companies scored 0.655 on the same companies. The difference, **+0.075 (95% CI +0.035 to +0.119), is significant.**
 
-Every rule (labels, filters, features, splits, models, the test set) was [committed to GitHub](v2/PREREGISTRATION_v2.1.md) before any v2.1 model was fitted or any 2024 to 2025 company was scored. GitHub's server-side push times are listed in [`v2/TIMESTAMPS.md`](v2/TIMESTAMPS.md).
+Every rule (labels, filters, features, splits, models, the test set) was [committed to GitHub](v2/PREREGISTRATION_v2.1.md) before any v2.1 model was fitted or any 2024 to 2025 company was scored. The pre-registration was pushed to GitHub at 02:07 UTC on 6 December 2026 (server timestamp), before the notebook implementing it and before any results were pushed; download and fit times come from the notebook's logs. See [`v2/TIMESTAMPS.md`](v2/TIMESTAMPS.md).
 
 ## What it does
 
@@ -20,7 +20,7 @@ Enter a company's balance sheet and a few facts from its Companies House filing 
 3. **Survival levers** for each driver, from a fixed, reviewable lever table.
 4. **Rule warnings** for a short cash runway, a going concern warning and negative equity, kept separate from the model.
 
-Everything runs in the browser. Nothing a visitor types is sent anywhere. The browser engine matches the notebook to within 1e-14 on 40 test companies (`node model/parity.js`).
+Scoring runs in the browser, and nothing a visitor types is sent anywhere. The optional company-number lookup (`worker/`) fills the form from Companies House through a small Cloudflare Worker that holds the API key: the filing record from the filing history, and the balance sheet from tagged accounts, read with the same rules as the training data. The browser engine matches the notebook to within 1e-14 on 40 test companies (`node model/parity.js`).
 
 ## Results
 
@@ -78,6 +78,7 @@ v1 asked whether bankruptcy signals learned from established foreign companies t
 | `model/` | v2.1 model parameters, scoring engine, lever table, parity test |
 | `results/` | v2.1 and v2 results |
 | `v2/` | Both pre-registrations, the v2 and v2.1 notebooks, and the model export script |
+| `worker/` | Cloudflare Worker for the company-number lookup, with deploy steps |
 | `v1/` | The original study: Polish-trained model, notebook, 20 UK fintechs, AI analyst test |
 | `assets/` | Logo files |
 
@@ -88,6 +89,7 @@ To reproduce v2.1: open `v2/Runway_v2.1_Notebook.ipynb` in Google Colab, add a f
 - **Small companies dominate.** Most training companies file micro-entity or abridged accounts, which leave out lines such as stocks and the profit and loss reserve. The reserve (ratio X6) was missing for most companies and filled with the training median.
 - **Public filings only.** The model can't see funding rounds in progress, parent support, client money or anything not yet filed.
 - **Counterintuitive weights.** Related ratios overlap, so a few weights take unexpected signs (for example a higher current ratio slightly raises the score). Explanations are grouped to avoid misleading readers, but the scores keep these quirks.
+- **Company age has an unexplained positive weight.** Older companies score slightly riskier. This isn't the ratio overlap behind the other odd signs, and it may reflect who is in the sample (companies incorporated 2008 to 2019). It needs testing before any claim is made about it.
 - **Two signals never occurred.** No training company had an auditor change or a withdrawn strike-off in its window, so those inputs have no effect.
 - **Test score below validation.** 0.731 on 2024 to 2025 against 0.783 on 2023: conditions change from year to year, and the test score is the honest one.
 - **Excluded outcomes.** Companies struck off without an insolvency case (56,729 in the sample) are excluded, though some were quiet failures. Leaving them out probably removes some of the hardest cases, so the AUC may be higher than on all closing companies.

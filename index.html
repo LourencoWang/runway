@@ -90,6 +90,13 @@ legend{font:400 22px/1 "DM Serif Display",serif;font-style:italic;color:var(--in
 input,select{font-size:16px;width:100%;min-height:42px;border:1px solid var(--line);border-radius:12px;background:#050505;color:var(--ink);padding:8px 12px 8px 26px;text-align:right;font-variant-numeric:tabular-nums}
 select{padding-left:12px;text-align:left;font-family:Manrope,sans-serif}
 input.plain{padding-left:12px}
+.lookup{margin:0 0 18px;padding:0 0 18px;border-bottom:1px solid var(--line)}
+.lookup label{display:block;font:400 22px/1.2 "DM Serif Display",serif;font-style:italic;margin-bottom:10px}
+.lk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.lk input{text-align:left;text-transform:uppercase}
+.lk button{background:var(--ink);color:#000;border-color:var(--ink)}
+.lk button[disabled]{opacity:.5;cursor:wait}
+input.filled{border-color:color-mix(in srgb,var(--calm) 45%,var(--line))}
 details{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
 summary{cursor:pointer;list-style:none;display:grid;gap:2px;position:relative;padding-right:28px;font:400 22px/1.2 "DM Serif Display",serif;font-style:italic}
 summary::-webkit-details-marker{display:none}
@@ -107,6 +114,11 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
     <p class="lede">Copy the figures from the company's latest accounts and its filing history on Companies House. The model runs in your browser: nothing you type is sent to a server, and your inputs are saved only in this browser.</p>
     <div class="main">
       <form class="panel ledger" id="f" autocomplete="off" novalidate>
+        <div class="lookup" id="lookup" hidden>
+          <label for="cn">Fill in from Companies House</label>
+          <div class="lk"><input id="cn" class="plain" placeholder="Company number, e.g. 01234567" autocomplete="off" spellcheck="false"><button type="button" id="cnGo">Look up</button></div>
+          <p class="note" id="cnMsg" aria-live="polite"></p>
+        </div>
         <div class="presets" role="group" aria-label="Examples">
           <button type="button" data-p="burn">A cash-strapped payments startup</button>
           <button type="button" data-p="seed">A freshly funded seed startup</button>
@@ -565,6 +577,7 @@ if (typeof module !== "undefined") module.exports = RunwayEngine;
 <script>
 {
 const E = RunwayEngine(MODEL, LEVERS);
+const LOOKUP_URL = "";   // the Cloudflare Worker's address, e.g. "https://runway-lookup.example.workers.dev"; the lookup box stays hidden until it is set
 const MONEY = ["fixed","current","stocks","debtors","cash","credShort","credLong","provisions","equity","reserve","cashPrior"];
 const COUNTS = ["prevDaysLate","tm01","mr01","sh01","confLate","ad01","gaz1","aud","dsWithdrawn"];
 const OTHER = ["goingConcern","madeUp","filed","incorporated","kind"];
@@ -646,12 +659,37 @@ function drawStrip() {
 }
 const KEY = "runway-v21-inputs";
 function save() { try { const o = {}; for (const id of ALL) o[id] = $(id).value; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
-function load(p) { for (const id of ALL) $(id).value = p[id] ?? (id === "goingConcern" ? "no" : id === "kind" ? "small" : ""); $("counts").open = COUNTS.filter(id => id !== "prevDaysLate").some(id => +parse(p[id] || 0) > 0); render(); }
+function load(p) { for (const id of ALL) $(id).value = p[id] ?? (id === "goingConcern" ? "no" : id === "kind" ? "small" : ""); document.querySelectorAll("input.filled").forEach(x => x.classList.remove("filled")); $("counts").open = COUNTS.filter(id => id !== "prevDaysLate").some(id => +parse(p[id] || 0) > 0); render(); }
 
 document.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => { const k = b.dataset.p; load(k === "clear" ? {} : PRESETS[k]); document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", String(o === b && k !== "clear"))); }));
-$("f").addEventListener("input", () => { document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false")); render(); });
+$("f").addEventListener("input", e => { if (e.target.id === "cn") return; e.target.classList.remove("filled"); document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false")); render(); });
 $("f").addEventListener("submit", e => e.preventDefault());
 new ResizeObserver(drawStrip).observe($("strip"));
+
+// Company-number lookup through the Runway Worker (keeps the Companies House key off this page)
+const money = v => v === null || v === undefined ? "" : (v < 0 ? `(${Math.round(-v).toLocaleString("en-GB")})` : Math.round(v).toLocaleString("en-GB"));
+async function lookupCompany() {
+  const q = $("cn").value.trim(); if (!q) return;
+  $("cnGo").disabled = true; $("cnMsg").textContent = "Asking Companies House...";
+  document.querySelectorAll("input.filled").forEach(x => x.classList.remove("filled"));
+  try {
+    const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(q)}`);
+    const d = await r.json();
+    if (!r.ok || d.error) { $("cnMsg").textContent = d.error || "The lookup didn't work. Try again, or type the figures in."; return; }
+    const set = (id, v) => { if (v === null || v === undefined) return; $(id).value = v; $(id).classList.add("filled"); };
+    if (d.filing) { for (const id of ["madeUp","filed","incorporated","kind","prevDaysLate",...COUNTS]) set(id, String(d.filing[id] ?? "")); }
+    if (d.balanceSheet) { for (const id of MONEY) { $(id).value = ""; set(id, d.balanceSheet[id] === null ? null : money(d.balanceSheet[id])); } }
+    $("goingConcern").value = "unknown";
+    $("counts").open = COUNTS.filter(id => id !== "prevDaysLate").some(id => +($(id).value || 0) > 0);
+    document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false"));
+    const parts = [`${d.company.name}: filled in the filing record${d.balanceSheet ? " and the balance sheet from the tagged accounts" : ""}. Fields in green came from Companies House; check them against the accounts.`];
+    parts.push("Set the going concern answer yourself from the accounts.", ...(d.notes || []));
+    $("cnMsg").textContent = parts.join(" ");
+    render();
+  } catch (e) { $("cnMsg").textContent = "The lookup service didn't answer. You can still type the figures in."; }
+  finally { $("cnGo").disabled = false; }
+}
+if (LOOKUP_URL) { $("lookup").hidden = false; $("cnGo").addEventListener("click", lookupCompany); $("cn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); lookupCompany(); } }); }
 // Mobile: when the result panel is off screen, show a small score bar at the bottom
 const mq = matchMedia("(max-width:900px)");
 let resVisible = true, formVisible = false;
