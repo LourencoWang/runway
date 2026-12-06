@@ -57,6 +57,19 @@ The original 20 v1 companies are excluded from training and validation. 24-month
 | v2.1 minus ratios only (R) | +0.041 | +0.006 to +0.076 | significant |
 | New signals (RS with vs without the six v2.1 signals) | -0.002 | -0.012 to +0.008 | not significant |
 
+### How the final model sorted the test set (bands as on the website)
+
+High = top 10% of out-of-fold training scores, Medium = next 20%. From `v2/test_casefiles_v21.py`, run on the already-scored test set.
+
+| Band | Companies | Insolvent within a year | Rate |
+|---|---|---|---|
+| High | 266 | 91 | 34.2% |
+| Medium | 512 | 98 | 19.1% |
+| Low | 1,243 | 86 | 6.9% |
+| All | 2,021 | 275 | 13.6% |
+
+High holds 33% of the failures, Medium 36% and Low 31%. 175 of the 266 High-rated companies did not fail within the year.
+
 **Secondary, 24 months** (test filed January to November 2024: 1,030 companies, 164 failed): v2.1 0.780 (0.743 to 0.817); v1 0.710 (0.667 to 0.753).
 
 **Original 20 (descriptive only;** they use the v1 labels and have been used as a test before): 0.590 (0.300 to 0.850). All 20 were readable; 10 balance sheets come from the hand-entered v1 figures because those companies filed paper accounts.
