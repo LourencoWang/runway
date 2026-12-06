@@ -68,7 +68,9 @@ High = top 10% of out-of-fold training scores, Medium = next 20%. From `v2/test_
 | Low | 1,243 | 86 | 6.9% |
 | All | 2,021 | 275 | 13.6% |
 
-High holds 33% of the failures, Medium 36% and Low 31%. 175 of the 266 High-rated companies did not fail within the year.
+High holds 33% of the failures (91 of 275) but only 10% of the survivors (175 of 1,746); Low holds 31% of the failures but 66% of the survivors (1,157). These shares don't depend on how many failures are in the sample. The failure rate within each band does: the sample over-represents insolvencies (13.6% of test companies, against about 0.5% of companies on the register each year), so the within-band rates above are far higher than they would be in the population. The website therefore reports the shares, not the within-band rates.
+
+Insolvency dates are the earliest date on each case; for compulsory liquidations that is the petition date.
 
 **Secondary, 24 months** (test filed January to November 2024: 1,030 companies, 164 failed): v2.1 0.780 (0.743 to 0.817); v1 0.710 (0.667 to 0.753).
 

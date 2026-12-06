@@ -48,7 +48,9 @@ function normalise(s) {
   return /^[A-Z]{2}\d{6}$/.test(s) ? s : null;
 }
 function json(body, status = 200, headers = {}) {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${CACHE_SECONDS}`, ...headers } });
+  // Only successful lookups may be cached; an error (for example a brief Companies House outage) must not stick in browsers
+  const cache = status === 200 ? `public, max-age=${CACHE_SECONDS}` : "no-store";
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": cache, ...headers } });
 }
 function withHeaders(res, headers) {
   const r = new Response(res.body, res);

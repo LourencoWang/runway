@@ -61,8 +61,8 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
   <p>Type in a UK company number. Runway reads its public filings, scores the risk of insolvency in the next year, and shows what's driving it and what a founder could do about it. Trained on 6,167 UK fintech and tech companies, tested on 2,021 it had never seen, and honest about how often it's wrong.</p>
   <a class="pill" href="#tool">Check a company</a>
   <div class="stats">
-    <p>34%<span>of companies it rated High entered insolvency within a year, against 14% of all test companies</span></p>
-    <p>7%<span>of those it rated Low did, half the average</span></p>
+    <p>1 in 3<span>companies that failed within a year were rated High, against 1 in 10 of those that didn't</span></p>
+    <p>2 in 3<span>companies that survived were rated Low, against under a third of those that failed</span></p>
     <p>73%<span>of the time it ranked a company that failed above one that survived <small class="mono">(AUC 0.73, 95% CI 0.70 to 0.76)</small></span></p>
   </div>
 </header>
@@ -90,10 +90,13 @@ legend{font:400 22px/1 "DM Serif Display",serif;font-style:italic;color:var(--in
 input,select{font-size:16px;width:100%;min-height:42px;border:1px solid var(--line);border-radius:12px;background:#050505;color:var(--ink);padding:8px 12px 8px 26px;text-align:right;font-variant-numeric:tabular-nums}
 select{padding-left:12px;text-align:left;font-family:Manrope,sans-serif}
 input.plain{padding-left:12px}
-.lookup{margin:0 0 18px;padding:0 0 18px;border-bottom:1px solid var(--line)}
+.lookup{margin:32px 0 0}
+.lookup .lk{max-width:560px}
+.main{margin-top:20px}
 .lookup label{display:block;font:400 22px/1.2 "DM Serif Display",serif;font-style:italic;margin-bottom:10px}
 .lk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .lk input{text-align:left;text-transform:uppercase}
+.lk input::placeholder{text-transform:none}
 .lk button{background:var(--ink);color:#000;border-color:var(--ink)}
 .lk button[disabled]{opacity:.5;cursor:wait}
 input.filled{border-color:color-mix(in srgb,var(--calm) 45%,var(--line))}
@@ -112,13 +115,13 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
   <div class="wrap sec">
     <h2>Check a <em>company</em></h2>
     <p class="lede">Copy the figures from the company's latest accounts and its filing history on Companies House. Or type in a company number to fill most of it in. The model runs in your browser: the figures you type are never sent anywhere. A company number you look up is sent only to fetch that company's public filings.</p>
-    <div class="main">
-      <form class="panel ledger" id="f" autocomplete="off" novalidate>
-        <div class="lookup" id="lookup" hidden>
+    <div class="lookup panel" id="lookup" hidden>
           <label for="cn">Fill in from Companies House</label>
-          <div class="lk"><input id="cn" class="plain" placeholder="Company number, e.g. 01234567" autocomplete="off" spellcheck="false"><button type="button" id="cnGo">Look up</button></div>
+          <div class="lk"><input id="cn" class="plain" placeholder="Company number" autocomplete="off" spellcheck="false"><button type="button" id="cnGo">Look up</button></div>
           <p class="note" id="cnMsg" aria-live="polite"></p>
         </div>
+    <div class="main">
+      <form class="panel ledger" id="f" autocomplete="off" novalidate>
         <div class="presets" role="group" aria-label="Examples">
           <button type="button" data-p="burn">A cash-strapped payments startup</button>
           <button type="button" data-p="seed">A freshly funded seed startup</button>
@@ -212,7 +215,7 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 <style>
 .caught{padding:clamp(56px,8vw,112px) 0;border-top:1px solid var(--line)}
 .bars{display:grid;gap:14px;margin-top:36px;max-width:760px}
-.bar{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5.5em;gap:14px;align-items:center;font-size:15px}
+.bar{display:grid;grid-template-columns:11em minmax(0,1fr) 4em;gap:14px;align-items:center;font-size:15px}
 .bar .track{height:14px;border-radius:999px;background:#141414;overflow:hidden}
 .bar .fill{height:100%;border-radius:999px}
 .bar .n{font:400 15px "IBM Plex Mono",monospace;text-align:right}
@@ -227,27 +230,29 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 .tagh{display:inline-block;font:500 12.5px "IBM Plex Mono",monospace;padding:4px 10px;border-radius:999px;width:max-content}
 .miss{margin-top:20px;background:var(--card);border:1px dashed var(--line);border-radius:22px;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px;align-items:center}
 .miss p{margin:0;color:var(--soft);font-size:15px}
-@media (max-width:900px){.cases{grid-template-columns:minmax(0,1fr)}.miss{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.bar{grid-template-columns:8.5em minmax(0,1fr) 3em;gap:10px}.cases{grid-template-columns:minmax(0,1fr)}.miss{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="caught" id="caught">
   <div class="wrap sec">
     <h2>Caught <em>early</em></h2>
-    <p class="lede">The 2,021 test companies, sorted by the band Runway gave them from the accounts they filed in 2024 and 2025, and how many entered insolvency within the next year.</p>
-    <div class="bars" role="img" aria-label="Insolvency within a year: 34% of High, 19% of Medium, 7% of Low, 14% overall">
-      <div class="bar"><span>High<small>266 companies</small></span><div class="track"><div class="fill" style="width:34.2%;background:var(--brick)"></div></div><span class="n">34%</span></div>
-      <div class="bar"><span>Medium<small>512 companies</small></span><div class="track"><div class="fill" style="width:19.1%;background:var(--amber)"></div></div><span class="n">19%</span></div>
-      <div class="bar"><span>Low<small>1,243 companies</small></span><div class="track"><div class="fill" style="width:6.9%;background:var(--calm)"></div></div><span class="n">7%</span></div>
-      <div class="bar"><span>All<small>2,021 companies</small></span><div class="track"><div class="fill" style="width:13.6%;background:#6b6b66"></div></div><span class="n">14%</span></div>
+    <p class="lede">How Runway rated the 2,021 test companies from the accounts they filed in 2024 and 2025, split by whether they entered insolvency within the next year.</p>
+    <div class="bars" role="img" aria-label="Rated High: 33% of failures, 10% of survivors. Medium: 36% of failures, 24% of survivors. Low: 31% of failures, 66% of survivors.">
+      <div class="bar"><span>High<small>failed, 91 of 275</small></span><div class="track"><div class="fill" style="width:33.1%;background:var(--brick)"></div></div><span class="n">33%</span></div>
+      <div class="bar"><span><small style="margin-top:0">survived, 175 of 1,746</small></span><div class="track"><div class="fill" style="width:10.0%;background:#6b6b66"></div></div><span class="n">10%</span></div>
+      <div class="bar"><span>Medium<small>failed, 98 of 275</small></span><div class="track"><div class="fill" style="width:35.6%;background:var(--brick)"></div></div><span class="n">36%</span></div>
+      <div class="bar"><span><small style="margin-top:0">survived, 414 of 1,746</small></span><div class="track"><div class="fill" style="width:23.7%;background:#6b6b66"></div></div><span class="n">24%</span></div>
+      <div class="bar"><span>Low<small>failed, 86 of 275</small></span><div class="track"><div class="fill" style="width:31.3%;background:var(--brick)"></div></div><span class="n">31%</span></div>
+      <div class="bar"><span><small style="margin-top:0">survived, 1,157 of 1,746</small></span><div class="track"><div class="fill" style="width:66.3%;background:#6b6b66"></div></div><span class="n">66%</span></div>
     </div>
-    <p class="note" style="max-width:760px">High caught a third of the 275 failures; Medium held another 36%, and 31% were rated Low. Most High-rated companies (175 of 266) didn't fail within the year, so treat High as "look closer", not a verdict.</p>
+    <p class="note" style="max-width:760px">Coral bars are companies that entered insolvency within a year; grey bars are those that didn't. Read each colour across the three bands. The test sample deliberately includes far more insolvencies than real life (14% of test companies, against about 1 in 190 companies on the register in England and Wales each year, according to the Insolvency Service), so the share of High-rated companies that fail is much lower in practice than it would be in this sample. Treat High as "look closer", not a prediction that the company will fail.</p>
 
     <div class="cases">
-      <article class="case"><span class="tagh" style="background:color-mix(in srgb,var(--brick) 18%,transparent);color:#ffb3a8">Rated High, 0.98</span><h3>Spark Change Group Limited</h3><div class="lead">11 months<span>between filing the accounts Runway scored and entering creditors' voluntary liquidation</span></div><div class="when"><span>Accounts filed</span><b>28 Apr 2025</b><span>Liquidation</span><b>31 Mar 2026</b></div></article>
-      <article class="case"><span class="tagh" style="background:color-mix(in srgb,var(--brick) 18%,transparent);color:#ffb3a8">Rated High, 0.98</span><h3>Feed It Back Limited</h3><div class="lead">10.6 months<span>between filing the accounts Runway scored and entering administration</span></div><div class="when"><span>Accounts filed</span><b>27 Aug 2024</b><span>Administration</span><b>17 Jul 2025</b></div></article>
-      <article class="case"><span class="tagh" style="background:color-mix(in srgb,var(--brick) 18%,transparent);color:#ffb3a8">Rated High, 0.95</span><h3>Hampshire Community BNK Ltd.</h3><div class="lead">8.5 months<span>between filing the accounts Runway scored and entering administration</span></div><div class="when"><span>Accounts filed</span><b>12 Mar 2024</b><span>Administration</span><b>26 Nov 2024</b></div></article>
+      <article class="case"><span class="tagh" style="background:color-mix(in srgb,var(--brick) 18%,transparent);color:#ffb3a8">Rated High, 0.98</span><h3><a href="https://find-and-update.company-information.service.gov.uk/company/11308894" target="_blank" rel="noopener">Spark Change Group Limited</a></h3><div class="lead">11 months<span>between filing the accounts Runway scored and entering creditors' voluntary liquidation</span></div><div class="when"><span>Accounts filed</span><b>28 Apr 2025</b><span>Liquidation</span><b>31 Mar 2026</b></div></article>
+      <article class="case"><span class="tagh" style="background:color-mix(in srgb,var(--brick) 18%,transparent);color:#ffb3a8">Rated High, 0.98</span><h3><a href="https://find-and-update.company-information.service.gov.uk/company/06759752" target="_blank" rel="noopener">Feed It Back Limited</a></h3><div class="lead">10.6 months<span>between filing the accounts Runway scored and entering administration</span></div><div class="when"><span>Accounts filed</span><b>27 Aug 2024</b><span>Administration</span><b>17 Jul 2025</b></div></article>
+      <article class="case"><span class="tagh" style="background:color-mix(in srgb,var(--brick) 18%,transparent);color:#ffb3a8">Rated High, 0.95</span><h3><a href="https://find-and-update.company-information.service.gov.uk/company/08997051" target="_blank" rel="noopener">Hampshire Community BNK Ltd.</a></h3><div class="lead">8.5 months<span>between filing the accounts Runway scored and entering administration</span></div><div class="when"><span>Accounts filed</span><b>12 Mar 2024</b><span>Administration</span><b>26 Nov 2024</b></div></article>
     </div>
-    <div class="miss"><div><span class="tagh" style="background:color-mix(in srgb,var(--calm) 16%,transparent);color:#bfeec9">Rated Low, 0.24</span><h3 style="font:500 17px/1.3 Manrope,sans-serif;letter-spacing:0;margin-top:10px">Zhoosh Health Ltd</h3></div><p>And one it missed. Its accounts, filed 23 May 2025, looked unremarkable to the model, and it went into compulsory liquidation on 17 Mar 2026. A balance sheet and a filing record can't see everything.</p></div>
-    <p class="note">All four come from the test set, which the model never trained on. The three above were picked from the 91 High-rated failures for their long warning times; the miss is one of the 86 failures rated Low. Public Companies House records; scores are from the accounts named.</p>
+    <div class="miss"><div><span class="tagh" style="background:color-mix(in srgb,var(--calm) 16%,transparent);color:#bfeec9">Rated Low, 0.24</span><h3 style="font:500 17px/1.3 Manrope,sans-serif;letter-spacing:0;margin-top:10px"><a href="https://find-and-update.company-information.service.gov.uk/company/11995702" target="_blank" rel="noopener">Zhoosh Health Ltd</a></h3></div><p>And one it missed. Its accounts, filed 23 May 2025, looked unremarkable to the model. A winding-up petition was presented on 17 Mar 2026, and the court's winding up began on 9 Jun 2026. A balance sheet and a filing record can't see everything.</p></div>
+    <p class="note">All four come from the test set, which the model never trained on. The three above were picked from the 91 High-rated failures for their long warning times; the miss is one of the 86 failures rated Low. Public Companies House records (names link to each company's page); scores are from the accounts named. For liquidations and administrations, the insolvency date is the earliest date on the case, which for a compulsory liquidation is the petition date.</p>
   </div>
 </section>
 
@@ -289,7 +294,7 @@ tr.flag td{color:var(--amber)}
         </tbody></table></div>
         <h3 class="t" style="margin-top:26px;font-size:24px">Like for like</h3>
         <p class="s">On the same 2,021 test companies, the Polish-trained model scored 0.66 and v2.1 scored 0.73, a difference of +0.08 (95% CI +0.04 to +0.12).</p>
-        <p class="s">What helped: far more UK training companies, and filing behaviour like late accounts and directors leaving, which added +0.04 over the balance sheet alone. Six extra warning signs tried in v2.1 added nothing.</p>
+        <p class="s">What helped: far more UK training companies, and filing behaviour like late accounts and directors leaving, which added +0.04 over the balance sheet alone. Six extra warning signs tried in v2.1 added nothing; two of them (auditor changes and withdrawn strike-offs) never occurred in the training data.</p>
       </div>
       <div class="panel">
         <h3 class="t">Your numbers</h3>
