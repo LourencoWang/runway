@@ -42,7 +42,11 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 .hero h1{font-size:clamp(44px,8vw,104px);max-width:13ch;margin:0 auto}
 .hero h1 em{color:var(--accent)}
 .hero p{max-width:56ch;margin:28px auto 0;color:var(--soft);font-size:clamp(17px,1.6vw,19px)}
-.hero .pill{margin-top:32px}
+.hero .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:32px}
+.pill.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.pill.ghost:hover{box-shadow:inset 0 0 0 1px var(--soft)}
+.hero .hint{margin-top:14px;font-size:14px;color:var(--soft)}
+.linkbtn{background:none;border:0;padding:0;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;cursor:pointer}
 .lights{display:flex;justify-content:center;gap:14px;margin-top:clamp(40px,6vw,64px)}
 .lights i{width:7px;height:7px;border-radius:50%;background:var(--light);opacity:.25;animation:blink 2.4s infinite}
 @keyframes blink{0%,100%{opacity:.18}12%{opacity:1;box-shadow:0 0 14px var(--light)}30%{opacity:.18}}
@@ -59,7 +63,8 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 <header class="wrap hero" id="top">
   <h1>How much <em>runway</em> does a startup really have?</h1>
   <p>Type in a UK company number. Runway reads its public filings, scores the risk of insolvency in the next year, and shows what's driving it and what a founder could do about it. Trained on 6,167 UK fintech and tech companies, tested on 2,021 it had never seen, and honest about how often it's wrong.</p>
-  <a class="pill" href="#tool">Check a company</a>
+  <div class="ctas"><button type="button" class="pill" data-demo>See it on a company that failed</button><a class="pill ghost" href="#tool">Check your own</a></div>
+  <p class="hint">One click loads the real accounts of a company that entered liquidation 11 months later.</p>
   <div class="stats">
     <p>1 in 3<span>companies that failed within a year were rated High, against 1 in 10 of those that didn't</span></p>
     <p>2 in 3<span>companies that survived were rated Low, against under a third of those that failed</span></p>
@@ -119,6 +124,7 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
           <label for="cn">Fill in from Companies House</label>
           <div class="lk"><input id="cn" class="plain" placeholder="Company number" autocomplete="off" spellcheck="false"><button type="button" id="cnGo">Look up</button></div>
           <p class="note" id="cnMsg" aria-live="polite"></p>
+          <p class="note" id="cnDemo">No number to hand? <button type="button" class="linkbtn" data-demo>Try Spark Change Group</button>, scored from the accounts it filed 11 months before entering liquidation.</p>
         </div>
     <div class="main">
       <form class="panel ledger" id="f" autocomplete="off" novalidate>
@@ -635,6 +641,10 @@ const PRESETS = {
   seed:{fixed:"35,000",current:"1,840,000",stocks:"0",debtors:"120,000",cash:"1,720,000",credShort:"140,000",credLong:"0",provisions:"0",equity:"1,735,000",reserve:"(610,000)",cashPrior:"260,000",goingConcern:"no",
         madeUp:"2024-12-31",filed:"2025-06-20",incorporated:"2021-09-01",kind:"small",prevDaysLate:"0",tm01:"0",mr01:"0",sh01:"2",confLate:"0",ad01:"0",gaz1:"0",aud:"0",dsWithdrawn:"0"},
 };
+// A real test-set company: Spark Change Group Limited (11308894), accounts made up to 31 Dec 2024 and filed 28 Apr 2025,
+// exactly as the Companies House lookup fills them in. Scores 0.98, matching the notebook. Creditors' voluntary liquidation 31 Mar 2026.
+const DEMO = {number:"11308894",fields:{fixed:"5,418",current:"340,071",stocks:"",debtors:"63,634",cash:"276,437",credShort:"3,504,756",credLong:"287,749",provisions:"",equity:"(3,447,016)",reserve:"",cashPrior:"65,964",goingConcern:"unknown",
+  madeUp:"2024-12-31",filed:"2025-04-28",incorporated:"2018-04-13",kind:"full",prevDaysLate:"0",tm01:"4",mr01:"0",sh01:"1",confLate:"0",ad01:"1",gaz1:"0",aud:"0",dsWithdrawn:"0"}};
 const NAMES = {X2:"Liabilities / assets",X3:"Working capital / assets",X4:"Current assets / short-term debt",X6:"Accumulated profit / assets",X8:"Equity / liabilities",X10:"Equity / assets",X40:"Quick assets / short-term debt",X51:"Short-term debt / assets",
   cash_change:"Change in cash / assets",days_late:"Days late, these accounts",prev_days_late:"Days late, previous accounts",conf_late_24m:"Late confirmation statements",gaz1_24m:"Strike-off warnings",
   tm01_24m:"Directors leaving",ad01_24m:"Registered office changes",aud_24m:"Auditor changes",mr01_24m:"New charges",ds_withdrawn_24m:"Withdrawn strike-offs"};
@@ -736,6 +746,16 @@ async function lookupCompany() {
   } catch (e) { $("cnMsg").textContent = "The lookup service didn't answer. You can still type the figures in."; }
   finally { $("cnGo").disabled = false; }
 }
+function runDemo() {
+  load(DEMO.fields);
+  for (const [id, v] of Object.entries(DEMO.fields)) if (v !== "" && $(id).tagName === "INPUT") $(id).classList.add("filled");
+  document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false"));
+  $("cn").value = DEMO.number;
+  $("cnMsg").innerHTML = `This is <a href="https://find-and-update.company-information.service.gov.uk/company/11308894" target="_blank" rel="noopener">Spark Change Group Limited</a> as Runway saw it: the accounts it filed on 28 Apr 2025, from the test set the model never trained on. It entered creditors' voluntary liquidation on 31 Mar 2026, 11 months later. Type your own company number above to check another.`;
+  $("cnDemo").hidden = true;
+  $("lookup").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+}
+document.querySelectorAll("[data-demo]").forEach(b => b.addEventListener("click", runDemo));
 if (LOOKUP_URL) { $("lookup").hidden = false; $("cnGo").addEventListener("click", lookupCompany); $("cn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); lookupCompany(); } }); }
 // Mobile: when the result panel is off screen, show a small score bar at the bottom
 const mq = matchMedia("(max-width:900px)");
