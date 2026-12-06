@@ -13,10 +13,10 @@ const RunwayEngine = (MODEL, LEVERS) => {
     Leverage: { features: ["X2", "X10", "X8"], card: { X2: "D04", X10: "D05", X8: "D06" } },
     "Short-term debt": { features: ["X51"], card: { X51: "D07" } },
     "Track record": { features: ["X6"], card: { X6: "D08" } },
-    Cash: { features: ["cash_change"], card: { cash_change: "D14" } },
-    "Filing record": { features: ["days_late", "prev_days_late", "conf_late_24m", "gaz1_24m"], card: { days_late: "D11", prev_days_late: "D11", conf_late_24m: "D11", gaz1_24m: "D11" } },
-    "Leadership changes": { features: ["tm01_24m", "ad01_24m", "aud_24m"], card: { tm01_24m: "D12", ad01_24m: "D12", aud_24m: "D12" } },
-    "Secured borrowing": { features: ["mr01_24m"], card: { mr01_24m: "D13" } },
+    Cash: { features: ["cash_change"], card: { cash_change: "D15" } },
+    "Filing record": { features: ["days_late", "prev_days_late", "conf_late_24m", "gaz1_24m"], card: { days_late: "D12", prev_days_late: "D12", conf_late_24m: "D12", gaz1_24m: "D12" } },
+    "Leadership changes": { features: ["tm01_24m", "ad01_24m", "aud_24m"], card: { tm01_24m: "D13", ad01_24m: "D13", aud_24m: "D13" } },
+    "Secured borrowing": { features: ["mr01_24m"], card: { mr01_24m: "D14" } },
   };
 
   // months_between(a, b) / 12 in the notebook
@@ -94,7 +94,8 @@ const RunwayEngine = (MODEL, LEVERS) => {
     if (num(i.equity) < 0) rules.push("R03");
 
     // Lever table show condition: D08 (accumulated losses) only alongside a short runway
-    drivers = drivers.filter(d => d.id !== "D08" || rules.includes("R01")).slice(0, 3);
+    // D15 (cash fell) overlaps with the runway rule R01, so only R01 is shown when both fire
+    drivers = drivers.filter(d => (d.id !== "D08" || rules.includes("R01")) && (d.id !== "D15" || !rules.includes("R01"))).slice(0, 3);
     const severe = rules.includes("R02") || rules.includes("R03") || runway.band === "High" || raw.X2 > 1;
     const seen = new Set();
     const cards = [...drivers.map(d => ({ ...LEVERS[d.id], kind: "model", d })), ...rules.map(r => ({ ...LEVERS[r], kind: "rule" }))]
