@@ -111,7 +111,7 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 <main class="tool" id="tool">
   <div class="wrap sec">
     <h2>Check a <em>company</em></h2>
-    <p class="lede">Copy the figures from the company's latest accounts and its filing history on Companies House. The model runs in your browser: nothing you type is sent to a server, and your inputs are saved only in this browser.</p>
+    <p class="lede">Copy the figures from the company's latest accounts and its filing history on Companies House. Or type in a company number to fill most of it in. The model runs in your browser: the figures you type are never sent anywhere. A company number you look up is sent only to fetch that company's public filings.</p>
     <div class="main">
       <form class="panel ledger" id="f" autocomplete="off" novalidate>
         <div class="lookup" id="lookup" hidden>
@@ -305,7 +305,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
       </div>
     </div>
     <p class="src">Sources: UK company data from the Companies House public data API, Open Government Licence v3.0. Comparison model: Tomczak, S. (2016). Polish Companies Bankruptcy [Dataset]. UCI Machine Learning Repository, CC BY 4.0. <a href="https://doi.org/10.24432/C5F600">doi.org/10.24432/C5F600</a>. Zięba, M., Tomczak, S. K. and Tomczak, J. M. (2016). Ensemble boosted trees with synthetic features generation in application to bankruptcy prediction. Expert Systems with Applications, 58, 93-101. <a href="https://github.com/LourencoWang/runway">Code and data on GitHub</a>.</p>
-    <div class="base"><span>Runway, a research prototype. Not financial advice. Fonts load from Google Fonts; your inputs stay in this browser.</span><span>University of Warwick, 2026</span></div>
+    <div class="base"><span>Runway, a research prototype. Not financial advice. Fonts load from Google Fonts. Your figures stay in this browser; lookups fetch public Companies House filings.</span><span>University of Warwick, 2026</span></div>
   </div>
 </footer>
 
