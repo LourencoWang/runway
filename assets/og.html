@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>Runway preview card</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;500;600&family=IBM+Plex+Mono:wght@400&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000;overflow:hidden}
+.card{width:1200px;height:630px;box-sizing:border-box;padding:64px 72px;color:#f5f5f2;font-family:Manrope,sans-serif;display:grid;grid-template-rows:auto 1fr auto;position:relative}
+.logo{display:flex;align-items:center;gap:14px;font:600 34px Manrope;letter-spacing:-.04em}
+h1{margin:0;align-self:center;font:300 84px/1 Manrope;letter-spacing:-.05em;max-width:15ch}
+h1 em{font-family:"DM Serif Display",serif;font-weight:400;color:#4169e1;letter-spacing:-.02em}
+.foot{display:flex;justify-content:space-between;align-items:end;gap:24px;border-top:1px solid #262626;padding-top:26px}
+.foot p{margin:0;font-size:24px;color:#9a9a94;max-width:24ch;line-height:1.35}
+.auc{text-align:right}
+.auc b{display:block;font:300 72px/1 Manrope;letter-spacing:-.045em}
+.auc span{font:400 18px "IBM Plex Mono",monospace;color:#9a9a94}
+.lights{position:absolute;top:84px;right:72px;display:flex;gap:16px}
+.lights i{width:9px;height:9px;border-radius:50%;background:#ffd479;opacity:.3}
+.lights i:last-child{opacity:1;box-shadow:0 0 18px #ffd479}
+</style></head><body>
+<div class="card">
+  <div class="logo"><svg width="40" height="40" viewBox="0 0 48 48"><path d="M11 40 L21.5 14 M37 40 L26.5 14" stroke="#f5f5f2" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="8" r="3.4" fill="#ffd479"/></svg>runway</div>
+  <div class="lights"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <h1>How much <em>runway</em> does a startup really have?</h1>
+  <div class="foot">
+    <p>Type in a UK company number. Get its insolvency risk for the next year.</p>
+    <div class="auc"><b>AUC 0.73</b><span>tested on 2,021 UK companies it never saw</span></div>
+  </div>
+</div>
+</body></html>
