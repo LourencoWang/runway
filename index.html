@@ -1031,7 +1031,8 @@ async function acFetch(q) {
     const r = await fetch(`${LOOKUP_URL}/search?q=${encodeURIComponent(q)}`);
     const d = await r.json();
     if (my !== acSeq || $("cn").value.trim() !== q) return;
-    acItems = r.ok && d.items ? d.items : []; acIdx = -1; acDraw();
+    const ql = q.toLowerCase(), rank = it => { const n = String(it.name || "").toLowerCase(); return n.startsWith(ql) ? 0 : n.includes(ql) ? 1 : 2; };
+    acItems = r.ok && d.items ? d.items.map((it, k) => ({ it, k })).sort((a, b) => rank(a.it) - rank(b.it) || a.k - b.k).map(x => x.it) : []; acIdx = -1; acDraw();
   } catch (e) { if (my === acSeq) acClose(); }
 }
 if (LOOKUP_URL) {
