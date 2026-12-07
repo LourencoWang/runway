@@ -67,7 +67,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 </style>
 <nav><div class="wrap">
   <a class="logo" href="#top" aria-label="Runway home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 42 L20.5 14 M39 42 L27.5 14" stroke="#f5f5f2" stroke-width="3.6" stroke-linecap="round"/><circle cx="24" cy="8.5" r="3.4" fill="#ffd479"/></svg>runway</a>
-  <div class="navr"><a href="#caught">Caught in time</a><a href="#findings">Findings</a><a href="#method">Method</a><a class="pill" href="#tool">Check a company</a></div>
+  <div class="navr"><a href="#how">How it works</a><a href="#caught">Caught in time</a><a href="#findings">Findings</a><a href="#method">Method</a><a class="pill" href="#tool">Check a company</a></div>
 </div></nav>
 
 <header class="wrap hero" id="top">
@@ -134,6 +134,45 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 .check{font-size:14px;margin:16px 0 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--amber) 12%,transparent);color:#ffe7ad}
 .check:empty{display:none}
 </style>
+<style>
+.plain{padding:clamp(48px,7vw,96px) 0;border-top:1px solid var(--line)}
+.plain .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
+.plain .intro p{margin:0;color:var(--soft);font-size:clamp(17px,1.5vw,19px);max-width:52ch}
+.plain .intro p b{color:var(--ink);font-weight:500}
+.how{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.how li{border-top:1px solid var(--line);padding-top:18px}
+.how .k{display:block;font:400 13px "IBM Plex Mono",monospace;color:var(--light);margin-bottom:10px}
+.how h3{font:500 18px/1.3 Manrope,sans-serif;letter-spacing:0;margin:0 0 8px}
+.how p{margin:0;color:var(--soft);font-size:15px}
+.clues{display:grid;gap:8px;margin-top:10px}
+.clues span{display:block;font-size:14px;color:#cfcfca;border-radius:12px;background:var(--card2);padding:8px 12px}
+.clues b{display:block;font-weight:500;color:var(--ink)}
+.honest{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:40px}
+.honest div{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px}
+.honest h3{font:400 24px/1.1 "DM Serif Display",serif;font-style:italic;letter-spacing:0;margin:0 0 10px}
+.honest p{margin:0;color:var(--soft);font-size:15.5px}
+@media (max-width:900px){.plain .intro,.honest{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="plain" id="how">
+  <div class="wrap sec">
+    <div class="intro">
+      <h2>A health check from <em>public records</em></h2>
+      <p>Type in a UK company's number. Runway tells you how likely it is to become insolvent in the next year, as <b>Low</b>, <b>Medium</b> or <b>High</b>, shows the warning signs it spotted, and suggests practical steps a founder could take about each one.</p>
+    </div>
+    <ol class="how">
+      <li><span class="k">Step 1</span><h3>Reads the public record</h3><p>Every UK company files its accounts and paperwork with Companies House, the government register, and anyone can look them up. Runway pulls them in for you.</p></li>
+      <li><span class="k">Step 2</span><h3>Looks for two kinds of clue</h3><div class="clues"><span><b>Money clues</b>from the accounts, like owing more than it owns or running low on cash</span><span><b>Behaviour clues</b>from the paperwork, like filing late, directors leaving or new loans secured on its assets</span></div></li>
+      <li><span class="k">Step 3</span><h3>Scores it with a formula learned from history</h3><p>Over 6,000 real UK tech companies, some that went bust and some that didn't, taught it how much each clue matters. Each clue gets a weight, and the weights add up.</p></li>
+      <li><span class="k">Step 4</span><h3>Explains itself</h3><p>You don't just get a score. You see which clues drove it, and what a founder could do about each one.</p></li>
+    </ol>
+    <div class="honest">
+      <div><h3>Tested fairly</h3><p>It was checked once on 2,021 newer companies it had never seen. Pick one that later failed and one that didn't, and it rates the failed one riskier 73% of the time. Useful, not perfect: a coin flip would manage 50%.</p></div>
+      <div><h3>Honest about its blind spot</h3><p>Startups usually die when the funding runs out, and that rarely shows in accounts that are already months old. Runway shows how much the public record can tell you, and says plainly what it can't.</p></div>
+    </div>
+  </div>
+</section>
+
 <main class="tool" id="tool">
   <div class="wrap sec">
     <h2>Check a <em>company</em></h2>
@@ -404,7 +443,7 @@ tr.flag td{color:var(--amber)}
         </tbody></table></div>
         <h3 class="t" style="margin-top:26px;font-size:24px">Like for like</h3>
         <p class="s">On the same 2,021 test companies, the Polish-trained model scored 0.66 and v2.1 scored 0.73, a difference of +0.08 (95% CI +0.04 to +0.12).</p>
-        <p class="s">What helped: far more UK training companies, and filing behaviour like late accounts and directors leaving, which added +0.04 over the balance sheet alone. Six extra warning signs tried in v2.1 added nothing; two of them (auditor changes and withdrawn strike-offs) never occurred in the training data.</p>
+        <p class="s">What helped: far more UK training companies, and the behaviour clues, like late accounts and directors leaving, which added +0.04 over the balance sheet alone. Six extra warning signs tried in v2.1 added nothing; two of them (auditor changes and withdrawn strike-offs) never occurred in the training data.</p>
       </div>
     </div>
     <div class="deeper">
@@ -452,7 +491,7 @@ tr.flag td{color:var(--amber)}
 </style>
 <section class="method" id="method">
   <div class="wrap sec">
-    <h2>How it <em>works</em></h2>
+    <h2>The method in <em>detail</em></h2>
     <ol class="steps">
       <li><span>1</span><div><h3>Collect UK companies from Companies House</h3><p>76,591 tech companies sampled from 174,401, with their accounts, filing history and any insolvency case. 8,259 passed every filter.</p></div></li>
       <li><span>2</span><div><h3>Read the balance sheet and the filing record</h3><p>Eight balance-sheet ratios, plus signs in the filing history: late accounts, late confirmation statements, directors leaving, new charges, strike-off warnings.</p></div></li>
