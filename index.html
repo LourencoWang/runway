@@ -25,7 +25,7 @@
    COLOUR black #000, off-white ink, amber runway lights #ffd479, royal blue #4169e1 for the italic words, green and coral for risk
    TYPE Manrope 300 for statements, DM Serif Display italic in taxiway blue for the human words, IBM Plex Mono for figures
    LAYOUT hero statement and numbers; then the tool (form left, result right); then findings, method, maker */
-:root{color-scheme:dark;--bg:#000;--ink:#f5f5f2;--soft:#9a9a94;--line:#262626;--card:#0e0e0e;--card2:#161616;--light:#ffd479;--accent:#4169e1;--calm:#7bd88f;--amber:#ffd479;--brick:#ff7a6b;--blue:#9ec5ff}
+:root{color-scheme:dark;--bg:#000;--ink:#f5f5f2;--soft:#adada7;--line:#262626;--card:#0e0e0e;--card2:#161616;--light:#ffd479;--accent:#4169e1;--calm:#7bd88f;--amber:#ffd479;--brick:#ff7a6b;--blue:#9ec5ff}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -92,7 +92,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 button{font:500 14px Manrope,sans-serif;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}
 button:hover{border-color:#555}
 button[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink)}
-.note{font-size:13px;color:var(--soft);margin:10px 0 0}
+.note{font-size:13px;color:#b8b8b2;margin:10px 0 0}
 .unfold{display:none;width:100%;margin-top:14px;min-height:56px;border-radius:16px;text-align:left;font:500 15px Manrope,sans-serif}
 .unfold span{display:block;font-weight:400;font-size:13px;color:var(--soft)}
 .ledger.folded .unfold{display:block}
@@ -241,6 +241,8 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 @media (min-width:901px){.rtop .verdict b,.rtop .fig{transition:font-size .2s,height .2s}.rtop.stuck .verdict b{font-size:40px}.rtop.stuck .fig{height:88px;overflow:hidden}.rtop.stuck{padding-bottom:12px;box-shadow:0 1px 0 var(--line),0 14px 18px -10px #000}}
 .rtop .src{margin:0;font-size:14px;color:var(--soft)}
 .res .verdict-note{display:block;color:var(--soft);font-size:15px;margin:-6px 0 0}
+.res .verdict-note b{color:var(--ink);font-weight:500}
+.res .verdict-note small{display:block;font-size:13px;margin-top:4px}
 .src b{color:var(--ink);font-weight:500}
 .prob{margin:0;font-size:16px;color:var(--ink)}
 .prob b{font-weight:600}
@@ -319,7 +321,7 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
           <div class="cards" id="cards"></div>
         </div>
         <details class="howto"><summary>How to read this score</summary><ul>
-          <li>It ranks risk against the companies the model learned from. It isn't a probability, and most companies rated High in real life don't fail: treat High as "look closer".</li>
+          <li>The score (0 to 1) ranks a company against the companies the model learned from: 0.98 means riskier than almost all of them, not a 98% chance of failing. Most companies rated High in real life don't fail: treat High as "look closer".</li>
           <li>The percentage chance is a rough guide. It adjusts the score from the training sample, where 10% of companies failed, to the average for all companies in England and Wales, about 1 in 190 a year. Tech companies may fail at a different rate, and on the test set the adjusted figures overstated risk for the safest companies.</li>
           <li>It only sees the last accounts filed and the filing record. Accounts are often 9 to 21 months old by the time they're public, and it can't see funding rounds, parent company support or anything since.</li>
           <li>If it's your company and it's rated High, check the figures, read the reasons, and talk to your accountant early. If insolvency looks likely, get advice from a licensed insolvency practitioner.</li>
@@ -886,7 +888,7 @@ function render() {
   const r = E.score(i); last = r;
   $("band").innerHTML = `${r.band} <em style="color:${tone(r.band)}">risk</em>`; $("band").style.color = "";
   const miss = r.missing.filter(x => !["prev_days_late"].includes(x)).length;
-  $("score").textContent = `Relative risk score ${r.risk.toFixed(2)} for insolvency within a year, not a probability. High means the top 10% of training companies.` + (miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing and filled in with typical values.` : "");
+  $("score").innerHTML = `<b>${r.band === "High" ? "In the top 10%" : r.band === "Medium" ? "In the top 30%" : "In the bottom 70%"}</b> of companies by model score, for insolvency within a year.<small>Score ${r.risk.toFixed(2)} of 1: a ranking against the companies the model learned from, not a probability.${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing and filled in with typical values.` : ""}</small>`;
   $("duty").hidden = !r.severe;
   const pr = realProb(r.risk), times = pr / POP;
   $("prob").hidden = false;
@@ -905,7 +907,7 @@ function render() {
     : `<p class="empty">Nothing stands out on its own. The score comes from the mix of measures, and none is in the riskiest quarter of the companies the model learned from.</p>`;
   if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { noCash: "There was no cash at bank at the year-end.", burn: `At last year's net burn, the cash lasts about ${(rw.months || 0).toFixed(1)} months.`, flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
   $("ratios").tBodies[0].innerHTML = SHOWN.map(x => { const t = MODEL.driver_thresholds[x]; const v = r.raw[x]; const bad = t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); return `<tr class="${bad ? "flag" : ""}"><td>${NAMES[x]}</td><td class="n">${fmtF(x, v)}</td><td class="n">${fmtF(x, MODEL.rules.median[x])}</td><td class="n">${t ? t.dir + " " + fmtF(x, t.value) : ""}</td></tr>`; }).join("");
-  $("miniBand").textContent = r.band; $("miniBand").style.color = tone(r.band); $("miniScore").textContent = r.risk.toFixed(2); $("mini").setAttribute("aria-label", `Back to the result: ${r.band} risk, score ${r.risk.toFixed(2)}`);
+  $("miniBand").textContent = r.band; $("miniBand").style.color = tone(r.band); $("miniScore").textContent = r.band === "High" ? "top 10%" : r.band === "Medium" ? "top 30%" : "bottom 70%"; $("mini").setAttribute("aria-label", `Back to the result: ${r.band} risk, score ${r.risk.toFixed(2)}`);
   drawStrip(); save();
 }
 
@@ -922,7 +924,6 @@ function drawStrip() {
   if (last) {
     const px = Math.max(L + 16, Math.min(R - 16, x(last.risk))), cy = y0 + h / 2, col = tone(last.band);
     g += `<circle cx="${px}" cy="${cy}" r="16" fill="${col}" opacity=".18"/><circle cx="${px}" cy="${cy}" r="7" fill="${col}"/>`;
-    g += `<text x="${px}" y="${y0 - 18}" text-anchor="${px < 50 ? "start" : px > W - 50 ? "end" : "middle"}" fill="#f5f5f2">${last.risk.toFixed(2)}</text>`;
   }
   s.innerHTML = g;
 }
