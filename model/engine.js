@@ -95,7 +95,8 @@ const RunwayEngine = (MODEL, LEVERS) => {
 
     // Lever table show condition: D08 (accumulated losses) only alongside a short runway
     // D15 (cash fell) overlaps with the runway rule R01, so only R01 is shown when both fire
-    drivers = drivers.filter(d => (d.id !== "D08" || rules.includes("R01")) && (d.id !== "D15" || !rules.includes("R01"))).slice(0, 3);
+    // With negative equity the R03 card already says liabilities exceed assets, so a "thin cushion" style leverage card would contradict it
+    drivers = drivers.filter(d => (d.id !== "D08" || rules.includes("R01")) && (d.id !== "D15" || !rules.includes("R01")) && !(rules.includes("R03") && ["D04", "D05", "D06"].includes(d.id))).slice(0, 3);
     const severe = rules.includes("R02") || rules.includes("R03") || runway.band === "High" || raw.X2 > 1;
     const seen = new Set();
     const cards = [...drivers.map(d => ({ ...LEVERS[d.id], kind: "model", d })), ...rules.map(r => ({ ...LEVERS[r], kind: "rule" }))]

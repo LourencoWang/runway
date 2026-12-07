@@ -2,6 +2,7 @@
 // It keeps the API key secret (set it with `wrangler secret put CH_API_KEY`), only answers the Runway site,
 // and caches each answer for a day so the 600-requests-per-5-minutes limit is never close.
 //
+// GET /search?q=company+name              ->  { items: [{ number, name, status, created, address }] } (up to 6 matches)
 // GET /lookup?company=12345678            ->  { company, filing, balanceSheet, notes, history }
 // GET /lookup?company=12345678&history=0  ->  the same without history (used by the batch check, to save requests)
 // history: up to two earlier sets of accounts, each { filing, balanceSheet }, counted as of their own filing date.
@@ -24,6 +25,22 @@ export default {
     if (!cors["Access-Control-Allow-Origin"]) return json({ error: "Not allowed" }, 403);
 
     const url = new URL(request.url);
+    if (url.pathname === "/search") {
+      const q = (url.searchParams.get("q") || "").trim().slice(0, 80);
+      if (q.length < 2) return json({ error: "Type at least two letters of the name." }, 400, cors);
+      const sk = new Request(`https://runway-lookup.cache/search/${encodeURIComponent(q.toLowerCase())}`);
+      const sh = await caches.default.match(sk);
+      if (sh) return withHeaders(sh, cors);
+      try {
+        const r = await ch(`/search/companies?q=${encodeURIComponent(q)}&items_per_page=6`, env.CH_API_KEY);
+        if (!r.ok) throw new Error("search " + r.status);
+        const d = await r.json();
+        const items = (d.items || []).map(it => ({ number: it.company_number, name: it.title, status: it.company_status, created: it.date_of_creation || null, address: it.address_snippet || "" }));
+        const res = json({ items });
+        ctx.waitUntil(caches.default.put(sk, res.clone()));
+        return withHeaders(res, cors);
+      } catch (e) { return json({ error: "Companies House didn't answer. Try again in a minute." }, 502, cors); }
+    }
     if (url.pathname !== "/lookup") return json({ error: "Not found" }, 404, cors);
     const number = normalise(url.searchParams.get("company"));
     if (!number) return json({ error: "Enter an 8-character company number, like 01234567 or SC123456." }, 400, cors);

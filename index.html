@@ -115,6 +115,10 @@ input.plain{padding-left:12px}
 .main{margin-top:20px}
 .lookup label{display:block;font:400 22px/1.2 "DM Serif Display",serif;font-style:italic;margin-bottom:10px}
 .lk{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.picks{display:grid;gap:6px;margin-top:8px}
+.pick{text-align:left;border-radius:14px;padding:10px 14px;display:grid;gap:2px;font-weight:400}
+.pick b{font-weight:500;color:var(--ink)}
+.pick span{color:var(--soft);font-size:13px}
 .lk button.demo{background:transparent;color:var(--ink);border-color:var(--line)}
 .lk button.demo:hover{border-color:var(--soft)}
 @media (max-width:600px){.lk{grid-template-columns:minmax(0,1fr) auto}.lk button.demo{grid-column:1/-1}}
@@ -176,10 +180,10 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 <main class="tool" id="tool">
   <div class="wrap sec">
     <h2>Check a <em>company</em></h2>
-    <p class="lede">Copy the figures from the company's latest accounts and its filing history on Companies House. Or type in a company number to fill most of it in. The model runs in your browser: the figures you type are never sent anywhere. A company number you look up is sent only to fetch that company's public filings.</p>
+    <p class="lede">Copy the figures from the company's latest accounts and its filing history on Companies House. Or type in a company number or name to fill most of it in. The model runs in your browser: the figures you type are never sent anywhere. A company number you look up is sent only to fetch that company's public filings.</p>
     <div class="lookup panel" id="lookup" hidden>
           <label for="cn">Fill in from Companies House</label>
-          <div class="lk"><input id="cn" class="plain" placeholder="Company number" autocomplete="off" spellcheck="false"><button type="button" id="cnGo">Look up</button><button type="button" class="demo" data-demo>Try a company that failed</button></div>
+          <div class="lk"><input id="cn" class="plain" placeholder="Company number or name" autocomplete="off" spellcheck="false"><button type="button" id="cnGo">Look up</button><button type="button" class="demo" data-demo>Try a company that failed</button></div>
           <p class="note" id="cnMsg" aria-live="polite"></p>
         </div>
     <div class="main">
@@ -787,7 +791,8 @@ const RunwayEngine = (MODEL, LEVERS) => {
 
     // Lever table show condition: D08 (accumulated losses) only alongside a short runway
     // D15 (cash fell) overlaps with the runway rule R01, so only R01 is shown when both fire
-    drivers = drivers.filter(d => (d.id !== "D08" || rules.includes("R01")) && (d.id !== "D15" || !rules.includes("R01"))).slice(0, 3);
+    // With negative equity the R03 card already says liabilities exceed assets, so a "thin cushion" style leverage card would contradict it
+    drivers = drivers.filter(d => (d.id !== "D08" || rules.includes("R01")) && (d.id !== "D15" || !rules.includes("R01")) && !(rules.includes("R03") && ["D04", "D05", "D06"].includes(d.id))).slice(0, 3);
     const severe = rules.includes("R02") || rules.includes("R03") || runway.band === "High" || raw.X2 > 1;
     const seen = new Set();
     const cards = [...drivers.map(d => ({ ...LEVERS[d.id], kind: "model", d })), ...rules.map(r => ({ ...LEVERS[r], kind: "rule" }))]
@@ -888,7 +893,8 @@ function render() {
   const r = E.score(i); last = r;
   $("band").innerHTML = `${r.band} <em style="color:${tone(r.band)}">risk</em>`; $("band").style.color = "";
   const miss = r.missing.filter(x => !["prev_days_late"].includes(x)).length;
-  $("score").innerHTML = `<b>${r.band === "High" ? "In the top 10%" : r.band === "Medium" ? "In the top 30%" : "In the bottom 70%"}</b> of companies by model score, for insolvency within a year.<small>Score ${r.risk.toFixed(2)} of 1: a ranking against the companies the model learned from, not a probability.${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing and filled in with typical values.` : ""}</small>`;
+  const blank = SRC.kind !== "company" && ["tm01","mr01","sh01","confLate","ad01","gaz1","aud","dsWithdrawn"].every(id => !$(id).value.trim());
+  $("score").innerHTML = `<b>${r.band === "High" ? "In the top 10%" : r.band === "Medium" ? "In the top 30%" : "In the bottom 70%"}</b> of companies by model score, for insolvency within a year.<small>Score ${r.risk.toFixed(2)} of 1: a ranking against the companies the model learned from, not a probability.${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing and filled in with typical values.` : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small>`;
   $("duty").hidden = !r.severe;
   const pr = realProb(r.risk), times = pr / POP;
   $("prob").hidden = false;
@@ -942,8 +948,23 @@ new IntersectionObserver(e => $("rtop").classList.toggle("stuck", !e[0].isInters
 
 // Company-number lookup through the Runway Worker (keeps the Companies House key off this page)
 const money = v => v === null || v === undefined ? "" : (v < 0 ? `(${Math.round(-v).toLocaleString("en-GB")})` : Math.round(v).toLocaleString("en-GB"));
+// A name instead of a number: show the closest Companies House matches to pick from
+async function searchName(q) {
+  $("cnGo").disabled = true; $("cnMsg").textContent = "Searching Companies House...";
+  try {
+    const r = await fetch(`${LOOKUP_URL}/search?q=${encodeURIComponent(q)}`);
+    const d = await r.json();
+    if (r.status === 404) { $("cnMsg").textContent = "Name search isn't switched on yet. Type the 8-character company number instead."; return; }
+    if (!r.ok || d.error) { $("cnMsg").textContent = d.error || "The search didn't work. Try the company number."; return; }
+    if (!d.items.length) { $("cnMsg").textContent = "No companies with that name. Check the spelling, or use the company number."; return; }
+    $("cnMsg").innerHTML = `Which one? <span class="picks">${d.items.map(it => `<button type="button" class="pick" data-n="${esc(it.number)}"><b>${esc(it.name)}</b><span>${esc(it.number)}${it.status ? ", " + esc(String(it.status).replace(/-/g, " ")) : ""}${it.created ? ", since " + esc(it.created.slice(0, 4)) : ""}${it.address ? "<br>" + esc(it.address) : ""}</span></button>`).join("")}</span>`;
+    $("cnMsg").querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => { $("cn").value = b.dataset.n; lookupCompany(); }));
+  } catch (e) { $("cnMsg").textContent = "The lookup service didn't answer. Try the company number."; }
+  finally { $("cnGo").disabled = false; }
+}
 async function lookupCompany() {
   const q = $("cn").value.trim(); if (!q) return;
+  if (!/^([A-Za-z]{2}\d{6}|\d{1,8})$/.test(q.replace(/\s/g, ""))) return searchName(q);
   $("cnGo").disabled = true; $("cnMsg").textContent = "Asking Companies House...";
   document.querySelectorAll("input.filled").forEach(x => x.classList.remove("filled"));
   try {
