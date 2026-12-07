@@ -69,9 +69,9 @@ _log(f"Loaded people for {len(PEOPLE):,} companies, {len(OTHER):,} other insolve
 
 def _norm(s): return re.sub(r"\b(limited|ltd)\b|[^a-z0-9]", "", str(s).lower())
 IUK_CRN, IUK_NAME, iuk_ok = {}, {}, False
-for i in range(2):
-    p = f"{ROOT}/v3_iuk_{i}.xlsx"
-    if not os.path.exists(p): continue
+_iuk_files = sorted(f for f in os.listdir(ROOT) if f.startswith("v3_iuk_") and not re.fullmatch(r"v3_iuk_\d\.xlsx", f))   # named after the source file, so none is read twice
+for i, fn in enumerate(_iuk_files):
+    p = f"{ROOT}/{fn}"
     try:
         x = pd.read_excel(p)
         cols = {c.lower(): c for c in x.columns}
@@ -114,15 +114,50 @@ def doc_facts(ctx, made_up, filed):
     meta = api_get(a["meta"])
     if not meta or "application/xhtml+xml" not in (meta.get("resources") or {}): return None
     content = api_get(meta["links"]["document"], accept="application/xhtml+xml", raw=True)
-    return parse_ixbrl(content) if content else None
+    return (parse_ixbrl(content), equity_facts(content)) if content else None
+
+def equity_facts(content):
+    # Share capital, share premium and shares issued, including the dimensioned "Equity" columns FRS 102 accounts use.
+    # Returns {"bal": {date: {"cap": v, "prem": v}}, "issued": {end_date: v}}
+    try:
+        root = etree.fromstring(content, etree.XMLParser(recover=True, huge_tree=True))
+    except Exception:
+        return None
+    if root is None: return None
+    ctx = {}
+    for c in root.iter("{*}context"):
+        dims = " ".join(m.text or "" for m in c.iter("{*}explicitMember"))
+        inst = c.find(".//{*}instant"); end = c.find(".//{*}endDate")
+        d = (inst.text if inst is not None else end.text if end is not None else "") or ""
+        ctx[c.get("id")] = (d.strip()[:10], dims, inst is not None)
+    bal, issued, issued_dim = {}, {}, {}
+    for el in root.iter():
+        if not isinstance(el.tag, str) or not el.tag.endswith("nonFraction"): continue
+        name = (el.get("name") or "").split(":")[-1]; c = ctx.get(el.get("contextRef"))
+        if not c: continue
+        v = _num(el)
+        if v is None: continue
+        d, dims, inst = c
+        comp = "cap" if re.search(r"ShareCapital(?!.*Premium)|CalledUpShareCapital", dims) and "Premium" not in dims else ("prem" if "SharePremium" in dims else None)
+        if inst:
+            if name in CAP_ALIASES and not dims: bal.setdefault(d, {}).setdefault("cap", v)
+            elif name in PREM_ALIASES and not dims: bal.setdefault(d, {}).setdefault("prem", v)
+            elif name == "Equity" and comp: bal.setdefault(d, {}).setdefault(comp, v)
+        elif re.search(r"IssueOfEquityInstruments|IssueOfShares|SharesIssued.*Value|IncreaseDecreaseThroughIssueOfShares", name) and not re.search(r"Number|Cost", name):
+            if not dims: issued.setdefault(d, v)
+            elif comp: issued_dim.setdefault(d, {}).setdefault(comp, v)
+    for d, comps in issued_dim.items():
+        issued.setdefault(d, sum(comps.values()))
+    return {"bal": bal, "issued": issued}
 
 def _pick(f, names):
     for n in names:
         if n in f: return f[n]
     return None
 
-def funding_from_doc(facts, made_up):
+def funding_from_doc(both, made_up):
     # returns (raised amount or None, prior balance sheet dict or None, prior date or None)
+    facts, eqf = both if both else (None, None)
     if not facts: return None, None, None
     dates = sorted(d for d in facts if d)
     d = made_up.isoformat() if made_up.isoformat() in facts else (max(dates) if dates else None)
@@ -131,7 +166,11 @@ def funding_from_doc(facts, made_up):
     fc, fp = facts[d], facts[prior[-1]]
     cap_c, cap_p, pr_c, pr_p = _pick(fc, CAP_ALIASES), _pick(fp, CAP_ALIASES), _pick(fc, PREM_ALIASES), _pick(fp, PREM_ALIASES)
     raised = None
-    if cap_c is not None and cap_p is not None:
+    eb = (eqf or {}).get("bal", {}); iss = (eqf or {}).get("issued", {})
+    if d in iss: raised = iss[d]                       # shares issued in the year, as tagged
+    if cap_c is None: cap_c, pr_c = (eb.get(d) or {}).get("cap"), (eb.get(d) or {}).get("prem", pr_c)
+    if cap_p is None: cap_p, pr_p = (eb.get(prior[-1]) or {}).get("cap"), (eb.get(prior[-1]) or {}).get("prem", pr_p)
+    if raised is None and cap_c is not None and cap_p is not None:
         raised = (cap_c + (pr_c or 0)) - (cap_p + (pr_p or 0))   # a premium line tagged in only one year counts as 0 in the other
     if raised is None:
         eq_c, eq_p = pick(fc, "equity"), pick(fp, "equity"); re_c, re_p = pick(fc, "reserve"), pick(fp, "reserve")

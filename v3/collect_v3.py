@@ -3,7 +3,7 @@
 #   V3_SMOKE = True   # first time: a quick check on a few companies; then set False for the full run
 #   exec(requests.get("<raw URL of this file>").text)
 # Everything is cached in Drive (ROOT/cache), so a disconnect loses nothing: just run the same two lines again.
-import os, json, time, random, datetime as dt
+import os, re, json, time, random, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 
 V3_SMOKE = globals().get("V3_SMOKE", True)
@@ -30,11 +30,18 @@ def _log(msg):
 # ---------- 1. Innovate UK grants (two spreadsheets, downloaded once) ----------
 IUK_URLS = ["https://www.ukri.org/wp-content/uploads/2022/03/IUK-181126-FundedProjectsBetween2004FinancialYear2015To2016.xlsx",
             "https://www.ukri.org/wp-content/uploads/2022/03/IUK-271126-FundedProjectsFinancialYear2016To2017ToPresent.xlsx"]
+try:
+    _pg = requests.get("https://www.ukri.org/publications/innovate-uk-funded-projects-since-2004/", timeout=60, headers={"User-Agent": "Mozilla/5.0"}).text
+    _found = sorted(set(re.findall(r'https://www\.ukri\.org/wp-content/uploads/[^"\']+\.xlsx', _pg)))
+    if any("unded" in u for u in _found): IUK_URLS = [u for u in _found if "unded" in u]
+    _log(f"Innovate UK links found on the page: {_found}")
+except Exception as e:
+    _log(f"Could not read the UKRI page: {type(e).__name__}")
 for i, u in enumerate(IUK_URLS):
-    p = f"{ROOT}/v3_iuk_{i}.xlsx"
+    p = f"{ROOT}/v3_iuk_" + os.path.basename(u)
     if not os.path.exists(p) or os.path.getsize(p) < 100_000:
         try:
-            r = requests.get(u, timeout=180, headers={"User-Agent": "Mozilla/5.0 (research)"})
+            r = requests.get(u, timeout=600, headers={"User-Agent": "Mozilla/5.0 (research)"})
             if r.status_code == 200 and len(r.content) > 100_000:
                 open(p, "wb").write(r.content); _log(f"Innovate UK file {i + 1} saved ({len(r.content) / 1e6:.0f} MB)")
             else:
@@ -144,6 +151,6 @@ _run_batch(sorted(others), other_case, f"{V3}/other_insolvency.jsonl", "company_
 summary = {"smoke": V3_SMOKE, "minutes": round((time.time() - t_start) / 60, 1), "api_calls": stats["calls"],
            "x_universe": len(x_uni), "x_sampled": len(x_sample), "x_kept": len(set(x_kept)),
            "people_rows": len(_jsonl(people_path)), "other_insolvent": len(others),
-           "iuk_files": [os.path.exists(f"{ROOT}/v3_iuk_{i}.xlsx") for i in range(2)]}
+           "iuk_files": sorted(f for f in os.listdir(ROOT) if f.startswith("v3_iuk_"))}
 json.dump(summary, open(f"{V3}/collect_summary.json", "w"))
 print("RUNWAY_V3_COLLECT:" + json.dumps(summary))
