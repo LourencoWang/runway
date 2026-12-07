@@ -329,7 +329,7 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
       </section>
       <a class="mini" id="mini" href="#top-result" aria-label="Back to the result"><span><b id="miniBand">-</b> risk</span><span class="mono" id="miniScore"></span></a>
     </div>
-    <details class="panel nums" id="nums"><summary><span>The numbers behind this score</span><span class="hint">16 measures for the company you're checking, next to the companies the model learned from. Blue means it's in the riskiest quarter.</span></summary>
+    <details class="panel nums" id="nums"><summary><span>The numbers behind this score</span><span class="hint">16 measures for the company you're checking, next to the companies the model learned from. Amber means it's in the riskiest quarter.</span></summary>
       <div class="scroll"><table id="ratios"><thead><tr><th>Measure</th><th class="n">This company</th><th class="n">Typical</th><th class="n">Riskiest quarter</th></tr></thead><tbody></tbody></table></div>
       <p class="note">This table describes the company; it isn't the model's working. Related ratios overlap, so the model gives a few of them unexpected weights. For example, it gives a higher current ratio slightly more risk, even though a ratio below 1 is flagged here.</p>
     </details>
@@ -406,6 +406,7 @@ th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);verti
 th{font:500 13px Manrope,sans-serif;color:var(--soft)}
 td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 tr.flag td{color:var(--blue)}
+#ratios tr.flag td{color:var(--amber)}
 .scroll{overflow-x:auto}
 .nums{margin-top:20px}
 .nums .scroll{margin-top:16px}
