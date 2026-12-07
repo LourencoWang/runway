@@ -15,17 +15,17 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Runway: how much runway does a startup really have? Tested on 2,021 UK companies, AUC 0.73.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Crect width=%2748%27 height=%2748%27 rx=%2712%27 fill=%27%23000%27/%3E%3Cpath d=%27M11 40 L21.5 14 M37 40 L26.5 14%27 stroke=%27%23f5f5f2%27 stroke-width=%274%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2724%27 cy=%279%27 r=%273.6%27 fill=%27%23ffd479%27/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Crect width=%2748%27 height=%2748%27 rx=%2712%27 fill=%27%23000%27/%3E%3Cpath d=%27M11 40 L21.5 14 M37 40 L26.5 14%27 stroke=%27%23f5f5f2%27 stroke-width=%274%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2724%27 cy=%279%27 r=%273.6%27 fill=%27%239ec5ff%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet">
 <style>
 /* VOICE a small product studio's site: confident, warm, precise, a little wry
    IDEA a night airfield: black ground, one row of amber runway lights, the company as a light moving down the strip
    PICTURE the runway instrument, large, inside the live tool
-   COLOUR black #000, off-white ink, amber runway lights #ffd479, royal blue #4169e1 for the italic words, green and coral for risk
+   COLOUR black #000, off-white ink, amber runway lights #9ec5ff, royal blue #4169e1 for the italic words, green and coral for risk
    TYPE Manrope 300 for statements, DM Serif Display italic in taxiway blue for the human words, IBM Plex Mono for figures
    LAYOUT hero statement and numbers; then the tool (form left, result right); then findings, method, maker */
-:root{color-scheme:dark;--bg:#000;--ink:#f5f5f2;--soft:#9a9a94;--line:#262626;--card:#0e0e0e;--card2:#161616;--light:#ffd479;--accent:#4169e1;--calm:#7bd88f;--amber:#ffd479;--brick:#ff7a6b;--blue:#9ec5ff}
+:root{color-scheme:dark;--bg:#000;--ink:#f5f5f2;--soft:#9a9a94;--line:#262626;--card:#0e0e0e;--card2:#161616;--light:#9ec5ff;--accent:#4169e1;--calm:#7bd88f;--amber:#9ec5ff;--brick:#ff7a6b;--blue:#9ec5ff}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -66,7 +66,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 .stats small{display:block;font-size:12.5px;margin-top:4px}
 </style>
 <nav><div class="wrap">
-  <a class="logo" href="#top" aria-label="Runway home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 42 L20.5 14 M39 42 L27.5 14" stroke="#f5f5f2" stroke-width="3.6" stroke-linecap="round"/><circle cx="24" cy="8.5" r="3.4" fill="#ffd479"/></svg>runway</a>
+  <a class="logo" href="#top" aria-label="Runway home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 42 L20.5 14 M39 42 L27.5 14" stroke="#f5f5f2" stroke-width="3.6" stroke-linecap="round"/><circle cx="24" cy="8.5" r="3.4" fill="#9ec5ff"/></svg>runway</a>
   <div class="navr"><a href="#how">How it works</a><a href="#caught">Track record</a><a href="#findings">Findings</a><a href="#method">Method</a><a class="pill" href="#tool">Check a company</a></div>
 </div></nav>
 
@@ -131,14 +131,14 @@ details[open] summary::before{content:"\2212"}
 summary .hint{font:400 13px Manrope,sans-serif;font-style:normal;color:var(--soft)}
 input[type=date]{text-align:left;font-family:"IBM Plex Mono",monospace;font-size:15px}
 input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--light) 18%,transparent)}
-.check{font-size:14px;margin:16px 0 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--amber) 12%,transparent);color:#ffe7ad}
+.check{font-size:14px;margin:16px 0 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--amber) 12%,transparent);color:#d6e6ff}
 .check:empty{display:none}
 </style>
 <style>
-.plain{padding:clamp(48px,7vw,96px) 0;border-top:1px solid var(--line)}
-.plain .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
-.plain .intro p{margin:0;color:var(--soft);font-size:clamp(17px,1.5vw,19px);max-width:52ch}
-.plain .intro p b{color:var(--ink);font-weight:500}
+.explain{padding:clamp(48px,7vw,96px) 0;border-top:1px solid var(--line)}
+.explain .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
+.explain .intro p{margin:0;color:var(--soft);font-size:clamp(17px,1.5vw,19px);max-width:52ch}
+.explain .intro p b{color:var(--ink);font-weight:500}
 .how{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .how li{border-top:1px solid var(--line);padding-top:18px}
 .how .k{display:block;font:400 13px "IBM Plex Mono",monospace;color:var(--light);margin-bottom:10px}
@@ -151,10 +151,10 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 .honest div{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px}
 .honest h3{font:400 24px/1.1 "DM Serif Display",serif;font-style:italic;letter-spacing:0;margin:0 0 10px}
 .honest p{margin:0;color:var(--soft);font-size:15.5px}
-@media (max-width:900px){.plain .intro,.honest{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.explain .intro,.honest{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.how{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="plain" id="how">
+<section class="explain" id="how">
   <div class="wrap sec">
     <div class="intro">
       <h2>A health check from <em>public records</em></h2>
