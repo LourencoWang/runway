@@ -11,7 +11,7 @@
 // and returns nothing for paper accounts, so the form's manual fields stay the fallback.
 
 const API = "https://api.company-information.service.gov.uk";
-const ALLOWED_ORIGINS = ["https://lourencowang.github.io"];
+const ALLOWED_ORIGINS = ["https://runwaycheck.co.uk", "https://www.runwaycheck.co.uk", "https://lourencowang.github.io"];
 const CACHE_SECONDS = 86400;
 
 export default {
