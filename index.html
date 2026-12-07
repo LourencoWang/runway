@@ -180,10 +180,10 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 <main class="tool" id="tool">
   <div class="wrap sec">
     <h2>Check a <em>company</em></h2>
-    <p class="lede">Copy the figures from the company's latest accounts and its filing history on Companies House. Or type in a company number or name to fill most of it in. The model runs in your browser: the figures you type are never sent anywhere. A company number you look up is sent only to fetch that company's public filings.</p>
+    <p class="lede">Copy the figures from the company's latest accounts and its filing history on Companies House. Or type in a company number to fill most of it in. The model runs in your browser: the figures you type are never sent anywhere. A company number you look up is sent only to fetch that company's public filings.</p>
     <div class="lookup panel" id="lookup" hidden>
           <label for="cn">Fill in from Companies House</label>
-          <div class="lk"><input id="cn" class="plain" placeholder="Company number or name" autocomplete="off" spellcheck="false"><button type="button" id="cnGo">Look up</button><button type="button" class="demo" data-demo>Try a company that failed</button></div>
+          <div class="lk"><input id="cn" class="plain" placeholder="Company number" autocomplete="off" spellcheck="false"><button type="button" id="cnGo">Look up</button><button type="button" class="demo" data-demo>Try a company that failed</button></div>
           <p class="note" id="cnMsg" aria-live="polite"></p>
         </div>
     <div class="main">
@@ -954,7 +954,7 @@ async function searchName(q) {
   try {
     const r = await fetch(`${LOOKUP_URL}/search?q=${encodeURIComponent(q)}`);
     const d = await r.json();
-    if (r.status === 404) { $("cnMsg").textContent = "Name search isn't switched on yet. Type the 8-character company number instead."; return; }
+    if (r.status === 404) { $("cnMsg").textContent = "That doesn't look like a company number. It's 8 characters, like 11308894 or SC123456, and it's on the company's Companies House page."; return; }
     if (!r.ok || d.error) { $("cnMsg").textContent = d.error || "The search didn't work. Try the company number."; return; }
     if (!d.items.length) { $("cnMsg").textContent = "No companies with that name. Check the spelling, or use the company number."; return; }
     $("cnMsg").innerHTML = `Which one? <span class="picks">${d.items.map(it => `<button type="button" class="pick" data-n="${esc(it.number)}"><b>${esc(it.name)}</b><span>${esc(it.number)}${it.status ? ", " + esc(String(it.status).replace(/-/g, " ")) : ""}${it.created ? ", since " + esc(it.created.slice(0, 4)) : ""}${it.address ? "<br>" + esc(it.address) : ""}</span></button>`).join("")}</span>`;
