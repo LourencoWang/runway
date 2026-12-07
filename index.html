@@ -254,9 +254,6 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 .res .verdict-note b{color:var(--ink);font-weight:500}
 .res .verdict-note small{display:block;font-size:13px;margin-top:4px}
 .src b{color:var(--ink);font-weight:500}
-.prob{margin:0;font-size:16px;color:var(--ink)}
-.prob b{font-weight:600}
-.prob small{display:block;color:var(--soft);font-size:13px;margin-top:4px}
 .trend h3{font-size:20px;margin:0 0 8px}
 .pts{display:flex;flex-wrap:wrap;gap:8px}
 .pt{border-radius:12px;background:var(--card2);padding:8px 12px;font-size:13px;color:var(--soft);display:grid;gap:2px}
@@ -323,7 +320,6 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
           <div class="fig" id="strip" role="img" aria-label="Risk score shown as a light on a runway"><svg></svg></div>
         </div>
         <p class="verdict-note" id="score"></p>
-        <p class="prob" id="prob" hidden></p>
         <div class="trend" id="trend" hidden><h3>Over time</h3><div class="pts" id="trendPts"></div><p class="note" id="trendNote"></p></div>
         <p class="duty" id="duty" hidden>At least one severe signal is showing. Once a company is insolvent or close to it, or an insolvent liquidation or administration is probable, UK directors must take creditors' interests into account, and put them first once that outcome can't be avoided (BTI v Sequana, 2022). Get advice from a licensed insolvency practitioner.</p>
         <div>
@@ -332,7 +328,6 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
         </div>
         <details class="howto"><summary>How to read this score</summary><ul>
           <li>The score (0 to 1) ranks a company against the companies the model learned from: 0.98 means riskier than almost all of them, not a 98% chance of failing. Most companies rated High in real life don't fail: treat High as "look closer".</li>
-          <li>The percentage chance is a rough guide. It adjusts the score from the training sample, where 10% of companies failed, to the average for all companies in England and Wales, about 1 in 190 a year. Tech companies may fail at a different rate, and on the test set the adjusted figures overstated risk for the safest companies.</li>
           <li>It only sees the last accounts filed and the filing record. Accounts are often 9 to 21 months old by the time they're public, and it can't see funding rounds, parent company support or anything since.</li>
           <li>If it's your company and it's rated High, check the figures, read the reasons, and talk to your accountant early. If insolvency looks likely, get advice from a licensed insolvency practitioner.</li>
         </ul></details>
@@ -873,12 +868,6 @@ function checks(i) {
 }
 
 let last = null;
-// Real-world probability: Platt scaling on out-of-fold training scores, then shifted from the training sample's
-// failure rate to the population rate (Insolvency Service: 52.9 per 10,000 companies a year to Sept 2025)
-const CAL = {"a":-2.1566218640378905,"b":0.7729760114859054,"train_rate":0.10280525377006648};
-const POP = 0.00529;
-const lgt = p => { p = Math.min(Math.max(p, 1e-6), 1 - 1e-6); return Math.log(p / (1 - p)); };
-const realProb = risk => 1 / (1 + Math.exp(-(CAL.a + CAL.b * lgt(risk) + lgt(POP) - lgt(CAL.train_rate))));
 function inputsFrom(f, bs) {
   const o = {};
   for (const id of MONEY) o[id] = bs && bs[id] !== null && bs[id] !== undefined ? bs[id] : "";
@@ -894,7 +883,7 @@ function render() {
   if (!needed) {
     last = null; $("band").textContent = "Waiting"; $("band").style.color = "var(--soft)";
     $("score").textContent = "Fill in at least fixed assets, current assets, short-term creditors and shareholders' funds.";
-    $("duty").hidden = true; $("prob").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = ""; drawStrip(); save(); return;
+    $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = ""; drawStrip(); save(); return;
   }
   const r = E.score(i); last = r;
   $("band").innerHTML = `${r.band} <em style="color:${tone(r.band)}">risk</em>`; $("band").style.color = "";
@@ -902,11 +891,6 @@ function render() {
   const blank = SRC.kind !== "company" && ["tm01","mr01","sh01","confLate","ad01","gaz1","aud","dsWithdrawn"].every(id => !$(id).value.trim());
   $("score").innerHTML = `<b>${r.band === "High" ? "In the top 10%" : r.band === "Medium" ? "In the top 30%" : "In the bottom 70%"}</b> of companies by model score, for insolvency within a year.<small>Score ${r.risk.toFixed(2)} of 1: a ranking against the companies the model learned from, not a probability.${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing and filled in with typical values.` : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small>`;
   $("duty").hidden = !r.severe;
-  const pr = realProb(r.risk), times = pr / POP;
-  $("prob").hidden = false;
-  const tx = times >= 1.5 ? `About <b>${times < 10 ? Math.round(times) : Math.round(times / 5) * 5} times</b> the average UK company's chance of insolvency in a year` : times <= 0.67 ? `About <b>${times >= 0.4 ? "half" : "a third or less of"}</b> the average UK company's chance of insolvency in a year` : `About the <b>same</b> chance of insolvency in a year as the average UK company`;
-  const pc = pr < 0.01 ? "under 1%" : pr < 0.1 ? `roughly ${Math.round(pr * 100)}%` : `roughly ${Math.round(pr * 20) * 5}%`;
-  $("prob").innerHTML = `${tx}: ${pc}, against about 1 in 190.<small>A rough estimate: the score adjusted from the training sample to the average for all companies. See how to read it below.</small>`;
   if (TREND && TREND.length) {
     const pts = [...TREND, { madeUp: i.madeUp, risk: r.risk, band: r.band, now: true }];
     $("trend").hidden = false;
