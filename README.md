@@ -1,13 +1,13 @@
 <p align="center"><img src="assets/runway-wordmark.png" alt="Runway" width="480"></p>
 
-<p align="center"><b>Predicting which UK fintech and tech startups enter insolvency within a year, from public Companies House filings.</b><br>
+<p align="center"><b>Predicting which UK tech startups enter insolvency within a year, from public Companies House filings.</b><br>
 <a href="https://lourencowang.github.io/runway/">Try it live</a></p>
 
 ---
 
 ## Headline
 
-Trained on 6,167 UK fintech and tech companies and tested once on 2,021 companies it had never seen (accounts filed January 2024 to November 2025), Runway ranks companies that entered insolvency within a year above those that didn't with **AUC 0.731 (95% CI 0.700 to 0.762)**. A model trained on 8,402 Polish companies scored 0.655 on the same companies. The difference, **+0.075 (95% CI +0.035 to +0.119), is significant.**
+Trained on 6,167 UK tech companies (fintech included) and tested once on 2,021 companies it had never seen (accounts filed January 2024 to November 2025), Runway ranks companies that entered insolvency within a year above those that didn't with **AUC 0.731 (95% CI 0.700 to 0.762)**. A model trained on 8,402 Polish companies scored 0.655 on the same companies. The difference, **+0.075 (95% CI +0.035 to +0.119), is significant.**
 
 Every rule (labels, filters, features, splits, models, the test set) was [committed to GitHub](v2/PREREGISTRATION_v2.1.md) before any v2.1 model was fitted or any 2024 to 2025 company was scored. The pre-registration was pushed to GitHub at 02:07 UTC on 6 December 2026 (server timestamp), before the notebook implementing it and before any results were pushed; download and fit times come from the notebook's logs. See [`v2/TIMESTAMPS.md`](v2/TIMESTAMPS.md).
 
