@@ -7,10 +7,10 @@
 <meta name="description" content="Type in a UK company number and see its risk of insolvency within a year, what's driving it and what a founder could do about it. Trained on 6,167 UK tech companies and tested on 2,021 it had never seen (AUC 0.73).">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Runway">
-<meta property="og:url" content="https://lourencowang.github.io/runway/">
+<meta property="og:url" content="https://runwaycheck.co.uk/">
 <meta property="og:title" content="Runway: how much runway does a startup really have?">
 <meta property="og:description" content="Type in a UK company number and see its insolvency risk for the next year, what's driving it and what a founder could do. Tested on 2,021 UK companies it had never seen.">
-<meta property="og:image" content="https://lourencowang.github.io/runway/assets/og.png">
+<meta property="og:image" content="https://runwaycheck.co.uk/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Runway: how much runway does a startup really have? Tested on 2,021 UK companies, AUC 0.73.">
@@ -808,7 +808,7 @@ if (typeof module !== "undefined") module.exports = RunwayEngine;
 <script>
 {
 const E = RunwayEngine(MODEL, LEVERS);
-const LOOKUP_URL = "https://runway-lookup.wanglourenco.workers.dev";   // the Cloudflare Worker's address, e.g. "https://runway-lookup.example.workers.dev"; the lookup box stays hidden until it is set
+const LOOKUP_URL = "https://api.runwaycheck.co.uk";   // the Cloudflare Worker's address, e.g. "https://runway-lookup.example.workers.dev"; the lookup box stays hidden until it is set
 const MONEY = ["fixed","current","stocks","debtors","cash","credShort","credLong","provisions","equity","reserve","cashPrior"];
 const COUNTS = ["prevDaysLate","tm01","mr01","sh01","confLate","ad01","gaz1","aud","dsWithdrawn"];
 const OTHER = ["goingConcern","madeUp","filed","incorporated","kind"];

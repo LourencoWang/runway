@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/runway-wordmark.png" alt="Runway" width="480"></p>
 
 <p align="center"><b>Predicting which UK tech startups enter insolvency within a year, from public Companies House filings.</b><br>
-<a href="https://lourencowang.github.io/runway/">Try it live</a></p>
+<a href="https://runwaycheck.co.uk/">Try it live</a></p>
 
 ---
 
