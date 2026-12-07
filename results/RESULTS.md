@@ -132,7 +132,7 @@ AUC lost when each group is removed. Primary: fit on train, measured on 2023 val
 | Age and accounts type | 0.016 (-0.004 to 0.037) | 0.013 (-0.003 to 0.030) |
 | All 14 filing signals | 0.103 (0.061 to 0.147) | 0.041 (0.006 to 0.076) |
 
-Late filing led on validation but added nothing on the test set once the other signals were in; leadership changes led on the test set. The signals overlap, so no single group is a reliable driver.
+Late filing led on validation but added nothing on the test set once the other signals were in; leadership changes led on the test set. The signals overlap, so no single group is a reliable driver. The validation figures are optimistic, because the model was chosen on the same 2023 companies; the test-set figure of +0.04 for all filing signals is the one to quote.
 
 ### Fintech against general tech (test set)
 

@@ -423,7 +423,7 @@ tr.flag td{color:var(--amber)}
             <div><span>Share allotments</span><i style="width:1%"></i><b>0.001</b></div>
             <div class="all"><span>All of them</span><i style="width:100%"></i><b>0.103</b></div>
           </div>
-          <p class="note">On 2023, late filing was the clearest single signal, and the only one whose range stayed above zero apart from new charges. On the 2024 to 2025 test set, checked after the fact, the order changed: leadership changes mattered most (0.020) and late filing added nothing on top of the rest. The signals overlap, so no single one is reliably the driver; together they added 0.10 on 2023 and 0.04 on the test set.</p>
+          <p class="note">On 2023, late filing was the clearest single signal, and the only one whose range stayed above zero apart from new charges. On the 2024 to 2025 test set, checked after the fact, the order changed: leadership changes mattered most (0.020) and late filing added nothing on top of the rest. The signals overlap, so no single one is reliably the driver; together they added 0.04 on the test set, the figure to trust (the 0.10 on 2023 is optimistic, because the model was chosen on those same companies).</p>
         </div>
         <div class="panel">
           <h4>Fintech or general tech?</h4>
@@ -859,7 +859,9 @@ function render() {
   $("duty").hidden = !r.severe;
   const pr = realProb(r.risk), times = pr / POP;
   $("prob").hidden = false;
-  $("prob").innerHTML = `About <b>${pr < 0.01 ? "1 in " + Math.round(1 / pr).toLocaleString("en-GB") : (pr * 100).toFixed(pr < 0.1 ? 1 : 0) + "%"}</b> chance of insolvency within a year, ${times >= 1.5 ? `<b>${times < 10 ? times.toFixed(1) : Math.round(times)} times</b> the average` : times <= 0.67 ? `<b>${(1 / times).toFixed(1)} times lower</b> than the average` : "close to the average"} UK company (about 1 in 190 a year).<small>A rough estimate: the score adjusted from the training sample to the real failure rate. See how to read it below.</small>`;
+  const tx = times >= 1.5 ? `About <b>${times < 10 ? Math.round(times) : Math.round(times / 5) * 5} times</b> the average UK company's chance of insolvency in a year` : times <= 0.67 ? `About <b>${times >= 0.4 ? "half" : "a third or less of"}</b> the average UK company's chance of insolvency in a year` : `About the <b>same</b> chance of insolvency in a year as the average UK company`;
+  const pc = pr < 0.01 ? "under 1%" : pr < 0.1 ? `roughly ${Math.round(pr * 100)}%` : `roughly ${Math.round(pr * 20) * 5}%`;
+  $("prob").innerHTML = `${tx}: ${pc}, against about 1 in 190.<small>A rough estimate: the score adjusted from the training sample to the average for all companies. See how to read it below.</small>`;
   if (TREND && TREND.length) {
     const pts = [...TREND, { madeUp: i.madeUp, risk: r.risk, band: r.band, now: true }];
     $("trend").hidden = false;
@@ -970,10 +972,10 @@ $("copyLink").addEventListener("click", async () => {
 });
 $("printBtn").addEventListener("click", () => window.print());
 addEventListener("beforeprint", () => {
-  $("nums").dataset.was = $("nums").open; $("nums").open = true; document.querySelector(".howto").open = true;
+  $("nums").dataset.was = $("nums").open; $("nums").open = true; const ht = document.querySelector(".howto"); ht.dataset.was = ht.open; ht.open = true;
   $("printhead").textContent = `Runway report, made ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} at ${location.origin}${location.pathname}. Model v2.1. A research prototype, not financial advice.`;
 });
-addEventListener("afterprint", () => { $("nums").open = $("nums").dataset.was === "true"; });
+addEventListener("afterprint", () => { $("nums").open = $("nums").dataset.was === "true"; const ht = document.querySelector(".howto"); ht.open = ht.dataset.was === "true"; });
 
 // Batch check
 let BATCH = [];
@@ -1001,7 +1003,7 @@ $("batchGo").addEventListener("click", async () => {
     const tr = document.createElement("tr"); tr.dataset.n = row.number;
     tr.innerHTML = `<td>${esc(row.name || row.number)}<br><span class="tag">${esc(row.number)}</span></td><td>${row.madeUp ? esc(fmtDate(row.madeUp)) : ""}</td><td>${esc(row.status)}</td><td class="n">${row.risk === null ? "" : row.risk.toFixed(2)}</td><td style="color:${row.band ? tone(row.band) : "inherit"}">${esc(row.band)}</td><td>${esc(row.worry)}</td>`;
     tb.appendChild(tr);
-    if (k < nums.length - 1) await sleep(1100);
+    if (k < nums.length - 1) await sleep(1500);
   }
   const rows = [...tb.rows].sort((a, b) => (+(b.cells[3].textContent || -1)) - (+(a.cells[3].textContent || -1))); rows.forEach(r => tb.appendChild(r));
   $("batchMsg").textContent = `Done: ${BATCH.filter(b => b.risk !== null).length} of ${nums.length} scored, riskiest first.`;
