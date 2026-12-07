@@ -905,8 +905,9 @@ function render() {
     const pts = [...TREND, { madeUp: i.madeUp, risk: r.risk, band: r.band, now: true }];
     $("trend").hidden = false;
     $("trendPts").innerHTML = pts.map(p => `<span class="pt${p.now ? " now" : ""}">Accounts to ${esc(fmtDate(p.madeUp))}<b style="color:${tone(p.band)}">${p.band} ${p.risk.toFixed(2)}</b></span>`).join("");
+    const rs = pts.map(p => p.risk), up = rs.every((v, k) => k === 0 || v > rs[k - 1]), down = rs.every((v, k) => k === 0 || v < rs[k - 1]);
     const d = r.risk - TREND[TREND.length - 1].risk;
-    $("trendNote").textContent = Math.abs(d) < 0.05 ? "About the same as the year before." : d > 0 ? "Riskier than the year before." : "Less risky than the year before.";
+    $("trendNote").textContent = up && rs.length > 2 ? "Riskier every year." : down && rs.length > 2 ? "Less risky every year." : Math.abs(d) < 0.03 ? "About the same as the year before." : d > 0 ? "Riskier than the year before." : "Less risky than the year before.";
   } else $("trend").hidden = true;
   const rwTitle = r.runway.state === "noCash" ? ": no cash left" : r.runway.state === "burn" ? `: about ${r.runway.months < 1 ? "under 1 month" : Math.round(r.runway.months) + (Math.round(r.runway.months) === 1 ? " month" : " months")}` : "";
   $("cards").innerHTML = r.cards.length ? r.cards.map(c => `<div class="card ${c.kind}"><h4>${esc(c.label + (c.id === "R01" ? rwTitle : ""))}<span class="tag">${c.kind === "rule" ? "simple rule, outside the model" : esc(NAMES[c.d.feature].toLowerCase()) + " " + fmtF(c.d.feature, c.d.value)}</span></h4><p>${esc(c.explanation)}</p>${c.levers.length ? `<ul>${c.levers.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="note">Its levers are already listed above.</p>`}</div>`).join("")
