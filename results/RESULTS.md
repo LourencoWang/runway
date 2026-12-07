@@ -156,3 +156,24 @@ The model's High band flagged 13.2% of test companies and 33.1% of failures.
 ### Probability shown on the website
 
 Platt scaling on out-of-fold training scores: p_sample = sigmoid(-2.157 + 0.773 x logit(score)), training failure rate 10.28%. The site then shifts the log-odds from 10.28% to the Insolvency Service rate of 52.9 per 10,000 companies a year. Check on the test set (shifted to its 13.6% failure rate, by tenth of predicted risk): predicted 6.1% to 45.5%, observed 3.5% to 38.6%; it overstates risk for the safest tenths. Brier score 0.109.
+
+## v2.2 trial: year-on-year changes (7 Dec 2026, exploratory)
+
+Rules written before running (`v2/v22_trial.py`): add the change in working capital / assets and in equity / assets since the previous year-end, taken from the prior-year comparatives in the same filed accounts, plus a "no prior figures" flag (missing changes left missing, not set to zero). v2.1 already had cash change and the previous accounts' lateness. Candidates fit on train and chosen on 2023 validation; both models scored on exactly the same 2,021 test companies. This was a second look at the 2024-2025 test set, so any test gain is provisional.
+
+| | v2.1 (RS) | With changes (RSD) |
+|---|---|---|
+| Validation AUC (2023) | **0.783** (0.743 to 0.820) | 0.777 (0.737 to 0.814) |
+| Test AUC (second look) | 0.731 (0.700 to 0.762) | 0.735 (0.704 to 0.765) |
+| Test difference, RSD minus RS | | +0.004 (+0.002 to +0.007) |
+| Failures caught when 10% of survivors are flagged | 33.1% | 33.1% |
+| Survivors flagged when 33% of failures are caught | 10.0% | 9.7% |
+| Median months to insolvency, High-rated failures | 5.7 | 5.7 |
+
+Prior-year figures were usable for 88% of training, 98% of validation and 98% of test companies, so coverage was not the problem. v2.1 won on validation, so under the rules it stays. The change inputs added at most a few thousandths of AUC and no extra failures caught at the same false-alarm rate. Two-year AUC is unchanged at 0.780 (0.743 to 0.817).
+
+### Checking the displayed percentage
+
+Test companies were reweighted by how they were sampled (every insolvent-status company, 60,000 of the dissolved and 15,000 of the active). The weighted failure rate was 4.4% on test (4.6% on training). Against that, the website's percentage (anchored to 52.9 per 10,000 for all companies) looked far too low: companies shown at about 0.4% failed about 3% of the time in the weighted test set. Refitting the Platt scaling with the same weights on the training companies only gave p = sigmoid(-2.993 + 0.774 x logit(score)); on the weighted test set, companies shown at about 11% failed 9.9% of the time and those shown at about 5% failed 5.4%, but it overstated the top end (shown 41%, observed 23%).
+
+Caveat: the sample takes one set of accounts per company (the last before insolvency for failures, a random year for survivors), so a weighted rate is a per-company rate, not a per-company-year rate. A real one-year probability for a given company is likely somewhere between the two anchors. The site's percentage was left unchanged pending a decision.
