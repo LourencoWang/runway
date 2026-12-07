@@ -7,6 +7,17 @@ import os, json, time, random, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 
 V3_SMOKE = globals().get("V3_SMOKE", True)
+# New responses are cached on the Colab machine's own disk (Drive times out with this many small files);
+# existing Drive cache files are still read. Progress files (jsonl) stay on Drive, so a disconnect loses at most 200 companies.
+if "_cache_path_drive" not in globals():
+    _cache_path_drive = _cache_path
+    os.makedirs("/content/v3cache", exist_ok=True)
+    def _cache_path(key, ext):
+        p = _cache_path_drive(key, ext)
+        try:
+            if os.path.exists(p): return p
+        except OSError: pass
+        return "/content/v3cache/" + os.path.basename(p)
 V3 = f"{ROOT}/v3_smoke" if V3_SMOKE else f"{ROOT}/v3"
 os.makedirs(V3, exist_ok=True)
 DIRECTOR_ROLES = {"director", "corporate-director", "nominee-director", "corporate-nominee-director"}
