@@ -111,6 +111,21 @@ def _pages(url, per=100, cap=500):
         if not batch or start >= int(page.get("total_results", page.get("total_count", 0)) or 0) or start >= cap: break
     return items
 
+# Only directors serving at some point between 2 years before the earliest scoring date and 7 months after the
+# latest are looked up in detail: every v3 feature uses directors serving on a scoring date, so this changes no feature.
+WINDOW = {}
+def _win(num, d):
+    d = dt.date.fromisoformat(str(d)[:10]); lo, hi = WINDOW.get(num, (d, d)); WINDOW[num] = (min(lo, d), max(hi, d))
+for _df in (data, data24):
+    for _n, _f in zip(_df["company_number"], _df["filed"]): _win(_n, _f)
+for _r in _jsonl(x_rec_path):
+    if _r.get("filed"): _win(_r["company_number"], _r["filed"])
+def _overlaps(num, on, off):
+    if num not in WINDOW: return True
+    lo, hi = WINDOW[num]; lo, hi = lo - dt.timedelta(days=731), hi + dt.timedelta(days=214)
+    on = dt.date.fromisoformat(on[:10]) if on else None; off = dt.date.fromisoformat(off[:10]) if off else None
+    return (on is None or on <= hi) and (off is None or off >= lo)
+
 def people(num):
     charges = [{"created_on": c.get("created_on"), "delivered_on": c.get("delivered_on"),
                 "entitled": [p.get("name") for p in (c.get("persons_entitled") or [])]} for c in _pages(f"/company/{num}/charges")]
@@ -119,7 +134,7 @@ def people(num):
         if o.get("officer_role") not in DIRECTOR_ROLES: continue
         link = ((o.get("links") or {}).get("officer") or {}).get("appointments")
         apps = []
-        if link:
+        if link and _overlaps(num, o.get("appointed_on"), o.get("resigned_on")):
             page = api_get(link, {"items_per_page": 50}) or {}
             for a in page.get("items", []) or []:
                 to = a.get("appointed_to") or {}
