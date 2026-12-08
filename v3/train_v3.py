@@ -98,7 +98,7 @@ _log(f"Grants: {len(IUK_CRN):,} companies by number, {len(IUK_NAME):,} by name")
 # ---------- per-company context (all from cache) ----------
 def context(num):
     prof = api_get(f"/company/{num}") or {}
-    filings = all_filings(num)
+    filings = [{k: f.get(k) for k in ("type", "date", "category", "description", "description_values", "links")} for f in all_filings(num)]
     accts = []
     for f in filings:
         if f.get("category") != "accounts": continue
@@ -106,9 +106,27 @@ def context(num):
         if not mu or not f.get("date"): continue
         accts.append({"made_up": D_(mu), "filed": D_(f["date"]), "meta": (f.get("links") or {}).get("document_metadata"), "kind": acc_kind(f.get("description"))})
     sh01 = sorted(D_(f["date"]) for f in filings if f.get("type") == "SH01" and f.get("date"))
-    return num, {"created": D_(prof.get("date_of_creation")), "name": prof.get("company_name", ""), "filings": filings, "accts": accts, "sh01": sh01}
+    return num, {"num": num, "created": D_(prof.get("date_of_creation")), "name": prof.get("company_name", ""), "filings": filings, "accts": accts, "sh01": sh01}
 
+import pickle, threading
+_DOCP = f"{V3}/doc_memo.pkl"; _DOCL = threading.Lock()
+try: DOCMEMO = pickle.load(open(_DOCP, "rb"))
+except Exception: DOCMEMO = {}
+def _save_docs():
+    import shutil
+    with _DOCL:
+        for _ in range(5):
+            try:
+                snap = dict(DOCMEMO); pickle.dump(snap, open("/content/doc_memo.tmp", "wb")); shutil.copy("/content/doc_memo.tmp", _DOCP); return
+            except RuntimeError: time.sleep(0.5)   # the dict changed while copying; try again
+            except OSError as e: _log(f"checkpoint not saved ({type(e).__name__}); carrying on"); return
 def doc_facts(ctx, made_up, filed):
+    k = (ctx.get("num"), str(made_up), str(filed))
+    if k in DOCMEMO: return DOCMEMO[k]
+    v = _doc_facts(ctx, made_up, filed); DOCMEMO[k] = v
+    if len(DOCMEMO) % 1500 == 0 and not _DOCL.locked(): _save_docs(); _log(f"documents read: {len(DOCMEMO):,} (checkpoint saved)")
+    return v
+def _doc_facts(ctx, made_up, filed):
     a = next((x for x in ctx["accts"] if x["made_up"] == made_up and x["filed"] == filed and x["meta"]), None)
     if a is None: return None
     meta = api_get(a["meta"])
@@ -256,11 +274,15 @@ def signals_at(ctx, a, d):
 xb = filters(build(xrecs)) if "label" in xrecs and xrecs["label"].notna().any() else pd.DataFrame(columns=list(data.columns))
 nums = sorted(set(data["company_number"]) | set(data24["company_number"]) | set(xb["company_number"].dropna()))   # only companies whose filings are already cached
 if V3_SMOKE: nums = [n for n in nums if n in PEOPLE][:60]
-CTX = {}
+_CTXP = f"{V3}/ctx.pkl"
+try: CTX = pickle.load(open(_CTXP, "rb"))
+except Exception: CTX = {}
+todo = [n for n in nums if n not in CTX]
 with ThreadPoolExecutor(16) as pool:
-    for i, (n, c) in enumerate(pool.map(context, nums), 1):
+    for i, (n, c) in enumerate(pool.map(context, todo), 1):
         CTX[n] = c
-        if i % 2000 == 0: _log(f"context {i:,}/{len(nums):,}")
+        if i % 2000 == 0 or i == len(todo):
+            _log(f"context {i:,}/{len(todo):,}"); pickle.dump(CTX, open("/content/ctx.tmp", "wb")); import shutil; shutil.copy("/content/ctx.tmp", _CTXP)
 _log(f"Context ready for {len(CTX):,} companies")
 
 def enrich(df, track="A"):
@@ -326,7 +348,7 @@ def reread(df):
             for c in MONEY_COLS: d.at[i, c] = b.get(c)
     out = build(d.assign(drop=None))
     return out[[c for c in keep if c in out.columns] + [c for c in out.columns if c not in keep]]
-A12_old = enrich(data); A24_old = enrich(data24)
+A12_old = enrich(data); _save_docs(); _log("12-month rows done"); A24_old = enrich(data24); _save_docs(); _log("24-month rows done")
 A12, A24 = reread(A12_old), reread(A24_old)
 _log(f"Improved reader: {BAL_STATS['balanced_before']:,} of {BAL_STATS['rows']:,} balance sheets balanced before, {BAL_STATS['balanced_after']:,} after")
 _log(f"Main rows with v3 features: 12 months {len(A12):,}, 24 months {len(A24):,}")
