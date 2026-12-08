@@ -46,7 +46,7 @@ export default {
     if (!number) return json({ error: "Enter an 8-character company number, like 01234567 or SC123456." }, 400, cors);
 
     const withHistory = url.searchParams.get("history") !== "0";
-    const cacheKey = new Request(`https://runway-lookup.cache/v2/${number}${withHistory ? "" : "/nohistory"}`);
+    const cacheKey = new Request(`https://runway-lookup.cache/v3/${number}${withHistory ? "" : "/nohistory"}`);
     const cache = caches.default;
     const hit = await cache.match(cacheKey);
     if (hit) return withHeaders(hit, cors);
@@ -192,7 +192,7 @@ export function parseIxbrl(doc) {
     if (v === null) continue;
     const [d, dims] = ctx[ref];
     let key = name;
-    if (dims) {
+    if (dims && name === "Equity" && /RetainedEarningsAccumulatedLosses|ProfitLossAccountReserve/.test(dims)) key = "Reserve|Equity"; else if (dims) {
       if (!(name.includes("Creditors") || dims.includes("Creditor"))) continue;
       if (/WithinOneYear|AmountsFallingDueWithinOneYear/.test(dims)) key = name + "|WithinOneYear";
       else if (/AfterOneYear|AfterMoreThanOneYear/.test(dims)) key = name + "|AfterOneYear";
@@ -226,7 +226,7 @@ const ALIASES = {
   cd: ["Creditors|AfterOneYear", "CreditorsDueAfterOneYear", "CreditorsAmountsFallingDueAfterMoreThanOneYear"],
   prov: ["ProvisionsForLiabilitiesBalanceSheetSubtotal", "ProvisionsForLiabilitiesCharges", "ProvisionsForLiabilities"],
   equity: ["Equity", "ShareholderFunds", "NetAssetsLiabilities", "NetAssetsLiabilitiesIncludingPensionAssetLiability"],
-  reserve: ["RetainedEarningsAccumulatedLosses", "ProfitLossAccountReserve", "ProfitLossAccount"],
+  reserve: ["RetainedEarningsAccumulatedLosses", "ProfitLossAccountReserve", "ProfitLossAccount", "Reserve|Equity"],
   nca: ["NetCurrentAssetsLiabilities"],
   talcl: ["TotalAssetsLessCurrentLiabilities"],
 };
