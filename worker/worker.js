@@ -235,10 +235,9 @@ export function balanceSheetFrom(facts, madeUp) {
   if (!facts) return null;
   const dates = Object.keys(facts).filter(Boolean).sort();
   // only accept figures dated at this accounts' balance sheet date (within a week), never another period's
-  const near = dates.filter(x => Math.abs(new Date(x) - new Date(madeUp)) <= 7 * 864e5);
-  const d = madeUp in facts ? madeUp : near[near.length - 1];
+  const near = dates.filter(x => Math.abs(new Date(x) - new Date(madeUp)) <= 7 * 864e5); const d = madeUp in facts ? madeUp : near[near.length - 1];
   if (!d) return null;
-  const f = facts[d], prior = dates.filter(x => x < d), pf = prior.length ? facts[prior[prior.length - 1]] : {};
+  const f = facts[d], prior = dates.filter(x => new Date(d) - new Date(x) > 200 * 864e5), pf = prior.length ? facts[prior[prior.length - 1]] : {};
   const bs = Object.fromEntries(Object.keys(ALIASES).map(k => [k, pick(f, k)]));
   bs.cash_prior = pick(pf, "cash");
   if (bs.current === null && bs.nca !== null && bs.cl !== null) bs.current = bs.nca + bs.cl;
