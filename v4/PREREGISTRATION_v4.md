@@ -1,0 +1,78 @@
+# Runway v4: pre-registration
+
+Written and committed on 8 December 2026, before any v4 data was downloaded, any v4 company was sampled, or any v4 model was fitted. The v3 results were also not yet known when this was written (v3's training step had not run). Changes after this commit are listed at the end with their reasons.
+
+## Question
+
+Can one model, told each company's sector, predict insolvency within 12 months for UK companies in five broad sectors plus tech, using only free public data, and does it beat simpler baselines on companies it has never seen?
+
+## Sectors
+
+The sector is taken from the company's SIC codes, matched in this order (first match wins):
+
+| Sector | SIC codes |
+|---|---|
+| Tech and fintech | The 13 codes used in v2.1 (`v2/PREREGISTRATION_v2.1.md`) |
+| Information and communication | Section J (divisions 58 to 63), other than the above |
+| Wholesale and retail | Section G (divisions 45 to 47) |
+| Construction | Section F (divisions 41 to 43) |
+| Professional, scientific and technical | Section M (divisions 69 to 75) |
+| Real estate | Section L (division 68) |
+
+The exact 5-digit code lists are in `v4/runway_v4.py` (`SECTORS`). Codes that return no companies are skipped.
+
+## Data
+
+- **Universe:** private limited companies incorporated 2008 to 2019 with any of the codes above, from the Companies House advanced search, every status.
+- **Sample, per new sector, seed 42:** up to 2,000 companies in an insolvent status (liquidation, administration, receivership, insolvency proceedings), up to 4,000 dissolved, and up to 2,500 active. Tech uses the v2.1 sample unchanged.
+- **Labels, observation accounts, filters and splits:** exactly as v2.1. A failure is a qualifying insolvency case (administration, creditors' voluntary or compulsory liquidation, receivership) starting within 12 months of the scored accounts' filing date. Train is filed 2012 to 2022, validation 2023, test January 2024 to November 2025. Total assets must be at least £10,000, age at least 1 year, and 6 of 8 ratios computable. 24 months is secondary.
+- **Point in time:** every feature uses only information dated on or before the filing date of the scored accounts.
+
+## Features
+
+1. **v2.1 ratios and filing signals,** with two corrections:
+   - *Filing deadlines:* a company's first accounts are due 21 months after incorporation, not 9 months after the balance sheet date. Where a change of accounting date (AA01) was filed between 12 months before and 9 months after the balance sheet date, the deadline is the later of 9 months after the balance sheet date and 3 months after the AA01.
+   - *Balance sheet reader:* the improved reader from the v3 change log of 8 December 2026. It uses the filing's own net current assets and "total assets less current liabilities" lines, then known extra liability tags, then puts any remaining gap into provisions and other liabilities, or into fixed assets if assets are missing.
+2. **The v3 signals,** as defined in `v3/PREREGISTRATION_v3.md`: funding (`raised_ta`, `months_since_raise`, `never_raised`, `cash_left_m`), backers (`vd_lender`, `investor_director`), directors (`n_directors`, `max_prior_cos`, `prior_failure`), grants (`iuk_grant`, `iuk_total`) and economy (`bank_rate`, `bank_rate_chg`).
+3. **Sector:** one indicator per sector, with tech as the reference.
+
+## Models
+
+All are fit on train and scored on 2023 validation. Settings are fixed here and not tuned.
+
+- **LR-base:** logistic regression on the v2.1 ratios and signals plus sector indicators. This is the baseline.
+- **LR-all:** logistic regression on all features plus sector indicators.
+- **LR-int:** LR-all plus sector × {X2, X3, X10, days_late} interactions.
+- **HGB:** scikit-learn HistGradientBoosting on all features plus sector. Depth 3, 300 iterations, learning rate 0.05, minimum leaf 50, balanced class weights.
+- **LGBM:** LightGBM on all features plus sector (sector as categorical). 15 leaves, 400 trees, learning rate 0.03, minimum child samples 50, subsample 0.8, column sample 0.8, L2 penalty 1, balanced class weights.
+- **XGB:** XGBoost on all features plus sector. Depth 4, 400 trees, learning rate 0.03, minimum child weight 5, subsample 0.8, column sample 0.8, positive weight equal to the training ratio of survivors to failures.
+
+**Choice:** the highest validation AUC (pooled across sectors). If a simpler model (LR before trees) is within 0.005 of the best, the simpler one is chosen. The chosen model is refit on train plus validation and scored once on the test set.
+
+## Outcomes
+
+- **Primary:** test AUC of the chosen model on the **new-sector companies** (all sectors except tech), with a 95% bootstrap interval (2,000 resamples), and its paired difference against LR-base refit the same way. These companies have never been looked at in any Runway analysis.
+- **Secondary:**
+  - test AUC for each sector separately;
+  - for tech, labelled as a reused test set (its fourth look);
+  - the v2.1 tech model applied unchanged to the new-sector test companies, to show how far a tech-only model travels;
+  - 24-month results;
+  - validation AUC for every candidate;
+  - each data source's coverage per sector.
+- **Exploratory, labelled as such:** the chosen model with each feature group removed, on the test set.
+- A difference is called significant only if its 95% interval excludes zero.
+
+## What ships to the website
+
+- The chosen model replaces v2.1 only if its new-sector test AUC is at least that of LR-base.
+- **Each sector is offered on the site only if its own test AUC has a 95% interval whose lower end is above 0.60.** Other sectors get a clear "not covered" message instead of a score.
+- Percentiles on the site ("riskier than 9 in 10") are computed within the company's own sector, from the training companies.
+- Accounts made up more than 21 months before the day of the lookup are not scored by default. The site says they are too old and lets the user enter newer figures.
+
+## Reported regardless of result
+
+All of the above, in `results/RESULTS.md` and on the website's method section, including sectors that fail the shipping rule.
+
+## Changes after this commit
+
+None yet.
