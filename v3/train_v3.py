@@ -150,6 +150,36 @@ def equity_facts(content):
         issued.setdefault(d, sum(comps.values()))
     return {"bal": bal, "issued": issued}
 
+# ---------- improved balance sheet reader (v3 change log, 8 Dec 2026) ----------
+EXTRA_CL = ["AccrualsDeferredIncome", "AccrualsAndDeferredIncome", "AccruedLiabilitiesDeferredIncome"]
+EXTRA_LT = ["NetDefinedBenefitPensionLiability", "PensionLiabilitiesNet", "DefinedBenefitPensionLiability", "NoncontrollingInterests", "MinorityInterests"]
+_balance_sheet_v21 = globals().get("_balance_sheet_v21") or balance_sheet
+BAL_STATS = {"rows": 0, "balanced_before": 0, "balanced_after": 0}
+def balance_sheet(facts, made_up):
+    bs = _balance_sheet_v21(facts, made_up)
+    if not bs or bs.get("current") is None: return bs
+    f = facts.get(bs["date"], {})
+    ta = (bs.get("fixed") or 0) + bs["current"]
+    gap = lambda b: None if b.get("equity") is None or b.get("cl") is None else ta - b["cl"] - (b.get("cd") or 0) - (b.get("prov") or 0) - b["equity"]
+    ok = lambda g: g is not None and abs(g) <= max(1000, abs(ta) * 0.01)
+    BAL_STATS["rows"] += 1; BAL_STATS["balanced_before"] += int(ok(gap(bs)))
+    if not ok(gap(bs)):
+        # current liabilities: the filing's own net current assets line includes every current liability
+        if bs.get("nca") is not None: bs["cl"] = bs["current"] - bs["nca"]
+        elif _pick(f, EXTRA_CL) is not None: bs["cl"] = (bs.get("cl") or 0) + _pick(f, EXTRA_CL)
+    if not ok(gap(bs)) and bs.get("talcl") is not None and bs.get("equity") is not None:
+        bs["cd"] = max(bs["talcl"] - bs["equity"] - (bs.get("prov") or 0), 0.0)   # long-term liabilities implied by the filing's own totals
+    if not ok(gap(bs)) and _pick(f, EXTRA_LT) is not None:
+        bs["prov"] = (bs.get("prov") or 0) + _pick(f, EXTRA_LT)
+    g = gap(bs)
+    if g is not None and not ok(g):
+        # last resort: an untagged line. Missing liabilities go to provisions/other, missing assets to fixed assets.
+        if g > 0: bs["prov"] = (bs.get("prov") or 0) + g
+        else: bs["fixed"] = (bs.get("fixed") or 0) - g
+        bs["plugged"] = abs(g)
+    BAL_STATS["balanced_after"] += int(ok(gap(bs)))
+    return bs
+
 def _pick(f, names):
     for n in names:
         if n in f: return f[n]
@@ -240,8 +270,10 @@ def enrich(df, track="A"):
         if ctx is None: return None
         made_up, filed = D_(r["made_up"]), D_(r["filed"])
         d = filed if track == "A" else filed + dt.timedelta(days=182)
-        raised, pbs, pdate = funding_from_doc(doc_facts(ctx, made_up, filed), made_up)
-        out = {"_idx": r["_idx"], "_prior_bs": pbs, "_prior_date": pdate.isoformat() if pdate else None}
+        both = doc_facts(ctx, made_up, filed)
+        raised, pbs, pdate = funding_from_doc(both, made_up)
+        out = {"_idx": r["_idx"], "_prior_bs": pbs, "_prior_date": pdate.isoformat() if pdate else None,
+               "_bs_new": balance_sheet(both[0], made_up.isoformat()) if both and both[0] else None}
         out.update(money_feats(ctx, d, made_up, r["cash"], r["cash_prior"], r["TA"], raised))
         out.update(people_feats(num, d)); out.update(grant_feats(num, ctx["name"], d))
         if track == "B":
@@ -285,9 +317,20 @@ def prior_rows(df):
     b = filters(build(p.drop(columns=F + B + P + G + M)))
     return b.merge(extra, on=["company_number", "filed"], how="left")
 
-A12 = enrich(data); A24 = enrich(data24)
+MONEY_COLS = ["fixed", "current", "stocks", "debtors", "cash", "cl", "cd", "prov", "equity", "reserve", "cash_prior"]
+def reread(df):
+    # replace balance-sheet figures with the improved reader's, recompute ratios with the v2.1 formulas, keep every row
+    d = df.copy(); keep = d.columns.tolist()
+    for i, b in zip(d.index, d["_bs_new"]):
+        if isinstance(b, dict) and b.get("current") is not None:
+            for c in MONEY_COLS: d.at[i, c] = b.get(c)
+    out = build(d.assign(drop=None))
+    return out[[c for c in keep if c in out.columns] + [c for c in out.columns if c not in keep]]
+A12_old = enrich(data); A24_old = enrich(data24)
+A12, A24 = reread(A12_old), reread(A24_old)
+_log(f"Improved reader: {BAL_STATS['balanced_before']:,} of {BAL_STATS['rows']:,} balance sheets balanced before, {BAL_STATS['balanced_after']:,} after")
 _log(f"Main rows with v3 features: 12 months {len(A12):,}, 24 months {len(A24):,}")
-X12 = enrich(xb) if len(xb) else xb
+X12 = reread(enrich(xb)) if len(xb) else xb
 tr, va, te = split(A12, TRAIN), split(A12, VAL), split(A12, TEST)
 x_tr = split(X12, TRAIN) if len(X12) else X12
 aug_extra = pd.concat([prior_rows(tr), x_tr, prior_rows(x_tr) if len(x_tr) else pd.DataFrame()], ignore_index=True)
@@ -328,6 +371,9 @@ else:
     res["test_n"], res["test_failed"] = int(len(te)), int(y.sum())
     res["test_auc_new"] = [round(x, 4) for x in boot(y, s_new)]; res["test_auc_rs"] = [round(x, 4) for x in boot(y, s_rs)]
     res["test_diff"] = [round(x, 4) for x in pdiff(y, s_new, s_rs)]
+    to = split(A12_old, TEST); s_rs_old = fit("LR", RS, None, pd.concat([split(A12_old, TRAIN), split(A12_old, VAL)]))(to)
+    res["test_auc_rs_old_reader"] = [round(x, 4) for x in boot(to["label"].values, s_rs_old)]
+    res["reader"] = dict(BAL_STATS)
     _log(f"TEST (provisional, third look) {PICK}: {fmt(res['test_auc_new'])} | RS: {fmt(res['test_auc_rs'])} | difference {fmtd(res['test_diff'])}")
     abl = {}
     for gname, gcols in [("funding", F), ("backers", B), ("directors", P), ("grants", G), ("economy", M)]:
