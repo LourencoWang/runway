@@ -303,7 +303,8 @@ def read_doc(content):
         name = (el.get("name") or "").split(":")[-1]; c = ctx.get(el.get("contextRef")); v = _num(el)
         if not c or v is None: continue
         d, dims, inst = c
-        comp = "cap" if ("ShareCapital" in dims and "Premium" not in dims) else ("prem" if "SharePremium" in dims else None)
+        comp = "cap" if ("ShareCapital" in dims and "Premium" not in dims) else ("prem" if "SharePremium" in dims else
+               ("res" if re.search(r"RetainedEarningsAccumulatedLosses|ProfitLossAccountReserve", dims) else None))
         if not dims: facts.setdefault(d, {}).setdefault(name, v)
         elif "Creditor" in name or "Creditor" in dims:
             if re.search(r"WithinOneYear", dims): facts.setdefault(d, {}).setdefault(name + "|WithinOneYear", v)
@@ -324,6 +325,7 @@ def balance_sheet(doc, made_up):
     f = facts[d]; prior = [x for x in dates if x < d and (dt.date.fromisoformat(d) - dt.date.fromisoformat(x)).days > 200]
     pf = facts[prior[-1]] if prior else {}
     bs = {k: pick(f, k) for k in ALIASES}; bs["cash_prior"] = pick(pf, "cash")
+    if bs["reserve"] is None: bs["reserve"] = (doc["eqbal"].get(d) or {}).get("res")   # retained earnings tagged as a component of Equity
     if bs["current"] is None and bs["nca"] is not None and bs["cl"] is not None: bs["current"] = bs["nca"] + bs["cl"]
     if bs["cl"] is None and bs["current"] is not None and bs["nca"] is not None: bs["cl"] = bs["current"] - bs["nca"]
     if bs["fixed"] is None and bs["talcl"] is not None and bs["nca"] is not None: bs["fixed"] = bs["talcl"] - bs["nca"]
