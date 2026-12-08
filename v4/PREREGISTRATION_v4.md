@@ -75,10 +75,6 @@ All of the above, in `results/RESULTS.md` and on the website's method section, i
 
 ## Changes after this commit
 
-None yet.
-
-## Changelog
-
 **1 (8 Dec 2026, about 20:40 UK time, before any v4 training or results).** Reader changes from an audit of 3,000 real
 filings (v4/audit_reader.py; both readers checked against each filing's own arithmetic). Applied to every v4 row by
 re-reading the cached documents at training time, so all rows use the same reader:
