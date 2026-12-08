@@ -15,6 +15,10 @@ LOOKUPS = {
     "33333333": co("33333333", "WOUND UP LTD", "liquidation", "2025-12-31", OK_BS),
     "44444444": co("44444444", "BAD READ LTD", "active", "2026-03-31", dict(OK_BS, cash=90000)),
 }
+GAPPY = co("55555555", "GAPPY LTD", "active", "2025-01-31", OK_BS)
+GAPPY["history"] = [{"filing": dict(GAPPY["filing"], madeUp="2024-01-31", filed="2024-07-30"), "balanceSheet": OK_BS},
+                    {"filing": dict(GAPPY["filing"], madeUp="2022-03-31", filed="2022-11-30"), "balanceSheet": OK_BS}]
+LOOKUPS["55555555"] = GAPPY
 FIELDS = ["fixed", "current", "stocks", "debtors", "cash", "credShort", "credLong", "provisions", "equity", "reserve", "cashPrior"]
 fails = []
 def check(cond, msg):
@@ -105,6 +109,17 @@ with sync_playwright() as p:
     pg.evaluate("document.getElementById('counts').open = true"); pg.fill("#tm01", "0.5"); pg.wait_for_timeout(120)
     check("Check the figures" in pg.inner_text("#band") and "whole number" in pg.inner_text("#score"), "0.5 directors leaving: no rating")
     pg.fill("#tm01", "1"); pg.wait_for_timeout(120); check("risk" in pg.inner_text("#band"), "a whole number restores the rating")
+    # 6e. the fourth review
+    for typed in ["-5,000", "(5,000)"]:
+        band, score, cards, _ = enter({"fixed": "0", "current": "20,000", "cash": "15,000", "credShort": typed, "credLong": "0", "equity": "25,000"})
+        check("Check the figures" in band and "positive number" in score and "Nothing stands out" not in cards, f"short-term creditors {typed}: no rating, asks for a positive amount owed")
+    band, score, cards, _ = enter({"fixed": "0", "current": "20,000", "cash": "-15,000", "credShort": "5,000", "credLong": "0", "equity": "15,000"})
+    check("Check the figures" in band and "overdrawn" in score and "no cash at bank" not in cards.lower(), "negative cash: no rating, explains overdrafts")
+    pg.select_option("#goingConcern", "yes"); pg.click('[data-p="clear"]'); pg.wait_for_timeout(100)
+    check(pg.input_value("#goingConcern") == "unknown", "Clear resets the going-concern answer to Not disclosed")
+    pg.fill("#cn", "55555555"); pg.click("#cnGo"); pg.wait_for_timeout(900)
+    tn = pg.inner_text("#trendNote")
+    check("between 31 Mar 2022 and 31 Jan 2024" in tn and "31 Jan 2025" not in tn.split("between")[-1], f"gap notice names the right interval: {tn!r}")
     # 7. the two examples and an empty form still behave
     pg.click('[data-p="burn"]'); pg.wait_for_timeout(150); check("High" in pg.inner_text("#band"), "cash-strapped example is still High")
     pg.click('[data-p="clear"]'); pg.wait_for_timeout(150); check("Waiting" in pg.inner_text("#band"), "empty form shows Waiting")

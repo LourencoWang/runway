@@ -206,9 +206,9 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
           <div class="row sub"><label for="cash">of which cash at bank</label><div class="num"><span>£</span><input id="cash" inputmode="decimal"></div></div>
         </fieldset>
         <fieldset><legend>What it owes</legend>
-          <div class="row"><label for="credShort">Creditors due within one year</label><div class="num"><span>£</span><input id="credShort" inputmode="decimal"></div></div>
-          <div class="row"><label for="credLong">Creditors due after one year</label><div class="num"><span>£</span><input id="credLong" inputmode="decimal"></div></div>
-          <div class="row"><label for="provisions">Provisions</label><div class="num"><span>£</span><input id="provisions" inputmode="decimal"></div></div>
+          <div class="row"><label for="credShort">Creditors due within one year<span class="hint">Amount owed, as a positive number</span></label><div class="num"><span>£</span><input id="credShort" inputmode="decimal"></div></div>
+          <div class="row"><label for="credLong">Creditors due after one year<span class="hint">Amount owed, as a positive number</span></label><div class="num"><span>£</span><input id="credLong" inputmode="decimal"></div></div>
+          <div class="row"><label for="provisions">Provisions<span class="hint">Amount owed, as a positive number</span></label><div class="num"><span>£</span><input id="provisions" inputmode="decimal"></div></div>
         </fieldset>
         <fieldset><legend>What's left for the owners</legend>
           <div class="row"><label for="equity">Total shareholders' funds<span class="hint">Net assets</span></label><div class="num"><span>£</span><input id="equity" inputmode="decimal"></div></div>
@@ -436,7 +436,7 @@ tr.flag td{color:var(--blue)}
     <p class="lede">Runway learned from companies whose accounts were filed up to 2023, then was tested once on 2,021 newer companies from 2024 and 2025. The testing rules were published on GitHub before the test was run, so the results couldn't be adjusted afterwards.</p>
     <div class="grid3">
       <div class="fcard"><b>0.73</b><div class="ci">95% CI 0.70 to 0.76</div><h3>Accurate on companies it had never seen</h3><p>Shown one company that failed and one that didn't, it rated the failed one riskier 73% of the time. Guessing would get 50%.</p></div>
-      <div class="fcard"><b>+0.08</b><div class="ci">95% CI +0.04 to +0.12</div><h3>Better than the textbook model</h3><p>A well-known model trained on Polish companies scored 0.66 on the same UK companies. Training on UK data made a clear difference.</p></div>
+      <div class="fcard"><b>+0.08</b><div class="ci">95% CI +0.04 to +0.12</div><h3>Better than the textbook model</h3><p>A well-known model trained on Polish companies scored 0.66 on the same UK companies. Runway ranked failures more accurately than that model on the same UK test companies.</p></div>
       <div class="fcard"><b>0.78</b><div class="ci">95% CI 0.74 to 0.82</div><h3>Even better over two years</h3><p>Looking two years ahead instead of one, it scored 0.78.</p></div>
     </div>
     <details class="panel more" id="method"><summary><span>The full method and extra tests</span><span class="hint">For anyone who wants the detail: data, steps, version history and comparisons.</span></summary>
@@ -893,6 +893,10 @@ function blockers(i) {
   else if (i.incorporated && i.filed && i.incorporated > i.filed) b.push("The company was incorporated after the accounts were filed.");
   const fx = n("fixed"), cur = n("current"), gbp = v => "£" + Math.round(v).toLocaleString("en-GB");
   if ((fx !== null && fx < 0) || (cur !== null && cur < 0)) b.push("Assets can't be negative: check fixed and current assets.");
+  const negOwed = ["credShort", "credLong", "provisions"].filter(k => n(k) !== null && n(k) < 0);
+  if (negOwed.length) b.push(`${negOwed.map(boxName).join(", ").replace(/^./, c => c.toUpperCase())}: enter the amount owed as a positive number. Accounts often print liabilities in brackets, but here brackets would turn a debt into an asset.`);
+  if (n("cash") !== null && n("cash") < 0) b.push("Cash at bank can't be negative here. If the company is overdrawn, enter cash as 0; the overdraft belongs in creditors due within one year, where the accounts usually already include it.");
+  if (n("cashPrior") !== null && n("cashPrior") < 0) b.push("Cash at the previous year-end can't be negative here: enter 0 if the company was overdrawn.");
   if (cur !== null) {
     for (const [k, lab] of [["cash", "Cash at bank"], ["debtors", "Debtors"], ["stocks", "Stocks"]]) { const v = n(k); if (v !== null && v > cur * 1.02 + 1) b.push(`${lab} (${gbp(v)}) is more than current assets (${gbp(cur)}), but it's part of current assets.`); }
     const parts = ["stocks", "debtors", "cash"].map(n).filter(v => v !== null && v > 0).reduce((a, v) => a + v, 0);
@@ -963,7 +967,8 @@ function render() {
     const gaps = pts.some((p, k) => k > 0 && p.madeUp && pts[k - 1].madeUp && mo(pts[k - 1].madeUp, p.madeUp) > 15);   // a year (or more) of accounts missing in between
     const vs = gaps ? `the previous readable accounts (${fmtDate(prev.madeUp)})` : "the year before";
     let note = !gaps && up && rs.length > 2 ? "Riskier every year." : !gaps && down && rs.length > 2 ? "Less risky every year." : Math.abs(d) < 0.03 ? `About the same as ${vs}.` : d > 0 ? `Riskier than ${vs}.` : `Less risky than ${vs}.`;
-    if (gaps) note += " Some years in between had accounts that couldn't be read automatically, so they're missing here.";
+    if (gaps) { const iv = pts.map((p, k) => k > 0 && p.madeUp && pts[k - 1].madeUp && mo(pts[k - 1].madeUp, p.madeUp) > 15 ? `${fmtDate(pts[k - 1].madeUp)} and ${fmtDate(p.madeUp)}` : null).filter(Boolean);
+      note += ` Accounts between ${iv.join("; and between ")} couldn't be read automatically, so they're missing here.`; }
     $("trendNote").textContent = note;
   } else $("trend").hidden = true;
   const rwTitle = r.runway.state === "noCash" ? ": no cash left" : r.runway.state === "burn" ? `: about ${r.runway.months < 1 ? "under 1 month" : Math.round(r.runway.months) + (Math.round(r.runway.months) === 1 ? " month" : " months")}` : "";
@@ -995,7 +1000,7 @@ function drawStrip() {
 }
 const KEY = "runway-v21-inputs";
 function save() { try { const o = {}; for (const id of ALL) o[id] = $(id).value; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
-function load(p) { for (const id of ALL) $(id).value = p[id] ?? (id === "goingConcern" ? "no" : id === "kind" ? "small" : ""); document.querySelectorAll("input.filled").forEach(x => x.classList.remove("filled")); $("counts").open = COUNTS.filter(id => id !== "prevDaysLate").some(id => +parse(p[id] || 0) > 0); render(); }
+function load(p) { for (const id of ALL) $(id).value = p[id] ?? (id === "goingConcern" ? "unknown" : id === "kind" ? "small" : ""); document.querySelectorAll("input.filled").forEach(x => x.classList.remove("filled")); $("counts").open = COUNTS.filter(id => id !== "prevDaysLate").some(id => +parse(p[id] || 0) > 0); render(); }
 
 document.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => { const k = b.dataset.p; $("f").classList.remove("folded"); TREND = null; if (location.search) history.replaceState(null, "", location.pathname + "#tool"); setSrc(k === "clear" ? { kind: "own" } : { kind: "example", label: b.textContent.replace(/^A /, "a ") }); $("cnMsg").textContent = ""; load(k === "clear" ? {} : PRESETS[k]); document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", String(o === b && k !== "clear"))); }));
 $("f").addEventListener("input", e => { if (e.target.id === "cn") return;
