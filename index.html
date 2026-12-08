@@ -875,6 +875,16 @@ function inputsFrom(f, bs) {
   return o;
 }
 let TREND = null;
+function filingWhy(i) {
+  // the filing-record card groups four signals; list the ones actually present for this company
+  const late = (i.madeUp && i.filed ? Math.max(0, Math.round((new Date(i.filed) - new Date(i.madeUp)) / 864e5) - 274) : 0);
+  const bits = [];
+  if (late > 0) bits.push(`these accounts were filed about ${late} days after the usual 9-month deadline`);
+  if (+i.prevDaysLate > 0) bits.push(`the previous accounts were ${+i.prevDaysLate} days late`);
+  if (+i.confLate > 0) bits.push(`${+i.confLate} confirmation statement${+i.confLate > 1 ? "s were" : " was"} filed more than 14 days after ${+i.confLate > 1 ? "their dates" : "its date"}`);
+  if (+i.gaz1 > 0) bits.push(`${+i.gaz1} strike-off warning${+i.gaz1 > 1 ? "s" : ""} in the Gazette`);
+  return bits.length ? `<p class="why"><b>What triggered it:</b> ${esc(bits.join("; "))}. Only the steps that match apply.</p>` : "";
+}
 function render() {
   const i = read(); $("check").textContent = checks(i);
   for (const d of ["madeUp", "filed", "incorporated"]) $(d + "_t").textContent = i[d] ? fmtDate(i[d]) : "";
@@ -895,11 +905,16 @@ function render() {
     $("trend").hidden = false;
     $("trendPts").innerHTML = pts.map(p => `<span class="pt${p.now ? " now" : ""}">Accounts to ${esc(fmtDate(p.madeUp))}<b style="color:${tone(p.band)}">${p.band} ${p.risk.toFixed(2)}</b></span>`).join("");
     const rs = pts.map(p => p.risk), up = rs.every((v, k) => k === 0 || v > rs[k - 1]), down = rs.every((v, k) => k === 0 || v < rs[k - 1]);
-    const d = r.risk - TREND[TREND.length - 1].risk;
-    $("trendNote").textContent = up && rs.length > 2 ? "Riskier every year." : down && rs.length > 2 ? "Less risky every year." : Math.abs(d) < 0.03 ? "About the same as the year before." : d > 0 ? "Riskier than the year before." : "Less risky than the year before.";
+    const prev = TREND[TREND.length - 1], d = r.risk - prev.risk;
+    const mo = (a, b) => (new Date(b) - new Date(a)) / (864e5 * 30.44);
+    const gaps = pts.some((p, k) => k > 0 && p.madeUp && pts[k - 1].madeUp && mo(pts[k - 1].madeUp, p.madeUp) > 15);   // a year (or more) of accounts missing in between
+    const vs = gaps ? `the previous readable accounts (${fmtDate(prev.madeUp)})` : "the year before";
+    let note = !gaps && up && rs.length > 2 ? "Riskier every year." : !gaps && down && rs.length > 2 ? "Less risky every year." : Math.abs(d) < 0.03 ? `About the same as ${vs}.` : d > 0 ? `Riskier than ${vs}.` : `Less risky than ${vs}.`;
+    if (gaps) note += " Some years in between had accounts that couldn't be read automatically, so they're missing here.";
+    $("trendNote").textContent = note;
   } else $("trend").hidden = true;
   const rwTitle = r.runway.state === "noCash" ? ": no cash left" : r.runway.state === "burn" ? `: about ${r.runway.months < 1 ? "under 1 month" : Math.round(r.runway.months) + (Math.round(r.runway.months) === 1 ? " month" : " months")}` : "";
-  $("cards").innerHTML = r.cards.length ? r.cards.map(c => `<div class="card ${c.kind}"><h4>${esc(c.label + (c.id === "R01" ? rwTitle : ""))}<span class="tag">${c.kind === "rule" ? "extra check" : esc(NAMES[c.d.feature].toLowerCase()) + " " + fmtF(c.d.feature, c.d.value)}</span></h4><p>${esc(c.explanation)}</p>${c.levers.length ? `<ul>${c.levers.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="note">Its levers are already listed above.</p>`}</div>`).join("")
+  $("cards").innerHTML = r.cards.length ? r.cards.map(c => `<div class="card ${c.kind}"><h4>${esc(c.label + (c.id === "R01" ? rwTitle : ""))}<span class="tag">${c.kind === "rule" ? "extra check" : esc(NAMES[c.d.feature].toLowerCase()) + " " + fmtF(c.d.feature, c.d.value)}</span></h4><p>${esc(c.explanation)}</p>${c.id === "D12" ? filingWhy(i) : ""}${c.levers.length ? `<ul>${c.levers.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="note">Its levers are already listed above.</p>`}</div>`).join("")
     : `<p class="empty">Nothing stands out on its own. The score comes from the mix of measures, and none is in the riskiest quarter of the companies the model learned from.</p>`;
   if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { noCash: "There was no cash at bank at the year-end.", burn: `At last year's net burn, the cash lasts about ${(rw.months || 0).toFixed(1)} months.`, flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
   $("ratios").tBodies[0].innerHTML = SHOWN.map(x => { const t = MODEL.driver_thresholds[x]; const v = r.raw[x]; const bad = t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); return `<tr class="${bad ? "flag" : ""}"><td>${NAMES[x]}</td><td class="n">${fmtF(x, v)}</td><td class="n">${fmtF(x, MODEL.rules.median[x])}</td><td class="n">${t ? t.dir + " " + fmtF(x, t.value) : ""}</td></tr>`; }).join("");
