@@ -58,3 +58,8 @@ order by created_at desc limit 200;
 
 revoke all on public.daily_usage, public.weekly_usage, public.top_companies, public.problems from anon, authenticated;
 grant select on public.daily_usage, public.weekly_usage, public.top_companies, public.problems to service_role;
+
+-- Keep the log for 24 months at most (the privacy policy promises this). Runs every night at 03:17 UTC.
+create extension if not exists pg_cron;
+select cron.schedule('runway-delete-old-lookups', '17 3 * * *',
+  $$delete from public.lookups where created_at < now() - interval '24 months'$$);

@@ -514,30 +514,21 @@ tr.flag td{color:var(--blue)}
 
 <style>
 footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
-.maker{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:end}
-.maker h2{font-size:clamp(30px,4vw,48px)}
-.maker p{color:var(--soft);margin:16px 0 0;max-width:52ch}
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;font-size:15px}
-.cols b{display:block;font-weight:500;margin-bottom:6px}
-.cols p{margin:0;color:var(--soft)}
-.src{margin:48px 0 0;color:var(--soft);font-size:13px;max-width:100ch}
+.fmain{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px;font-size:15px}
+.fmain b{display:block;font-weight:500;margin-bottom:6px}
+.fmain p{margin:0;color:var(--soft)}
+.flinks{display:flex;flex-wrap:wrap;gap:20px}
+.flinks a{color:var(--soft)}
+.flinks a:hover{color:var(--ink)}
 .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 </style>
 <footer>
   <div class="wrap">
-    <div class="maker">
-      <div>
-        <h2>Made by a <em>first-year</em> who wanted to know</h2>
-        <p>I'm Lourenço Wang, studying Management at Warwick Business School. I built Runway to see whether public records can warn you before a startup fails. A textbook model barely could. One trained on UK companies does clearly better.</p>
-      </div>
-      <div class="cols">
-        <div><b>Get in touch</b><p><a href="https://www.linkedin.com/in/lourencowang">Message me on LinkedIn</a></p></div>
-        <div><b>What it can't see</b><p>New funding, support from a parent company, or anything not yet filed.</p></div>
-      </div>
+    <div class="fmain">
+      <div><b>Get in touch</b><p><a href="https://www.linkedin.com/in/lourencowang">Message me on LinkedIn</a></p></div>
+      <nav class="flinks" aria-label="About Runway"><a href="/faq.html">FAQ</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://github.com/LourencoWang/runway">Code on GitHub</a></nav>
     </div>
-    <p class="src">Sources: UK company data from the Companies House public data API, Open Government Licence v3.0. Comparison model: Tomczak, S. (2016). Polish Companies Bankruptcy [Dataset]. UCI Machine Learning Repository, CC BY 4.0. <a href="https://doi.org/10.24432/C5F600">doi.org/10.24432/C5F600</a>. Zięba, M., Tomczak, S. K. and Tomczak, J. M. (2016). Ensemble boosted trees with synthetic features generation in application to bankruptcy prediction. Expert Systems with Applications, 58, 93-101. <a href="https://github.com/LourencoWang/runway">Code and data on GitHub</a>.</p>
-    <p class="src">Privacy: no cookies and no sign-up. Figures you type in stay in your browser. When you look a company up, Runway records which company was checked, the date and country, and an anonymous visitor code that changes every day. It doesn't store your IP address.</p>
-    <div class="base"><span>Runway, a research prototype. Not financial advice. Fonts load from Google Fonts. Your figures stay in this browser; lookups fetch public Companies House filings.</span><span>Model v2.1, updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>). Independent project by a University of Warwick student.</span></div>
+    <div class="base"><span>Runway is an independent research prototype, not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Model v2.1, updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
   </div>
 </footer>
 
@@ -1235,8 +1226,8 @@ if (shared) { const n = shared.toUpperCase().replace(/\s/g, ""); if (n.replace(/
 }
 </script>
 <style>
-@media (max-width:900px){.main,.two,.maker{grid-template-columns:minmax(0,1fr)}.res{order:-1}.rtop{position:static}.grid3{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:600px){.stats{grid-template-columns:minmax(0,1fr);gap:28px}.row{grid-template-columns:minmax(0,1fr) 9.5em}.navr a:not(.pill){display:none}.cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.main,.two{grid-template-columns:minmax(0,1fr)}.res{order:-1}.rtop{position:static}.grid3{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.stats{grid-template-columns:minmax(0,1fr);gap:28px}.row{grid-template-columns:minmax(0,1fr) 9.5em}.navr a:not(.pill){display:none}}
 </style>
 </body>
 </html>
