@@ -952,18 +952,24 @@ async function searchName(q) {
   } catch (e) { $("cnMsg").textContent = "The lookup service didn't answer. Try the company number."; }
   finally { $("cnGo").disabled = false; }
 }
+let LOOKUP_SEQ = 0;
 async function lookupCompany() {
   const q = $("cn").value.trim(); if (!q) return;
+  const seq = ++LOOKUP_SEQ;   // a slower, older lookup can never overwrite a newer one
   if (!/^([A-Za-z]{2}\d{6}|\d{1,8})$/.test(q.replace(/\s/g, ""))) return searchName(q);
   $("cnGo").disabled = true; $("cnMsg").textContent = "Asking Companies House...";
   document.querySelectorAll("input.filled").forEach(x => x.classList.remove("filled"));
   try {
     const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(q)}`);
     const d = await r.json();
+    if (seq !== LOOKUP_SEQ) return;
     if (!r.ok || d.error) { $("cnMsg").textContent = d.error || "The lookup didn't work. Try again, or type the figures in."; return; }
     const set = (id, v) => { if (v === null || v === undefined) return; $(id).value = v; $(id).classList.add("filled"); };
+    // start every company from a clean form, so nothing from a previous company, an example or a saved session survives
+    for (const id of [...MONEY, "madeUp", "filed", "incorporated", "prevDaysLate", ...COUNTS]) $(id).value = "";
+    $("kind").value = "small";
     if (d.filing) { for (const id of ["madeUp","filed","incorporated","kind","prevDaysLate",...COUNTS]) set(id, String(d.filing[id] ?? "")); }
-    if (d.balanceSheet) { for (const id of MONEY) { $(id).value = ""; set(id, d.balanceSheet[id] === null ? null : money(d.balanceSheet[id])); } }
+    if (d.balanceSheet) { for (const id of MONEY) set(id, d.balanceSheet[id] === null ? null : money(d.balanceSheet[id])); }
     $("goingConcern").value = "unknown";
     $("counts").open = COUNTS.filter(id => id !== "prevDaysLate").some(id => +($(id).value || 0) > 0);
     document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false"));
@@ -979,8 +985,9 @@ async function lookupCompany() {
     if (madeUp && (Date.now() - new Date(madeUp + "T00:00:00")) / 864e5 > 548) parts.push(`These accounts are made up to ${fmtDate(madeUp)}, over 18 months ago, so the score may be out of date.`);
     parts.push(...(d.notes || []));
     if (d.company.status && d.company.status !== "active") parts.push("The score describes its last accounts, not its current state.");
+    if (!d.balanceSheet) parts.unshift("No score yet: the balance sheet couldn't be read automatically, so type the figures in from the accounts below.");
     $("cnMsg").textContent = parts.join(" ");
-    $("f").classList.add("folded");
+    $("f").classList.toggle("folded", !!d.balanceSheet);
     render();
   } catch (e) { $("cnMsg").textContent = "The lookup service didn't answer. You can still type the figures in."; }
   finally { $("cnGo").disabled = false; }

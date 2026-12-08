@@ -234,7 +234,9 @@ const pick = (f, k) => { for (const a of ALIASES[k]) if (a in f) return f[a]; re
 export function balanceSheetFrom(facts, madeUp) {
   if (!facts) return null;
   const dates = Object.keys(facts).filter(Boolean).sort();
-  const d = madeUp in facts ? madeUp : dates[dates.length - 1];
+  // only accept figures dated at this accounts' balance sheet date (within a week), never another period's
+  const near = dates.filter(x => Math.abs(new Date(x) - new Date(madeUp)) <= 7 * 864e5);
+  const d = madeUp in facts ? madeUp : near[near.length - 1];
   if (!d) return null;
   const f = facts[d], prior = dates.filter(x => x < d), pf = prior.length ? facts[prior[prior.length - 1]] : {};
   const bs = Object.fromEntries(Object.keys(ALIASES).map(k => [k, pick(f, k)]));
