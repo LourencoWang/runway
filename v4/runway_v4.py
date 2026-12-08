@@ -5,7 +5,7 @@
 #   STAGE = "collect"   # the full download (resumable: run the same cell again after any disconnect)
 #   STAGE = "train"     # features, model choice on 2023, one test on 2024-25 (no downloads)
 #   exec(requests.get("https://raw.githubusercontent.com/LourencoWang/runway/<commit>/v4/runway_v4.py").text)
-import os, sys, json, time, hashlib, random, re, math, glob, shutil, sqlite3, threading, datetime as dt
+import os, sys, json, time, hashlib, zlib, random, re, math, glob, shutil, sqlite3, threading, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, pandas as pd, requests
 from lxml import etree
@@ -15,6 +15,8 @@ RUN_SECTORS = globals().get("RUN_SECTORS")   # e.g. ["tech", "info_comm"] on Col
 SMOKE = STAGE == "smoke"
 SEED = 42
 T0 = time.time()
+MAX_HOURS = globals().get("MAX_HOURS", 11 if os.path.exists("/kaggle") else 1e9)   # Kaggle runs end at 12 hours; stop cleanly first
+class OutOfTime(Exception): pass
 
 # ======================================================================= settings (pre-registered)
 TECH_SICS = ["64921", "64922", "64929", "64999", "66110", "66120", "66190", "66220", "66290", "66300", "62012", "63110", "63120"]
@@ -96,7 +98,7 @@ if len(API_KEY) == 72 and API_KEY[:36] == API_KEY[36:]: API_KEY = API_KEY[:36]
 if SMOKE: ROOT += "_smoke"; LOCAL += "_smoke"
 os.makedirs(ROOT, exist_ok=True); os.makedirs(LOCAL, exist_ok=True)
 if IN_KAGGLE:   # carry on from an earlier Kaggle run whose output was added to this notebook as an input
-    for prev in sorted(glob.glob("/kaggle/input/*/runway_v4" + ("_smoke" if SMOKE else ""))):
+    for prev in sorted(glob.glob("/kaggle/input/**/runway_v4" + ("_smoke" if SMOKE else ""), recursive=True)):
         for f in glob.glob(prev + "/*"):
             dst = f"{ROOT}/{os.path.basename(f)}"
             if not os.path.exists(dst) or os.path.getsize(f) > os.path.getsize(dst): shutil.copy(f, dst)
@@ -148,6 +150,7 @@ def api_get(url, params=None, accept=None, raw=False):
         except OSError: row = None
     if row is not None:
         stats["cached"] += 1; data = row[0]
+        if isinstance(data, bytes) and data[:2] == b"Z:": data = zlib.decompress(data[2:])
         if raw: return data or None
         out = json.loads(data); return None if isinstance(out, dict) and out.get("__404__") else out
     if not API_KEY: raise RuntimeError("No Companies House API key (CH_API_KEY secret).")
@@ -163,7 +166,9 @@ def api_get(url, params=None, accept=None, raw=False):
         if r.status_code in (401, 403): raise RuntimeError(f"API key rejected (HTTP {r.status_code}).")
         stats["errors"] += 1; last = f"HTTP {r.status_code}"; time.sleep(60 if r.status_code == 429 else 5 * (attempt + 1))
     if out is None: raise RuntimeError(f"Companies House kept failing ({last}) for {full}")
-    with _dbl: _db.execute("INSERT OR REPLACE INTO c VALUES (?,?)", (key, out if raw else json.dumps(out).encode()))
+    blob = out if raw else json.dumps(out).encode()
+    if len(blob) > 2000: blob = b"Z:" + zlib.compress(blob, 6)   # accounts documents shrink about tenfold
+    with _dbl: _db.execute("INSERT OR REPLACE INTO c VALUES (?,?)", (key, blob))
     sync()
     if raw: return out or None
     return None if isinstance(out, dict) and out.get("__404__") else out
@@ -172,17 +177,20 @@ def run_batch(items, fn, path, label, key="company_number", workers=16):
     done = {r.get(key) for r in jsonl(path)}
     todo = [x for x in items if x not in done]
     log(f"{label}: {len(done):,} done, {len(todo):,} to go")
-    buf = []
+    buf, n = [], 0
     def safe(x):
         try: return fn(x)
         except RuntimeError: raise
         except Exception as e: return {key: x, "drop": f"error {type(e).__name__}", "error": True}
     with ThreadPoolExecutor(workers) as pool:
-        for i, rec in enumerate(pool.map(safe, todo), 1):
-            buf.append(json.dumps(rec, default=str) + "\n")
-            if i % 200 == 0 or i == len(todo):
-                with open(path, "a") as fh: fh.writelines(buf)
-                buf = []; log(f"{label}: {i:,}/{len(todo):,}")
+        for c0 in range(0, len(todo), 1000):
+            if (time.time() - T0) / 3600 > MAX_HOURS:
+                sync(force=True); raise OutOfTime(f"{label}: stopped at {n:,}/{len(todo):,} to finish inside the time limit")
+            for rec in pool.map(safe, todo[c0:c0 + 1000]):
+                n += 1; buf.append(json.dumps(rec, default=str) + "\n")
+                if n % 200 == 0 or n == len(todo):
+                    with open(path, "a") as fh: fh.writelines(buf)
+                    buf = []; log(f"{label}: {n:,}/{len(todo):,}")
     sync(force=True)
 
 # ======================================================================= universe and sample
@@ -738,5 +746,10 @@ def train():
     print("RUNWAY_V4_JSON:" + json.dumps(res, default=str, separators=(",", ":")))
 
 # ======================================================================= run
-if STAGE in ("smoke", "collect"): collect()
+if STAGE in ("smoke", "collect"):
+    try: collect()
+    except OutOfTime as e:
+        _db.commit(); sync(force=True)
+        print(f"RUNWAY_V4_PAUSED: {e}. Everything so far is saved; start the next run (with this run's output attached) to carry on.")
+        STAGE = "paused"
 if STAGE in ("smoke", "train"): train()
