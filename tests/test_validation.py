@@ -1,0 +1,85 @@
+"""Regression tests for the reviewer's cases: the rating, band, explanation and warnings are checked together.
+Run from the repo root: python3 tests/test_validation.py"""
+from playwright.sync_api import sync_playwright
+import json, os
+
+def co(num, name, status, madeUp, bs):
+    return {"company": {"name": name, "number": num, "status": status},
+            "filing": {"madeUp": madeUp, "filed": madeUp[:4] + "-09-30" if madeUp[5:7] < "07" else str(int(madeUp[:4]) + 1) + "-03-30",
+                       "incorporated": "2016-01-01", "kind": "small", "prevDaysLate": 0, "tm01": 0, "mr01": 0, "sh01": 0, "confLate": 0, "ad01": 0, "gaz1": 0, "aud": 0, "dsWithdrawn": 0},
+            "balanceSheet": bs, "notes": [], "history": []}
+OK_BS = {"fixed": 1000, "current": 50000, "stocks": None, "debtors": 10000, "cash": 40000, "credShort": 20000, "credLong": 0, "provisions": None, "equity": 31000, "reserve": -5000, "cashPrior": 60000}
+LOOKUPS = {
+    "11111111": co("11111111", "FINE CO LTD", "active", "2026-03-31", OK_BS),
+    "22222222": co("22222222", "OLD ACCOUNTS LTD", "active", "2023-03-31", OK_BS),
+    "33333333": co("33333333", "WOUND UP LTD", "liquidation", "2025-12-31", OK_BS),
+    "44444444": co("44444444", "BAD READ LTD", "active", "2026-03-31", dict(OK_BS, cash=90000)),
+}
+FIELDS = ["fixed", "current", "stocks", "debtors", "cash", "credShort", "credLong", "provisions", "equity", "reserve", "cashPrior"]
+fails = []
+def check(cond, msg):
+    print(("ok   " if cond else "FAIL ") + msg)
+    if not cond: fails.append(msg)
+
+with sync_playwright() as p:
+    b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1300, "height": 900})
+    errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    def route(r):
+        n = r.request.url.split("company=")[1].split("&")[0]
+        r.fulfill(status=200, content_type="application/json", body=json.dumps(LOOKUPS[n]), headers={"Access-Control-Allow-Origin": "*"})
+    pg.route("**/lookup?**", route)
+    pg.goto("file://" + os.path.abspath("index.html")); pg.wait_for_timeout(500)
+
+    def enter(vals, madeUp="", filed=""):
+        pg.click('[data-p="clear"]')
+        for k, v in vals.items(): pg.fill("#" + k, v)
+        if madeUp: pg.fill("#madeUp", madeUp)
+        if filed: pg.fill("#filed", filed)
+        pg.wait_for_timeout(150)
+        return pg.inner_text("#band"), pg.inner_text("#score"), pg.inner_text("#cards"), pg.is_visible("#duty")
+
+    base = {"fixed": "10,000", "current": "20,000", "credShort": "5,000", "credLong": "0", "equity": "25,000"}
+    # 1. cash above, equal to and below current assets
+    band, score, cards, duty = enter(dict(base, cash="50,000"))
+    check("Check the figures" in band and "Low" not in band and "more than current assets" in score and not duty, f"cash > current withholds the rating ({band!r})")
+    band, *_ = enter(dict(base, cash="20,000")); check("risk" in band, f"cash = current is rated ({band!r})")
+    band, *_ = enter(dict(base, cash="5,000")); check("risk" in band, f"cash < current is rated ({band!r})")
+    # 2. all-zero balance sheet
+    band, score, cards, duty = enter({k: "0" for k in ["fixed", "current", "cash", "credShort", "credLong", "equity"]})
+    check("Check the figures" in band and "isn't enough financial information" in score and not duty and "bridge" not in cards.lower(), f"all-zero accounts: no rating, no insolvency advice ({band!r}, duty={duty})")
+    # 3. trading company with zero cash and debts, no earlier cash figure: rated, but no runway advice
+    band, score, cards, duty = enter({"fixed": "5,000", "current": "30,000", "debtors": "30,000", "cash": "0", "credShort": "40,000", "credLong": "0", "equity": "(5,000)"})
+    check("risk" in band and "Short cash runway" not in cards and "can't tell whether the company has been burning cash" in cards, f"zero cash without evidence of burn: no runway card ({band!r})")
+    # ...and with an earlier positive cash figure it is a burn: runway card shown
+    band, score, cards, duty = enter({"fixed": "5,000", "current": "30,000", "debtors": "30,000", "cash": "0", "cashPrior": "80,000", "credShort": "40,000", "credLong": "0", "equity": "(5,000)"})
+    check("Short cash runway" in cards, "zero cash after a fall from £80,000: runway card shown")
+    # 4. impossible dates
+    band, score, *_ = enter(dict(base, cash="5,000"), madeUp="2030-12-31", filed="2020-01-01")
+    check("Check the figures" in band and "filing date is before" in score, f"filed before the balance sheet date withholds the rating ({band!r})")
+    band, *_ = enter(dict(base, cash="5,000"), madeUp="2024-12-31", filed="2025-08-01"); check("risk" in band, "fixing the dates brings the rating back")
+    # 5. £1m equity against £25k of net assets
+    band, score, *_ = enter(dict(base, equity="1,000,000"))
+    check("Check the figures" in band and "doesn't add up" in score, f"grossly unbalanced sheet withholds the rating ({band!r})")
+    # 6. a small mismatch is rated, with a caution in the result panel
+    band, score, cards, _ = enter(dict(base, equity="23,000"))
+    check("risk" in band and "doesn't quite add up" in cards, "small mismatch: rated with a caution")
+    # 7. the two examples and an empty form still behave
+    pg.click('[data-p="burn"]'); pg.wait_for_timeout(150); check("High" in pg.inner_text("#band"), "cash-strapped example is still High")
+    pg.click('[data-p="clear"]'); pg.wait_for_timeout(150); check("Waiting" in pg.inner_text("#band"), "empty form shows Waiting")
+    # 8. lookup, then a manual edit keeps the attribution
+    pg.fill("#cn", "11111111"); pg.click("#cnGo"); pg.wait_for_timeout(800)
+    check("risk" in pg.inner_text("#band"), "tagged lookup is rated")
+    pg.fill("#debtors", "9,000"); pg.wait_for_timeout(150)
+    check("edited by you" in pg.inner_text("body"), "manual edit after a lookup is attributed")
+    # 9. portfolio rows carry the same checks and the warnings
+    pg.evaluate("document.getElementById('batch').open = true")
+    pg.fill("#batchIn", "11111111, 22222222, 33333333, 44444444"); pg.evaluate("window.setTimeout = ((st) => (f, ms) => st(f, Math.min(ms, 50)))(window.setTimeout)")
+    pg.click("#batchGo"); pg.wait_for_function("document.getElementById('batchMsg').textContent.startsWith('Done')", timeout=20000)
+    rows = {r.split("\t")[0].split("\n")[0]: r for r in pg.inner_text("#batchTbl tbody").split("\n\n")} if False else pg.inner_text("#batchTbl tbody")
+    check("accounts over 18 months old" in rows, "portfolio: stale accounts flagged in the row")
+    check("historical score: the company is now liquidation" in rows, "portfolio: insolvent company's score labelled historical")
+    check("don't add up" in rows, "portfolio: impossible figures get no score")
+    check(pg.inner_text("#batchMsg").startswith("Done: 3 of 4 scored"), "portfolio: 3 of 4 scored")
+    check(not errs, f"no page errors {errs}")
+    b.close()
+print("PASS" if not fails else f"{len(fails)} FAILED")

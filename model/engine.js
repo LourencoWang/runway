@@ -82,7 +82,9 @@ const RunwayEngine = (MODEL, LEVERS) => {
     // Rule warnings (outside the model)
     const cash = num(i.cash), prior = num(i.cashPrior);
     let runway = { band: null, months: null, burn: null, state: null };
-    if (!Number.isNaN(cash) && cash <= 0) runway = { band: "High", months: 0, burn: null, state: "noCash" };
+    // zero cash only counts as a runway problem when there's evidence of burn (cash fell from a positive figure)
+    if (!Number.isNaN(cash) && cash <= 0) runway = !Number.isNaN(prior) && prior > cash && prior > 0
+      ? { band: "High", months: 0, burn: (prior - cash) / 12, state: "noCash" } : { band: null, months: null, burn: null, state: "zeroCash" };
     else if (!Number.isNaN(cash) && !Number.isNaN(prior)) {
       const burn = (prior - cash) / 12;
       if (burn > 0) runway = { burn, months: cash / burn, band: cash / burn < 6 ? "High" : cash / burn <= 12 ? "Medium" : "Low", state: "burn" };

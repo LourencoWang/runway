@@ -778,7 +778,9 @@ const RunwayEngine = (MODEL, LEVERS) => {
     // Rule warnings (outside the model)
     const cash = num(i.cash), prior = num(i.cashPrior);
     let runway = { band: null, months: null, burn: null, state: null };
-    if (!Number.isNaN(cash) && cash <= 0) runway = { band: "High", months: 0, burn: null, state: "noCash" };
+    // zero cash only counts as a runway problem when there's evidence of burn (cash fell from a positive figure)
+    if (!Number.isNaN(cash) && cash <= 0) runway = !Number.isNaN(prior) && prior > cash && prior > 0
+      ? { band: "High", months: 0, burn: (prior - cash) / 12, state: "noCash" } : { band: null, months: null, burn: null, state: "zeroCash" };
     else if (!Number.isNaN(cash) && !Number.isNaN(prior)) {
       const burn = (prior - cash) / 12;
       if (burn > 0) runway = { burn, months: cash / burn, band: cash / burn < 6 ? "High" : cash / burn <= 12 ? "Medium" : "Low", state: "burn" };
@@ -866,6 +868,29 @@ function checks(i) {
   return m.join(" ");
 }
 
+// Hard checks: figures that can't be right, so no rating is shown until they're fixed
+function blockers(i) {
+  const b = [], n = k => (i[k] === "" || i[k] === undefined || Number.isNaN(i[k])) ? null : +i[k];
+  const fx = n("fixed"), cur = n("current"), gbp = v => "£" + Math.round(v).toLocaleString("en-GB");
+  if ((fx !== null && fx < 0) || (cur !== null && cur < 0)) b.push("Assets can't be negative: check fixed and current assets.");
+  if (cur !== null) {
+    for (const [k, lab] of [["cash", "Cash at bank"], ["debtors", "Debtors"], ["stocks", "Stocks"]]) { const v = n(k); if (v !== null && v > cur * 1.02 + 1) b.push(`${lab} (${gbp(v)}) is more than current assets (${gbp(cur)}), but it's part of current assets.`); }
+    const parts = ["stocks", "debtors", "cash"].map(n).filter(v => v !== null && v > 0).reduce((a, v) => a + v, 0);
+    if (!b.length && parts > cur * 1.02 + 1) b.push(`Stocks, debtors and cash add up to ${gbp(parts)}, more than current assets (${gbp(cur)}).`);
+  }
+  if (fx !== null && cur !== null && fx + cur === 0) b.push("Total assets are zero, so there isn't enough financial information to rank this company. Dormant or empty accounts can't be scored this way.");
+  const ta = (fx || 0) + (cur || 0), eq = n("equity"), cs = n("credShort");
+  if (ta > 0 && eq !== null && cs !== null) { const implied = ta - cs - (n("credLong") || 0) - (n("provisions") || 0); if (Math.abs(implied - eq) > Math.max(1000, ta * 0.25)) b.push(`The balance sheet doesn't add up: assets minus liabilities is ${gbp(implied)}, but shareholders' funds says ${gbp(eq)}.`); }
+  if (i.madeUp && i.filed && i.filed < i.madeUp) b.push("The filing date is before the balance sheet date.");
+  return b;
+}
+function imbalance(i) {   // smaller mismatches still get a rating, with a caution next to it
+  const ta = (+i.fixed || 0) + (+i.current || 0);
+  if (!(ta > 0) || i.equity === "" || i.credShort === "") return null;
+  const implied = ta - (+i.credShort || 0) - (+i.credLong || 0) - (+i.provisions || 0);
+  return Math.abs(implied - i.equity) > Math.max(1000, ta * 0.02) ? { implied, equity: +i.equity } : null;
+}
+
 let last = null;
 function inputsFrom(f, bs) {
   const o = {};
@@ -894,6 +919,14 @@ function render() {
     $("score").textContent = "Fill in at least fixed assets, current assets, short-term creditors and shareholders' funds.";
     $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = ""; drawStrip(); save(); return;
   }
+  const bl = blockers(i);
+  if (bl.length) {
+    last = null; $("band").textContent = "Check the figures"; $("band").style.color = "var(--amber)";
+    $("score").innerHTML = `<b>No rating until this is fixed.</b><small>${esc(bl.join(" "))}</small>`;
+    $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = "";
+    $("miniBand").textContent = "Check"; $("miniBand").style.color = "var(--amber)"; $("miniScore").textContent = "figures";
+    drawStrip(); save(); return;
+  }
   const r = E.score(i); last = r;
   $("band").innerHTML = `${r.band} <em style="color:${tone(r.band)}">risk</em>`; $("band").style.color = "";
   const miss = r.missing.filter(x => !["prev_days_late"].includes(x)).length;
@@ -916,7 +949,9 @@ function render() {
   const rwTitle = r.runway.state === "noCash" ? ": no cash left" : r.runway.state === "burn" ? `: about ${r.runway.months < 1 ? "under 1 month" : Math.round(r.runway.months) + (Math.round(r.runway.months) === 1 ? " month" : " months")}` : "";
   $("cards").innerHTML = r.cards.length ? r.cards.map(c => `<div class="card ${c.kind}"><h4>${esc(c.label + (c.id === "R01" ? rwTitle : ""))}<span class="tag">${c.kind === "rule" ? "extra check" : esc(NAMES[c.d.feature].toLowerCase()) + " " + fmtF(c.d.feature, c.d.value)}</span></h4><p>${esc(c.explanation)}</p>${c.id === "D12" ? filingWhy(i) : ""}${c.levers.length ? `<ul>${c.levers.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="note">Its levers are already listed above.</p>`}</div>`).join("")
     : `<p class="empty">Nothing stands out on its own. The score comes from the mix of measures, and none is in the riskiest quarter of the companies the model learned from.</p>`;
-  if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { noCash: "There was no cash at bank at the year-end.", burn: `At last year's net burn, the cash lasts about ${(rw.months || 0).toFixed(1)} months.`, flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
+  const imb = imbalance(i);
+  if (imb) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">Caution: the balance sheet doesn't quite add up (assets minus liabilities is £${Math.round(imb.implied).toLocaleString("en-GB")}, shareholders' funds £${Math.round(imb.equity).toLocaleString("en-GB")}), so treat this rating with care.</p>`);
+  if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { zeroCash: "There was no cash at bank at the year-end. There's no earlier cash figure showing it fell, so Runway can't tell whether the company has been burning cash.", noCash: "There was no cash at bank at the year-end.", burn: `At last year's net burn, the cash lasts about ${(rw.months || 0).toFixed(1)} months.`, flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
   $("ratios").tBodies[0].innerHTML = SHOWN.map(x => { const t = MODEL.driver_thresholds[x]; const v = r.raw[x]; const bad = t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); return `<tr class="${bad ? "flag" : ""}"><td>${NAMES[x]}</td><td class="n">${fmtF(x, v)}</td><td class="n">${fmtF(x, MODEL.rules.median[x])}</td><td class="n">${t ? t.dir + " " + fmtF(x, t.value) : ""}</td></tr>`; }).join("");
   $("miniBand").textContent = r.band; $("miniBand").style.color = tone(r.band); $("miniScore").textContent = r.band === "High" ? "top 10%" : r.band === "Medium" ? "top 30%" : "bottom 70%"; $("mini").setAttribute("aria-label", `Back to the result: ${r.band} risk, score ${r.risk.toFixed(2)}`);
   drawStrip(); save();
@@ -1091,20 +1126,31 @@ $("batchGo").addEventListener("click", async () => {
   const tb = $("batchTbl").tBodies[0]; tb.innerHTML = ""; $("batchTbl").hidden = false;
   for (let k = 0; k < nums.length; k++) {
     $("batchMsg").textContent = `Checking ${k + 1} of ${nums.length}...`;
-    let row = { number: nums[k], name: "", madeUp: "", status: "", risk: null, band: "", worry: "" };
+    let row = { number: nums[k], name: "", madeUp: "", status: "", risk: null, band: "", worry: "", caution: "" };
     try {
       const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(nums[k])}&history=0`);
       const d = await r.json();
       if (!r.ok || d.error) row.worry = d.error || "Lookup failed";
       else {
         row = { ...row, number: d.company.number, name: d.company.name, status: String(d.company.status || "").replace(/-/g, " "), madeUp: d.filing ? d.filing.madeUp : "" };
-        if (d.balanceSheet && d.filing) { const x = E.score(inputsFrom(d.filing, d.balanceSheet)); row.risk = x.risk; row.band = x.band; row.worry = x.cards.length ? x.cards[0].label : "Nothing stands out"; }
+        if (d.balanceSheet && d.filing) {
+          const inp = inputsFrom(d.filing, d.balanceSheet), bl = blockers(inp);
+          if (bl.length) row.worry = "No score: the figures read from the accounts don't add up. " + bl[0];
+          else {
+            const x = E.score(inp); row.risk = x.risk; row.band = x.band; row.worry = x.cards.length ? x.cards[0].label : "Nothing stands out";
+            const cav = [];
+            if (row.madeUp && (Date.now() - new Date(row.madeUp + "T00:00:00")) / 864e5 > 548) cav.push("accounts over 18 months old, so the score may be out of date");
+            if (row.status && row.status !== "active") cav.push(`historical score: the company is now ${row.status}`);
+            if (imbalance(inp)) cav.push("the balance sheet doesn't quite add up");
+            row.caution = cav.join("; ");
+          }
+        }
         else row.worry = "No readable balance sheet (paper accounts)";
       }
     } catch (e) { row.worry = "The lookup service didn't answer"; }
     BATCH.push(row);
     const tr = document.createElement("tr"); tr.dataset.n = row.number;
-    tr.innerHTML = `<td>${esc(row.name || row.number)}<br><span class="tag">${esc(row.number)}</span></td><td>${row.madeUp ? esc(fmtDate(row.madeUp)) : ""}</td><td>${esc(row.status)}</td><td class="n">${row.risk === null ? "" : row.risk.toFixed(2)}</td><td style="color:${row.band ? tone(row.band) : "inherit"}">${esc(row.band)}</td><td>${esc(row.worry)}</td>`;
+    tr.innerHTML = `<td>${esc(row.name || row.number)}<br><span class="tag">${esc(row.number)}</span></td><td>${row.madeUp ? esc(fmtDate(row.madeUp)) : ""}</td><td>${esc(row.status)}</td><td class="n">${row.risk === null ? "" : row.risk.toFixed(2)}</td><td style="color:${row.band ? tone(row.band) : "inherit"}">${esc(row.band)}</td><td>${esc(row.worry)}${row.caution ? `<br><span class="tag" style="color:var(--amber)">Caution: ${esc(row.caution)}</span>` : ""}</td>`;
     tb.appendChild(tr);
     if (k < nums.length - 1) await sleep(1500);
   }
@@ -1115,7 +1161,7 @@ $("batchGo").addEventListener("click", async () => {
 $("batchTbl").addEventListener("click", e => { const tr = e.target.closest("tr[data-n]"); if (!tr) return; $("cn").value = tr.dataset.n; $("lookup").scrollIntoView({ behavior: "smooth" }); lookupCompany(); });
 $("batchCsv").addEventListener("click", () => {
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const csv = ["company_number,name,accounts_made_up_to,status,score,band,main_worry", ...BATCH.map(b => [b.number, b.name, b.madeUp, b.status, b.risk === null ? "" : b.risk.toFixed(3), b.band, b.worry].map(q).join(","))].join("\n");
+  const csv = ["company_number,name,accounts_made_up_to,status,score,band,main_worry,caution", ...BATCH.map(b => [b.number, b.name, b.madeUp, b.status, b.risk === null ? "" : b.risk.toFixed(3), b.band, b.worry, b.caution].map(q).join(","))].join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "runway-batch.csv"; a.click();
 });
 
