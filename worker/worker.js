@@ -5,6 +5,8 @@
 // GET /search?q=company+name              ->  { items: [{ number, name, status, created, address }] } (up to 6 matches)
 // GET /lookup?company=12345678            ->  { company, filing, balanceSheet, notes, history }
 // GET /lookup?company=12345678&history=0  ->  the same without history (used by the batch check, to save requests)
+// Usage log: if SUPABASE_URL and SUPABASE_KEY are set, every lookup and search from the site is recorded in the
+// Supabase table `lookups` (see worker/supabase.sql), after the answer is sent, so it never slows a lookup down.
 // history: up to two earlier sets of accounts, each { filing, balanceSheet }, counted as of their own filing date.
 // Phase 1 (filing record) comes from the profile and filing history and is reliable.
 // Phase 2 (balance sheet) reads tagged (iXBRL) accounts with the same rules as the v2.1 notebook,
@@ -14,7 +16,7 @@ const API = "https://api.company-information.service.gov.uk";
 const ALLOWED_ORIGINS = ["https://runwaycheck.co.uk", "https://www.runwaycheck.co.uk", "https://lourencowang.github.io"];
 const CACHE_SECONDS = 86400;
 
-export default {
+const app = {
   async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
     const cors = ALLOWED_ORIGINS.includes(origin)
@@ -287,4 +289,51 @@ export function balanceSheetFrom(facts, madeUp) {
   return { date: d, fixed: bs.fixed, current: bs.current, stocks: bs.stocks, debtors: bs.debtors, cash: bs.cash,
            credShort: bs.cl, credLong: bs.cd, provisions: bs.prov, equity: bs.equity, reserve: bs.reserve, cashPrior: bs.cash_prior,
            balanced: ok(gap()), balancedAsRead };
+}
+
+// ---------------------------------------------------------------------------------------------- usage log
+// Wraps the app: the answer goes back first, then one row is written to Supabase in the background.
+// No IP addresses or cookies are stored. `visitor` is a keyed hash of IP + browser + today's date, so it counts
+// unique visitors per day but can't be traced back to anyone or linked across days.
+export default {
+  async fetch(request, env, ctx) {
+    const res = await app.fetch(request, env, ctx);
+    if (env.SUPABASE_URL && env.SUPABASE_KEY && request.method === "GET") ctx.waitUntil(logRequest(request, res.clone(), env).catch(() => {}));
+    return res;
+  },
+};
+async function logRequest(request, res, env) {
+  const url = new URL(request.url), path = url.pathname;
+  if (path !== "/lookup" && path !== "/search") return;
+  if (!ALLOWED_ORIGINS.includes(request.headers.get("Origin") || "")) return;   // only real visits from the site
+  let body = {};
+  try { body = await res.json(); } catch (e) {}
+  const isLookup = path === "/lookup";
+  const day = new Date().toISOString().slice(0, 10);
+  const visitor = await hmac(env.SUPABASE_KEY, day + "|" + (request.headers.get("CF-Connecting-IP") || "") + "|" + (request.headers.get("User-Agent") || ""));
+  const row = {
+    kind: isLookup ? (url.searchParams.get("history") === "0" ? "batch" : "lookup") : "search",
+    company_number: isLookup ? normalise(url.searchParams.get("company")) : null,
+    query: isLookup ? null : (url.searchParams.get("q") || "").trim().slice(0, 80),
+    status: res.status,
+    company_name: (body.company && body.company.name) || null,
+    company_status: (body.company && body.company.status) || null,
+    accounts_made_up: (body.filing && body.filing.madeUp) || null,
+    read_accounts: isLookup && res.status === 200 ? !!body.balanceSheet : null,
+    results: Array.isArray(body.items) ? body.items.length : null,
+    error: body.error || null,
+    visitor,
+    country: (request.cf && request.cf.country) || null,
+  };
+  const key = env.SUPABASE_KEY;
+  const headers = { apikey: key, "Content-Type": "application/json", Prefer: "return=minimal" };
+  if (!key.startsWith("sb_")) headers.Authorization = "Bearer " + key;   // older JWT-style keys also need this header
+  let base = env.SUPABASE_URL.trim();
+  while (base.endsWith("/")) base = base.slice(0, -1);
+  await fetch(base + "/rest/v1/lookups", { method: "POST", headers, body: JSON.stringify(row) });
+}
+async function hmac(secret, text) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(text)));
+  return [...sig.slice(0, 8)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
