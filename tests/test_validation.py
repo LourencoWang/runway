@@ -63,6 +63,21 @@ with sync_playwright() as p:
     # 6. a small mismatch is rated, with a caution in the result panel
     band, score, cards, _ = enter(dict(base, equity="23,000"))
     check("risk" in band and "doesn't quite add up" in cards, "small mismatch: rated with a caution")
+    # 6b. the retest's sequence: reversed dates, then Clear, then a fresh balance sheet (repeated, with and without pauses,
+    #     and with a half-typed date left in a box), must leave no date warning and give a rating
+    seq_ok = True
+    for rep in range(12):
+        enter(dict(base, cash="5,000"), madeUp="2030-12-31", filed="2020-01-01")
+        if rep % 3 == 2:
+            pg.click("#madeUp"); pg.keyboard.type("3112")   # leaves an unfinished date in the box
+        pg.click('[data-p="clear"]')
+        if rep % 2: pg.wait_for_timeout(200)
+        for k, v in {"fixed": "200,000", "current": "300,000", "cash": "100,000", "credShort": "80,000", "credLong": "0", "equity": "420,000"}.items(): pg.fill("#" + k, v)
+        pg.wait_for_timeout(120)
+        st = (pg.input_value("#madeUp"), pg.input_value("#filed"), pg.evaluate("document.getElementById('madeUp').validity.badInput"),
+              pg.inner_text("#band"), pg.inner_text("#check"), pg.inner_text("#score"))
+        if st[0] or st[1] or st[2] or "risk" not in st[3] or "before the balance sheet" in st[4] + st[5]: seq_ok = False; print("   sequence failed:", rep, st)
+    check(seq_ok, "reversed dates, Clear, fresh figures (12 repeats): dates cleared, no date warning, rating shown")
     # 7. the two examples and an empty form still behave
     pg.click('[data-p="burn"]'); pg.wait_for_timeout(150); check("High" in pg.inner_text("#band"), "cash-strapped example is still High")
     pg.click('[data-p="clear"]'); pg.wait_for_timeout(150); check("Waiting" in pg.inner_text("#band"), "empty form shows Waiting")
