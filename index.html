@@ -1002,7 +1002,7 @@ async function lookupCompany() {
     if (d.company.status && d.company.status !== "active") parts.push("The score describes its last accounts, not its current state.");
     if (!d.balanceSheet) parts.unshift("No score yet: the balance sheet couldn't be read automatically, so type the figures in from the accounts below.");
     $("cnMsg").textContent = parts.join(" ");
-    $("f").classList.toggle("folded", !!d.balanceSheet);
+    $("f").classList.remove("folded");   // always show the filled-in figures
     render();
   } catch (e) { $("cnMsg").textContent = "The lookup service didn't answer. You can still type the figures in."; }
   finally { $("cnGo").disabled = false; }
@@ -1015,7 +1015,7 @@ function runDemo() {
   TREND = null;
   setSrc({ kind: "company", name: "Spark Change Group Limited", number: DEMO.number, status: "liquidation", madeUp: "2024-12-31" });
   history.replaceState(null, "", `${location.pathname}?company=${DEMO.number}#tool`);
-  $("f").classList.add("folded");
+  $("f").classList.remove("folded");
   $("cnMsg").innerHTML = `This is <a href="https://find-and-update.company-information.service.gov.uk/company/11308894" target="_blank" rel="noopener">Spark Change Group Limited</a> as Runway saw it: the accounts it filed on 28 Apr 2025, from the test set the model never trained on. It entered creditors' voluntary liquidation on 31 Mar 2026, 11 months later. Type your own company number above to check another.`;
   $("lookup").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
 }
