@@ -83,6 +83,28 @@ with sync_playwright() as p:
     check("balance sheet date isn't complete" in pg.inner_text("#check"), "half-typed balance sheet date is flagged")
     pg.click('[data-p="clear"]'); pg.wait_for_timeout(100)
     check("isn't complete" not in pg.inner_text("#check"), "Clear removes the half-typed date message")
+    # 6d. the third review: how a number is typed must not change the answer silently
+    cash_base = {"fixed": "10,000", "current": "20,000", "credShort": "5,000", "credLong": "0", "equity": "25,000", "cashPrior": "24000"}
+    for typed in ["12,000.00", "12000", "£12,000", "12,000"]:
+        band, score, cards, _ = enter(dict(cash_base, cash=typed))
+        check("about 12 months" in cards and "Short cash runway" in cards, f"cash typed as {typed!r}: 12-month runway warning shown")
+    for typed in ["12.000,00", "12k", "oops", "1,2000", "12.000"]:
+        band, score, cards, _ = enter(dict(cash_base, cash=typed))
+        check("Check the figures" in band and "cash at bank" in score and "Nothing stands out" not in cards and "runway" not in cards.lower(),
+              f"cash typed as {typed!r}: no rating, the box is named, no runway or 'nothing stands out' text")
+    pg.click('[data-p="clear"]'); pg.fill("#cash", "12000"); pg.click("#fixed"); pg.wait_for_timeout(100)
+    check(pg.input_value("#cash") == "12,000", "leaving a box shows the amount Runway understood (12000 -> 12,000)")
+    # dates that can't be right
+    band, score, *_ = enter(dict(base, cash="5,000"), madeUp="2024-12-31", filed="2025-04-01")
+    pg.fill("#incorporated", "2026-01-01"); pg.wait_for_timeout(120)
+    check("Check the figures" in pg.inner_text("#band") and "incorporated after its balance sheet date" in pg.inner_text("#score"), "incorporated after the balance sheet date: no rating")
+    band, score, *_ = enter(dict(base, cash="5,000"), madeUp="2030-12-31", filed="2031-04-01")
+    check("Check the figures" in band and "in the future" in score, "future dates: no rating")
+    # filing counts must be whole numbers
+    pg.click('[data-p="seed"]') if pg.query_selector('[data-p="seed"]') else None
+    pg.evaluate("document.getElementById('counts').open = true"); pg.fill("#tm01", "0.5"); pg.wait_for_timeout(120)
+    check("Check the figures" in pg.inner_text("#band") and "whole number" in pg.inner_text("#score"), "0.5 directors leaving: no rating")
+    pg.fill("#tm01", "1"); pg.wait_for_timeout(120); check("risk" in pg.inner_text("#band"), "a whole number restores the rating")
     # 7. the two examples and an empty form still behave
     pg.click('[data-p="burn"]'); pg.wait_for_timeout(150); check("High" in pg.inner_text("#band"), "cash-strapped example is still High")
     pg.click('[data-p="clear"]'); pg.wait_for_timeout(150); check("Waiting" in pg.inner_text("#band"), "empty form shows Waiting")

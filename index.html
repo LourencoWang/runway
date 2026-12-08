@@ -324,7 +324,7 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
           <div class="cards" id="cards"></div>
         </div>
         <details class="howto"><summary>How to read this score</summary><ul>
-          <li>0.98 means riskier than almost every company Runway learned from. It does not mean a 98% chance of failing. Most companies rated High don't fail.</li>
+          <li>The score is a ranking from 0 to 1. A score near 1 (say 0.98) means riskier than almost every company Runway learned from; it does not mean a 98% chance of failing. Most companies rated High don't fail.</li>
           <li>It only sees what's been filed. Accounts are often a year old by the time they're public, and it can't see money raised since.</li>
           <li>If it's your company and it's High, check the figures and talk to your accountant early.</li>
         </ul></details>
@@ -831,7 +831,17 @@ const SHOWN = ["X2","X10","X8","X4","X40","X3","X51","X6","cash_change","days_la
 const INT = new Set(["days_late","prev_days_late","conf_late_24m","gaz1_24m","tm01_24m","ad01_24m","aud_24m","mr01_24m","ds_withdrawn_24m"]);
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const parse = s => { s = String(s ?? "").trim().replace(/[£,\s]/g, ""); if (!s) return ""; const neg = /^\(.*\)$/.test(s); s = s.replace(/[()]/g, ""); const v = Number(s); return Number.isNaN(v) ? NaN : (neg ? -Math.abs(v) : v); };
+// UK number format only: 12000, 12,000, 12,000.50, £12,000, -12,000 or (12,000). Anything else (12.000,00, 12k, 1,2000)
+// is unreadable rather than guessed, because a wrong guess can change the result by a factor of a thousand.
+const parse = s => {
+  s = String(s ?? "").trim(); if (!s) return "";
+  let neg = false;
+  if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1).trim(); }
+  if (s.startsWith("-")) { neg = true; s = s.slice(1).trim(); }
+  s = s.replace(/^£/, "").replace(/\s/g, "");
+  if (!/^(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$/.test(s)) return NaN;
+  const v = Number(s.replace(/,/g, "")); return neg ? -v : v;
+};
 const fmtF = (x, v) => Number.isFinite(v) ? (INT.has(x) ? String(Math.round(v)) : v.toFixed(2)) : v === Infinity ? "no debt" : "n/a";
 const fmtDate = d => { const t = new Date(d + "T00:00:00"); return Number.isNaN(+t) ? "" : t.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
 const SRCKEY = "runway-v21-source";
@@ -859,7 +869,6 @@ function read() {
 }
 function checks(i) {
   const m = [];
-  if ([...MONEY, ...COUNTS].some(id => Number.isNaN(i[id]))) m.push("One box isn't a number. Use digits, commas and brackets only.");
   const ta = (+i.fixed || 0) + (+i.current || 0);
   if (i.current !== "" && i.stocks !== "" && i.debtors !== "" && i.cash !== "" && i.stocks + i.debtors + i.cash > i.current * 1.02) m.push("Stocks, debtors and cash add up to more than current assets.");
   if (i.equity !== "" && i.credShort !== "" && ta > 0) { const implied = ta - (+i.credShort || 0) - (+i.credLong || 0) - (+i.provisions || 0); if (Math.abs(implied - i.equity) > Math.max(1000, Math.abs(ta) * .02)) m.push(`Assets minus liabilities comes to £${Math.round(implied).toLocaleString("en-GB")}, but shareholders' funds says £${Math.round(i.equity).toLocaleString("en-GB")}. Worth checking the balance sheet balances.`); }
@@ -871,8 +880,17 @@ function checks(i) {
 }
 
 // Hard checks: figures that can't be right, so no rating is shown until they're fixed
+const boxName = id => { const l = document.querySelector(`label[for="${id}"]`); return l ? (l.childNodes[0].textContent || id).trim().toLowerCase().replace(/^of which /, "") : id; };
 function blockers(i) {
   const b = [], n = k => (i[k] === "" || i[k] === undefined || Number.isNaN(i[k])) ? null : +i[k];
+  const bad = [...MONEY, ...COUNTS].filter(id => Number.isNaN(i[id]));
+  if (bad.length) b.push(`Runway can't read the ${bad.map(boxName).join(", ")} box${bad.length > 1 ? "es" : ""}. Use digits with commas for thousands, like 12,000 or 12000.50.`);
+  const frac = COUNTS.filter(id => !Number.isNaN(i[id]) && i[id] !== "" && (i[id] < 0 || !Number.isInteger(+i[id])));
+  if (frac.length) b.push(`${frac.map(boxName).join(", ").replace(/^./, c => c.toUpperCase())} must be a whole number, 0 or more.`);
+  const today = new Date().toISOString().slice(0, 10);
+  for (const [k, lab] of [["madeUp", "balance sheet date"], ["filed", "filing date"], ["incorporated", "incorporation date"]]) if (i[k] && i[k] > today) b.push(`The ${lab} is in the future.`);
+  if (i.incorporated && i.madeUp && i.incorporated > i.madeUp) b.push("The company was incorporated after its balance sheet date.");
+  else if (i.incorporated && i.filed && i.incorporated > i.filed) b.push("The company was incorporated after the accounts were filed.");
   const fx = n("fixed"), cur = n("current"), gbp = v => "£" + Math.round(v).toLocaleString("en-GB");
   if ((fx !== null && fx < 0) || (cur !== null && cur < 0)) b.push("Assets can't be negative: check fixed and current assets.");
   if (cur !== null) {
@@ -916,7 +934,7 @@ function render() {
   const i = read(); $("check").textContent = checks(i);
   for (const d of ["madeUp", "filed", "incorporated"]) $(d + "_t").textContent = i[d] ? fmtDate(i[d]) : "";
   const needed = ["fixed","current","credShort","equity"].every(k => i[k] !== "" && !Number.isNaN(i[k]));
-  if (!needed) {
+  if (!needed && !blockers(i).length) {
     last = null; $("band").textContent = "Waiting"; $("band").style.color = "var(--soft)";
     $("score").textContent = "Fill in at least fixed assets, current assets, short-term creditors and shareholders' funds.";
     $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = ""; drawStrip(); save(); return;
@@ -984,6 +1002,7 @@ $("f").addEventListener("input", e => { if (e.target.id === "cn") return;
   if (SRC.kind === "example") setSrc({ kind: "own" }); else if (SRC.kind === "company" && !SRC.edited) setSrc({ ...SRC, edited: true });
   if (history.state !== "clean" && location.search) history.replaceState(null, "", location.pathname + "#tool"); e.target.classList.remove("filled"); document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false")); render(); });
 $("f").addEventListener("submit", e => e.preventDefault());
+for (const id of MONEY) $(id).addEventListener("blur", () => { const v = parse($(id).value); if (v !== "" && !Number.isNaN(v)) { const a = Math.abs(v), s = a.toLocaleString("en-GB", { maximumFractionDigits: 2 }); $(id).value = v < 0 ? `(${s})` : s; save(); } });
 for (const id of ["madeUp", "filed", "incorporated"]) for (const ev of ["keyup", "blur"]) $(id).addEventListener(ev, () => { $("check").textContent = checks(read()); });   // a half-typed date fires no input event
 $("unfold").addEventListener("click", () => { $("f").classList.remove("folded"); $("f").querySelector("fieldset input").focus({ preventScroll: true }); });
 new ResizeObserver(drawStrip).observe($("strip"));
