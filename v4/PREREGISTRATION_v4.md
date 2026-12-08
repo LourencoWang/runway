@@ -85,3 +85,11 @@ re-reading the cached documents at training time, so all rows use the same reade
 - negative totals filed without a minus sign (net current assets, total assets less current liabilities, equity) are flipped only when the flipped value makes the balance sheet add up and the unflipped one does not.
 On the audit's 72 problem filings, 71 balance as read afterwards (36 before); the website's reader (worker/worker.js) uses the same steps without the final plug.
 Tests: tests/fixtures/reader_golden.json, tests/test_reader_golden.py and .mjs.
+
+**2 (8 Dec 2026, about 20:50 UK time, before any v4 model was fitted or any v4 result seen).** Directors' appointment
+histories are no longer downloaded (from Kaggle run 3 and the Colab tech run onwards), and the three features built from
+them (`investor_director`, `max_prior_cos`, `prior_failure`) are removed from every v4 candidate. `n_directors` stays
+(it comes from the officers list, which is still downloaded). Reason: in v3 none of these signals was chosen or improved
+validation AUC, and the lookups are the largest remaining share of rate-limited downloading (about 5 to 6 hours).
+Rows collected earlier with appointment data keep it, but it is not used.
+

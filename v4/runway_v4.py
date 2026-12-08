@@ -58,8 +58,9 @@ RATIOS = ["X2", "X3", "X4", "X6", "X8", "X10", "X40", "X51"]
 SIGNALS = ["days_late", "sh01_24m", "mr01_24m", "tm01_24m", "cash_change", "age", "acc_micro", "acc_full",
            "conf_late_24m", "aud_24m", "ad01_24m", "gaz1_24m", "ds_withdrawn_24m", "prev_days_late"]
 FUND = ["raised_ta", "months_since_raise", "never_raised", "cash_left_m"]
-BACK = ["vd_lender", "investor_director"]
-PEOP = ["n_directors", "max_prior_cos", "prior_failure"]
+BACK = ["vd_lender"]
+PEOP = ["n_directors"]   # changelog 2: directors' appointment histories (max_prior_cos, prior_failure, investor_director) dropped
+FETCH_APPOINTMENTS = globals().get("FETCH_APPOINTMENTS", False)
 GRNT = ["iuk_grant", "iuk_total"]
 ECON = ["bank_rate", "bank_rate_chg"]
 SECT = [f"sec_{s}" for s in NEW_SECTORS]          # tech is the reference
@@ -525,7 +526,7 @@ def people(num):
     for o in _pages(f"/company/{num}/officers"):
         if o.get("officer_role") not in DIRECTOR_ROLES: continue
         link = ((o.get("links") or {}).get("officer") or {}).get("appointments"); apps = []
-        if link and near(o.get("appointed_on"), o.get("resigned_on")):
+        if FETCH_APPOINTMENTS and link and near(o.get("appointed_on"), o.get("resigned_on")):
             for x in (api_get(link, {"items_per_page": 50}) or {}).get("items", []) or []:
                 to = x.get("appointed_to") or {}
                 apps.append({"company_number": to.get("company_number"), "status": to.get("company_status"),
