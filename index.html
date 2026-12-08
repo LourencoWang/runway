@@ -917,6 +917,16 @@ function imbalance(i) {   // smaller mismatches still get a rating, with a cauti
 }
 
 let last = null;
+// First accounts: a company under a year old at its balance sheet date has no previous year-end, so a
+// "previous year-end" cash figure can't be a year earlier and would turn into a made-up yearly burn.
+// It is left out of the score and the runway (training rows had no prior-year cash for first accounts).
+const ageDays = i => i.incorporated && i.madeUp ? Math.round((new Date(i.madeUp) - new Date(i.incorporated)) / 864e5) : null;
+function prep(i) {
+  const d = ageDays(i), has = i.cashPrior !== "" && !Number.isNaN(i.cashPrior);
+  if (d !== null && d >= 0 && d < 365 && has) return { i: { ...i, cashPrior: "" }, note: `These look like the company's first accounts: it was ${d} day${d === 1 ? "" : "s"} old at the balance sheet date, so there's no previous year-end. Runway left out the previous-year cash figure, so there's no burn rate or runway estimate. To estimate runway, compare two balance sheets a year apart.` };
+  if (d !== null && d >= 365 && d < 548 && has) return { i, note: "The company was under 18 months old at the balance sheet date. If these are its first accounts, leave \"Cash at the previous year-end\" blank: there's no earlier year-end, and an opening balance would give a misleading burn rate." };
+  return { i, note: "" };
+}
 function inputsFrom(f, bs) {
   const o = {};
   for (const id of MONEY) o[id] = bs && bs[id] !== null && bs[id] !== undefined ? bs[id] : "";
@@ -952,7 +962,7 @@ function render() {
     $("miniBand").textContent = "Check"; $("miniBand").style.color = "var(--amber)"; $("miniScore").textContent = "figures";
     drawStrip(); save(); return;
   }
-  const r = E.score(i); last = r;
+  const pp = prep(i); const r = E.score(pp.i); last = r;
   $("band").innerHTML = `${r.band} <em style="color:${tone(r.band)}">risk</em>`; $("band").style.color = "";
   const miss = r.missing.filter(x => !["prev_days_late"].includes(x)).length;
   const blank = SRC.kind !== "company" && ["tm01","mr01","sh01","confLate","ad01","gaz1","aud","dsWithdrawn"].every(id => !$(id).value.trim());
@@ -976,6 +986,7 @@ function render() {
   $("cards").innerHTML = r.cards.length ? r.cards.map(c => `<div class="card ${c.kind}"><h4>${esc(c.label + (c.id === "R01" ? rwTitle : ""))}<span class="tag">${c.kind === "rule" ? "extra check" : esc(NAMES[c.d.feature].toLowerCase()) + " " + fmtF(c.d.feature, c.d.value)}</span></h4><p>${esc(c.explanation)}</p>${c.id === "D12" ? filingWhy(i) : ""}${c.levers.length ? `<ul>${c.levers.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="note">Its levers are already listed above.</p>`}</div>`).join("")
     : `<p class="empty">Nothing stands out on its own. The score comes from the mix of measures, and none is in the riskiest quarter of the companies the model learned from.</p>`;
   const imb = imbalance(i);
+  if (pp.note) $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(pp.note)}</p>`);
   if (imb) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">Caution: the balance sheet doesn't quite add up (assets minus liabilities is £${Math.round(imb.implied).toLocaleString("en-GB")}, shareholders' funds £${Math.round(imb.equity).toLocaleString("en-GB")}), so treat this rating with care.</p>`);
   if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { zeroCash: "There was no cash at bank at the year-end. There's no earlier cash figure showing it fell, so Runway can't tell whether the company has been burning cash.", noCash: "There was no cash at bank at the year-end.", burn: `At last year's net burn, the cash lasts about ${(rw.months || 0).toFixed(1)} months.`, flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
   $("ratios").tBodies[0].innerHTML = SHOWN.map(x => { const t = MODEL.driver_thresholds[x]; const v = r.raw[x]; const bad = t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); return `<tr class="${bad ? "flag" : ""}"><td>${NAMES[x]}</td><td class="n">${fmtF(x, v)}</td><td class="n">${fmtF(x, MODEL.rules.median[x])}</td><td class="n">${t ? t.dir + " " + fmtF(x, t.value) : ""}</td></tr>`; }).join("");
@@ -1003,8 +1014,9 @@ const KEY = "runway-v21-inputs";
 function save() { try { const o = {}; for (const id of ALL) o[id] = $(id).value; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
 function load(p) { for (const id of ALL) $(id).value = p[id] ?? (id === "goingConcern" ? "unknown" : id === "kind" ? "small" : ""); document.querySelectorAll("input.filled").forEach(x => x.classList.remove("filled")); $("counts").open = COUNTS.filter(id => id !== "prevDaysLate").some(id => +parse(p[id] || 0) > 0); render(); }
 
-document.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => { const k = b.dataset.p; $("f").classList.remove("folded"); TREND = null; if (location.search) history.replaceState(null, "", location.pathname + "#tool"); setSrc(k === "clear" ? { kind: "own" } : { kind: "example", label: b.textContent.replace(/^A /, "a ") }); $("cnMsg").textContent = ""; load(k === "clear" ? {} : PRESETS[k]); document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", String(o === b && k !== "clear"))); }));
+document.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => { const k = b.dataset.p; cancelLookup(); $("f").classList.remove("folded"); TREND = null; if (location.search) history.replaceState(null, "", location.pathname + "#tool"); setSrc(k === "clear" ? { kind: "own" } : { kind: "example", label: b.textContent.replace(/^A /, "a ") }); $("cnMsg").textContent = ""; load(k === "clear" ? {} : PRESETS[k]); document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", String(o === b && k !== "clear"))); }));
 $("f").addEventListener("input", e => { if (e.target.id === "cn") return;
+  if (cancelLookup()) $("cnMsg").textContent = "Lookup stopped, because you started typing your own figures. Press Look up again to fill the form from Companies House.";
   if (SRC.kind === "example") setSrc({ kind: "own" }); else if (SRC.kind === "company" && !SRC.edited) setSrc({ ...SRC, edited: true });
   if (history.state !== "clean" && location.search) history.replaceState(null, "", location.pathname + "#tool"); e.target.classList.remove("filled"); document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false")); render(); });
 $("f").addEventListener("submit", e => e.preventDefault());
@@ -1017,25 +1029,30 @@ new IntersectionObserver(e => $("rtop").classList.toggle("stuck", !e[0].isInters
 // Company-number lookup through the Runway Worker (keeps the Companies House key off this page)
 const money = v => v === null || v === undefined ? "" : (v < 0 ? `(${Math.round(-v).toLocaleString("en-GB")})` : Math.round(v).toLocaleString("en-GB"));
 // A name instead of a number: show the closest Companies House matches to pick from
-async function searchName(q) {
+// Every lookup or name search takes a number; any newer action (another lookup, Clear, an example, the demo,
+// typing a figure) takes a new one, so a slow reply that comes back afterwards is thrown away.
+let LOOKUP_SEQ = 0, PENDING = false;
+function cancelLookup() { LOOKUP_SEQ++; if (PENDING) { PENDING = false; $("cnGo").disabled = false; return true; } return false; }
+async function searchName(q, seq = ++LOOKUP_SEQ) {
+  PENDING = true;
   $("cnGo").disabled = true; $("cnMsg").textContent = "Searching Companies House...";
   try {
     const r = await fetch(`${LOOKUP_URL}/search?q=${encodeURIComponent(q)}`);
     const d = await r.json();
+    if (seq !== LOOKUP_SEQ) return;
     if (r.status === 404) { $("cnMsg").textContent = "Name search isn't available right now. Type the 8-character company number instead."; return; }
     if (!r.ok || d.error) { $("cnMsg").textContent = d.error || "The search didn't work. Try the company number."; return; }
     if (!d.items.length) { $("cnMsg").textContent = "No companies with that name. Check the spelling, or use the company number."; return; }
     $("cnMsg").innerHTML = `Which one? <span class="picks">${d.items.map(it => `<button type="button" class="pick" data-n="${esc(it.number)}"><b>${esc(it.name)}</b><span>${esc(it.number)}${it.status ? ", " + esc(String(it.status).replace(/-/g, " ")) : ""}${it.created ? ", since " + esc(it.created.slice(0, 4)) : ""}${it.address ? "<br>" + esc(it.address) : ""}</span></button>`).join("")}</span>`;
     $("cnMsg").querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => { $("cn").value = b.dataset.n; lookupCompany(); }));
-  } catch (e) { $("cnMsg").textContent = "The lookup service didn't answer. Try the company number."; }
-  finally { $("cnGo").disabled = false; }
+  } catch (e) { if (seq === LOOKUP_SEQ) $("cnMsg").textContent = "The lookup service didn't answer. Try the company number."; }
+  finally { if (seq === LOOKUP_SEQ) { PENDING = false; $("cnGo").disabled = false; } }
 }
-let LOOKUP_SEQ = 0;
 async function lookupCompany() {
   const q = $("cn").value.trim(); if (!q) return;
-  const seq = ++LOOKUP_SEQ;   // a slower, older lookup can never overwrite a newer one
-  if (!/^([A-Za-z]{2}\d{6}|\d{1,8})$/.test(q.replace(/\s/g, ""))) return searchName(q);
-  $("cnGo").disabled = true; $("cnMsg").textContent = "Asking Companies House...";
+  const seq = ++LOOKUP_SEQ;   // a slower, older lookup can never overwrite a newer action
+  if (!/^([A-Za-z]{2}\d{6}|\d{1,8})$/.test(q.replace(/\s/g, ""))) return searchName(q, seq);
+  PENDING = true; $("cnGo").disabled = true; $("cnMsg").textContent = "Asking Companies House...";
   document.querySelectorAll("input.filled").forEach(x => x.classList.remove("filled"));
   try {
     const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(q)}`);
@@ -1052,7 +1069,7 @@ async function lookupCompany() {
     $("counts").open = COUNTS.filter(id => id !== "prevDaysLate").some(id => +($(id).value || 0) > 0);
     document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false"));
     const madeUp = d.filing && d.filing.madeUp;
-    TREND = (d.history || []).filter(h => h.balanceSheet).map(h => { const x = E.score(inputsFrom(h.filing, h.balanceSheet)); return { madeUp: h.filing.madeUp, risk: x.risk, band: x.band }; }).reverse();
+    TREND = (d.history || []).filter(h => h.balanceSheet).map(h => { const x = E.score(prep(inputsFrom(h.filing, h.balanceSheet)).i); return { madeUp: h.filing.madeUp, risk: x.risk, band: x.band }; }).reverse();
     setSrc({ kind: "company", name: d.company.name, number: d.company.number, status: d.company.status, madeUp });
     history.replaceState(null, "", `${location.pathname}?company=${encodeURIComponent(d.company.number)}#tool`);
     const label = id => document.querySelector(`label[for="${id}"]`).firstChild.textContent.trim().toLowerCase();
@@ -1067,10 +1084,11 @@ async function lookupCompany() {
     $("cnMsg").textContent = parts.join(" ");
     $("f").classList.remove("folded");   // always show the filled-in figures
     render();
-  } catch (e) { $("cnMsg").textContent = "The lookup service didn't answer. You can still type the figures in."; }
-  finally { $("cnGo").disabled = false; }
+  } catch (e) { if (seq === LOOKUP_SEQ) $("cnMsg").textContent = "The lookup service didn't answer. You can still type the figures in."; }
+  finally { if (seq === LOOKUP_SEQ) { PENDING = false; $("cnGo").disabled = false; } }
 }
 function runDemo() {
+  cancelLookup();
   load(DEMO.fields);
   for (const [id, v] of Object.entries(DEMO.fields)) if (v !== "" && $(id).tagName === "INPUT") $(id).classList.add("filled");
   document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false"));
@@ -1165,7 +1183,7 @@ $("batchGo").addEventListener("click", async () => {
           const inp = inputsFrom(d.filing, d.balanceSheet), bl = blockers(inp);
           if (bl.length) row.worry = "No score: the figures read from the accounts don't add up. " + bl[0];
           else {
-            const x = E.score(inp); row.risk = x.risk; row.band = x.band; row.worry = x.cards.length ? x.cards[0].label : "Nothing stands out";
+            const x = E.score(prep(inp).i); row.risk = x.risk; row.band = x.band; row.worry = x.cards.length ? x.cards[0].label : "Nothing stands out";
             const cav = [];
             if (row.madeUp && (Date.now() - new Date(row.madeUp + "T00:00:00")) / 864e5 > 548) cav.push("accounts over 18 months old, so the score may be out of date");
             if (row.status && row.status !== "active") cav.push(`historical score: the company is now ${row.status}`);

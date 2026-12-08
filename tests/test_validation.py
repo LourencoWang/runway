@@ -28,8 +28,12 @@ def check(cond, msg):
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1300, "height": 900})
     errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    HELD = []   # lookups for SLOW numbers wait here until the test releases them
+    SLOW = {"03659980": co("03659980", "COMPLEAT SOFTWARE LIMITED", "active", "2026-03-31", dict(OK_BS, fixed=4791)),
+            "10603314": co("10603314", "CODEBASE SOFTWARE LIMITED", "active", "2026-03-31", dict(OK_BS, current=53506))}
     def route(r):
         n = r.request.url.split("company=")[1].split("&")[0]
+        if n in SLOW: HELD.append((r, n)); return
         r.fulfill(status=200, content_type="application/json", body=json.dumps(LOOKUPS[n]), headers={"Access-Control-Allow-Origin": "*"})
     pg.route("**/lookup?**", route)
     pg.goto("file://" + os.path.abspath("index.html")); pg.wait_for_timeout(500)
@@ -120,6 +124,38 @@ with sync_playwright() as p:
     pg.fill("#cn", "55555555"); pg.click("#cnGo"); pg.wait_for_timeout(900)
     tn = pg.inner_text("#trendNote")
     check("between 31 Mar 2022 and 31 Jan 2024" in tn and "31 Jan 2025" not in tn.split("between")[-1], f"gap notice names the right interval: {tn!r}")
+    # 6f. the fifth review: a slow lookup must not undo a newer action
+    def release():
+        for r, n in HELD: r.fulfill(status=200, content_type="application/json", body=json.dumps(SLOW[n]), headers={"Access-Control-Allow-Origin": "*"})
+        HELD.clear(); pg.wait_for_timeout(400)
+    pg.fill("#cn", "03659980"); pg.click("#cnGo"); pg.wait_for_timeout(200)
+    pg.click('[data-p="clear"]'); pg.fill("#fixed", "12,345"); pg.wait_for_timeout(100)
+    release()
+    check(pg.input_value("#fixed") == "12,345" and "COMPLEAT" not in pg.inner_text("body").upper(), f"Clear then typing survives a late lookup (fixed={pg.input_value('#fixed')!r})")
+    pg.fill("#cn", "10603314"); pg.click("#cnGo"); pg.wait_for_timeout(200)
+    pg.click('[data-p="seed"]'); pg.wait_for_timeout(100); seed_band = pg.inner_text("#band")
+    release()
+    check(pg.input_value("#current") == "1,840,000" and "CODEBASE" not in pg.inner_text("body").upper() and pg.inner_text("#band") == seed_band, "an example chosen mid-lookup survives the late reply")
+    pg.fill("#cn", "10603314"); pg.click("#cnGo"); pg.wait_for_timeout(200)
+    pg.click("button.demo[data-demo]"); pg.wait_for_timeout(100)
+    release()
+    check(pg.input_value("#current") == "340,071" and "Spark Change" in pg.inner_text("#cnMsg"), "the demo chosen mid-lookup survives the late reply")
+    pg.fill("#cn", "03659980"); pg.click("#cnGo"); pg.wait_for_timeout(200)
+    pg.fill("#debtors", "7,000"); pg.wait_for_timeout(100)
+    msg = pg.inner_text("#cnMsg"); release()
+    check("Lookup stopped" in msg and pg.input_value("#debtors") == "7,000" and pg.input_value("#fixed") != "4,791" and not pg.is_disabled("#cnGo"), "typing a figure mid-lookup stops it")
+    pg.fill("#cn", "03659980"); pg.click("#cnGo"); pg.wait_for_timeout(100); release()
+    check(pg.input_value("#fixed") == "4,791", "a lookup left alone still fills the form")
+    # 6g. first accounts: no yearly burn from a previous-year cash figure
+    one = {"fixed": "0", "current": "12,000", "cash": "12,000", "credShort": "2,000", "credLong": "0", "equity": "10,000"}
+    def first(extra):
+        pg.click('[data-p="clear"]')
+        for k, v in dict(one, **extra).items(): pg.fill("#" + k, v)
+        pg.fill("#incorporated", "2024-12-01"); pg.fill("#madeUp", "2024-12-31"); pg.fill("#filed", "2025-04-01"); pg.wait_for_timeout(150)
+        return pg.inner_text("#score"), pg.inner_text("#cards")
+    s1, c1 = first({"cashPrior": "24,000"}); s0, c0 = first({})
+    check("first accounts" in c1 and "bridge" not in c1.lower() and "Short cash runway" not in c1 and "months" not in c1.split("first accounts")[0], "30-day-old company: previous-year cash ignored, no runway advice")
+    check(s1.split("Score ")[1][:4] == s0.split("Score ")[1][:4], f"30-day-old company scores the same with or without previous-year cash ({s1.split('Score ')[1][:4]} vs {s0.split('Score ')[1][:4]})")
     # 7. the two examples and an empty form still behave
     pg.click('[data-p="burn"]'); pg.wait_for_timeout(150); check("High" in pg.inner_text("#band"), "cash-strapped example is still High")
     pg.click('[data-p="clear"]'); pg.wait_for_timeout(150); check("Waiting" in pg.inner_text("#band"), "empty form shows Waiting")
