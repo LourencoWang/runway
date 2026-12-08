@@ -1,0 +1,93 @@
+{
+ "documents": 3000,
+ "sample": "latest readable accounts of 3,000 UK tech companies from the v2.1 universe, seed 42",
+ "script": "v4/audit_reader.py",
+ "commit": "698f185",
+ "py_read_pct": 98.1,
+ "js_read_pct": 98.1,
+ "of_read": {
+  "balanced_as_read_pct": 88.6,
+  "plugged_pct": 5.7,
+  "parts_ok_pct": 99.6,
+  "reserve_missed": 0,
+  "nca_mismatch": 22,
+  "equity_components_off": 35,
+  "found_pct": {
+   "fixed": 100.0,
+   "current": 100.0,
+   "stocks": 5.1,
+   "debtors": 41.8,
+   "cash": 48.3,
+   "cl": 100.0,
+   "cd": 92.2,
+   "prov": 16.9,
+   "equity": 100.0,
+   "reserve": 47.8,
+   "cash_prior": 46.8
+  }
+ },
+ "website_vs_model": {
+  "compared": 2942,
+  "any_disagreement": 225,
+  "by_field": {
+   "fixed": 136,
+   "cl": 89,
+   "cash_prior": 1
+  },
+  "website_unbalanced": 334
+ },
+ "unbalanced_by_software": {
+  "unknown": [
+   60,
+   708
+  ],
+  "IRIS": [
+   2,
+   491
+  ],
+  "Companies House": [
+   130,
+   454
+  ],
+  "Acorah": [
+   3,
+   417
+  ],
+  "VT Final": [
+   39,
+   235
+  ],
+  "Taxfiler": [
+   35,
+   212
+  ],
+  "Digita": [
+   27,
+   173
+  ],
+  "Sage": [
+   11,
+   90
+  ],
+  "Capium": [
+   21,
+   68
+  ],
+  "FreeAgent": [
+   0,
+   46
+  ],
+  "BTCSoftware": [
+   4,
+   39
+  ],
+  "Bright": [
+   1,
+   8
+  ],
+  "Absolute": [
+   1,
+   1
+  ]
+ }
+}

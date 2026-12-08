@@ -1,0 +1,112 @@
+{
+ "run": "8 December 2026, 19:01 UTC",
+ "chosen_on_validation": "RS (ratios and filing signals, v2.1 features, improved reader)",
+ "validation_auc": {
+  "RS": [
+   0.7828,
+   0.7429,
+   0.8198
+  ],
+  "RS aug": [
+   0.7679,
+   0.7248,
+   0.8076
+  ],
+  "RS+F": [
+   0.7726,
+   0.7305,
+   0.8099
+  ],
+  "RS+F aug": [
+   0.7399,
+   0.6943,
+   0.7821
+  ],
+  "RS+FBP": [
+   0.7793,
+   0.7409,
+   0.8161
+  ],
+  "RS+FBP aug": [
+   0.7532,
+   0.7092,
+   0.7949
+  ],
+  "RS+ALL": [
+   0.7787,
+   0.7394,
+   0.8164
+  ],
+  "RS+ALL aug": [
+   0.7531,
+   0.7093,
+   0.7943
+  ],
+  "RS+ALL+M": [
+   0.7745,
+   0.7344,
+   0.813
+  ],
+  "RS+ALL+M aug": [
+   0.7456,
+   0.6988,
+   0.7895
+  ],
+  "GB-ALL+M": [
+   0.7625,
+   0.7207,
+   0.8025
+  ],
+  "GB-ALL+M aug": [
+   0.7566,
+   0.715,
+   0.7968
+  ]
+ },
+ "test": {
+  "n": 2021,
+  "failed": 275,
+  "auc_chosen": [
+   0.7281,
+   0.6963,
+   0.7597
+  ],
+  "auc_rs_old_reader": [
+   0.7308,
+   0.6996,
+   0.762
+  ],
+  "difference_vs_rs": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "test_24_months": [
+  0.7801,
+  0.7426,
+  0.8174
+ ],
+ "track_b_exploratory": {
+  "test_n": 1440,
+  "test_failed": 158,
+  "auc": [
+   0.7507,
+   0.7134,
+   0.7922
+  ]
+ },
+ "coverage_test": {
+  "directors": 1.0,
+  "raised": 0.491,
+  "venture_lender": 0.005,
+  "investor_director": 0.192,
+  "prior_failure": 0.031,
+  "innovate_uk_grant": 0.038
+ },
+ "reader": {
+  "rows": 34810,
+  "balanced_before": 30984,
+  "balanced_after": 33532
+ }
+}

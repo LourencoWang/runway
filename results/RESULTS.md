@@ -78,6 +78,40 @@ Insolvency dates are the earliest date on each case; for compulsory liquidations
 
 The exported website model (`model/model.json`) is the same refit and scores 0.731 on the test set.
 
+## v3 (pre-registered in `v3/PREREGISTRATION_v3.md`, run 7 to 8 December 2026)
+
+v3 asked whether free signals about funding, backers, directors, Innovate UK grants and the Bank Rate, plus extra
+training companies from neighbouring tech sectors, improve on v2.1. The plan was committed at 15:44 UTC on 7 December,
+before any v3 data was downloaded (changelog entries at 15:55 UTC on 7 December and 03:01 UTC on 8 December, both before
+any v3 model was fitted). The test set is the same as v2.1's, so this is its third use; the result is labelled provisional.
+
+### Validation (accounts filed in 2023), 1,158 companies, 140 failed
+
+| Candidate | AUC | 95% CI |
+|---|---|---|
+| **RS: ratios and filing signals (v2.1's features)** | **0.783** | 0.743 to 0.820 |
+| RS + funding | 0.773 | 0.730 to 0.810 |
+| RS + funding, backers, directors | 0.779 | 0.741 to 0.816 |
+| RS + all new signals | 0.779 | 0.739 to 0.816 |
+| RS + all + Bank Rate | 0.774 | 0.734 to 0.813 |
+| Gradient boosting, all signals | 0.762 | 0.721 to 0.803 |
+| Each of the above trained with neighbouring sectors added | 0.740 to 0.768 | |
+
+### Test (run once): 2,021 companies, 275 failed
+
+| Model | AUC | 95% CI |
+|---|---|---|
+| Chosen on validation (RS, improved reader) | 0.728 | 0.696 to 0.760 |
+| RS with the old reader | 0.731 | 0.700 to 0.762 |
+
+**v3 does not beat v2.1.** None of the new signals was chosen, and adding neighbouring-sector companies lowered
+validation AUC every time. The signals are too rare among these companies: in the test set, money raised could be read
+for 49%, a venture lender appeared for 0.5% and an Innovate UK grant for 3.8%. Two-year horizon: 0.780 (0.743 to 0.817).
+The site stays on v2.1. Full figures: [`v3/results_v3.json`](../v3/results_v3.json).
+
+The improved balance-sheet reader worked as intended on these companies: balance sheets that add up went from 30,984 to
+33,532 of 34,810 (89% to 96%). A later audit took it to 99%: see [`reader_audit.md`](reader_audit.md).
+
 ## v2 (pre-registered in `v2/PREREGISTRATION.md`, run 5 to 6 December 2026)
 
 Labels: insolvency 12 to 48 months after the balance sheet date. Filters: total assets at least £100,000.

@@ -11,6 +11,23 @@ Trained on 6,167 UK tech companies (fintech included) and tested once on 2,021 c
 
 Every rule (labels, filters, features, splits, models, the test set) was [committed to GitHub](v2/PREREGISTRATION_v2.1.md) before any v2.1 model was fitted or any 2024 to 2025 company was scored. The pre-registration was pushed to GitHub at 02:07 UTC on 6 December 2026 (server timestamp), before the notebook implementing it and before any results were pushed; download and fit times come from the notebook's logs. See [`v2/TIMESTAMPS.md`](v2/TIMESTAMPS.md).
 
+## Proof
+
+Everything below can be checked in this repository.
+
+- **Reads the accounts correctly.** On 3,000 real filings, 99.1% of balance sheets read by Runway add up exactly (88.6%
+  before the latest fixes). 72 real problem filings are kept as tests that both readers must pass.
+  [Reader audit](results/reader_audit.md)
+- **Tested on companies it never saw.** v2.1 ranks companies that failed within a year above survivors with AUC 0.731
+  (95% CI 0.700 to 0.762) on 2,021 companies whose accounts were filed in 2024 and 2025. [Results](results/RESULTS.md)
+- **Plans written before results.** Each version's rules were committed to GitHub before its data was downloaded or any
+  model was fitted: [v2.1](v2/PREREGISTRATION_v2.1.md) (6 Dec 2026, 02:07 UTC), [v3](v3/PREREGISTRATION_v3.md)
+  (7 Dec, 15:44 UTC), [v4](v4/PREREGISTRATION_v4.md) (8 Dec, 15:03 UTC). Commit times are in the GitHub history.
+- **Negative results reported.** v3's extra signals (funding, backers, directors, grants) did not improve on v2.1
+  (test AUC 0.728 vs 0.731), so the site stays on v2.1. [v3 results](results/RESULTS.md)
+- **Checked by outside reviewers.** Their bug reports (stale figures, impossible inputs, a missed reserve figure) were
+  reproduced, fixed and turned into tests: `tests/`.
+
 ## What it does
 
 Enter a company's balance sheet and a few facts from its Companies House filing history. Runway returns:

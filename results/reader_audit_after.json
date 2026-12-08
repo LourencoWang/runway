@@ -1,0 +1,93 @@
+{
+ "documents": 3000,
+ "sample": "latest readable accounts of 3,000 UK tech companies from the v2.1 universe, seed 42",
+ "script": "v4/audit_reader.py",
+ "commit": "7b21edb",
+ "py_read_pct": 98.1,
+ "js_read_pct": 98.1,
+ "of_read": {
+  "balanced_as_read_pct": 99.1,
+  "plugged_pct": 0.6,
+  "parts_ok_pct": 99.4,
+  "reserve_missed": 0,
+  "nca_mismatch": 106,
+  "equity_components_off": 43,
+  "found_pct": {
+   "fixed": 100.0,
+   "current": 100.0,
+   "stocks": 5.1,
+   "debtors": 41.8,
+   "cash": 48.3,
+   "cl": 100.0,
+   "cd": 92.2,
+   "prov": 27.7,
+   "equity": 100.0,
+   "reserve": 47.8,
+   "cash_prior": 46.8
+  }
+ },
+ "website_vs_model": {
+  "compared": 2942,
+  "any_disagreement": 11,
+  "by_field": {
+   "fixed": 10,
+   "cash_prior": 1
+  },
+  "website_unbalanced": 19
+ },
+ "unbalanced_by_software": {
+  "unknown": [
+   11,
+   708
+  ],
+  "IRIS": [
+   1,
+   491
+  ],
+  "Companies House": [
+   4,
+   454
+  ],
+  "Acorah": [
+   3,
+   417
+  ],
+  "VT Final": [
+   0,
+   235
+  ],
+  "Taxfiler": [
+   1,
+   212
+  ],
+  "Digita": [
+   1,
+   173
+  ],
+  "Sage": [
+   0,
+   90
+  ],
+  "Capium": [
+   3,
+   68
+  ],
+  "FreeAgent": [
+   0,
+   46
+  ],
+  "BTCSoftware": [
+   3,
+   39
+  ],
+  "Bright": [
+   0,
+   8
+  ],
+  "Absolute": [
+   0,
+   1
+  ]
+ },
+ "note": "nca_mismatch compares against the raw tagged net current assets; it rises after the fix because sign-corrected totals no longer match their unsigned tags."
+}
