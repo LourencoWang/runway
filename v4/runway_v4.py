@@ -154,17 +154,24 @@ def api_get(url, params=None, accept=None, raw=False):
         if raw: return data or None
         out = json.loads(data); return None if isinstance(out, dict) and out.get("__404__") else out
     if not API_KEY: raise RuntimeError("No Companies House API key (CH_API_KEY secret).")
-    out, last = None, "no response"
-    for attempt in range(6):
-        _throttle(); stats["calls"] += 1
+    out, last, t_first = None, "no response", time.time()
+    attempt = 0
+    while out is None:
+        # Busy or flaky responses are waited out (up to 3 hours per request) instead of stopping the run;
+        # only a rejected key stops it. Another machine using the same key causes 429s, which just slow things down.
+        if time.time() - t_first > 3 * 3600: break
+        attempt += 1; _throttle(); stats["calls"] += 1
         try:
             r = requests.get(full, params=params, auth=(API_KEY, ""), timeout=60, headers={"Accept": accept} if accept else {})
         except requests.RequestException as e:
-            last = type(e).__name__; time.sleep(5 * (attempt + 1)); continue
+            last = type(e).__name__; time.sleep(min(300, 10 * attempt)); continue
         if r.status_code == 200: out = r.content if raw else r.json(); break
-        if r.status_code == 404: out = b"" if raw else {"__404__": True}; break
+        if r.status_code in (404, 410, 416): out = b"" if raw else {"__404__": True}; break
         if r.status_code in (401, 403): raise RuntimeError(f"API key rejected (HTTP {r.status_code}).")
-        stats["errors"] += 1; last = f"HTTP {r.status_code}"; time.sleep(60 if r.status_code == 429 else 5 * (attempt + 1))
+        if r.status_code == 400 and attempt >= 3: raise RuntimeError(f"Companies House rejected the request (HTTP 400) for {full}")
+        stats["errors"] += 1; last = f"HTTP {r.status_code}"
+        if stats["errors"] % 50 == 1: print(f"[Companies House busy: {last}, waiting; {stats['errors']} retries so far]", flush=True)
+        time.sleep(min(300, (60 if r.status_code == 429 else 10) * attempt))
     if out is None: raise RuntimeError(f"Companies House kept failing ({last}) for {full}")
     blob = out if raw else json.dumps(out).encode()
     if len(blob) > 2000: blob = b"Z:" + zlib.compress(blob, 6)   # accounts documents shrink about tenfold
@@ -174,7 +181,7 @@ def api_get(url, params=None, accept=None, raw=False):
     return None if isinstance(out, dict) and out.get("__404__") else out
 
 def run_batch(items, fn, path, label, key="company_number", workers=16):
-    done = {r.get(key) for r in jsonl(path)}
+    done = {r.get(key) for r in jsonl(path) if not r.get("error")}   # companies that hit an error are tried again
     todo = [x for x in items if x not in done]
     log(f"{label}: {len(done):,} done, {len(todo):,} to go")
     buf, n = [], 0
@@ -690,7 +697,8 @@ def gather(prefix):
     out, seen = [], set()
     for d in [ROOT] + list(EXTRA_DIRS):
         for p in sorted(glob.glob(f"{d}/{prefix}_*.jsonl")):
-            for r in jsonl(p):
+            for r in reversed(jsonl(p)):   # newest line wins; error lines are ignored
+                if r.get("error"): continue
                 if r.get("company_number") not in seen: seen.add(r.get("company_number")); out.append(r)
     return out
 def train():
