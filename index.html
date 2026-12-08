@@ -864,7 +864,9 @@ function checks(i) {
   if (i.current !== "" && i.stocks !== "" && i.debtors !== "" && i.cash !== "" && i.stocks + i.debtors + i.cash > i.current * 1.02) m.push("Stocks, debtors and cash add up to more than current assets.");
   if (i.equity !== "" && i.credShort !== "" && ta > 0) { const implied = ta - (+i.credShort || 0) - (+i.credLong || 0) - (+i.provisions || 0); if (Math.abs(implied - i.equity) > Math.max(1000, Math.abs(ta) * .02)) m.push(`Assets minus liabilities comes to £${Math.round(implied).toLocaleString("en-GB")}, but shareholders' funds says £${Math.round(i.equity).toLocaleString("en-GB")}. Worth checking the balance sheet balances.`); }
   if (i.madeUp && i.filed && i.filed < i.madeUp) m.push("The filing date is before the balance sheet date.");
-  if (!i.madeUp || !i.filed) m.push("Add the balance sheet and filing dates: how late the accounts were is one of the strongest signals.");
+  const half = [["madeUp", "balance sheet date"], ["filed", "filing date"], ["incorporated", "incorporation date"]].filter(([id]) => $(id).validity && $(id).validity.badInput).map(([, l]) => l);
+  if (half.length) m.push(`The ${half.join(" and ")} ${half.length > 1 ? "aren't" : "isn't"} complete, so ${half.length > 1 ? "they're" : "it's"} being ignored. Fill in the day, month and year.`);
+  else if (!i.madeUp || !i.filed) m.push("Add the balance sheet and filing dates: how late the accounts were is one of the strongest signals.");
   return m.join(" ");
 }
 
@@ -982,6 +984,7 @@ $("f").addEventListener("input", e => { if (e.target.id === "cn") return;
   if (SRC.kind === "example") setSrc({ kind: "own" }); else if (SRC.kind === "company" && !SRC.edited) setSrc({ ...SRC, edited: true });
   if (history.state !== "clean" && location.search) history.replaceState(null, "", location.pathname + "#tool"); e.target.classList.remove("filled"); document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false")); render(); });
 $("f").addEventListener("submit", e => e.preventDefault());
+for (const id of ["madeUp", "filed", "incorporated"]) for (const ev of ["keyup", "blur"]) $(id).addEventListener(ev, () => { $("check").textContent = checks(read()); });   // a half-typed date fires no input event
 $("unfold").addEventListener("click", () => { $("f").classList.remove("folded"); $("f").querySelector("fieldset input").focus({ preventScroll: true }); });
 new ResizeObserver(drawStrip).observe($("strip"));
 new IntersectionObserver(e => $("rtop").classList.toggle("stuck", !e[0].isIntersecting && e[0].boundingClientRect.top < 70), { rootMargin: "-70px 0px 0px 0px" }).observe($("sentinel"));

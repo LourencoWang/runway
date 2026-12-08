@@ -78,6 +78,11 @@ with sync_playwright() as p:
               pg.inner_text("#band"), pg.inner_text("#check"), pg.inner_text("#score"))
         if st[0] or st[1] or st[2] or "risk" not in st[3] or "before the balance sheet" in st[4] + st[5]: seq_ok = False; print("   sequence failed:", rep, st)
     check(seq_ok, "reversed dates, Clear, fresh figures (12 repeats): dates cleared, no date warning, rating shown")
+    # 6c. a half-typed date is pointed out, not silently ignored
+    pg.click('[data-p="clear"]'); pg.click("#madeUp"); pg.keyboard.type("3112"); pg.click("#fixed"); pg.wait_for_timeout(100)
+    check("balance sheet date isn't complete" in pg.inner_text("#check"), "half-typed balance sheet date is flagged")
+    pg.click('[data-p="clear"]'); pg.wait_for_timeout(100)
+    check("isn't complete" not in pg.inner_text("#check"), "Clear removes the half-typed date message")
     # 7. the two examples and an empty form still behave
     pg.click('[data-p="burn"]'); pg.wait_for_timeout(150); check("High" in pg.inner_text("#band"), "cash-strapped example is still High")
     pg.click('[data-p="clear"]'); pg.wait_for_timeout(150); check("Waiting" in pg.inner_text("#band"), "empty form shows Waiting")
