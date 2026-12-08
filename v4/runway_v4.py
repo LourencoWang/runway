@@ -132,7 +132,27 @@ def sync(force=False):
 
 # ======================================================================= Companies House client
 API = "https://api.company-information.service.gov.uk"
-stats = {"calls": 0, "cached": 0, "errors": 0}
+stats = {"calls": 0, "cached": 0, "errors": 0, "drive_slow": 0}
+
+# Old v2.1/v3 downloads live as one small file each in Google Drive. Files Drive hasn't copied to this
+# machine yet can take minutes each to arrive (seen 8 Dec: 200 companies took 51 minutes), so a read that
+# takes longer than LEGACY_WAIT seconds is abandoned and the response is fetched from Companies House instead.
+# The answer is the same either way; only the speed differs.
+LEGACY_WAIT = globals().get("LEGACY_WAIT", 4)
+_lpool = ThreadPoolExecutor(48)
+def _legacy_read_now(p):
+    try: return (open(p, "rb").read(),) if os.path.exists(p) else None
+    except OSError: return None
+def _legacy_read(p):
+    if _lpool._work_queue.qsize() > 96:   # Drive is backed up: don't queue behind it
+        stats["drive_slow"] += 1; return None
+    f = _lpool.submit(_legacy_read_now, p)
+    try: return f.result(timeout=LEGACY_WAIT)
+    except Exception:
+        stats["drive_slow"] += 1
+        if stats["drive_slow"] in (1, 100, 1000) or stats["drive_slow"] % 5000 == 0:
+            print(f"[Drive slow: {stats['drive_slow']:,} old downloads skipped and fetched from Companies House instead]", flush=True)
+        return None
 _calls, _tl = [], threading.Lock()
 def _throttle():
     with _tl:
@@ -146,9 +166,7 @@ def api_get(url, params=None, accept=None, raw=False):
     with _dbl: row = _db.execute("SELECT v FROM c WHERE k=?", (key,)).fetchone()
     if row is None and LEGACY:   # read-through to the v2.1/v3 per-file cache
         p = f"{LEGACY}/{hashlib.sha1(key.encode()).hexdigest()}.{'bin' if raw else 'json'}"
-        try:
-            if os.path.exists(p): row = (open(p, "rb").read(),)
-        except OSError: row = None
+        row = _legacy_read(p)
     if row is not None:
         stats["cached"] += 1; data = row[0]
         if isinstance(data, bytes) and data[:2] == b"Z:": data = zlib.decompress(data[2:])
