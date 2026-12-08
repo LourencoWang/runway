@@ -277,7 +277,8 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
   .card p,.card li,.howto ul,.pt{color:#222!important}
   .duty{background:#fde8e5!important;color:#6b1d12!important}
   .fig svg text{fill:#333!important}
-  .fig svg > rect:first-child{fill:#f4f4f4!important;stroke:#ccc!important}
+  .fig svg .rw{fill:#f4f4f4!important;stroke:#ccc!important}
+  .fig svg .lw{fill:#888!important}
   .printhead{display:block;font-size:12px;color:#555;margin-top:16px}
   .nums{margin-top:16px}
 }border-top:1px solid var(--line);padding-top:12px}
@@ -314,7 +315,7 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
         <div class="rtop" id="rtop">
           <p class="src" id="src"></p>
           <div class="verdict"><b id="band">-</b></div>
-          <div class="fig" id="strip" role="img" aria-label="Risk score shown as a light on a runway"><svg></svg></div>
+          <div class="fig" id="strip" role="img" aria-label="Risk score shown as a light on a runway that vanishes towards High risk"><svg></svg></div>
         </div>
         <p class="verdict-note" id="score"></p>
         <div class="trend" id="trend" hidden><h3>Over time</h3><div class="pts" id="trendPts"></div><p class="note" id="trendNote"></p></div>
@@ -995,18 +996,31 @@ function render() {
 }
 
 function drawStrip() {
+  // A runway seen from its threshold, vanishing to the right: equal steps of risk shrink towards the far (High) end.
+  // Edge lights switch on up to the company's score: white, then amber in the Medium zone, red in the High zone.
   const box = $("strip"), s = box.querySelector("svg"), W = box.clientWidth;
   if (!W) return;
-  const L = 6, R = W - 6, y0 = 30, h = 44, x = v => L + v * (R - L), narrow = W < 420;
+  const L = 10, R = W - 10, cy = 46, H0 = 30, vx = R + (R - L) * 0.55, narrow = W < 420;
   const mc = MODEL.medium_cut, hc = MODEL.high_cut;
-  let g = `<rect x="${L}" y="${y0}" width="${R - L}" height="${h}" rx="10" fill="#141414" stroke="#262626"/>`;
-  for (let p = L + 24; p < R - 18; p += 30) g += `<rect x="${p}" y="${y0 + h / 2 - 1}" width="14" height="2" rx="1" fill="#3a3a3a"/>`;
-  [[0, mc, "var(--calm)"], [mc, hc, "var(--amber)"], [hc, 1, "var(--brick)"]].forEach(([a, b, c]) => { for (let p = x(a) + 6; p < x(b) - 2; p += 12) { g += `<circle cx="${p}" cy="${y0 - 8}" r="2" fill="${c}" opacity=".55"/><circle cx="${p}" cy="${y0 + h + 8}" r="2" fill="${c}" opacity=".55"/>`; } });
+  const X = t => L + (R - L) * (1 - 1 / (1 + t * 2.2)) / (1 - 1 / 3.2);
+  const half = x => H0 * (vx - x) / (vx - L);
+  const f = n => n.toFixed(1);
+  const col = t => t >= hc ? "var(--brick)" : t >= mc ? "var(--amber)" : "#d9d9d4";
+  let g = `<path class="rw" d="M${L} ${f(cy - half(L))} L${R} ${f(cy - half(R))} L${R} ${f(cy + half(R))} L${L} ${f(cy + half(L))} Z" fill="#141414" stroke="#262626"/>`;
+  for (let k = 0; k < 18; k++) {
+    const a = X(k / 18), b = X((k + 0.45) / 18), ha = 0.035 * half(a), hb = 0.035 * half(b);
+    g += `<path d="M${f(a)} ${f(cy - ha)} L${f(b)} ${f(cy - hb)} L${f(b)} ${f(cy + hb)} L${f(a)} ${f(cy + ha)} Z" fill="#3a3a3a"/>`;
+  }
+  const v = last ? last.risk : null;
+  for (let k = 0; k <= 30; k++) {
+    const t = k / 30, x = X(t), h = half(x), r = 2.6 * h / H0 + 0.6, op = v === null ? 0.55 : t <= v ? 1 : 0.28, cls = t < mc ? ' class="lw"' : "";
+    g += `<circle${cls} cx="${f(x)}" cy="${f(cy - h - 5)}" r="${r.toFixed(2)}" fill="${col(t)}" opacity="${op}"/><circle${cls} cx="${f(x)}" cy="${f(cy + h + 5)}" r="${r.toFixed(2)}" fill="${col(t)}" opacity="${op}"/>`;
+  }
   const lab = [["Low", 0, mc], [narrow ? "Med" : "Medium", mc, hc], ["High", hc, 1]];
-  for (const [t, a, b] of lab) g += `<text x="${(x(a) + x(b)) / 2}" y="${y0 + h + 32}" text-anchor="middle" fill="#9a9a94">${t}</text>`;
+  for (const [t, a, b] of lab) g += `<text x="${f(X((a + b) / 2))}" y="${cy + H0 + 34}" text-anchor="middle" fill="#9a9a94">${t}</text>`;
   if (last) {
-    const px = Math.max(L + 16, Math.min(R - 16, x(last.risk))), cy = y0 + h / 2, col = tone(last.band);
-    g += `<circle cx="${px}" cy="${cy}" r="16" fill="${col}" opacity=".18"/><circle cx="${px}" cy="${cy}" r="7" fill="${col}"/>`;
+    const x = Math.max(L + 12, Math.min(R - 8, X(v))), r = 7 * half(x) / H0 + 2, c = tone(last.band);
+    g += `<circle cx="${f(x)}" cy="${cy}" r="${f(r * 2.3)}" fill="${c}" opacity=".16"/><circle cx="${f(x)}" cy="${cy}" r="${f(r * 1.5)}" fill="${c}" opacity=".22"/><circle cx="${f(x)}" cy="${cy}" r="${f(r)}" fill="${c}"/>`;
   }
   s.innerHTML = g;
 }
