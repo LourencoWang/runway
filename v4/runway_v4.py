@@ -271,13 +271,18 @@ CAP_ALIASES = ["CalledUpShareCapital", "ShareCapital", "CalledUpShareCapitalPaid
 PREM_ALIASES = ["SharePremium", "SharePremiumAccount", "SharePremiumReserve"]
 EXTRA_CL = ["AccrualsDeferredIncome", "AccrualsAndDeferredIncome", "AccruedLiabilitiesDeferredIncome"]
 EXTRA_LT = ["NetDefinedBenefitPensionLiability", "PensionLiabilitiesNet", "DefinedBenefitPensionLiability", "NoncontrollingInterests", "MinorityInterests"]
+# Found by the reader audit (3,000 filings, Dec 2026):
+FIXED_PARTS = ["PropertyPlantEquipment", "IntangibleAssets", "InvestmentsFixedAssets", "InvestmentProperty", "HeritageAssets"]   # used when no fixed-assets total is tagged
+SEP_ASSETS = ["PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal"]                       # micro-entity format line D, part of net current assets
+SEP_UNPAID = ["CalledUpShareCapitalNotPaidNotExpressedAsCurrentAsset"]                                # micro-entity format line A
+SEP_LIABS = ["AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal", "AccrualsDeferredIncomeNotExpressedWithinCreditorsSubtotal"]   # micro-entity accruals line, counted with provisions
 ALIASES = {
     "fixed": ["FixedAssets", "NoncurrentAssets"], "current": ["CurrentAssets"],
     "stocks": ["Stocks", "TotalInventories", "Inventories", "StocksInventory"], "debtors": ["Debtors", "TradeDebtorsTradeReceivables"],
     "cash": ["CashBankOnHand", "CashBankInHand", "CashAtBankAndInHand", "CashCashEquivalents"],
     "cl": ["Creditors|WithinOneYear", "CreditorsDueWithinOneYear", "CreditorsAmountsFallingDueWithinOneYear"],
     "cd": ["Creditors|AfterOneYear", "CreditorsDueAfterOneYear", "CreditorsAmountsFallingDueAfterMoreThanOneYear"],
-    "prov": ["ProvisionsForLiabilitiesBalanceSheetSubtotal", "ProvisionsForLiabilitiesCharges", "ProvisionsForLiabilities"],
+    "prov": ["ProvisionsForLiabilitiesBalanceSheetSubtotal", "ProvisionsForLiabilitiesCharges", "ProvisionsForLiabilities", "TaxationIncludingDeferredTaxationBalanceSheetSubtotal"],
     "equity": ["Equity", "ShareholderFunds", "NetAssetsLiabilities", "NetAssetsLiabilitiesIncludingPensionAssetLiability"],
     "reserve": ["RetainedEarningsAccumulatedLosses", "ProfitLossAccountReserve", "ProfitLossAccount"],
     "nca": ["NetCurrentAssetsLiabilities"], "talcl": ["TotalAssetsLessCurrentLiabilities"],
@@ -315,6 +320,30 @@ def read_doc(content):
             elif comp: issued.setdefault(d + "|" + comp, v)
     return {"facts": facts, "eqbal": eqbal, "issued": issued}
 
+def tidy(bs, f):
+    """Deterministic repairs found by the reader audit; the website's reader (worker/worker.js, tidy) does exactly the same."""
+    some = lambda names: sum(f[n] for n in names if n in f) if any(n in f for n in names) else None
+    if bs["fixed"] is None and some(FIXED_PARTS) is not None: bs["fixed"] = some(FIXED_PARTS)
+    sa, sl, su = some(SEP_ASSETS), some(SEP_LIABS), some(SEP_UNPAID)
+    if bs["prov"] is not None and bs["prov"] < 0: bs["prov"] = -bs["prov"]   # provisions are liabilities; some software tags them negative
+    if sa and bs["current"] is not None: bs["current"] += sa
+    if sl: bs["prov"] = (bs["prov"] or 0) + abs(sl)   # sits below net current assets in the micro-entity format, so not a creditor line
+    if su and bs["fixed"] is not None: bs["fixed"] += su
+    # Negative totals filed without their minus sign (common in Companies House's own web filing): flip a total only when
+    # the flipped value makes the arithmetic work and the unflipped one doesn't.
+    size = abs(bs["fixed"] or 0) + abs(bs["current"] or 0) + abs(bs["cl"] or 0)
+    tol = max(1000, size * 0.01); close = lambda a, b: abs(a - b) <= tol
+    c, l, n, t, x = bs["current"], bs["cl"], bs["nca"], bs["talcl"], bs["fixed"]
+    if None not in (c, l, n) and not close(c - l, n) and close(c - l, -n): bs["nca"] = n = -n
+    if None not in (x, n, t) and not close(x + n, t) and close(x + n, -t): bs["talcl"] = -t
+    elif x is None and None not in (n, t) and not close(t, n) and close(t, -n): bs["talcl"] = -t
+
+def fix_equity_sign(bs):
+    if bs["equity"] is None or bs["cl"] is None or bs["current"] is None: return
+    ta = (bs["fixed"] or 0) + bs["current"]; implied = ta - bs["cl"] - (bs["cd"] or 0) - (bs["prov"] or 0)
+    tol = max(1000, abs(ta) * 0.01)
+    if abs(implied - bs["equity"]) > tol and abs(implied + bs["equity"]) <= tol: bs["equity"] = -bs["equity"]
+
 def balance_sheet(doc, made_up):
     """v2.1 reader plus the improved balancing steps. Only figures dated within a week of the balance sheet date are used."""
     if not doc or not doc["facts"]: return None
@@ -326,12 +355,14 @@ def balance_sheet(doc, made_up):
     pf = facts[prior[-1]] if prior else {}
     bs = {k: pick(f, k) for k in ALIASES}; bs["cash_prior"] = pick(pf, "cash")
     if bs["reserve"] is None: bs["reserve"] = (doc["eqbal"].get(d) or {}).get("res")   # retained earnings tagged as a component of Equity
+    tidy(bs, f)
     if bs["current"] is None and bs["nca"] is not None and bs["cl"] is not None: bs["current"] = bs["nca"] + bs["cl"]
     if bs["cl"] is None and bs["current"] is not None and bs["nca"] is not None: bs["cl"] = bs["current"] - bs["nca"]
     if bs["fixed"] is None and bs["talcl"] is not None and bs["nca"] is not None: bs["fixed"] = bs["talcl"] - bs["nca"]
     if bs["fixed"] is None and bs["current"] is not None: bs["fixed"] = 0.0
     if bs["cd"] is None and bs["talcl"] is not None and bs["equity"] is not None: bs["cd"] = max(bs["talcl"] - bs["equity"] - (bs["prov"] or 0), 0.0)
     if bs["current"] is None: return None
+    fix_equity_sign(bs)
     ta = (bs["fixed"] or 0) + bs["current"]
     gap = lambda: None if bs["equity"] is None or bs["cl"] is None else ta - bs["cl"] - (bs["cd"] or 0) - (bs["prov"] or 0) - bs["equity"]
     ok = lambda g: g is not None and abs(g) <= max(1000, abs(ta) * 0.01)

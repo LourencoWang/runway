@@ -76,3 +76,16 @@ All of the above, in `results/RESULTS.md` and on the website's method section, i
 ## Changes after this commit
 
 None yet.
+
+## Changelog
+
+**1 (8 Dec 2026, about 20:40 UK time, before any v4 training or results).** Reader changes from an audit of 3,000 real
+filings (v4/audit_reader.py; both readers checked against each filing's own arithmetic). Applied to every v4 row by
+re-reading the cached documents at training time, so all rows use the same reader:
+- retained earnings tagged as a component of `Equity` (FRS 102 equity-classes dimension) are read as the reserve;
+- when no fixed-assets total is tagged, fixed assets = property, plant and equipment + intangibles + fixed-asset investments (+ investment property, heritage assets);
+- micro-entity format lines: prepayments outside current assets are added to current assets, share capital called up but unpaid to fixed assets, and accruals outside creditors to provisions;
+- provisions tagged negative are taken as positive;
+- negative totals filed without a minus sign (net current assets, total assets less current liabilities, equity) are flipped only when the flipped value makes the balance sheet add up and the unflipped one does not.
+On the audit's 72 problem filings, 71 balance as read afterwards (36 before); the website's reader (worker/worker.js) uses the same steps without the final plug.
+Tests: tests/fixtures/reader_golden.json, tests/test_reader_golden.py and .mjs.

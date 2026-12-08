@@ -1,0 +1,2144 @@
+[
+{
+"id": "11748970",
+"made_up": "2024-01-30",
+"software": "VT Final",
+"facts": {
+"FixedAssets": 4043.0,
+"CurrentAssets": 442452.0,
+"PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal": 5313.0,
+"Creditors|WithinOneYear": 399474.0,
+"NetCurrentAssetsLiabilities": 48291.0,
+"TotalAssetsLessCurrentLiabilities": 52334.0,
+"Creditors|AfterOneYear": 14167.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": 2032.0,
+"NetAssetsLiabilities": 36135.0,
+"Equity": 36135.0,
+"AverageNumberEmployeesDuringPeriod": 7.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 4043.0,
+"current": 447765.0,
+"cl": 399474.0,
+"cd": 14167.0,
+"prov": 2032.0,
+"equity": 36135.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "SC442889",
+"made_up": "2024-03-31",
+"software": "Companies House",
+"facts": {
+"FixedAssets": 8820.0,
+"CurrentAssets": 25491.0,
+"Creditors|WithinOneYear": 33436.0,
+"NetCurrentAssetsLiabilities": 7945.0,
+"TotalAssetsLessCurrentLiabilities": 875.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": 350.0,
+"NetAssetsLiabilities": 525.0,
+"Equity": 525.0,
+"AverageNumberEmployeesDuringPeriod": 2.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 8820.0,
+"current": 25491.0,
+"cl": 33436.0,
+"cd": 0.0,
+"prov": 350.0,
+"equity": 525.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "10748320",
+"made_up": "2025-04-05",
+"software": "unknown",
+"facts": {
+"FixedAssets": 3671.0,
+"CurrentAssets": 47503.0,
+"PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal": 1480.0,
+"Creditors|WithinOneYear": 48816.0,
+"NetCurrentAssetsLiabilities": 167.0,
+"TotalAssetsLessCurrentLiabilities": 3838.0,
+"Creditors|AfterOneYear": 2828.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": -900.0,
+"NetAssetsLiabilities": 110.0,
+"Equity": 110.0,
+"AverageNumberEmployeesDuringPeriod": 2.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 3671.0,
+"current": 48983.0,
+"cl": 48816.0,
+"cd": 2828.0,
+"prov": 900.0,
+"equity": 110.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "07204623",
+"made_up": "2024-07-31",
+"software": "Companies House",
+"facts": {
+"FixedAssets": 969068.0,
+"CurrentAssets": 3964.0,
+"Creditors|WithinOneYear": 25968.0,
+"NetCurrentAssetsLiabilities": 22004.0,
+"TotalAssetsLessCurrentLiabilities": 947064.0,
+"Creditors|AfterOneYear": 0.0,
+"NetAssetsLiabilities": 947064.0,
+"Equity": 947064.0,
+"AverageNumberEmployeesDuringPeriod": 1.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 969068.0,
+"current": 3964.0,
+"cl": 25968.0,
+"cd": 0.0,
+"prov": null,
+"equity": 947064.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "09195384",
+"made_up": "2018-09-30",
+"software": "Companies House",
+"facts": {
+"CalledUpShareCapitalNotPaidNotExpressedAsCurrentAsset": 0.0,
+"FixedAssets": 219817.0,
+"CurrentAssets": 0.0,
+"PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal": 0.0,
+"Creditors|WithinOneYear": 171996.0,
+"NetCurrentAssetsLiabilities": 171996.0,
+"TotalAssetsLessCurrentLiabilities": 47821.0,
+"Creditors|AfterOneYear": 32070.0,
+"ProvisionsForLiabilitiesBalanceSheetSubtotal": 0.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": 0.0,
+"NetAssetsLiabilities": 15751.0,
+"Equity": 15751.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 219817.0,
+"current": 0.0,
+"cl": 171996.0,
+"cd": 32070.0,
+"prov": 0.0,
+"equity": 15751.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "07407037",
+"made_up": "2021-06-30",
+"software": "Companies House",
+"facts": {
+"FixedAssets": 5198.0,
+"CurrentAssets": 37175.0,
+"Creditors|WithinOneYear": 39242.0,
+"NetCurrentAssetsLiabilities": 2067.0,
+"TotalAssetsLessCurrentLiabilities": 3131.0,
+"NetAssetsLiabilities": 3131.0,
+"Equity": 3131.0,
+"AverageNumberEmployeesDuringPeriod": 0.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 5198.0,
+"current": 37175.0,
+"cl": 39242.0,
+"cd": 0.0,
+"prov": null,
+"equity": 3131.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "09201841",
+"made_up": "2025-03-31",
+"software": "Companies House",
+"facts": {
+"FixedAssets": 108407.0,
+"CurrentAssets": 49989.0,
+"Creditors|WithinOneYear": 120596.0,
+"NetCurrentAssetsLiabilities": 70607.0,
+"TotalAssetsLessCurrentLiabilities": 37800.0,
+"NetAssetsLiabilities": 37800.0,
+"Equity": 37800.0,
+"AverageNumberEmployeesDuringPeriod": 2.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 108407.0,
+"current": 49989.0,
+"cl": 120596.0,
+"cd": 0.0,
+"prov": null,
+"equity": 37800.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "08962152",
+"made_up": "2025-03-31",
+"software": "Capium",
+"facts": {
+"PropertyPlantEquipment": 22034.0,
+"FixedAssets": 22034.0,
+"Debtors": 20629.0,
+"CashBankOnHand": 3976.0,
+"CurrentAssets": 24605.0,
+"Creditors|WithinOneYear": 31450.0,
+"NetCurrentAssetsLiabilities": 6845.0,
+"TotalAssetsLessCurrentLiabilities": 15189.0,
+"Creditors|AfterOneYear": 5361.0,
+"ProvisionsForLiabilitiesBalanceSheetSubtotal": 165.0,
+"NetAssetsLiabilities": 9663.0,
+"Equity": 9663.0,
+"AverageNumberEmployeesDuringPeriod": 2.0,
+"PropertyPlantEquipmentGrossCost": 43351.0,
+"IncreaseFromDepreciationChargeForYearPropertyPlantEquipment": 5722.0,
+"AccumulatedDepreciationImpairmentPropertyPlantEquipment": 21317.0
+},
+"dimensioned_equity": {
+"cap": 100.0,
+"res": 9563.0
+},
+"expected": {
+"fixed": 22034.0,
+"current": 24605.0,
+"cl": 31450.0,
+"cd": 5361.0,
+"prov": 165.0,
+"equity": 9663.0,
+"reserve": 9563.0
+},
+"balances": true
+},
+{
+"id": "11247502",
+"made_up": "2024-12-31",
+"software": "Companies House",
+"facts": {
+"FixedAssets": 13519.0,
+"CurrentAssets": 45988.0,
+"Creditors|WithinOneYear": 54928.0,
+"NetCurrentAssetsLiabilities": 8940.0,
+"TotalAssetsLessCurrentLiabilities": 4579.0,
+"Creditors|AfterOneYear": 4422.0,
+"NetAssetsLiabilities": 157.0,
+"Equity": 157.0,
+"AverageNumberEmployeesDuringPeriod": 1.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 13519.0,
+"current": 45988.0,
+"cl": 54928.0,
+"cd": 4422.0,
+"prov": null,
+"equity": 157.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "07569382",
+"made_up": "2024-03-30",
+"software": "Companies House",
+"facts": {
+"CalledUpShareCapitalNotPaidNotExpressedAsCurrentAsset": 0.0,
+"FixedAssets": 1097.0,
+"CurrentAssets": 14688.0,
+"PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal": 0.0,
+"Creditors|WithinOneYear": 16062.0,
+"NetCurrentAssetsLiabilities": 1374.0,
+"TotalAssetsLessCurrentLiabilities": 277.0,
+"Creditors|AfterOneYear": 0.0,
+"ProvisionsForLiabilitiesBalanceSheetSubtotal": 0.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": 0.0,
+"NetAssetsLiabilities": 277.0,
+"Equity": 277.0,
+"AverageNumberEmployeesDuringPeriod": 2.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 1097.0,
+"current": 14688.0,
+"cl": 16062.0,
+"cd": 0.0,
+"prov": 0.0,
+"equity": 277.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "09041057",
+"made_up": "2025-05-31",
+"software": "Capium",
+"facts": {
+"PropertyPlantEquipment": 1572.0,
+"InvestmentsFixedAssets": 1700000.0,
+"FixedAssets": 1701572.0,
+"Debtors": 30001.0,
+"CashBankOnHand": 2063.0,
+"CurrentAssets": 32064.0,
+"Creditors|WithinOneYear": 116235.0,
+"NetCurrentAssetsLiabilities": 84171.0,
+"TotalAssetsLessCurrentLiabilities": 1617401.0,
+"Creditors|AfterOneYear": 5834.0,
+"NetAssetsLiabilities": 1611567.0,
+"Equity": 1611567.0,
+"AverageNumberEmployeesDuringPeriod": 2.0,
+"PropertyPlantEquipmentGrossCost": 3894.0,
+"IncreaseFromDepreciationChargeForYearPropertyPlantEquipment": 524.0,
+"AccumulatedDepreciationImpairmentPropertyPlantEquipment": 2322.0,
+"OtherCreditors|WithinOneYear": 9500.0
+},
+"dimensioned_equity": {
+"cap": 1.0,
+"res": 1611566.0
+},
+"expected": {
+"fixed": 1701572.0,
+"current": 32064.0,
+"cl": 116235.0,
+"cd": 5834.0,
+"prov": null,
+"equity": 1611567.0,
+"reserve": 1611566.0
+},
+"balances": true
+},
+{
+"id": "12074718",
+"made_up": "2025-06-30",
+"software": "Companies House",
+"facts": {
+"FixedAssets": 30583.0,
+"CurrentAssets": 10167.0,
+"Creditors|WithinOneYear": 22035.0,
+"NetCurrentAssetsLiabilities": 11868.0,
+"TotalAssetsLessCurrentLiabilities": 18715.0,
+"NetAssetsLiabilities": 18715.0,
+"Equity": 18715.0,
+"AverageNumberEmployeesDuringPeriod": 5.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 30583.0,
+"current": 10167.0,
+"cl": 22035.0,
+"cd": 0.0,
+"prov": null,
+"equity": 18715.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "NI611322",
+"made_up": "2024-12-31",
+"software": "Companies House",
+"facts": {
+"FixedAssets": 179157.0,
+"CurrentAssets": 70620.0,
+"Creditors|WithinOneYear": 82011.0,
+"NetCurrentAssetsLiabilities": 11391.0,
+"TotalAssetsLessCurrentLiabilities": 167766.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": 2492.0,
+"NetAssetsLiabilities": 165274.0,
+"Equity": 165274.0,
+"AverageNumberEmployeesDuringPeriod": 4.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 179157.0,
+"current": 70620.0,
+"cl": 82011.0,
+"cd": 0.0,
+"prov": 2492.0,
+"equity": 165274.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "11938397",
+"made_up": "2024-04-30",
+"software": "unknown",
+"facts": {
+"FixedAssets": 1938.0,
+"CurrentAssets": 49008.0,
+"Creditors|WithinOneYear": 50834.0,
+"NetCurrentAssetsLiabilities": 1826.0,
+"TotalAssetsLessCurrentLiabilities": 112.0,
+"NetAssetsLiabilities": 112.0,
+"Equity": 112.0,
+"AverageNumberEmployeesDuringPeriod": 1.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 1938.0,
+"current": 49008.0,
+"cl": 50834.0,
+"cd": 0.0,
+"prov": null,
+"equity": 112.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "10959767",
+"made_up": "2024-09-30",
+"software": "Companies House",
+"facts": {
+"FixedAssets": 112199.0,
+"CurrentAssets": 4949.0,
+"Creditors|WithinOneYear": 39728.0,
+"NetCurrentAssetsLiabilities": 34779.0,
+"TotalAssetsLessCurrentLiabilities": 77420.0,
+"Creditors|AfterOneYear": 16343.0,
+"NetAssetsLiabilities": 61077.0,
+"Equity": 61077.0,
+"AverageNumberEmployeesDuringPeriod": 0.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 112199.0,
+"current": 4949.0,
+"cl": 39728.0,
+"cd": 16343.0,
+"prov": null,
+"equity": 61077.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "NI651604",
+"made_up": "2024-03-31",
+"software": "Companies House",
+"facts": {
+"FixedAssets": 739268.0,
+"CurrentAssets": 143561.0,
+"Creditors|WithinOneYear": 820212.0,
+"NetCurrentAssetsLiabilities": 676651.0,
+"TotalAssetsLessCurrentLiabilities": 62617.0,
+"NetAssetsLiabilities": 62617.0,
+"Equity": 62617.0,
+"AverageNumberEmployeesDuringPeriod": 0.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 739268.0,
+"current": 143561.0,
+"cl": 820212.0,
+"cd": 0.0,
+"prov": null,
+"equity": 62617.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "09688975",
+"made_up": "2021-07-31",
+"software": "Companies House",
+"facts": {
+"CalledUpShareCapitalNotPaidNotExpressedAsCurrentAsset": 0.0,
+"FixedAssets": 27854.0,
+"CurrentAssets": 43961.0,
+"PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal": 0.0,
+"Creditors|WithinOneYear": 56324.0,
+"NetCurrentAssetsLiabilities": 12363.0,
+"TotalAssetsLessCurrentLiabilities": 15491.0,
+"Creditors|AfterOneYear": 0.0,
+"ProvisionsForLiabilitiesBalanceSheetSubtotal": 0.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": 0.0,
+"NetAssetsLiabilities": 15491.0,
+"Equity": 15491.0,
+"AverageNumberEmployeesDuringPeriod": 2.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 27854.0,
+"current": 43961.0,
+"cl": 56324.0,
+"cd": 0.0,
+"prov": 0.0,
+"equity": 15491.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "08643569",
+"made_up": "2025-03-31",
+"software": "Companies House",
+"facts": {
+"FixedAssets": 16840.0,
+"CurrentAssets": 25762.0,
+"PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal": 450.0,
+"Creditors|WithinOneYear": 26831.0,
+"NetCurrentAssetsLiabilities": 619.0,
+"TotalAssetsLessCurrentLiabilities": 16221.0,
+"NetAssetsLiabilities": 16221.0,
+"Equity": 16221.0,
+"AverageNumberEmployeesDuringPeriod": 2.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 16840.0,
+"current": 26212.0,
+"cl": 26831.0,
+"cd": 0.0,
+"prov": null,
+"equity": 16221.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "09033295",
+"made_up": "2025-05-31",
+"software": "Digita",
+"facts": {
+"AverageNumberEmployeesDuringPeriod": 0.0,
+"PropertyPlantEquipment": 0.0,
+"CurrentAssets": 641765.0,
+"PrepaymentsAccruedIncome": 7335.0,
+"Creditors|WithinOneYear": 337567.0,
+"NetCurrentAssetsLiabilities": 311533.0,
+"TotalAssetsLessCurrentLiabilities": 311533.0,
+"Creditors|AfterOneYear": 0.0,
+"OtherProvisionsBalanceSheetSubtotal": 10919.0,
+"NetAssetsLiabilities": 300614.0,
+"Equity": 300614.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 0.0,
+"current": 641765.0,
+"cl": 337567.0,
+"cd": 0.0,
+"prov": null,
+"equity": 300614.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "07048874",
+"made_up": "2024-10-31",
+"software": "Companies House",
+"facts": {
+"FixedAssets": 106157.0,
+"CurrentAssets": 8323.0,
+"Creditors|WithinOneYear": 30445.0,
+"NetCurrentAssetsLiabilities": 22122.0,
+"TotalAssetsLessCurrentLiabilities": 84035.0,
+"NetAssetsLiabilities": 84035.0,
+"Equity": 84035.0,
+"AverageNumberEmployeesDuringPeriod": 2.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 106157.0,
+"current": 8323.0,
+"cl": 30445.0,
+"cd": 0.0,
+"prov": null,
+"equity": 84035.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "SC504508",
+"made_up": "2024-09-30",
+"software": "Companies House",
+"facts": {
+"CalledUpShareCapitalNotPaidNotExpressedAsCurrentAsset": 0.0,
+"FixedAssets": 69166.0,
+"CurrentAssets": 65146.0,
+"PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal": 0.0,
+"Creditors|WithinOneYear": 90150.0,
+"NetCurrentAssetsLiabilities": 25004.0,
+"TotalAssetsLessCurrentLiabilities": 44162.0,
+"Creditors|AfterOneYear": 27424.0,
+"ProvisionsForLiabilitiesBalanceSheetSubtotal": 0.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": 0.0,
+"NetAssetsLiabilities": 16738.0,
+"Equity": 16738.0,
+"AverageNumberEmployeesDuringPeriod": 2.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 69166.0,
+"current": 65146.0,
+"cl": 90150.0,
+"cd": 27424.0,
+"prov": 0.0,
+"equity": 16738.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "08173333",
+"made_up": "2023-08-31",
+"software": "Companies House",
+"facts": {
+"FixedAssets": 1868351.0,
+"CurrentAssets": 24615.0,
+"Creditors|WithinOneYear": 1221088.0,
+"NetCurrentAssetsLiabilities": 1196473.0,
+"TotalAssetsLessCurrentLiabilities": 671878.0,
+"Creditors|AfterOneYear": 1764.0,
+"NetAssetsLiabilities": 670114.0,
+"Equity": 670114.0,
+"AverageNumberEmployeesDuringPeriod": 2.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 1868351.0,
+"current": 24615.0,
+"cl": 1221088.0,
+"cd": 1764.0,
+"prov": null,
+"equity": 670114.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "11585276",
+"made_up": "2025-07-31",
+"software": "VT Final",
+"facts": {
+"PropertyPlantEquipment": 5078.0,
+"CashBankOnHand": 13611.0,
+"CurrentAssets": 13611.0,
+"Creditors|WithinOneYear": 17874.0,
+"NetCurrentAssetsLiabilities": -4263.0,
+"NetAssetsLiabilities": 815.0,
+"Equity": 815.0,
+"AverageNumberEmployeesDuringPeriod": 2.0,
+"TradeCreditorsTradePayables|WithinOneYear": 5453.0,
+"OtherCreditors|WithinOneYear": 5144.0
+},
+"dimensioned_equity": {
+"cap": 1.0,
+"res": 814.0
+},
+"expected": {
+"fixed": 5078.0,
+"current": 13611.0,
+"cl": 17874.0,
+"cd": null,
+"prov": null,
+"equity": 815.0,
+"reserve": 814.0
+},
+"balances": true
+},
+{
+"id": "06871398",
+"made_up": "2022-04-30",
+"software": "Companies House",
+"facts": {
+"FixedAssets": 23190.0,
+"CurrentAssets": 3574.0,
+"Creditors|WithinOneYear": 133820.0,
+"NetCurrentAssetsLiabilities": 130246.0,
+"TotalAssetsLessCurrentLiabilities": 107056.0,
+"Creditors|AfterOneYear": 12628.0,
+"NetAssetsLiabilities": 119684.0,
+"Equity": 119684.0,
+"AverageNumberEmployeesDuringPeriod": 6.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 23190.0,
+"current": 3574.0,
+"cl": 133820.0,
+"cd": 12628.0,
+"prov": null,
+"equity": -119684.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "08762762",
+"made_up": "2024-11-30",
+"software": "Sage",
+"facts": {
+"AverageNumberEmployeesDuringPeriod": 3.0,
+"FixedAssets": 27479.0,
+"CurrentAssets": 19193.0,
+"Creditors|WithinOneYear": 128063.0,
+"NetCurrentAssetsLiabilities": -108870.0,
+"TotalAssetsLessCurrentLiabilities": -81391.0,
+"Creditors|AfterOneYear": 18424.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": 2750.0,
+"NetAssetsLiabilities": -102565.0,
+"Equity": -102565.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 27479.0,
+"current": 19193.0,
+"cl": 128063.0,
+"cd": 18424.0,
+"prov": 2750.0,
+"equity": -102565.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "SC597627",
+"made_up": "2024-05-31",
+"software": "unknown",
+"facts": {
+"FixedAssets": 40544.0,
+"CurrentAssets": 179076.0,
+"TotalAssets": 219620.0,
+"Equity": 40666.0,
+"Creditors|WithinOneYear": 58954.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": 120000.0,
+"TotalLiabilities": 219620.0,
+"AverageNumberEmployeesDuringPeriod": 2.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 40544.0,
+"current": 179076.0,
+"cl": 58954.0,
+"cd": null,
+"prov": 120000.0,
+"equity": 40666.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "10897327",
+"made_up": "2018-08-31",
+"software": "Taxfiler",
+"facts": {
+"PropertyPlantEquipment": 6373.0,
+"Debtors": 54000.0,
+"CashBankOnHand": 292012.0,
+"CurrentAssets": 346012.0,
+"Creditors|WithinOneYear": 249001.0,
+"NetCurrentAssetsLiabilities": 97011.0,
+"NetAssetsLiabilities": 103384.0,
+"Equity": 103384.0,
+"TradeDebtorsTradeReceivables": 54000.0,
+"TradeCreditorsTradePayables|WithinOneYear": 1000.0,
+"OtherCreditors|WithinOneYear": 100000.0,
+"AverageNumberEmployeesDuringPeriod": 1.0
+},
+"dimensioned_equity": {
+"cap": 100.0,
+"res": 103284.0
+},
+"expected": {
+"fixed": 6373.0,
+"current": 346012.0,
+"cl": 249001.0,
+"cd": null,
+"prov": null,
+"equity": 103384.0,
+"reserve": 103284.0
+},
+"balances": true
+},
+{
+"id": "11336209",
+"made_up": "2024-04-30",
+"software": "Companies House",
+"facts": {
+"CurrentAssets": 76.0,
+"Creditors|WithinOneYear": 735.0,
+"NetCurrentAssetsLiabilities": 659.0,
+"TotalAssetsLessCurrentLiabilities": 659.0,
+"Creditors|AfterOneYear": 31048.0,
+"NetAssetsLiabilities": 31707.0,
+"Equity": 31707.0,
+"AverageNumberEmployeesDuringPeriod": 0.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 0.0,
+"current": 76.0,
+"cl": 735.0,
+"cd": 31048.0,
+"prov": null,
+"equity": -31707.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "10081148",
+"made_up": "2024-12-31",
+"software": "unknown",
+"facts": {
+"AverageNumberEmployeesDuringPeriod": 4.0,
+"InvestmentsFixedAssets": 710204.0,
+"CashBankOnHand": 1646.0,
+"CurrentAssets": 1405227.0,
+"Creditors|WithinOneYear": 1904697.0,
+"NetCurrentAssetsLiabilities": -499470.0,
+"NetAssetsLiabilities": 210734.0,
+"Equity": 210734.0,
+"NetDeferredTaxLiabilityAsset": 0.0
+},
+"dimensioned_equity": {
+"cap": 201115.0,
+"prem": 7578.0,
+"res": 2041.0
+},
+"expected": {
+"fixed": 710204.0,
+"current": 1405227.0,
+"cl": 1904697.0,
+"cd": null,
+"prov": null,
+"equity": 210734.0,
+"reserve": 2041.0
+},
+"balances": true
+},
+{
+"id": "12379414",
+"made_up": "2024-12-31",
+"software": "Companies House",
+"facts": {
+"CalledUpShareCapitalNotPaidNotExpressedAsCurrentAsset": 0.0,
+"FixedAssets": 0.0,
+"CurrentAssets": 0.0,
+"PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal": 0.0,
+"Creditors|WithinOneYear": 1000000.0,
+"NetCurrentAssetsLiabilities": 1000000.0,
+"TotalAssetsLessCurrentLiabilities": 1000000.0,
+"NetAssetsLiabilities": 1000000.0,
+"Equity": 1000000.0,
+"AverageNumberEmployeesDuringPeriod": 1.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 0.0,
+"current": 0.0,
+"cl": 1000000.0,
+"cd": 0.0,
+"prov": null,
+"equity": -1000000.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "10200925",
+"made_up": "2024-11-30",
+"software": "BTCSoftware",
+"facts": {
+"IntangibleAssets": 485108.0,
+"PropertyPlantEquipment": 1096.0,
+"FixedAssets": 486204.0,
+"Debtors": 193906.0,
+"CashBankOnHand": 11090.0,
+"CurrentAssets": 204996.0,
+"Creditors|WithinOneYear": 233939.0,
+"NetCurrentAssetsLiabilities": -28943.0,
+"TotalAssetsLessCurrentLiabilities": 457261.0,
+"Creditors|AfterOneYear": 144138.0,
+"TaxationIncludingDeferredTaxationBalanceSheetSubtotal": -80935.0,
+"NetAssetsLiabilities": 232188.0,
+"Equity": 232188.0,
+"AverageNumberEmployeesDuringPeriod": 16.0,
+"TotalAdditionsIncludingFromBusinessCombinationsIntangibleAssets": 136842.0,
+"IntangibleAssetsGrossCost": 911749.0,
+"IncreaseFromAmortisationChargeForYearIntangibleAssets": 77491.0,
+"AccumulatedAmortisationImpairmentIntangibleAssets": 426641.0,
+"TotalAdditionsIncludingFromBusinessCombinationsPropertyPlantEquipment": 944.0,
+"PropertyPlantEquipmentGrossCost": 6449.0,
+"IncreaseFromDepreciationChargeForYearPropertyPlantEquipment": 1417.0,
+"AccumulatedDepreciationImpairmentPropertyPlantEquipment": 5353.0,
+"TradeDebtorsTradeReceivables": 93244.0,
+"AmountsOwedByGroupUndertakingsParticipatingInterests": 780.0,
+"DeferredTaxAssetDebtors": 80934.0,
+"OtherDebtors": 29951.0,
+"PrepaymentsAccruedIncome": 4042.0,
+"TradeCreditorsTradePayables|WithinOneYear": 78949.0,
+"TaxationSocialSecurityPayable": 100501.0,
+"OtherCreditors|WithinOneYear": 47935.0,
+"TradeCreditorsTradePayables|AfterOneYear": 10000.0
+},
+"dimensioned_equity": {
+"cap": 139755.0,
+"prem": 582986.0,
+"res": -490553.0
+},
+"expected": {
+"fixed": 486204.0,
+"current": 204996.0,
+"cl": 233939.0,
+"cd": 144138.0,
+"prov": 80935.0,
+"equity": 232188.0,
+"reserve": -490553.0
+},
+"balances": true
+},
+{
+"id": "07423886",
+"made_up": "2025-05-31",
+"software": "Taxfiler",
+"facts": {
+"PropertyPlantEquipment": 1830.0,
+"Debtors": -1666.0,
+"CashBankOnHand": 6729.0,
+"CurrentAssets": 5063.0,
+"Creditors|WithinOneYear": 2997.0,
+"NetCurrentAssetsLiabilities": 2066.0,
+"NetAssetsLiabilities": 3896.0,
+"PropertyPlantEquipmentGrossCost": 12246.0,
+"IncreaseFromDepreciationChargeForYearPropertyPlantEquipment": 693.0,
+"AccumulatedDepreciationImpairmentPropertyPlantEquipment": 10416.0,
+"AverageNumberEmployeesDuringPeriod": 0.0
+},
+"dimensioned_equity": {
+"cap": 100.0,
+"res": 3796.0
+},
+"expected": {
+"fixed": 1830.0,
+"current": 5063.0,
+"cl": 2997.0,
+"cd": null,
+"prov": null,
+"equity": 3896.0,
+"reserve": 3796.0
+},
+"balances": true
+},
+{
+"id": "10101061",
+"made_up": "2024-03-31",
+"software": "Companies House",
+"facts": {
+"FixedAssets": 205042.0,
+"CurrentAssets": 11928.0,
+"Creditors|WithinOneYear": 356103.0,
+"NetCurrentAssetsLiabilities": 344175.0,
+"TotalAssetsLessCurrentLiabilities": 139133.0,
+"Creditors|AfterOneYear": 11436.0,
+"NetAssetsLiabilities": 150569.0,
+"Equity": 150569.0,
+"AverageNumberEmployeesDuringPeriod": 3.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 205042.0,
+"current": 11928.0,
+"cl": 356103.0,
+"cd": 11436.0,
+"prov": null,
+"equity": -150569.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "10763882",
+"made_up": "2024-04-30",
+"software": "Taxfiler",
+"facts": {
+"PropertyPlantEquipment": 2630.0,
+"CashBankOnHand": 153143.0,
+"Creditors|WithinOneYear": 60267.0,
+"NetCurrentAssetsLiabilities": 92876.0,
+"NetAssetsLiabilities": 95506.0,
+"AdditionsOtherThanThroughBusinessCombinationsPropertyPlantEquipment": 3242.0,
+"PropertyPlantEquipmentGrossCost": 13867.0,
+"IncreaseFromDepreciationChargeForYearPropertyPlantEquipment": 2138.0,
+"AccumulatedDepreciationImpairmentPropertyPlantEquipment": 11237.0,
+"OtherCreditors|WithinOneYear": 750.0,
+"AverageNumberEmployeesDuringPeriod": 2.0
+},
+"dimensioned_equity": {
+"cap": 100.0,
+"res": 95406.0
+},
+"expected": {
+"fixed": 2630.0,
+"current": 153143.0,
+"cl": 60267.0,
+"cd": null,
+"prov": null,
+"equity": 95506.0,
+"reserve": 95406.0
+},
+"balances": true
+},
+{
+"id": "NI643062",
+"made_up": "2024-06-30",
+"software": "Companies House",
+"facts": {
+"CurrentAssets": 39113.0,
+"Creditors|WithinOneYear": 700.0,
+"NetCurrentAssetsLiabilities": 38413.0,
+"TotalAssetsLessCurrentLiabilities": 38413.0,
+"Creditors|AfterOneYear": 45924.0,
+"NetAssetsLiabilities": 7511.0,
+"Equity": 7511.0,
+"AverageNumberEmployeesDuringPeriod": 1.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 0.0,
+"current": 39113.0,
+"cl": 700.0,
+"cd": 45924.0,
+"prov": null,
+"equity": -7511.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "12045599",
+"made_up": "2020-09-30",
+"software": "unknown",
+"facts": {
+"CurrentAssets": 139502.0,
+"Creditors|WithinOneYear": 405223.0,
+"NetCurrentAssetsLiabilities": -265721.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": 3000.0,
+"NetAssetsLiabilities": -268721.0,
+"Equity": -268721.0,
+"AverageNumberEmployeesDuringPeriod": 2.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 0.0,
+"current": 139502.0,
+"cl": 405223.0,
+"cd": null,
+"prov": 3000.0,
+"equity": -268721.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "09497575",
+"made_up": "2024-03-31",
+"software": "unknown",
+"facts": {
+"FixedAssets": 3.0,
+"CurrentAssets": 7665.0,
+"PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal": 0.0,
+"Creditors|WithinOneYear": 4413.0,
+"Equity": 222.0,
+"AverageNumberEmployeesDuringPeriod": 4.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 3.0,
+"current": 7665.0,
+"cl": 4413.0,
+"cd": null,
+"prov": 3033.0,
+"equity": 222.0,
+"reserve": null
+},
+"balances": false
+},
+{
+"id": "08096172",
+"made_up": "2020-12-31",
+"software": "Taxfiler",
+"facts": {
+"FixedAssets": 4892.0,
+"CurrentAssets": 103533.0,
+"Creditors|WithinOneYear": 71285.0,
+"NetCurrentAssetsLiabilities": 32248.0,
+"TotalAssetsLessCurrentLiabilities": 37140.0,
+"Creditors|AfterOneYear": 130780.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": 1250.0,
+"NetAssetsLiabilities": -94890.0,
+"Equity": -94890.0,
+"AverageNumberEmployeesDuringPeriod": 3.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 4892.0,
+"current": 103533.0,
+"cl": 71285.0,
+"cd": 130780.0,
+"prov": 1250.0,
+"equity": -94890.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "06794065",
+"made_up": "2025-01-31",
+"software": "VT Final",
+"facts": {
+"PropertyPlantEquipment": 5209.0,
+"CashBankOnHand": 48253.0,
+"CurrentAssets": 48253.0,
+"Creditors|WithinOneYear": 42414.0,
+"NetCurrentAssetsLiabilities": 5839.0,
+"NetAssetsLiabilities": 11048.0,
+"Equity": 11048.0,
+"AverageNumberEmployeesDuringPeriod": 2.0,
+"TradeCreditorsTradePayables|WithinOneYear": 3277.0,
+"OtherCreditors|WithinOneYear": 5367.0
+},
+"dimensioned_equity": {
+"cap": 300.0,
+"res": 10748.0
+},
+"expected": {
+"fixed": 5209.0,
+"current": 48253.0,
+"cl": 42414.0,
+"cd": null,
+"prov": null,
+"equity": 11048.0,
+"reserve": 10748.0
+},
+"balances": true
+},
+{
+"id": "07805133",
+"made_up": "2022-10-31",
+"software": "Companies House",
+"facts": {
+"FixedAssets": 382.0,
+"CurrentAssets": 39656.0,
+"Creditors|WithinOneYear": 600.0,
+"NetCurrentAssetsLiabilities": 39056.0,
+"TotalAssetsLessCurrentLiabilities": 39438.0,
+"Creditors|AfterOneYear": 44224.0,
+"NetAssetsLiabilities": 4786.0,
+"Equity": 4786.0,
+"AverageNumberEmployeesDuringPeriod": 2.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 382.0,
+"current": 39656.0,
+"cl": 600.0,
+"cd": 44224.0,
+"prov": null,
+"equity": -4786.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "08492766",
+"made_up": "2024-04-30",
+"software": "Companies House",
+"facts": {
+"CurrentAssets": 5001.0,
+"Creditors|WithinOneYear": 13704.0,
+"NetCurrentAssetsLiabilities": 8703.0,
+"TotalAssetsLessCurrentLiabilities": 8703.0,
+"Creditors|AfterOneYear": 13304.0,
+"NetAssetsLiabilities": 22007.0,
+"Equity": 22007.0,
+"AverageNumberEmployeesDuringPeriod": 0.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 0.0,
+"current": 5001.0,
+"cl": 13704.0,
+"cd": 13304.0,
+"prov": null,
+"equity": -22007.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "12041107",
+"made_up": "2024-12-31",
+"software": "Capium",
+"facts": {
+"FixedAssets": 2532.0,
+"CurrentAssets": 9231.0,
+"Creditors|WithinOneYear": 54198.0,
+"NetCurrentAssetsLiabilities": 44967.0,
+"TotalAssetsLessCurrentLiabilities": 42435.0,
+"NetAssetsLiabilities": 42435.0,
+"Equity": 42435.0,
+"PropertyPlantEquipmentGrossCost": 8180.0,
+"AccumulatedDepreciationImpairmentPropertyPlantEquipment": 5648.0,
+"PropertyPlantEquipment": 2532.0,
+"AverageNumberEmployeesDuringPeriod": 0.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 2532.0,
+"current": 9231.0,
+"cl": 54198.0,
+"cd": 0.0,
+"prov": null,
+"equity": -42435.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "10718526",
+"made_up": "2024-03-31",
+"software": "Taxfiler",
+"facts": {
+"FixedAssets": 6344.0,
+"CurrentAssets": 104741.0,
+"PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal": 0.0,
+"Creditors|WithinOneYear": 50908.0,
+"NetCurrentAssetsLiabilities": 53833.0,
+"TotalAssetsLessCurrentLiabilities": 60177.0,
+"Creditors|AfterOneYear": 19167.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": 1450.0,
+"NetAssetsLiabilities": 39560.0,
+"Equity": 39560.0,
+"AverageNumberEmployeesDuringPeriod": 3.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 6344.0,
+"current": 104741.0,
+"cl": 50908.0,
+"cd": 19167.0,
+"prov": 1450.0,
+"equity": 39560.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "11971173",
+"made_up": "2024-04-30",
+"software": "Companies House",
+"facts": {
+"CurrentAssets": 50022.0,
+"Creditors|WithinOneYear": 16759.0,
+"NetCurrentAssetsLiabilities": 33263.0,
+"TotalAssetsLessCurrentLiabilities": 33263.0,
+"Creditors|AfterOneYear": 36771.0,
+"NetAssetsLiabilities": 3508.0,
+"Equity": 3508.0,
+"AverageNumberEmployeesDuringPeriod": 0.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 0.0,
+"current": 50022.0,
+"cl": 16759.0,
+"cd": 36771.0,
+"prov": null,
+"equity": -3508.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "11790231",
+"made_up": "2025-01-31",
+"software": "VT Final",
+"facts": {
+"FixedAssets": 474.0,
+"CurrentAssets": 2.0,
+"Creditors|WithinOneYear": 1049128.0,
+"NetCurrentAssetsLiabilities": -1049126.0,
+"TotalAssetsLessCurrentLiabilities": -1048652.0,
+"Creditors|AfterOneYear": 28560.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": 1550.0,
+"NetAssetsLiabilities": -1078762.0,
+"Equity": -1078762.0,
+"AverageNumberEmployeesDuringPeriod": 1.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 474.0,
+"current": 2.0,
+"cl": 1049128.0,
+"cd": 28560.0,
+"prov": 1550.0,
+"equity": -1078762.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "10270858",
+"made_up": "2018-07-30",
+"software": "Companies House",
+"facts": {
+"CurrentAssets": 44249.0,
+"Creditors|WithinOneYear": 29518.0,
+"NetCurrentAssetsLiabilities": 14731.0,
+"TotalAssetsLessCurrentLiabilities": 14731.0,
+"Creditors|AfterOneYear": 204545.0,
+"NetAssetsLiabilities": 189814.0,
+"Equity": 189814.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 0.0,
+"current": 44249.0,
+"cl": 29518.0,
+"cd": 204545.0,
+"prov": null,
+"equity": -189814.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "07211437",
+"made_up": "2024-09-29",
+"software": "Companies House",
+"facts": {
+"CurrentAssets": 42116.0,
+"Creditors|WithinOneYear": 46142.0,
+"NetCurrentAssetsLiabilities": 4026.0,
+"TotalAssetsLessCurrentLiabilities": 4026.0,
+"NetAssetsLiabilities": 4026.0,
+"Equity": 4026.0,
+"AverageNumberEmployeesDuringPeriod": 1.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 0.0,
+"current": 42116.0,
+"cl": 46142.0,
+"cd": 0.0,
+"prov": null,
+"equity": -4026.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "07221964",
+"made_up": "2024-08-31",
+"software": "Digita",
+"facts": {
+"PropertyPlantEquipment": 11967.0,
+"CashBankOnHand": 138708.0,
+"CurrentAssets": 140963.0,
+"Creditors|WithinOneYear": 117511.0,
+"NetCurrentAssetsLiabilities": 23452.0,
+"NetAssetsLiabilities": 35419.0,
+"AverageNumberEmployeesDuringPeriod": 2.0,
+"PropertyPlantEquipmentGrossCost": 41209.0,
+"IncreaseFromDepreciationChargeForYearPropertyPlantEquipment": 3590.0,
+"AccumulatedDepreciationImpairmentPropertyPlantEquipment": 29242.0,
+"Prepayments": 1877.0,
+"OtherDebtors": 378.0,
+"TradeCreditorsTradePayables|WithinOneYear": 139.0,
+"OtherCreditors|WithinOneYear": 60283.0,
+"NumberSharesIssuedFullyPaid": 100.0,
+"NominalValueAllottedShareCapital": 100.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 11967.0,
+"current": 140963.0,
+"cl": 117511.0,
+"cd": null,
+"prov": null,
+"equity": 35419.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "11761403",
+"made_up": "2024-12-31",
+"software": "Companies House",
+"facts": {
+"FixedAssets": 879.0,
+"CurrentAssets": 9472.0,
+"Creditors|WithinOneYear": 129509.0,
+"NetCurrentAssetsLiabilities": 120037.0,
+"TotalAssetsLessCurrentLiabilities": 119158.0,
+"Creditors|AfterOneYear": 35754.0,
+"NetAssetsLiabilities": 154912.0,
+"Equity": 154912.0,
+"AverageNumberEmployeesDuringPeriod": 4.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 879.0,
+"current": 9472.0,
+"cl": 129509.0,
+"cd": 35754.0,
+"prov": null,
+"equity": -154912.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "06737738",
+"made_up": "2024-10-31",
+"software": "unknown",
+"facts": {
+"CalledUpShareCapitalNotPaidNotExpressedAsCurrentAsset": 69998.0,
+"FixedAssets": 0.0,
+"CurrentAssets": 82519.0,
+"PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal": 0.0,
+"Creditors|WithinOneYear": 36971.0,
+"NetCurrentAssetsLiabilities": 45548.0,
+"TotalAssetsLessCurrentLiabilities": 115546.0,
+"Creditors|AfterOneYear": 89228.0,
+"ProvisionsForLiabilitiesBalanceSheetSubtotal": 0.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": 0.0,
+"NetAssetsLiabilities": 26318.0,
+"Equity": 26318.0,
+"AverageNumberEmployeesDuringPeriod": 0.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 69998.0,
+"current": 82519.0,
+"cl": 36971.0,
+"cd": 89228.0,
+"prov": 0.0,
+"equity": 26318.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "08841801",
+"made_up": "2024-03-31",
+"software": "Digita",
+"facts": {
+"PropertyPlantEquipment": 62778.0,
+"CashBankOnHand": 22311.0,
+"CurrentAssets": 292311.0,
+"Creditors|WithinOneYear": 87082.0,
+"NetCurrentAssetsLiabilities": 205229.0,
+"NetAssetsLiabilities": 268007.0,
+"AverageNumberEmployeesDuringPeriod": 2.0,
+"IntangibleAssetsGrossCost": 200000.0,
+"AccumulatedAmortisationImpairmentIntangibleAssets": 200000.0,
+"AdditionsOtherThanThroughBusinessCombinationsPropertyPlantEquipment": 61044.0,
+"PropertyPlantEquipmentGrossCost": 63444.0,
+"AccumulatedDepreciationImpairmentPropertyPlantEquipment": 666.0,
+"OtherCreditors|WithinOneYear": 70333.0,
+"DividendPerShareInterim": 500.0,
+"DirectorRemuneration": 1863.0,
+"CompanyContributionsToMoneyPurchasePlansDirectors": 60000.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 62778.0,
+"current": 292311.0,
+"cl": 87082.0,
+"cd": null,
+"prov": null,
+"equity": 268007.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "11606830",
+"made_up": "2024-03-31",
+"software": "Digita",
+"facts": {
+"IntangibleAssets": 20000.0,
+"PropertyPlantEquipment": 1743.0,
+"FixedAssets": 21743.0,
+"CashBankOnHand": 33893.0,
+"CurrentAssets": 38266.0,
+"PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal": 6011.0,
+"Creditors|WithinOneYear": 20159.0,
+"NetCurrentAssetsLiabilities": 24118.0,
+"TotalAssetsLessCurrentLiabilities": 45861.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": -1415.0,
+"NetAssetsLiabilities": 44446.0,
+"AverageNumberEmployeesDuringPeriod": 3.0,
+"AdditionsOtherThanThroughBusinessCombinationsIntangibleAssets": 20000.0,
+"IntangibleAssetsGrossCost": 20000.0,
+"AdditionsOtherThanThroughBusinessCombinationsPropertyPlantEquipment": 1374.0,
+"PropertyPlantEquipmentGrossCost": 1743.0,
+"DirectorRemuneration": 28233.0,
+"CompanyContributionsToMoneyPurchasePlansDirectors": 948.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 21743.0,
+"current": 44277.0,
+"cl": 20159.0,
+"cd": 0.0,
+"prov": 1415.0,
+"equity": 44446.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "08307800",
+"made_up": "2024-11-30",
+"software": "Capium",
+"facts": {
+"CashBankOnHand": 187.0,
+"CurrentAssets": 322.0,
+"Creditors|WithinOneYear": 25530.0,
+"NetCurrentAssetsLiabilities": 25208.0,
+"TotalAssetsLessCurrentLiabilities": 25208.0,
+"NetAssetsLiabilities": 25208.0,
+"Equity": 25208.0,
+"AverageNumberEmployeesDuringPeriod": 0.0
+},
+"dimensioned_equity": {
+"cap": 3.0,
+"res": 25211.0
+},
+"expected": {
+"fixed": 0.0,
+"current": 322.0,
+"cl": 25530.0,
+"cd": 0.0,
+"prov": null,
+"equity": -25208.0,
+"reserve": 25211.0
+},
+"balances": true
+},
+{
+"id": "10384461",
+"made_up": "2024-09-30",
+"software": "Companies House",
+"facts": {
+"CalledUpShareCapitalNotPaidNotExpressedAsCurrentAsset": 0.0,
+"FixedAssets": 0.0,
+"CurrentAssets": 2615288.0,
+"PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal": 0.0,
+"Creditors|WithinOneYear": 2744179.0,
+"NetCurrentAssetsLiabilities": 128891.0,
+"TotalAssetsLessCurrentLiabilities": 128891.0,
+"Creditors|AfterOneYear": 50000.0,
+"NetAssetsLiabilities": 178891.0,
+"Equity": 178891.0,
+"AverageNumberEmployeesDuringPeriod": 0.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 0.0,
+"current": 2615288.0,
+"cl": 2744179.0,
+"cd": 50000.0,
+"prov": null,
+"equity": -178891.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "11715595",
+"made_up": "2023-12-31",
+"software": "Capium",
+"facts": {
+"Debtors": 17272.0,
+"CashBankOnHand": 50194.0,
+"CurrentAssets": 67466.0,
+"Creditors|WithinOneYear": 5748.0,
+"NetCurrentAssetsLiabilities": 61718.0,
+"TotalAssetsLessCurrentLiabilities": 61718.0,
+"Creditors|AfterOneYear": 2316696.0,
+"NetAssetsLiabilities": 2254978.0,
+"Equity": 2254978.0,
+"AverageNumberEmployeesDuringPeriod": 2.0,
+"PropertyPlantEquipmentGrossCost": 71240.0,
+"AccumulatedDepreciationImpairmentPropertyPlantEquipment": 71240.0
+},
+"dimensioned_equity": {
+"cap": 1000.0,
+"res": 2255978.0
+},
+"expected": {
+"fixed": 0.0,
+"current": 67466.0,
+"cl": 5748.0,
+"cd": 2316696.0,
+"prov": null,
+"equity": -2254978.0,
+"reserve": 2255978.0
+},
+"balances": true
+},
+{
+"id": "10577291",
+"made_up": "2024-11-30",
+"software": "VT Final",
+"facts": {
+"PropertyPlantEquipment": 2588.0,
+"Debtors": 72.0,
+"CashBankOnHand": 3202.0,
+"CurrentAssets": 3274.0,
+"Creditors|WithinOneYear": 520.0,
+"NetCurrentAssetsLiabilities": 2754.0,
+"NetAssetsLiabilities": 5342.0,
+"Equity": 5342.0,
+"AverageNumberEmployeesDuringPeriod": 0.0,
+"OtherDebtors": 72.0,
+"TradeCreditorsTradePayables|WithinOneYear": 520.0
+},
+"dimensioned_equity": {
+"cap": 1.0,
+"res": 5341.0
+},
+"expected": {
+"fixed": 2588.0,
+"current": 3274.0,
+"cl": 520.0,
+"cd": null,
+"prov": null,
+"equity": 5342.0,
+"reserve": 5341.0
+},
+"balances": true
+},
+{
+"id": "07941516",
+"made_up": "2025-02-28",
+"software": "VT Final",
+"facts": {
+"PropertyPlantEquipment": 2887.0,
+"Debtors": 182715.0,
+"CashBankOnHand": 1942.0,
+"CurrentAssets": 184657.0,
+"Creditors|WithinOneYear": 1531.0,
+"NetCurrentAssetsLiabilities": 183126.0,
+"NetAssetsLiabilities": 186013.0,
+"Equity": 186013.0,
+"AverageNumberEmployeesDuringPeriod": 0.0,
+"AdditionsOtherThanThroughBusinessCombinationsPropertyPlantEquipment": 427.0,
+"PropertyPlantEquipmentGrossCost": 91161.0,
+"IncreaseFromDepreciationChargeForYearPropertyPlantEquipment": 107.0,
+"AccumulatedDepreciationImpairmentPropertyPlantEquipment": 88274.0,
+"OtherDebtors": 182715.0,
+"OtherCreditors|WithinOneYear": 357.0
+},
+"dimensioned_equity": {
+"cap": 2.0,
+"res": 186011.0
+},
+"expected": {
+"fixed": 2887.0,
+"current": 184657.0,
+"cl": 1531.0,
+"cd": null,
+"prov": null,
+"equity": 186013.0,
+"reserve": 186011.0
+},
+"balances": true
+},
+{
+"id": "11840913",
+"made_up": "2023-02-28",
+"software": "Capium",
+"facts": {
+"FixedAssets": 11931.0,
+"CurrentAssets": 64781.0,
+"Creditors|WithinOneYear": 134624.0,
+"NetCurrentAssetsLiabilities": 69843.0,
+"TotalAssetsLessCurrentLiabilities": 57912.0,
+"Creditors|AfterOneYear": 11449.0,
+"NetAssetsLiabilities": 69361.0,
+"Equity": 69361.0,
+"AverageNumberEmployeesDuringPeriod": 7.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 11931.0,
+"current": 64781.0,
+"cl": 134624.0,
+"cd": 11449.0,
+"prov": null,
+"equity": -69361.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "08972716",
+"made_up": "2025-04-30",
+"software": "VT Final",
+"facts": {
+"PropertyPlantEquipment": 1203.0,
+"CurrentAssetInvestments": 14318.0,
+"CashBankOnHand": 24326.0,
+"CurrentAssets": 38644.0,
+"Creditors|WithinOneYear": 8939.0,
+"NetCurrentAssetsLiabilities": 29705.0,
+"NetAssetsLiabilities": 30908.0,
+"Equity": 30908.0,
+"AverageNumberEmployeesDuringPeriod": 2.0,
+"OtherCreditors|WithinOneYear": 8939.0
+},
+"dimensioned_equity": {
+"cap": 10.0,
+"res": 30898.0
+},
+"expected": {
+"fixed": 1203.0,
+"current": 38644.0,
+"cl": 8939.0,
+"cd": null,
+"prov": null,
+"equity": 30908.0,
+"reserve": 30898.0
+},
+"balances": true
+},
+{
+"id": "08860245",
+"made_up": "2024-06-30",
+"software": "Companies House",
+"facts": {
+"CurrentAssets": 5557186.0,
+"Creditors|WithinOneYear": 5878455.0,
+"NetCurrentAssetsLiabilities": 321269.0,
+"TotalAssetsLessCurrentLiabilities": 321269.0,
+"NetAssetsLiabilities": 321269.0,
+"Equity": 321269.0,
+"AverageNumberEmployeesDuringPeriod": 0.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 0.0,
+"current": 5557186.0,
+"cl": 5878455.0,
+"cd": 0.0,
+"prov": null,
+"equity": -321269.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "12123343",
+"made_up": "2022-07-31",
+"software": "unknown",
+"facts": {
+"FixedAssets": 391.0,
+"CurrentAssets": 46564.0,
+"PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal": 462.0,
+"Creditors|WithinOneYear": 12618.0,
+"NetCurrentAssetsLiabilities": 34408.0,
+"TotalAssetsLessCurrentLiabilities": 34799.0,
+"Creditors|AfterOneYear": 75043.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": -750.0,
+"NetAssetsLiabilities": -40994.0,
+"Equity": 40994.0,
+"AverageNumberEmployeesDuringPeriod": 3.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 391.0,
+"current": 47026.0,
+"cl": 12618.0,
+"cd": 75043.0,
+"prov": 750.0,
+"equity": -40994.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "09504974",
+"made_up": "2023-12-31",
+"software": "Taxfiler",
+"facts": {
+"IntangibleAssets": 199824.0,
+"PropertyPlantEquipment": 24084.0,
+"FixedAssets": 223908.0,
+"Debtors": 50765.0,
+"CashBankOnHand": -1613.0,
+"CurrentAssets": 49152.0,
+"Creditors|WithinOneYear": 93253.0,
+"NetCurrentAssetsLiabilities": -44101.0,
+"TotalAssetsLessCurrentLiabilities": 179807.0,
+"Creditors|AfterOneYear": 1271554.0,
+"NetAssetsLiabilities": -1091747.0,
+"PropertyPlantEquipmentGrossCost": 50508.0,
+"AccumulatedDepreciationImpairmentPropertyPlantEquipment": 26424.0,
+"TradeCreditorsTradePayables|WithinOneYear": 1505.0,
+"AverageNumberEmployeesDuringPeriod": 12.0
+},
+"dimensioned_equity": {
+"cap": 578.0,
+"prem": 1035773.0,
+"res": -2128098.0
+},
+"expected": {
+"fixed": 223908.0,
+"current": 49152.0,
+"cl": 93253.0,
+"cd": 1271554.0,
+"prov": null,
+"equity": -1091747.0,
+"reserve": -2128098.0
+},
+"balances": true
+},
+{
+"id": "08086487",
+"made_up": "2024-05-31",
+"software": "Taxfiler",
+"facts": {
+"PropertyPlantEquipment": 20623.0,
+"Debtors": 83002.0,
+"CashBankOnHand": -8268.0,
+"CurrentAssets": 74734.0,
+"Creditors|WithinOneYear": 254541.0,
+"NetCurrentAssetsLiabilities": -179807.0,
+"TotalAssetsLessCurrentLiabilities": -159184.0,
+"Creditors|AfterOneYear": 38601.0,
+"TaxationIncludingDeferredTaxationBalanceSheetSubtotal": 3918.0,
+"NetAssetsLiabilities": -201703.0,
+"AdditionsOtherThanThroughBusinessCombinationsPropertyPlantEquipment": 13829.0,
+"PropertyPlantEquipmentGrossCost": 72090.0,
+"IncreaseFromDepreciationChargeForYearPropertyPlantEquipment": 9662.0,
+"AccumulatedDepreciationImpairmentPropertyPlantEquipment": 51467.0,
+"TradeCreditorsTradePayables|WithinOneYear": 21310.0,
+"OtherCreditors|WithinOneYear": 32838.0,
+"OtherCreditors|AfterOneYear": 20268.0,
+"IncreaseDecreaseInDeferredTaxLiabilityFromAmountRecognisedInProfitOrLoss": 791.0,
+"DeferredTaxLiabilities": 3918.0,
+"AverageNumberEmployeesDuringPeriod": 19.0
+},
+"dimensioned_equity": {
+"cap": 100.0,
+"res": -201803.0
+},
+"expected": {
+"fixed": 20623.0,
+"current": 74734.0,
+"cl": 254541.0,
+"cd": 38601.0,
+"prov": 3918.0,
+"equity": -201703.0,
+"reserve": -201803.0
+},
+"balances": true
+},
+{
+"id": "11684677",
+"made_up": "2023-03-31",
+"software": "Taxfiler",
+"facts": {
+"IntangibleAssets": 68050.0,
+"PropertyPlantEquipment": 936.0,
+"FixedAssets": 68986.0,
+"Debtors": 12245.0,
+"CashBankOnHand": -275.0,
+"CurrentAssets": 11970.0,
+"Creditors|WithinOneYear": -342461.0,
+"NetCurrentAssetsLiabilities": 354431.0,
+"TotalAssetsLessCurrentLiabilities": 423417.0,
+"Creditors|AfterOneYear": -111074.0,
+"NetAssetsLiabilities": 534491.0,
+"OtherCreditors|WithinOneYear": -176755.0,
+"OtherCreditors|AfterOneYear": -111074.0,
+"AverageNumberEmployeesDuringPeriod": 2.0
+},
+"dimensioned_equity": {
+"cap": 1.0,
+"res": 534490.0
+},
+"expected": {
+"fixed": 68986.0,
+"current": 11970.0,
+"cl": -342461.0,
+"cd": -111074.0,
+"prov": null,
+"equity": 534491.0,
+"reserve": 534490.0
+},
+"balances": true
+},
+{
+"id": "09952974",
+"made_up": "2024-01-31",
+"software": "Taxfiler",
+"facts": {
+"FixedAssets": 1650890.0,
+"CurrentAssets": -6916.0,
+"Creditors|WithinOneYear": 965457.0,
+"NetCurrentAssetsLiabilities": -972373.0,
+"TotalAssetsLessCurrentLiabilities": 678517.0,
+"Creditors|AfterOneYear": 0.0,
+"NetAssetsLiabilities": 678517.0,
+"Equity": 678517.0,
+"AverageNumberEmployeesDuringPeriod": 1.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 1650890.0,
+"current": -6916.0,
+"cl": 965457.0,
+"cd": 0.0,
+"prov": null,
+"equity": 678517.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "07295874",
+"made_up": "2021-06-30",
+"software": "Taxfiler",
+"facts": {
+"Debtors": 33783.0,
+"CashBankOnHand": -8451.0,
+"CurrentAssets": 25332.0,
+"Creditors|WithinOneYear": -4466.0,
+"NetCurrentAssetsLiabilities": 29798.0,
+"TotalAssetsLessCurrentLiabilities": 29798.0,
+"Creditors|AfterOneYear": 25778.0,
+"NetAssetsLiabilities": 4020.0,
+"Equity": 4020.0,
+"PropertyPlantEquipmentGrossCost": 3198.0,
+"AccumulatedDepreciationImpairmentPropertyPlantEquipment": 3198.0,
+"PropertyPlantEquipment": 0.0,
+"AdvancesCreditsMadeInPeriodDirectors": 40500.0,
+"AdvancesCreditsRepaidInPeriodDirectors": 0.0,
+"AdvancesCreditsDirectors": 65182.0,
+"AverageNumberEmployeesDuringPeriod": 2.0
+},
+"dimensioned_equity": {
+"cap": 10.0,
+"res": 4010.0
+},
+"expected": {
+"fixed": 0.0,
+"current": 25332.0,
+"cl": -4466.0,
+"cd": 25778.0,
+"prov": null,
+"equity": 4020.0,
+"reserve": 4010.0
+},
+"balances": true
+},
+{
+"id": "08577688",
+"made_up": "2019-09-30",
+"software": "VT Final",
+"facts": {
+"TotalInventories": 305000.0,
+"CashBankOnHand": -11049.0,
+"CurrentAssets": 293951.0,
+"Creditors|WithinOneYear": 287035.0,
+"NetCurrentAssetsLiabilities": 6916.0,
+"NetAssetsLiabilities": 6916.0,
+"Equity": 6916.0,
+"AverageNumberEmployeesDuringPeriod": 6.0,
+"OtherCreditors|WithinOneYear": 275139.0
+},
+"dimensioned_equity": {
+"cap": 1000.0,
+"res": 5916.0
+},
+"expected": {
+"fixed": 0.0,
+"current": 293951.0,
+"cl": 287035.0,
+"cd": null,
+"prov": null,
+"equity": 6916.0,
+"reserve": 5916.0
+},
+"balances": true
+},
+{
+"id": "06843089",
+"made_up": "2022-03-31",
+"software": "Taxfiler",
+"facts": {
+"FixedAssets": 0.0,
+"CurrentAssets": -2370.0,
+"Creditors|WithinOneYear": -550.0,
+"NetCurrentAssetsLiabilities": -1820.0,
+"TotalAssetsLessCurrentLiabilities": -1820.0,
+"Creditors|AfterOneYear": 14733.0,
+"AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal": 540.0,
+"NetAssetsLiabilities": -17093.0,
+"Equity": -17093.0,
+"AverageNumberEmployeesDuringPeriod": 3.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 0.0,
+"current": -2370.0,
+"cl": -550.0,
+"cd": 14733.0,
+"prov": 540.0,
+"equity": -17093.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "09509986",
+"made_up": "2024-03-31",
+"software": "VT Final",
+"facts": {
+"IntangibleAssets": 343864.0,
+"PropertyPlantEquipment": 34097.0,
+"FixedAssets": 377961.0,
+"CashBankOnHand": -6729.0,
+"Creditors|WithinOneYear": 75447.0,
+"NetCurrentAssetsLiabilities": -82176.0,
+"NetAssetsLiabilities": 295785.0,
+"Equity": 295785.0,
+"AverageNumberEmployeesDuringPeriod": 2.0,
+"OtherCreditors|WithinOneYear": 74041.0
+},
+"dimensioned_equity": {
+"cap": 1.0,
+"prem": 580800.0,
+"res": -285016.0
+},
+"expected": {
+"fixed": 377961.0,
+"current": -6729.0,
+"cl": 75447.0,
+"cd": null,
+"prov": null,
+"equity": 295785.0,
+"reserve": -285016.0
+},
+"balances": true
+},
+{
+"id": "08353557",
+"made_up": "2025-01-31",
+"software": "Acorah",
+"facts": {
+"IntangibleAssets": 137296.0,
+"PropertyPlantEquipment": 869.0,
+"FixedAssets": 138165.0,
+"Debtors": 48518.0,
+"CashBankOnHand": -1095.0,
+"CurrentAssets": 47423.0,
+"Creditors": 150325.0,
+"NetCurrentAssetsLiabilities": -102902.0,
+"TotalAssetsLessCurrentLiabilities": 35263.0,
+"TaxationIncludingDeferredTaxationBalanceSheetSubtotal": 165.0,
+"NetAssetsLiabilities": -90510.0,
+"AverageNumberEmployeesDuringPeriod": 5.0,
+"PropertyPlantEquipmentGrossCost": 36673.0,
+"IncreaseFromDepreciationChargeForYearPropertyPlantEquipment": 442.0,
+"AccumulatedDepreciationImpairmentPropertyPlantEquipment": 35804.0
+},
+"dimensioned_equity": {
+"cap": 1.0,
+"res": -90511.0
+},
+"expected": {
+"fixed": 138165.0,
+"current": 47423.0,
+"cl": 150325.0,
+"cd": 125608.0,
+"prov": 165.0,
+"equity": -90510.0,
+"reserve": -90511.0
+},
+"balances": true
+},
+{
+"id": "10774020",
+"made_up": "2024-05-31",
+"software": "unknown",
+"facts": {
+"FixedAssets": 303422.0,
+"CurrentAssets": -4945.0,
+"Creditors|WithinOneYear": 216931.0,
+"Equity": 81546.0,
+"AverageNumberEmployeesDuringPeriod": 1.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 303422.0,
+"current": -4945.0,
+"cl": 216931.0,
+"cd": null,
+"prov": null,
+"equity": 81546.0,
+"reserve": null
+},
+"balances": true
+},
+{
+"id": "09080162",
+"made_up": "2023-06-30",
+"software": "unknown",
+"facts": {
+"PropertyPlantEquipment": 1894.0,
+"Debtors": 23530.0,
+"CashBankOnHand": -3602.0,
+"CurrentAssets": 19928.0,
+"NetCurrentAssetsLiabilities": 13830.0,
+"TotalAssetsLessCurrentLiabilities": 15724.0,
+"NetAssetsLiabilities": 7861.0,
+"Equity": 7861.0,
+"AverageNumberEmployeesDuringPeriod": 2.0
+},
+"dimensioned_equity": {
+"cap": 100.0,
+"res": 7761.0
+},
+"expected": {
+"fixed": 1894.0,
+"current": 19928.0,
+"cl": 6098.0,
+"cd": 7863.0,
+"prov": null,
+"equity": 7861.0,
+"reserve": 7761.0
+},
+"balances": true
+}
+]

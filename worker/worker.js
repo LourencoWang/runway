@@ -46,7 +46,7 @@ export default {
     if (!number) return json({ error: "Enter an 8-character company number, like 01234567 or SC123456." }, 400, cors);
 
     const withHistory = url.searchParams.get("history") !== "0";
-    const cacheKey = new Request(`https://runway-lookup.cache/v3/${number}${withHistory ? "" : "/nohistory"}`);
+    const cacheKey = new Request(`https://runway-lookup.cache/v4/${number}${withHistory ? "" : "/nohistory"}`);
     const cache = caches.default;
     const hit = await cache.match(cacheKey);
     if (hit) return withHeaders(hit, cors);
@@ -224,13 +224,42 @@ const ALIASES = {
   cash: ["CashBankOnHand", "CashBankInHand", "CashAtBankAndInHand", "CashCashEquivalents"],
   cl: ["Creditors|WithinOneYear", "CreditorsDueWithinOneYear", "CreditorsAmountsFallingDueWithinOneYear"],
   cd: ["Creditors|AfterOneYear", "CreditorsDueAfterOneYear", "CreditorsAmountsFallingDueAfterMoreThanOneYear"],
-  prov: ["ProvisionsForLiabilitiesBalanceSheetSubtotal", "ProvisionsForLiabilitiesCharges", "ProvisionsForLiabilities"],
+  prov: ["ProvisionsForLiabilitiesBalanceSheetSubtotal", "ProvisionsForLiabilitiesCharges", "ProvisionsForLiabilities", "TaxationIncludingDeferredTaxationBalanceSheetSubtotal"],
   equity: ["Equity", "ShareholderFunds", "NetAssetsLiabilities", "NetAssetsLiabilitiesIncludingPensionAssetLiability"],
   reserve: ["RetainedEarningsAccumulatedLosses", "ProfitLossAccountReserve", "ProfitLossAccount", "Reserve|Equity"],
   nca: ["NetCurrentAssetsLiabilities"],
   talcl: ["TotalAssetsLessCurrentLiabilities"],
 };
-const pick = (f, k) => { for (const a of ALIASES[k]) if (a in f) return f[a]; return null; };
+// The same reading steps as the model (v4/runway_v4.py: balance_sheet and tidy), except that the website never forces a
+// balance: figures that still don't add up are shown as they are, and the page flags them.
+const EXTRA_CL = ["AccrualsDeferredIncome", "AccrualsAndDeferredIncome", "AccruedLiabilitiesDeferredIncome"];
+const EXTRA_LT = ["NetDefinedBenefitPensionLiability", "PensionLiabilitiesNet", "DefinedBenefitPensionLiability", "NoncontrollingInterests", "MinorityInterests"];
+const FIXED_PARTS = ["PropertyPlantEquipment", "IntangibleAssets", "InvestmentsFixedAssets", "InvestmentProperty", "HeritageAssets"];
+const SEP_ASSETS = ["PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal"];
+const SEP_UNPAID = ["CalledUpShareCapitalNotPaidNotExpressedAsCurrentAsset"];
+const SEP_LIABS = ["AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal", "AccrualsDeferredIncomeNotExpressedWithinCreditorsSubtotal"];
+const pick = (f, k) => { for (const a of (typeof k === "string" ? ALIASES[k] : k)) if (a in f) return f[a]; return null; };
+const some = (f, names) => names.some(n => n in f) ? names.reduce((a, n) => a + (n in f ? f[n] : 0), 0) : null;
+function tidy(bs, f) {
+  if (bs.fixed === null && some(f, FIXED_PARTS) !== null) bs.fixed = some(f, FIXED_PARTS);
+  const sa = some(f, SEP_ASSETS), sl = some(f, SEP_LIABS), su = some(f, SEP_UNPAID);
+  if (bs.prov !== null && bs.prov < 0) bs.prov = -bs.prov;
+  if (sa && bs.current !== null) bs.current += sa;
+  if (sl) bs.prov = (bs.prov || 0) + Math.abs(sl);
+  if (su && bs.fixed !== null) bs.fixed += su;
+  // negative totals filed without their minus sign: flip only when the flipped value makes the arithmetic work
+  const size = Math.abs(bs.fixed || 0) + Math.abs(bs.current || 0) + Math.abs(bs.cl || 0);
+  const tol = Math.max(1000, size * 0.01), close = (a, b) => Math.abs(a - b) <= tol;
+  const c = bs.current, l = bs.cl, x = bs.fixed, t = bs.talcl; let n = bs.nca;
+  if (c !== null && l !== null && n !== null && !close(c - l, n) && close(c - l, -n)) bs.nca = n = -n;
+  if (x !== null && n !== null && t !== null && !close(x + n, t) && close(x + n, -t)) bs.talcl = -t;
+  else if (x === null && n !== null && t !== null && !close(t, n) && close(t, -n)) bs.talcl = -t;
+}
+function fixEquitySign(bs) {
+  if (bs.equity === null || bs.cl === null || bs.current === null) return;
+  const ta = (bs.fixed || 0) + bs.current, implied = ta - bs.cl - (bs.cd || 0) - (bs.prov || 0), tol = Math.max(1000, Math.abs(ta) * 0.01);
+  if (Math.abs(implied - bs.equity) > tol && Math.abs(implied + bs.equity) <= tol) bs.equity = -bs.equity;
+}
 export function balanceSheetFrom(facts, madeUp) {
   if (!facts) return null;
   const dates = Object.keys(facts).filter(Boolean).sort();
@@ -240,12 +269,22 @@ export function balanceSheetFrom(facts, madeUp) {
   const f = facts[d], prior = dates.filter(x => new Date(d) - new Date(x) > 200 * 864e5), pf = prior.length ? facts[prior[prior.length - 1]] : {};
   const bs = Object.fromEntries(Object.keys(ALIASES).map(k => [k, pick(f, k)]));
   bs.cash_prior = pick(pf, "cash");
+  tidy(bs, f);
   if (bs.current === null && bs.nca !== null && bs.cl !== null) bs.current = bs.nca + bs.cl;
   if (bs.cl === null && bs.current !== null && bs.nca !== null) bs.cl = bs.current - bs.nca;
   if (bs.fixed === null && bs.talcl !== null && bs.nca !== null) bs.fixed = bs.talcl - bs.nca;
   if (bs.fixed === null && bs.current !== null) bs.fixed = 0;
   if (bs.cd === null && bs.talcl !== null && bs.equity !== null) bs.cd = Math.max(bs.talcl - bs.equity - (bs.prov || 0), 0);
   if (bs.current === null) return null;
+  fixEquitySign(bs);
+  const ta = (bs.fixed || 0) + bs.current, tol = Math.max(1000, Math.abs(ta) * 0.01);
+  const gap = () => bs.equity === null || bs.cl === null ? null : ta - bs.cl - (bs.cd || 0) - (bs.prov || 0) - bs.equity;
+  const ok = g => g !== null && Math.abs(g) <= tol;
+  const balancedAsRead = ok(gap());
+  if (!ok(gap())) { if (bs.nca !== null) bs.cl = bs.current - bs.nca; else if (pick(f, EXTRA_CL) !== null) bs.cl = (bs.cl || 0) + pick(f, EXTRA_CL); }
+  if (!ok(gap()) && bs.talcl !== null && bs.equity !== null) bs.cd = Math.max(bs.talcl - bs.equity - (bs.prov || 0), 0);
+  if (!ok(gap()) && pick(f, EXTRA_LT) !== null) bs.prov = (bs.prov || 0) + pick(f, EXTRA_LT);
   return { date: d, fixed: bs.fixed, current: bs.current, stocks: bs.stocks, debtors: bs.debtors, cash: bs.cash,
-           credShort: bs.cl, credLong: bs.cd, provisions: bs.prov, equity: bs.equity, reserve: bs.reserve, cashPrior: bs.cash_prior };
+           credShort: bs.cl, credLong: bs.cd, provisions: bs.prov, equity: bs.equity, reserve: bs.reserve, cashPrior: bs.cash_prior,
+           balanced: ok(gap()), balancedAsRead };
 }
