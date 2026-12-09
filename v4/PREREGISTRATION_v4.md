@@ -134,3 +134,8 @@ the last sector in the download order, worth about 7 hours of downloading. It wa
 the startups Runway is built for, not because of anything seen in data. Dropping it changes no other company's sector (it was
 last in the assignment order) and no feature, model, split or decision rule. Real estate companies get the site's "not
 covered" message. The study question in the summary now reads "four broad sectors plus tech".
+
+*Note on amendment 5 (9 Dec 2026, about 14:15 UK time).* The Kaggle run already in progress when amendment 5 was made
+used the earlier code, which still listed real estate, so after finishing the four kept sectors it began downloading real
+estate companies (about 400 by 14:10). Those records are excluded by `SECTOR_ORDER`, are not used in training or testing,
+and will not be looked at; the run is left to pause on its own so the other sectors' output is saved intact.
