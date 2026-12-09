@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Runway | Check a company</title>
-<meta name="description" content="Type in a UK company number and see its risk of insolvency within a year, what's driving it and what a founder could do about it. Trained on 6,167 UK tech companies and tested on 2,021 it had never seen (AUC 0.73).">
+<meta name="description" content="Type in a UK company number and see its risk of insolvency within a year of its latest accounts, what's driving it and what a founder could do about it. Trained on 6,167 UK tech companies and tested on 2,021 it had never seen (AUC 0.73).">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Runway">
 <meta property="og:url" content="https://runwaycheck.co.uk/check">
 <meta property="og:title" content="Runway: how much runway does a startup really have?">
-<meta property="og:description" content="Type in a UK company number and see its insolvency risk for the next year, what's driving it and what a founder could do. Tested on 2,021 UK companies it had never seen.">
+<meta property="og:description" content="Type in a UK company number and see its insolvency risk for the year after its latest accounts, what's driving it and what a founder could do. Tested on 2,021 UK companies it had never seen.">
 <meta property="og:image" content="https://runwaycheck.co.uk/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -412,7 +412,7 @@ body.term{font-size:14px}
   <main class="dmain" id="tool">
     <div class="stick-sentinel" id="sentinel" aria-hidden="true"></div>
     <div class="g2" id="rtop">
-      <section class="pn" id="ov" aria-live="polite"><div class="ph"><h2>Risk score</h2><span class="pm">12-month horizon</span></div><div class="pb" id="top-result">
+      <section class="pn" id="ov" aria-live="polite"><div class="ph"><h2>Risk score</h2><span class="pm" id="hzn">12 months from filing</span></div><div class="pb" id="top-result">
         <p class="bigs" id="bigScore">-</p><div class="verdict"><b id="band">-</b></div><p class="verdict-note" id="score"></p></div></section>
       <div class="col">
         <section class="pn " id="runwayP"><div class="ph"><h2>Position on the runway</h2><span class="pm">cut-offs 0.48 and 0.72</span></div><div class="pb"><div class="fig" id="strip" role="img" aria-label="Risk score shown as a light on a runway that vanishes towards High risk"><svg></svg></div></div></section>
@@ -781,6 +781,7 @@ function drawDash(i, r) {
     ["Incorporated", i.incorporated ? fmtDate(i.incorporated) : "-"], ["Accounts to", i.madeUp ? fmtDate(i.madeUp) : "-"],
     ["Filed", i.filed ? fmtDate(i.filed) : "-"], ["Accounts type", { small: "Small", micro: "Micro", full: "Full" }[i.kind] || "-"]];
   $("coCells").innerHTML = cells.map(([k, v], x) => `<div><dt>${k}</dt><dd${x === 1 && v !== "-" && v !== "active" ? ' style="color:var(--brick)"' : ""}>${esc(v.charAt(0).toUpperCase() + v.slice(1))}</dd></div>`).join("");
+  if (!r) $("hzn").textContent = "12 months from filing";
   $("bigScore").textContent = r ? r.risk.toFixed(2) : "-"; $("bigScore").style.color = r ? tone(r.band) : "var(--soft)";
   const T = MODEL.driver_thresholds, M = MODEL.rules.median, raw = r ? r.raw : {};
   const bad = (x, v) => { const t = T[x]; return !!t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); };
@@ -862,6 +863,9 @@ const parse = s => {
   const v = Number(s.replace(/,/g, "")); return neg ? -v : v;
 };
 const fmtF = (x, v) => Number.isFinite(v) ? (INT.has(x) ? String(Math.round(v)) : v.toFixed(2)) : v === Infinity ? "no debt" : "n/a";
+const addMonths = (iso, n) => { const t = new Date(iso + "T00:00:00"); if (Number.isNaN(+t)) return ""; const d = t.getDate(); t.setDate(1); t.setMonth(t.getMonth() + n); t.setDate(Math.min(d, new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate())); return ymd(t); };
+const ymd = t => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+const todayISO = () => ymd(new Date());
 const fmtDate = d => { const t = new Date(d + "T00:00:00"); return Number.isNaN(+t) ? "" : t.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
 const SRCKEY = "runway-v21-source";
 let SRC = { kind: "own" };
@@ -954,11 +958,21 @@ function inputsFrom(f, bs) {
   return o;
 }
 let TREND = null;
+function cashWhy(i, r) {
+  // Two year-end balances can't separate operating burn from one-off spending, loan repayments or new funding, so say what the figure is
+  const rw = r.runway; if (rw.state !== "burn" || !i.madeUp) return "";
+  const fall = Math.round(rw.burn * 12), out = addMonths(i.madeUp, Math.max(0, Math.round(rw.months)));
+  let t = `Cash at bank fell by £${fall.toLocaleString("en-GB")} in the year to ${fmtDate(i.madeUp)}. If it kept falling at that pace, it would run out around ${fmtDate(out).replace(/^\d+ /, "")}.`;
+  if (out && out < todayISO()) t += " That date has already passed, so the company has probably raised money, cut costs or changed course since. Check its latest filings and news.";
+  return t + " Treat this as a rough guide: the fall can include one-off spending or loan repayments, and new funding can hide the real burn.";
+}
 function filingWhy(i) {
   // the filing-record card groups four signals; list the ones actually present for this company
   const late = (i.madeUp && i.filed ? Math.max(0, Math.round((new Date(i.filed) - new Date(i.madeUp)) / 864e5) - 274) : 0);
   const bits = [];
-  if (late > 0) bits.push(`these accounts were filed about ${late} days after the usual 9-month deadline`);
+  const first = i.incorporated && i.madeUp && addMonths(i.incorporated, 19) >= i.madeUp;   // a first accounting period runs up to 18 months
+  if (late > 0 && first && i.filed <= addMonths(i.incorporated, 21)) bits.push(`these look like the company's first accounts, which are due 21 months after it was set up, so they were probably on time. The model still counts them as about ${late} days late, because it learned from a simple 9-months-after-year-end rule`);
+  else if (late > 0) bits.push(`these accounts were filed about ${late} days after the usual 9-month deadline`);
   if (+i.prevDaysLate > 0) bits.push(`the previous accounts were ${+i.prevDaysLate} days late`);
   if (+i.confLate > 0) bits.push(`${+i.confLate} confirmation statement${+i.confLate > 1 ? "s were" : " was"} filed more than 14 days after ${+i.confLate > 1 ? "their dates" : "its date"}`);
   if (+i.gaz1 > 0) bits.push(`${+i.gaz1} strike-off warning${+i.gaz1 > 1 ? "s" : ""} in the Gazette`);
@@ -984,8 +998,13 @@ function render() {
   const pp = prep(i); const r = E.score(pp.i); last = r;
   $("band").textContent = `${r.band} risk`; $("band").style.color = tone(r.band);
   const miss = r.missing.filter(x => !["prev_days_late"].includes(x)).length;
+  // The model predicts failure within 12 months of the accounts being FILED, not 12 months from today
+  const hEnd = i.filed ? addMonths(i.filed, 12) : "", left = hEnd ? Math.floor((new Date(hEnd) - new Date(todayISO())) / (864e5 * 30.44)) : null;
+  const clock = !hEnd ? "" : hEnd <= todayISO() ? ` It covers the 12 months after these accounts were filed, which ended on ${fmtDate(hEnd)}, so it is out of date until newer accounts are filed.`
+    : ` It covers the 12 months after these accounts were filed (${fmtDate(i.filed)} to ${fmtDate(hEnd)})${left < 12 ? `, so ${left < 1 ? "under a month is" : left === 1 ? "about 1 month is" : `about ${left} months are`} left` : ""}.`;
+  if ($("hzn")) $("hzn").textContent = hEnd ? (hEnd <= todayISO() ? `period ended ${fmtDate(hEnd)}` : `12 months to ${fmtDate(hEnd)}`) : "12 months from filing";
   const blank = SRC.kind !== "company" && ["tm01","mr01","sh01","confLate","ad01","gaz1","aud","dsWithdrawn"].every(id => !$(id).value.trim());
-  $("score").innerHTML = `<b>${r.band === "High" ? "Riskier than 9 in 10" : r.band === "Medium" ? "Riskier than 7 in 10" : "In the safer 70%"}</b> of the companies Runway learned from.<small>Score ${r.risk.toFixed(2)} out of 1. This is a ranking, not a percentage chance of failing.${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing and filled in with typical values.` : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small>`;
+  $("score").innerHTML = `<b>${r.band === "High" ? "Riskier than 9 in 10" : r.band === "Medium" ? "Riskier than 7 in 10" : "In the safer 70%"}</b> of the companies Runway learned from.<small>Score ${r.risk.toFixed(2)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${clock}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing and filled in with typical values.` : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small>`;
   $("duty").hidden = !r.severe;
   if (TREND && TREND.length) {
     const pts = [...TREND, { madeUp: i.madeUp, risk: r.risk, band: r.band, now: true }];
@@ -1001,16 +1020,19 @@ function render() {
       note += ` Accounts between ${iv.join("; and between ")} couldn't be read automatically, so they're missing here.`; }
     $("trendNote").textContent = note;
   } else $("trend").hidden = true;
-  const rwTitle = r.runway.state === "noCash" ? ": no cash left" : r.runway.state === "burn" ? `: about ${r.runway.months < 1 ? "under 1 month" : Math.round(r.runway.months) + (Math.round(r.runway.months) === 1 ? " month" : " months")}` : "";
+  const rwTitle = r.runway.state === "noCash" ? ": no cash left" : r.runway.state === "burn" ? `: about ${r.runway.months < 1 ? "under 1 month" : Math.round(r.runway.months) + (Math.round(r.runway.months) === 1 ? " month" : " months")}${i.madeUp ? ` from ${fmtDate(i.madeUp)}` : ""}` : "";
   const cardsShown = [...r.cards.filter(c => c.kind === "rule"), ...r.cards.filter(c => c.kind !== "rule")];   // red (hard-fact) warnings first
-  $("cards").innerHTML = cardsShown.length ? cardsShown.map(c => `<div class="card ${c.kind}"><h4>${esc(c.label + (c.id === "R01" ? rwTitle : ""))}<span class="tag">${c.kind === "rule" ? "extra check" : esc(NAMES[c.d.feature].toLowerCase()) + " " + fmtF(c.d.feature, c.d.value)}</span></h4><p>${esc(c.explanation)}</p>${c.id === "D12" ? filingWhy(i) : ""}${c.levers.length ? `<ul>${c.levers.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="note">Its levers are already listed above.</p>`}</div>`).join("")
+  $("cards").innerHTML = cardsShown.length ? cardsShown.map(c => `<div class="card ${c.kind}"><h4>${esc(c.label + (c.id === "R01" ? rwTitle : ""))}<span class="tag">${c.kind === "rule" ? "extra check" : esc(NAMES[c.d.feature].toLowerCase()) + " " + fmtF(c.d.feature, c.d.value)}</span></h4><p>${esc(c.id === "R01" ? cashWhy(i, r) || c.explanation : c.explanation)}</p>${c.id === "D12" ? filingWhy(i) : ""}${c.levers.length ? `<ul>${c.levers.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="note">Its levers are already listed above.</p>`}</div>`).join("")
     : pushList(r);
+  const ta = (+i.fixed || 0) + (+i.current || 0);
+  if (i.fixed !== "" && i.current !== "" && ta > 0 && ta < MODEL.min_total_assets) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">This company's total assets (£${Math.round(ta).toLocaleString("en-GB")}) are below £${MODEL.min_total_assets.toLocaleString("en-GB")}, smaller than any company Runway learned from. Treat the score with extra care.</p>`);
+  if (+i.sh01 > 0 && (+i.equity < 0 || r.runway.state === "burn")) $("cards").insertAdjacentHTML("beforeend", `<p class="note">It issued new shares ${+i.sh01} time${+i.sh01 > 1 ? "s" : ""} in the last two years. Venture-funded startups often run losses and falling cash on purpose and rely on their next round, so check whether it has raised money since these accounts.</p>`);
   const ageHi = MODEL.rules.hi.age;
   if (Number.isFinite(r.raw.age) && r.raw.age > ageHi) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">This company is ${Math.floor(r.raw.age)} years old. Runway learned from startups up to about ${Math.round(ageHi)} years old, so it scores this company as if it were ${Math.round(ageHi)}. Treat the score with extra care: it was not built for long-established firms.</p>`);
   const imb = imbalance(i);
   if (pp.note) $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(pp.note)}</p>`);
   if (imb) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">Caution: the balance sheet doesn't quite add up (assets minus liabilities is £${Math.round(imb.implied).toLocaleString("en-GB")}, shareholders' funds £${Math.round(imb.equity).toLocaleString("en-GB")}), so treat this rating with care.</p>`);
-  if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { zeroCash: "There was no cash at bank at the year-end. There's no earlier cash figure showing it fell, so Runway can't tell whether the company has been burning cash.", noCash: "There was no cash at bank at the year-end.", burn: `At last year's net burn, the cash lasts about ${(rw.months || 0).toFixed(1)} months.`, flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
+  if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { zeroCash: "There was no cash at bank at the year-end. There's no earlier cash figure showing it fell, so Runway can't tell whether the company has been burning cash.", noCash: "There was no cash at bank at the year-end.", burn: `If cash kept falling at the pace of the year to ${fmtDate(i.madeUp)}, it would last about ${(rw.months || 0).toFixed(1)} months from that date. This is a rough guide from two year-end balances, not a measured burn rate.`, flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
   $("ratios").tBodies[0].innerHTML = SHOWN.map(x => { const t = MODEL.driver_thresholds[x]; const v = r.raw[x]; const bad = t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); return `<tr class="${bad ? "flag" : ""}"><td>${NAMES[x]}</td><td class="n">${fmtF(x, v)}</td><td class="n">${fmtF(x, MODEL.rules.median[x])}</td><td class="n">${t ? t.dir + " " + fmtF(x, t.value) : ""}</td></tr>`; }).join("");
   $("miniBand").textContent = r.band; $("miniBand").style.color = tone(r.band); $("miniScore").textContent = r.band === "High" ? "top 10%" : r.band === "Medium" ? "top 30%" : "bottom 70%"; $("mini").setAttribute("aria-label", `Back to the result: ${r.band} risk, score ${r.risk.toFixed(2)}`);
   drawStrip(); drawDash(pp.i, r); save();

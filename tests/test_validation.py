@@ -40,7 +40,7 @@ with sync_playwright() as p:
 
     def enter(vals, madeUp="", filed=""):
         pg.click('[data-p="clear"]')
-        for k, v in vals.items(): pg.fill("#" + k, v)
+        pg.evaluate("v => { for (const [k, x] of Object.entries(v)) document.getElementById(k).value = x; document.getElementById('f').dispatchEvent(new Event('input', { bubbles: true })); }", vals)
         if madeUp: pg.fill("#madeUp", madeUp)
         if filed: pg.fill("#filed", filed)
         pg.wait_for_timeout(150)
@@ -156,6 +156,21 @@ with sync_playwright() as p:
     s1, c1 = first({"cashPrior": "24,000"}); s0, c0 = first({})
     check("first accounts" in c1 and "bridge" not in c1.lower() and "Short cash runway" not in c1 and "months" not in c1.split("first accounts")[0], "30-day-old company: previous-year cash ignored, no runway advice")
     check(s1.split("Score ")[1][:4] == s0.split("Score ")[1][:4], f"30-day-old company scores the same with or without previous-year cash ({s1.split('Score ')[1][:4]} vs {s0.split('Score ')[1][:4]})")
+    # 6h. audit fixes (9 Dec 2026): dated cash estimate, prediction window, first-accounts deadline, funded-startup note
+    def case(vals):
+        pg.click('[data-p="clear"]')
+        pg.evaluate("v => { for (const [k, x] of Object.entries(v)) document.getElementById(k).value = x; document.getElementById('f').dispatchEvent(new Event('input', { bubbles: true })); }", vals)
+        pg.wait_for_timeout(150)
+        return pg.inner_text("#score"), pg.inner_text("#cards"), pg.inner_text("#hzn")
+    bs = {"fixed": "20,000", "current": "400,000", "credShort": "150,000", "credLong": "0", "equity": "270,000", "cash": "200,000"}
+    s, c, h = case(dict(bs, cashPrior="600,000", incorporated="2018-03-01", madeUp="2024-12-31", filed="2025-06-01"))
+    check("in the year to 31 Dec 2024" in c and "run out around Jun 2025" in c and "already passed" in c and "rough guide" in c, "cash estimate is dated, says when it runs out and that it is a rough guide")
+    check("from 31 Dec 2024" in c, "cash card title is dated")
+    check("ended on 1 Jun 2026" in s and "out of date" in s and h.startswith("period ended"), "score says which 12 months it covers, and that they have ended")
+    s, c, h = case(dict(bs, incorporated="2023-01-10", madeUp="2023-03-31", filed="2024-10-05"))
+    check("first accounts, which are due 21 months" in c and "after the usual 9-month deadline" not in c, "first accounts filed within 21 months are not called late")
+    s, c, h = case({"fixed": "3,000", "current": "6,000", "credShort": "159,000", "credLong": "0", "equity": "-150,000", "cash": "3,500", "cashPrior": "9,000", "sh01": "3", "incorporated": "2021-05-01", "madeUp": "2025-12-31", "filed": "2026-08-20"})
+    check("issued new shares 3 times" in c and "below £10,000" in c, "funded-startup note and small-company applicability note show")
     # 7. the two examples and an empty form still behave
     pg.click('[data-p="burn"]'); pg.wait_for_timeout(150); check("High" in pg.inner_text("#band"), "cash-strapped example is still High")
     pg.click('[data-p="clear"]'); pg.wait_for_timeout(150); check("Waiting" in pg.inner_text("#band"), "empty form shows Waiting")
