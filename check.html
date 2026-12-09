@@ -288,6 +288,10 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
 </style><style>
 /* Terminal layout (check page) */
 body.term{font-size:14px}
+/* plain type throughout the checker: the serif italics stay on the homepage */
+.term em,.term .serif{font-family:inherit;font-style:normal;font-weight:inherit;letter-spacing:inherit;color:inherit}
+.term legend,.term summary,.term h3{font-family:Manrope,sans-serif;font-style:normal;font-weight:500;letter-spacing:-.01em}
+.term legend,.term summary{font-size:15px}
 .tbar{position:sticky;top:0;z-index:7;display:flex;align-items:center;gap:18px;padding:10px 20px;background:#000;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .tbar .logo{font-size:19px;gap:8px}
 .tbar .lookup{flex:1 1 420px;margin:0}
@@ -333,8 +337,10 @@ body.term{font-size:14px}
 #ov .verdict-note{font-size:13px;color:var(--soft);margin:8px 0 0}
 #ov .verdict-note b{color:var(--ink);font-weight:500}
 #ov .verdict-note small{display:block;font-size:12.5px;margin-top:4px}
-.term .fig{height:132px;width:100%}
-#runwayP .pb{display:flex;align-items:center}
+.term .fig{height:80px;width:100%}
+#runwayP .pb{display:flex;align-items:center;padding:6px 14px}
+#rtop .col{gap:14px}
+#rtop .kpis{flex:1}
 .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .kpis div{padding:12px 14px;border-right:1px solid var(--line);min-width:0}
 .kpis div:last-child{border-right:0}
@@ -364,12 +370,13 @@ body.term{font-size:14px}
 #figures .ledger{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;align-items:start}
 #figures .ledger > .presets,#figures .ledger > .unfold,#figures .ledger > .ex,#figures .ledger > details,#figures .ledger > .check{grid-column:1/-1}
 #figures fieldset{margin-top:14px}
-#figures legend{font-size:18px}
+#figures legend{font-size:15px}
 #figures .row{padding:5px 0}
 .term .batch textarea{margin-top:0}
 .term .mini{display:none}
 .term footer{margin-top:0}
-@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis div:nth-child(3n){border-right:0}.kpis div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
+@media (max-width:1400px){.g2{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}}
+@media (max-width:1400px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis div:nth-child(3n){border-right:0}.kpis div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
 @media (max-width:900px){
   .dash{grid-template-columns:minmax(0,1fr)}
   .side{position:sticky;top:0;z-index:6;flex-direction:row;overflow-x:auto;min-height:0;border-right:0;border-bottom:1px solid var(--line);background:#000;padding:8px 12px}
@@ -405,9 +412,11 @@ body.term{font-size:14px}
     <div class="g2" id="rtop">
       <section class="pn" id="ov" aria-live="polite"><div class="ph"><h2>Risk score</h2><span class="pm">12-month horizon</span></div><div class="pb" id="top-result">
         <p class="bigs" id="bigScore">-</p><div class="verdict"><b id="band">-</b></div><p class="verdict-note" id="score"></p></div></section>
-      <section class="pn " id="runwayP"><div class="ph"><h2>Position on the runway</h2><span class="pm">cut-offs 0.48 and 0.72</span></div><div class="pb"><div class="fig" id="strip" role="img" aria-label="Risk score shown as a light on a runway that vanishes towards High risk"><svg></svg></div></div></section>
+      <div class="col">
+        <section class="pn " id="runwayP"><div class="ph"><h2>Position on the runway</h2><span class="pm">cut-offs 0.48 and 0.72</span></div><div class="pb"><div class="fig" id="strip" role="img" aria-label="Risk score shown as a light on a runway that vanishes towards High risk"><svg></svg></div></div></section>
+        <div class="kpis" id="kpis" aria-label="Key numbers"></div>
+      </div>
     </div>
-    <div class="kpis" id="kpis" aria-label="Key numbers"></div>
     <div class="g3">
       <section class="pn " id="drivers"><div class="ph"><h2>What's driving it</h2><span class="pm" id="drvMeta"></span></div><div class="pb"><p class="duty" id="duty" hidden>Serious warning sign. When a company may not be able to pay its debts, UK directors must weigh the interests of the people it owes, and put them first if insolvency can't be avoided (BTI v Sequana, 2022). Talk to a licensed insolvency practitioner.</p><div class="cards" id="cards"></div><details class="howto"><summary>How to read this score</summary><ul>
           <li>The score is a ranking from 0 to 1. A score near 1 (say 0.98) means riskier than almost every company Runway learned from; it does not mean a 98% chance of failing. Most companies rated High don't fail.</li>
@@ -781,7 +790,7 @@ function drawDash(i, r) {
   k.push(["Cash at bank", cash === null ? "n/a" : "£" + money(cash), cash !== null && cp !== null ? (cash >= cp ? `up £${money(cash - cp)} on the year` : `down £${money(cp - cash)} on the year`) : "no earlier figure", cash !== null && cp !== null ? (cash >= cp ? "var(--calm)" : "var(--brick)") : ""]);
   const fx = (x, label) => { const v = raw[x]; k.push([label, Number.isFinite(v) ? fmtF(x, v) : v === Infinity ? "no debt" : "n/a", `typical ${fmtF(x, M[x])}`, bad(x, v) ? "var(--brick)" : ""]); };
   fx("X4", "Current ratio"); fx("X2", "Liabilities / assets");
-  const tm = n(i.tm01); k.push(["Directors leaving, 24 months", tm === null ? "0" : String(tm), `typical ${fmtF("tm01_24m", M.tm01_24m)}`, tm > 0 ? "var(--amber)" : ""]);
+  const tm = n(i.tm01); k.push(["Directors leaving", tm === null ? "0" : String(tm), `24 months, typical ${fmtF("tm01_24m", M.tm01_24m)}`, tm > 0 ? "var(--amber)" : ""]);
   $("kpis").innerHTML = k.map(([a, b, s, c]) => `<div><p class="k">${a}</p><p class="v"${c ? ` style="color:${c}"` : ""}>${esc(b)}</p><p class="s">${esc(s)}</p></div>`).join("");
   const bs = [["Fixed assets", i.fixed], ["Current assets", i.current], ["of which stocks", i.stocks, 1], ["of which debtors", i.debtors, 1], ["of which cash", i.cash, 1],
     ["Creditors due within a year", i.credShort], ["Creditors due after a year", i.credLong], ["Provisions", i.provisions], ["Net assets", i.equity], ["Profit and loss reserve", i.reserve], ["Cash at previous year-end", i.cashPrior]];
@@ -953,7 +962,7 @@ function render() {
     drawStrip(); drawDash(i, null); save(); return;
   }
   const pp = prep(i); const r = E.score(pp.i); last = r;
-  $("band").innerHTML = `${r.band} <em style="color:${tone(r.band)}">risk</em>`; $("band").style.color = "";
+  $("band").textContent = `${r.band} risk`; $("band").style.color = tone(r.band);
   const miss = r.missing.filter(x => !["prev_days_late"].includes(x)).length;
   const blank = SRC.kind !== "company" && ["tm01","mr01","sh01","confLate","ad01","gaz1","aud","dsWithdrawn"].every(id => !$(id).value.trim());
   $("score").innerHTML = `<b>${r.band === "High" ? "Riskier than 9 in 10" : r.band === "Medium" ? "Riskier than 7 in 10" : "In the safer 70%"}</b> of the companies Runway learned from.<small>Score ${r.risk.toFixed(2)} out of 1. This is a ranking, not a percentage chance of failing.${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing and filled in with typical values.` : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small>`;
@@ -989,7 +998,7 @@ function drawStrip() {
   // Edge lights switch on up to the company's score: white, then amber in the Medium zone, red in the High zone.
   const box = $("strip"), s = box.querySelector("svg"), W = box.clientWidth;
   if (!W) return;
-  const L = 10, R = W - 10, cy = 46, H0 = 30, vx = R + (R - L) * 0.55, narrow = W < 420;
+  const L = 10, R = W - 10, cy = 27, H0 = 15, vx = R + (R - L) * 0.55, narrow = W < 420;
   const mc = MODEL.medium_cut, hc = MODEL.high_cut;
   const X = t => L + (R - L) * (1 - 1 / (1 + t * 2.2)) / (1 - 1 / 3.2);
   const half = x => H0 * (vx - x) / (vx - L);
@@ -1006,7 +1015,7 @@ function drawStrip() {
     g += `<circle${cls} cx="${f(x)}" cy="${f(cy - h - 5)}" r="${r.toFixed(2)}" fill="${col(t)}" opacity="${op}"/><circle${cls} cx="${f(x)}" cy="${f(cy + h + 5)}" r="${r.toFixed(2)}" fill="${col(t)}" opacity="${op}"/>`;
   }
   const lab = [["Low", 0, mc], [narrow ? "Med" : "Medium", mc, hc], ["High", hc, 1]];
-  for (const [t, a, b] of lab) g += `<text x="${f(X((a + b) / 2))}" y="${cy + H0 + 34}" text-anchor="middle" fill="#9a9a94">${t}</text>`;
+  for (const [t, a, b] of lab) g += `<text x="${f(X((a + b) / 2))}" y="${cy + H0 + 27}" text-anchor="middle" fill="#9a9a94">${t}</text>`;
   if (last) {
     const x = Math.max(L + 12, Math.min(R - 8, X(v))), r = 7 * half(x) / H0 + 2, c = tone(last.band);
     g += `<circle cx="${f(x)}" cy="${cy}" r="${f(r * 2.3)}" fill="${c}" opacity=".16"/><circle cx="${f(x)}" cy="${cy}" r="${f(r * 1.5)}" fill="${c}" opacity=".22"/><circle cx="${f(x)}" cy="${cy}" r="${f(r)}" fill="${c}"/>`;
@@ -1217,12 +1226,26 @@ $("batchCsv").addEventListener("click", () => {
 let savedSrc = null; try { savedSrc = JSON.parse(localStorage.getItem(SRCKEY) || "null"); } catch (e) {}
 if (saved && MONEY.some(id => saved[id])) { SRC = savedSrc || { kind: "own" }; showSrc(); load(saved); if (SRC.kind === "example") { const b = [...document.querySelectorAll("[data-p]")].find(o => o.textContent.replace(/^A /, "a ") === SRC.label); if (b) b.setAttribute("aria-pressed", "true"); } }
 else { setSrc({ kind: "example", label: "a cash-strapped payments startup" }); load(PRESETS.burn); document.querySelector('[data-p="burn"]').setAttribute("aria-pressed", "true"); }
-// side menu: highlight the section in view
+// side menu: light the sections crossing a reading line a third of the way down the screen.
+// Panels side by side both light; at the very bottom the last visible section lights.
 {
-  const links = [...document.querySelectorAll("#side a[data-sec]")];
-  const seen = new Map();
-  const io = new IntersectionObserver(es => { es.forEach(e => seen.set(e.target.id, e.isIntersecting)); const first = links.find(a => seen.get(a.dataset.sec)); if (first) links.forEach(a => a.classList.toggle("on", a === first)); }, { rootMargin: "-80px 0px -55% 0px" });
-  links.forEach(a => { const el = $(a.dataset.sec); if (el) io.observe(el); });
+  const side = $("side"), links = [...side.querySelectorAll("a[data-sec]")];
+  const box = a => { const el = $(a.dataset.sec); return el && !el.hidden ? el.getBoundingClientRect() : null; };
+  let queued = false;
+  const spy = () => {
+    queued = false;
+    const line = Math.max(140, innerHeight * 0.36);
+    let on = links.filter(a => { const b = box(a); return b && b.top <= line && b.bottom > line; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) {
+      const vis = links.filter(a => { const b = box(a); return b && b.top < innerHeight && b.bottom > 0; });
+      if (vis.length) on = [vis[vis.length - 1]];
+    }
+    if (!on.length) return;   // between panels: keep what was lit
+    links.forEach(a => a.classList.toggle("on", on.includes(a)));
+    if (side.scrollWidth > side.clientWidth) side.scrollTo({ left: on[0].offsetLeft - 12 });
+  };
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(spy); } }, { passive: true });
+  addEventListener("resize", spy); new ResizeObserver(spy).observe($("tool")); spy();
 }
 // A shared link (?company=12345678) opens that company's result straight away
 const shared = new URLSearchParams(location.search).get("company");
