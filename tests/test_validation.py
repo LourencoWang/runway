@@ -15,7 +15,7 @@ LOOKUPS = {
     "33333333": co("33333333", "WOUND UP LTD", "liquidation", "2025-12-31", OK_BS),
     "44444444": co("44444444", "BAD READ LTD", "active", "2026-03-31", dict(OK_BS, cash=90000)),
 }
-LOOKUPS["11308894"] = co("11308894", "SPARK CHANGE GROUP LIMITED", "liquidation", "2024-12-31", {"fixed": 5418, "current": 340071, "stocks": None, "debtors": 63634, "cash": 276437,
+LOOKUPS["06759752"] = co("06759752", "FEED IT BACK LIMITED", "administration", "2023-11-30", {"fixed": 5418, "current": 340071, "stocks": None, "debtors": 63634, "cash": 276437,
     "credShort": 3504756, "credLong": 287749, "provisions": None, "equity": -3447016, "reserve": None, "cashPrior": 65964, "balanced": True})   # the demo looks it up live
 GAPPY = co("55555555", "GAPPY LTD", "active", "2025-01-31", OK_BS)
 GAPPY["history"] = [{"filing": dict(GAPPY["filing"], madeUp="2024-01-31", filed="2024-07-30"), "balanceSheet": OK_BS},
@@ -141,7 +141,7 @@ with sync_playwright() as p:
     pg.fill("#cn", "10603314"); pg.click("#cnGo"); pg.wait_for_timeout(200)
     pg.click("button.demo[data-demo]"); pg.wait_for_timeout(100)
     release()
-    check(pg.input_value("#current") == "340,071" and "Spark Change" in pg.inner_text("#cnMsg"), "the demo chosen mid-lookup survives the late reply")
+    check(pg.input_value("#current") == "340,071" and "Feed It Back" in pg.inner_text("#cnMsg"), "the demo chosen mid-lookup survives the late reply")
     pg.fill("#cn", "03659980"); pg.click("#cnGo"); pg.wait_for_timeout(200)
     pg.fill("#debtors", "7,000"); pg.wait_for_timeout(100)
     msg = pg.inner_text("#cnMsg"); release()

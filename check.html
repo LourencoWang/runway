@@ -1041,10 +1041,9 @@ const PRESETS = {
   seed:{fixed:"35,000",current:"1,840,000",stocks:"0",debtors:"120,000",cash:"1,720,000",credShort:"140,000",credLong:"0",provisions:"0",equity:"1,735,000",reserve:"(610,000)",cashPrior:"260,000",goingConcern:"no",
         madeUp:"2024-12-31",filed:"2025-06-20",incorporated:"2021-09-01",kind:"small",sector:"tech",prevDaysLate:"0",tm01:"0",mr01:"0",sh01:"2",confLate:"0",ad01:"0",gaz1:"0",aud:"0",dsWithdrawn:"0"},
 };
-// A real test-set company: Spark Change Group Limited (11308894), accounts made up to 31 Dec 2024 and filed 28 Apr 2025.
-// Creditors' voluntary liquidation 31 Mar 2026. The demo looks it up live; these fields are only a record of what it filed.
-const DEMO = {number:"11308894",fields:{fixed:"5,418",current:"340,071",stocks:"",debtors:"63,634",cash:"276,437",credShort:"3,504,756",credLong:"287,749",provisions:"",equity:"(3,447,016)",reserve:"",cashPrior:"65,964",goingConcern:"unknown",
-  madeUp:"2024-12-31",filed:"2025-04-28",incorporated:"2018-04-13",kind:"full",prevDaysLate:"0",tm01:"4",mr01:"0",sh01:"1",confLate:"0",ad01:"1",gaz1:"0",aud:"0",dsWithdrawn:"0"}};
+// A real test-set company, also on the track record: Feed It Back Limited (06759752), accounts made up to 30 Nov 2023 and
+// filed 27 Aug 2024; administration 17 Jul 2025. The demo looks it up live, so it is scored by the current model.
+const DEMO = {number:"06759752"};
 const NAMES = {X2:"Liabilities / assets",X3:"Working capital / assets",X4:"Current assets / short-term debt",X6:"Accumulated profit / assets",X8:"Equity / liabilities",X10:"Equity / assets",X40:"Quick assets / short-term debt",X51:"Short-term debt / assets",
   cash_change:"Change in cash / assets",days_late:"Days late, these accounts",prev_days_late:"Days late, previous accounts",conf_late_24m:"Late confirmation statements",gaz1_24m:"Strike-off warnings",
   tm01_24m:"Directors leaving",ad01_24m:"Registered office changes",aud_24m:"Auditor changes",mr01_24m:"New charges",ds_withdrawn_24m:"Withdrawn strike-offs",
@@ -1420,7 +1419,7 @@ async function runDemo() {
   $("cn").value = DEMO.number;
   await lookupCompany();
   if (SRC.kind !== "company" || SRC.number !== DEMO.number) return;
-  $("cnMsg").innerHTML = `This is <a href="https://find-and-update.company-information.service.gov.uk/company/11308894" target="_blank" rel="noopener">Spark Change Group Limited</a> as Runway saw it: the accounts it filed on 28 Apr 2025, from the test set the model never trained on. It entered creditors' voluntary liquidation on 31 Mar 2026, 11 months later. Type your own company number above to check another.`;
+  $("cnMsg").innerHTML = `This is <a href="https://find-and-update.company-information.service.gov.uk/company/06759752" target="_blank" rel="noopener">Feed It Back Limited</a> as Runway sees it: the accounts it filed on 27 Aug 2024, from the test set the model never trained on. It entered administration on 17 Jul 2025, 10.6 months later. Type your own company number above to check another.`;
   window.scrollTo({ top: 0 });
 }
 document.querySelectorAll("[data-demo]").forEach(b => b.addEventListener("click", runDemo));
