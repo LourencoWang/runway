@@ -434,14 +434,20 @@ def insolvency_start(num):
 def acc_kind(desc):
     desc = (desc or "").lower()
     return "micro" if "micro" in desc else "full" if ("full" in desc or "group" in desc) else "small"
+def add_months(d, n):
+    y, m = divmod(d.month - 1 + n, 12); y += d.year; m += 1
+    return dt.date(y, m, min(d.day, [31, 29 if y % 4 == 0 and (y % 100 or y % 400 == 0) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]))
 def due_date(a, accts, created, aa01):
-    """Statutory deadline: first accounts 21 months after incorporation; after a change of accounting date, the later of
-    9 months after the balance sheet date and 3 months after the change; otherwise 9 months after the balance sheet date."""
-    due = a["made_up"] + dt.timedelta(days=274)
-    if created and not any(b["made_up"] < a["made_up"] for b in accts):
-        due = max(due, created + dt.timedelta(days=int(21 * 30.44)))
+    """Companies House deadline for a private company (amendment 3). First accounts covering more than 12 months: the later of
+    21 months after incorporation and 3 months after the balance sheet date. Any other accounts, including first accounts
+    covering 12 months or less: 9 calendar months after the balance sheet date. After a change of accounting date (AA01) filed
+    between 12 months before and 9 months after the balance sheet date: the later of that deadline and 3 months after the AA01."""
+    due = add_months(a["made_up"], 9)
+    first = not any(b["made_up"] < a["made_up"] for b in accts)
+    if first and created and a["made_up"] > add_months(created, 12):
+        due = max(add_months(created, 21), add_months(a["made_up"], 3))
     for d in aa01:
-        if a["made_up"] - dt.timedelta(days=365) <= d <= a["made_up"] + dt.timedelta(days=274): due = max(due, d + dt.timedelta(days=91))
+        if a["made_up"] - dt.timedelta(days=365) <= d <= a["made_up"] + dt.timedelta(days=274): due = max(due, add_months(d, 3))
     return due
 def window(filings, end, months=24):
     lo = end - dt.timedelta(days=int(months * 30.44))

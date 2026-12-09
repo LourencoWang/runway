@@ -93,3 +93,15 @@ them (`investor_director`, `max_prior_cos`, `prior_failure`) are removed from ev
 validation AUC, and the lookups are the largest remaining share of rate-limited downloading (about 5 to 6 hours).
 Rows collected earlier with appointment data keep it, but it is not used.
 
+
+**3 (9 Dec 2026, about 01:50 UK time, before any v4 model was fitted or any v4 result seen).** The filing-deadline
+correction in Features 1 was itself wrong. Companies House rules for private companies: first accounts covering more than
+12 months are due by the later of 21 months after incorporation and 3 months after the balance sheet date; any other
+accounts, including first accounts covering 12 months or less, are due 9 calendar months after the balance sheet date.
+The earlier wording (and the code used by the running downloads) took the later of 9 months and 21 months for every first
+set of accounts, which was too lenient on late first filings. `due_date` in `v4/runway_v4.py` now follows the rules above,
+counts calendar months instead of 274 days, and keeps the AA01 rule (now 3 calendar months after the change). Because
+`days_late` and `prev_days_late` were stored by the downloads with the old rule, both will be recomputed for every record
+with the corrected function from the cached filing histories before training, and the training log will report how many
+values changed. Found by an external review of the website on 9 Dec 2026; the website's explanation text uses the same
+rules (its model input stays on v2.1's 274-day rule until a new model ships).
