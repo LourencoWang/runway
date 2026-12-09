@@ -173,12 +173,18 @@ with sync_playwright() as p:
     check("314 days after their deadline of 10 Oct 2024" in c, "long first period: due 21 months after incorporation, so later than the 9-month rule suggests")
     s, c, h = case({"fixed": "3,000", "current": "6,000", "credShort": "159,000", "credLong": "0", "equity": "-150,000", "cash": "3,500", "cashPrior": "9,000", "sh01": "3", "incorporated": "2021-05-01", "madeUp": "2025-12-31", "filed": "2026-08-20"})
     check("issued new shares 3 times" in c and "below £10,000" in c, "funded-startup note and small-company applicability note show")
+    # 6i. financial health and evidence quality panels
+    pg.click('[data-p="burn"]'); pg.wait_for_timeout(150)
+    hl, ev = pg.inner_text("#health"), pg.inner_text("#evid")
+    check(hl.startswith("Weak") and "separate from failure risk" in hl and "0.85x" in hl, "health panel: cash-strapped example is Weak, labelled separate from risk")
+    check(ev.startswith("Limited") and "Made-up example" in ev and "Not in public records" in ev, "evidence panel: example rated Limited with its reasons")
     # 7. the two examples and an empty form still behave
     pg.click('[data-p="burn"]'); pg.wait_for_timeout(150); check("High" in pg.inner_text("#band"), "cash-strapped example is still High")
     pg.click('[data-p="clear"]'); pg.wait_for_timeout(150); check("Waiting" in pg.inner_text("#band"), "empty form shows Waiting")
     # 8. lookup, then a manual edit keeps the attribution
     pg.fill("#cn", "11111111"); pg.click("#cnGo"); pg.wait_for_timeout(800)
     check("risk" in pg.inner_text("#band"), "tagged lookup is rated")
+    check("Companies House" in pg.inner_text("#evid"), "evidence panel: a lookup is sourced from Companies House")
     pg.fill("#debtors", "9,000"); pg.wait_for_timeout(150)
     check("edited by you" in pg.inner_text("body"), "manual edit after a lookup is attributed")
     # 9. portfolio rows carry the same checks and the warnings

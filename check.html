@@ -329,12 +329,20 @@ body.term{font-size:14px}
 .pn[hidden]{display:none}
 .ph{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}
 .ph h2{margin:0;font:500 13px Manrope,sans-serif;letter-spacing:0;color:var(--ink)}
+.g3.hrow{align-items:start}
 .pm{font:400 11px "Runway Mono",monospace;color:var(--soft)}
 .pb{padding:12px 14px;flex:1}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:14px}
 .g3{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
 .col{display:flex;flex-direction:column;gap:14px;min-width:0}
 .bigs{margin:0;font:400 56px/1 "Runway Mono",monospace}
+.hl{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:0}
+.hl dt,.hl dd{margin:0;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.hl dt{color:var(--ink)}.hl dt small{display:block;color:var(--soft);font-size:12px;margin-top:1px}
+.hl dd{text-align:right;padding-left:14px;white-space:nowrap}
+.hl dt:last-of-type,.hl dd:last-of-type{border-bottom:0}
+.hbig{margin:0 0 4px;font:300 24px/1.15 Manrope,sans-serif;letter-spacing:-.03em}
+.hsub{margin:0 0 10px;font-size:12.5px;color:var(--soft)}
 #ov .verdict b{font:300 22px/1.2 Manrope,sans-serif;letter-spacing:-.03em;margin-top:10px}
 #ov .verdict-note{font-size:13px;color:var(--soft);margin:8px 0 0}
 #ov .verdict-note b{color:var(--ink);font-weight:500}
@@ -378,7 +386,7 @@ body.term{font-size:14px}
 .term .mini{display:none}
 .term footer{margin-top:0}
 @media (max-width:1400px){.g2{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}}
-@media (max-width:1400px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis div:nth-child(3n){border-right:0}.kpis div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
+@media (max-width:1500px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis div:nth-child(3n){border-right:0}.kpis div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
 @media (max-width:900px){
   .dash{grid-template-columns:minmax(0,1fr)}
   .side{position:sticky;top:0;z-index:6;flex-direction:row;overflow-x:auto;min-height:0;border-right:0;border-bottom:1px solid var(--line);background:#000;padding:8px 12px}
@@ -408,16 +416,20 @@ body.term{font-size:14px}
 </div>
 <p class="note cnmsg" id="cnMsg" aria-live="polite"></p>
 <div class="dash">
-  <aside class="side" id="side" aria-label="Sections"><a href="#ov" data-sec="ov">Overview</a><a href="#drivers" data-sec="drivers">Score drivers<span id="cDrv"></span></a><a href="#bsP" data-sec="bsP">Balance sheet</a><a href="#nums" data-sec="nums">Ratios<span id="cRat"></span></a><a href="#filingP" data-sec="filingP">Filing record<span id="cFil"></span></a><a href="#trend" data-sec="trend">Score history</a><a href="#figures" data-sec="figures">Your figures</a><a href="#batch" data-sec="batch">Portfolio check</a><p class="model">Model v2.1. AUC 0.73 on 2,021 UK companies it had never seen.</p></aside>
+  <aside class="side" id="side" aria-label="Sections"><a href="#ov" data-sec="ov">Overview</a><a href="#healthP" data-sec="healthP">Financial health</a><a href="#evP" data-sec="evP">Evidence<span id="cEv"></span></a><a href="#drivers" data-sec="drivers">Score drivers<span id="cDrv"></span></a><a href="#bsP" data-sec="bsP">Balance sheet</a><a href="#nums" data-sec="nums">Ratios<span id="cRat"></span></a><a href="#filingP" data-sec="filingP">Filing record<span id="cFil"></span></a><a href="#trend" data-sec="trend">Score history</a><a href="#figures" data-sec="figures">Your figures</a><a href="#batch" data-sec="batch">Portfolio check</a><p class="model">Model v2.1. AUC 0.73 on 2,021 UK companies it had never seen.</p></aside>
   <main class="dmain" id="tool">
     <div class="stick-sentinel" id="sentinel" aria-hidden="true"></div>
     <div class="g2" id="rtop">
-      <section class="pn" id="ov" aria-live="polite"><div class="ph"><h2>Risk score</h2><span class="pm" id="hzn">12 months from filing</span></div><div class="pb" id="top-result">
+      <section class="pn" id="ov" aria-live="polite"><div class="ph"><h2>Failure risk</h2><span class="pm" id="hzn">12 months from filing</span></div><div class="pb" id="top-result">
         <p class="bigs" id="bigScore">-</p><div class="verdict"><b id="band">-</b></div><p class="verdict-note" id="score"></p></div></section>
       <div class="col">
         <section class="pn " id="runwayP"><div class="ph"><h2>Position on the runway</h2><span class="pm">cut-offs 0.48 and 0.72</span></div><div class="pb"><div class="fig" id="strip" role="img" aria-label="Risk score shown as a light on a runway that vanishes towards High risk"><svg></svg></div></div></section>
         <div class="kpis" id="kpis" aria-label="Key numbers"></div>
       </div>
+    </div>
+    <div class="g3 hrow">
+      <section class="pn " id="healthP"><div class="ph"><h2>Financial health</h2><span class="pm" id="hMeta"></span></div><div class="pb"><div id="health"><p class="empty">Shown once the balance sheet is filled in.</p></div></div></section>
+      <section class="pn " id="evP"><div class="ph"><h2>Evidence quality</h2><span class="pm" id="evMeta"></span></div><div class="pb"><div id="evid"></div></div></section>
     </div>
     <div class="g3">
       <section class="pn " id="drivers"><div class="ph"><h2>What's driving it</h2><span class="pm" id="drvMeta"></span></div><div class="pb"><p class="duty" id="duty" hidden>Serious warning sign. When a company may not be able to pay its debts, UK directors must weigh the interests of the people it owes, and put them first if insolvency can't be avoided (BTI v Sequana, 2022). Talk to a licensed insolvency practitioner.</p><div class="cards" id="cards"></div><details class="howto"><summary>How to read this score</summary><ul>
@@ -771,6 +783,67 @@ if (typeof module !== "undefined") module.exports = RunwayEngine;
 {
 const E = RunwayEngine(MODEL, LEVERS);
 
+
+// ---- financial health (balance sheet only, plain rules) and evidence quality (what the result rests on)
+function drawHealth(i) {
+  const n = v => (v === "" || v === null || v === undefined || Number.isNaN(+v)) ? null : +v;
+  const cur = n(i.current), cl = n(i.credShort), eq = n(i.equity), cash = n(i.cash), cp = n(i.cashPrior);
+  const ta = (n(i.fixed) || 0) + (cur || 0);
+  if (cur === null || cl === null || eq === null || !ta) { $("health").innerHTML = '<p class="empty">Shown once the balance sheet is filled in.</p>'; $("hMeta").textContent = ""; return; }
+  const G = "var(--calm)", A = "var(--amber)", B = "var(--brick)";
+  const rows = [];
+  const cr = cl > 0 ? cur / cl : Infinity;
+  rows.push(["Liquidity", cl > 0 ? `Current assets cover short-term debt ${cr.toFixed(2)}x (typical ${MODEL.rules.median.X4.toFixed(2)}x)` : "No short-term debt", cr >= 1.5 ? ["Strong", G] : cr >= 1 ? ["Adequate", A] : ["Weak", B]]);
+  const ea = eq / ta;
+  rows.push(["Solvency", eq < 0 ? `Liabilities exceed assets by £${money(-eq)}` : `Net assets £${money(eq)}, ${(ea * 100).toFixed(0)}% of total assets`, eq < 0 ? ["Weak", B] : ea < 0.2 ? ["Thin", A] : ["Strong", G]]);
+  if (cash !== null && cp !== null && cp > 0) {
+    const ch = (cash - cp) / cp;
+    rows.push(["Cash", `£${money(cash)}, ${ch >= 0 ? "up" : "down"} ${Math.abs(ch * 100).toFixed(0)}% on the year`, ch >= 0 ? ["Rising", G] : ch > -0.5 ? ["Falling", A] : ["Falling fast", B]]);
+  } else rows.push(["Cash", cash === null ? "Not shown in the accounts" : `£${money(cash)}, no earlier figure to compare`, ["Unknown", "var(--soft)"]]);
+  const weak = rows.filter(r => r[2][1] === B).length, strong = rows.filter(r => r[2][1] === G).length;
+  const [lab, col] = weak >= 2 ? ["Weak", B] : weak === 1 ? ["Mixed", A] : strong >= 2 ? ["Strong", G] : ["Adequate", A];
+  $("hMeta").textContent = i.madeUp ? `balance sheet at ${fmtDate(i.madeUp)}` : "balance sheet";
+  $("health").innerHTML = `<p class="hbig" style="color:${col}">${lab}</p><p class="hsub">What the balance sheet shows on its own. This is separate from failure risk, which also weighs filing behaviour, age and other signals: a company can look weak here and still be low risk, or the reverse.</p>` +
+    `<dl class="hl">${rows.map(([a, d, [v, c]]) => `<dt>${a}<small>${esc(d)}</small></dt><dd style="color:${c}">${v}</dd>`).join("")}</dl>`;
+}
+function drawEvidence(i, r) {
+  const n = v => (v === "" || v === null || v === undefined || Number.isNaN(+v)) ? null : +v;
+  const G = "var(--calm)", A = "var(--amber)", B = "var(--brick)", S = "var(--soft)";
+  const rows = [], lim = [], fair = [];
+  const src = SRC.kind === "company" ? (SRC.edited ? ["Companies House, edited by you", A] : ["Companies House", G]) : SRC.kind === "example" ? ["Made-up example", S] : ["Typed in by you", A];
+  if (SRC.kind !== "company" || SRC.edited) fair.push("some figures were typed in");
+  rows.push(["Figures from", src]);
+  const miss = r ? r.missing.filter(x => x !== "prev_days_late") : [];
+  if (r) { rows.push(["Balance sheet measures", miss.length ? [`${miss.length} filled with typical values`, miss.length >= 3 ? B : A] : ["All read", G]]);
+    if (miss.length >= 3) lim.push(`${miss.length} measures were missing`); else if (miss.length) fair.push(`${miss.length} measure${miss.length > 1 ? "s were" : " was"} missing`); }
+  const imb = typeof imbalance === "function" ? imbalance(i) : null;
+  rows.push(["Balance sheet adds up", imb ? [`No, off by £${money(Math.abs(imb.implied - imb.equity))}`, A] : n(i.equity) === null ? ["Not checked", S] : ["Yes", G]]);
+  if (imb) fair.push("the balance sheet doesn't quite add up");
+  rows.push(["Earlier cash figure", n(i.cashPrior) !== null ? ["Available", G] : ["Not available", A]]);
+  if (n(i.cashPrior) === null) fair.push("there's no earlier cash figure");
+  const blank = SRC.kind !== "company" && ["tm01","mr01","sh01","confLate","ad01","gaz1","aud","dsWithdrawn"].every(id => !$(id).value.trim());
+  rows.push(["Filing history", SRC.kind === "company" ? ["Companies House", G] : SRC.kind === "example" ? ["Made-up example", S] : blank ? ["Blank, counted as none", B] : ["Typed in by you", A]]);
+  if (blank) lim.push("the filing history is blank");
+  if (i.madeUp) {
+    const mo = Math.floor((new Date(todayISO()) - new Date(i.madeUp)) / (864e5 * 30.44));
+    rows.push(["Balance sheet date", [`${fmtDate(i.madeUp)}, ${mo} month${mo === 1 ? "" : "s"} ago`, mo > 21 ? B : mo > 12 ? A : G]]);
+    if (mo > 21) lim.push("the accounts are over 21 months old"); else if (mo > 12) fair.push("the accounts are over a year old");
+  }
+  if (i.filed) { const end = addMonths(i.filed, 12), over = end <= todayISO();
+    rows.push(["Score covers", over ? [`Ended ${fmtDate(end)}`, B] : [`Until ${fmtDate(end)}`, G]]); if (over) lim.push("the 12 months the score covers have ended"); }
+  const age = r && Number.isFinite(r.raw.age) ? r.raw.age : null, ta = (n(i.fixed) || 0) + (n(i.current) || 0);
+  const out = [];
+  if (age !== null && age > MODEL.rules.hi.age) out.push("older"); if (ta > 0 && ta < MODEL.min_total_assets) out.push("smaller");
+  rows.push(["Like the companies it learned from", out.length ? [`No: ${out.join(" and ")} than any`, B] : r ? ["Yes, by age and size", G] : ["Not checked", S]]);
+  if (out.length) lim.push(`the company is ${out.join(" and ")} than any the model learned from`);
+  rows.push(["Recent trading, funding, management accounts", ["Not in public records", S]]);
+  const [lab, col, why] = lim.length ? ["Limited", B, lim] : fair.length ? ["Fair", A, fair] : ["Good", G, []];
+  $("evMeta").textContent = r ? "" : "no score yet";
+  $("cEv").textContent = lab === "Good" ? "" : lab; $("cEv").style.color = col;
+  $("evid").innerHTML = `<p class="hbig" style="color:${col}">${lab}</p><p class="hsub">${why.length ? `${lab} because ${why.slice(0, 3).join("; ")}.` : "Every input was read from Companies House, the accounts are recent and the company is like those the model learned from."} Public records never show current trading.</p>` +
+    `<dl class="hl">${rows.map(([a, [v, c]]) => `<dt>${a}</dt><dd style="color:${c}">${esc(v)}</dd>`).join("")}</dl>`;
+}
+
 // ---- terminal dashboard: header cells, key numbers, balance sheet, filing record, side counts
 function drawDash(i, r) {
   const n = v => (v === "" || v === null || v === undefined || Number.isNaN(+v)) ? null : +v;
@@ -782,6 +855,7 @@ function drawDash(i, r) {
     ["Filed", i.filed ? fmtDate(i.filed) : "-"], ["Accounts type", { small: "Small", micro: "Micro", full: "Full" }[i.kind] || "-"]];
   $("coCells").innerHTML = cells.map(([k, v], x) => `<div><dt>${k}</dt><dd${x === 1 && v !== "-" && v !== "active" ? ' style="color:var(--brick)"' : ""}>${esc(v.charAt(0).toUpperCase() + v.slice(1))}</dd></div>`).join("");
   if (!r) $("hzn").textContent = "12 months from filing";
+  try { drawHealth(i); drawEvidence(i, r); } catch (e) { console.error(e); }
   $("bigScore").textContent = r ? r.risk.toFixed(2) : "-"; $("bigScore").style.color = r ? tone(r.band) : "var(--soft)";
   const T = MODEL.driver_thresholds, M = MODEL.rules.median, raw = r ? r.raw : {};
   const bad = (x, v) => { const t = T[x]; return !!t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); };
