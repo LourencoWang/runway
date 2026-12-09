@@ -164,11 +164,13 @@ with sync_playwright() as p:
         return pg.inner_text("#score"), pg.inner_text("#cards"), pg.inner_text("#hzn")
     bs = {"fixed": "20,000", "current": "400,000", "credShort": "150,000", "credLong": "0", "equity": "270,000", "cash": "200,000"}
     s, c, h = case(dict(bs, cashPrior="600,000", incorporated="2018-03-01", madeUp="2024-12-31", filed="2025-06-01"))
-    check("in the year to 31 Dec 2024" in c and "run out around Jun 2025" in c and "already passed" in c and "rough guide" in c, "cash estimate is dated, says when it runs out and that it is a rough guide")
+    check("in the year to 31 Dec 2024" in c and "run out around Jun 2025" in c and "newer financial information is needed" in c and "probably raised" not in c and "rough guide" in c, "cash estimate is dated, says when it runs out and that it is a rough guide")
     check("from 31 Dec 2024" in c, "cash card title is dated")
     check("ended on 1 Jun 2026" in s and "out of date" in s and h.startswith("period ended"), "score says which 12 months it covers, and that they have ended")
     s, c, h = case(dict(bs, incorporated="2023-01-10", madeUp="2023-03-31", filed="2024-10-05"))
-    check("first accounts, which are due 21 months" in c and "after the usual 9-month deadline" not in c, "first accounts filed within 21 months are not called late")
+    check("days after their deadline of 31 Dec 2023" in c, "short first period: normal 9-month deadline (Companies House rule)")
+    s, c, h = case(dict(bs, incorporated="2023-01-10", madeUp="2024-06-30", filed="2025-08-20"))
+    check("314 days after their deadline of 10 Oct 2024" in c, "long first period: due 21 months after incorporation, so later than the 9-month rule suggests")
     s, c, h = case({"fixed": "3,000", "current": "6,000", "credShort": "159,000", "credLong": "0", "equity": "-150,000", "cash": "3,500", "cashPrior": "9,000", "sh01": "3", "incorporated": "2021-05-01", "madeUp": "2025-12-31", "filed": "2026-08-20"})
     check("issued new shares 3 times" in c and "below £10,000" in c, "funded-startup note and small-company applicability note show")
     # 7. the two examples and an empty form still behave

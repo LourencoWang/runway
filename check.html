@@ -963,16 +963,26 @@ function cashWhy(i, r) {
   const rw = r.runway; if (rw.state !== "burn" || !i.madeUp) return "";
   const fall = Math.round(rw.burn * 12), out = addMonths(i.madeUp, Math.max(0, Math.round(rw.months)));
   let t = `Cash at bank fell by £${fall.toLocaleString("en-GB")} in the year to ${fmtDate(i.madeUp)}. If it kept falling at that pace, it would run out around ${fmtDate(out).replace(/^\d+ /, "")}.`;
-  if (out && out < todayISO()) t += " That date has already passed, so the company has probably raised money, cut costs or changed course since. Check its latest filings and news.";
+  if (out && out < todayISO()) t += " That date has already passed, so newer financial information is needed to know its cash position now.";
   return t + " Treat this as a rough guide: the fall can include one-off spending or loan repayments, and new funding can hide the real burn.";
+}
+function accountsDue(i) {
+  // Companies House: first accounts covering more than 12 months are due 21 months after incorporation or 3 months after the
+  // accounting date, whichever is later; everything else 9 months after the accounting date. A period ending 12 to 18 months
+  // after incorporation is taken to be the first. Changed accounting dates and extensions can't be seen here.
+  if (!i.madeUp) return "";
+  if (i.incorporated && i.madeUp > addMonths(i.incorporated, 12) && i.madeUp <= addMonths(i.incorporated, 18)) {
+    const a = addMonths(i.incorporated, 21), b = addMonths(i.madeUp, 3); return a > b ? a : b;
+  }
+  return addMonths(i.madeUp, 9);
 }
 function filingWhy(i) {
   // the filing-record card groups four signals; list the ones actually present for this company
   const late = (i.madeUp && i.filed ? Math.max(0, Math.round((new Date(i.filed) - new Date(i.madeUp)) / 864e5) - 274) : 0);
   const bits = [];
-  const first = i.incorporated && i.madeUp && addMonths(i.incorporated, 19) >= i.madeUp;   // a first accounting period runs up to 18 months
-  if (late > 0 && first && i.filed <= addMonths(i.incorporated, 21)) bits.push(`these look like the company's first accounts, which are due 21 months after it was set up, so they were probably on time. The model still counts them as about ${late} days late, because it learned from a simple 9-months-after-year-end rule`);
-  else if (late > 0) bits.push(`these accounts were filed about ${late} days after the usual 9-month deadline`);
+  // The model input uses the 274-day rule it was trained on; the explanation uses the real Companies House deadline
+  const due = accountsDue(i), real = due && i.filed ? Math.round((new Date(i.filed) - new Date(due)) / 864e5) : null;
+  if (late > 0) bits.push(real !== null && real > 0 ? `these accounts were filed about ${real} days after their deadline of ${fmtDate(due)}` : `these accounts were filed about ${late} days after the usual 9-month deadline`);
   if (+i.prevDaysLate > 0) bits.push(`the previous accounts were ${+i.prevDaysLate} days late`);
   if (+i.confLate > 0) bits.push(`${+i.confLate} confirmation statement${+i.confLate > 1 ? "s were" : " was"} filed more than 14 days after ${+i.confLate > 1 ? "their dates" : "its date"}`);
   if (+i.gaz1 > 0) bits.push(`${+i.gaz1} strike-off warning${+i.gaz1 > 1 ? "s" : ""} in the Gazette`);
