@@ -116,7 +116,7 @@ To reproduce v2.1: open `v2/Runway_v2.1_Notebook.ipynb` in Google Colab, add a f
 - **Sampling.** Every company currently in liquidation, administration or receivership was included, but only a sample of dissolved and active companies. AUC doesn't depend on how many failures there are, but the failures in the sample lean towards recent ones, whose cases are still open.
 - **Timestamps.** Git commit dates can be edited, so [`v2/TIMESTAMPS.md`](v2/TIMESTAMPS.md) lists GitHub's own server-side push times for each pre-registration.
 
-Runway is a research prototype, not financial advice.
+Runway is not financial advice.
 
 ## Sources and licences
 
