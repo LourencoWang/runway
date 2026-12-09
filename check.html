@@ -185,6 +185,7 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
   .nums{margin-top:16px}
 }border-top:1px solid var(--line);padding-top:12px}
 .howto summary{font:500 15px Manrope,sans-serif;font-style:normal}
+.pushes{margin:8px 0 0;padding-left:18px;color:var(--soft);font-size:14px;display:grid;gap:4px}
 .howto summary::before{font-size:20px}
 .howto ul{margin:10px 0 0;padding-left:18px;font-size:14.5px;color:#cfcfca}
 .howto li{margin:5px 0}
@@ -828,6 +829,24 @@ const NAMES = {X2:"Liabilities / assets",X3:"Working capital / assets",X4:"Curre
   cash_change:"Change in cash / assets",days_late:"Days late, these accounts",prev_days_late:"Days late, previous accounts",conf_late_24m:"Late confirmation statements",gaz1_24m:"Strike-off warnings",
   tm01_24m:"Directors leaving",ad01_24m:"Registered office changes",aud_24m:"Auditor changes",mr01_24m:"New charges",ds_withdrawn_24m:"Withdrawn strike-offs"};
 const SHOWN = ["X2","X10","X8","X4","X40","X3","X51","X6","cash_change","days_late","prev_days_late","conf_late_24m","gaz1_24m","tm01_24m","ad01_24m","mr01_24m"];
+
+// When no single measure is extreme, say which ones pushed the score up most (the model is linear, so r.sv is each measure's share of the score)
+function pushList(r) {
+  const M = MODEL.rules.median, hi = MODEL.rules.hi;
+  const say = (x, v) => {
+    if (x === "age") return `Company age: ${Math.floor(r.raw.age)} years${r.raw.age > hi.age ? ` (counted as ${Math.round(hi.age)}, the oldest the model learned from)` : ""}. In the companies Runway learned from, older ones failed more often.`;
+    if (x === "acc") return "Files small-company accounts (not micro or full). Companies filing these failed more often in the training data.";
+    if (!NAMES[x]) return null;
+    return `${NAMES[x]}: ${fmtF(x, r.raw[x])} (typical ${fmtF(x, M[x])}).`;
+  };
+  const seen = new Set(), items = [];
+  const sv = { ...r.sv, acc: (r.sv.acc_full || 0) + (r.sv.acc_micro || 0) }; delete sv.acc_full; delete sv.acc_micro;   // accounts type counts as one measure
+  for (const [x, v] of Object.entries(sv).sort((a, b) => b[1] - a[1])) {
+    if (v < 0.05 || items.length >= 3) break;
+        const t = say(x, v); if (t) items.push(t);
+  }
+  return `<p class="empty">Nothing is extreme on its own: no measure is in the riskiest quarter of the companies the model learned from.${items.length ? " These pushed the score up the most:" : ""}</p>` + (items.length ? `<ul class="pushes">${items.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : "");
+}
 const INT = new Set(["days_late","prev_days_late","conf_late_24m","gaz1_24m","tm01_24m","ad01_24m","aud_24m","mr01_24m","ds_withdrawn_24m"]);
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -984,7 +1003,9 @@ function render() {
   } else $("trend").hidden = true;
   const rwTitle = r.runway.state === "noCash" ? ": no cash left" : r.runway.state === "burn" ? `: about ${r.runway.months < 1 ? "under 1 month" : Math.round(r.runway.months) + (Math.round(r.runway.months) === 1 ? " month" : " months")}` : "";
   $("cards").innerHTML = r.cards.length ? r.cards.map(c => `<div class="card ${c.kind}"><h4>${esc(c.label + (c.id === "R01" ? rwTitle : ""))}<span class="tag">${c.kind === "rule" ? "extra check" : esc(NAMES[c.d.feature].toLowerCase()) + " " + fmtF(c.d.feature, c.d.value)}</span></h4><p>${esc(c.explanation)}</p>${c.id === "D12" ? filingWhy(i) : ""}${c.levers.length ? `<ul>${c.levers.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="note">Its levers are already listed above.</p>`}</div>`).join("")
-    : `<p class="empty">Nothing stands out on its own. The score comes from the mix of measures, and none is in the riskiest quarter of the companies the model learned from.</p>`;
+    : pushList(r);
+  const ageHi = MODEL.rules.hi.age;
+  if (Number.isFinite(r.raw.age) && r.raw.age > ageHi) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">This company is ${Math.floor(r.raw.age)} years old. Runway learned from startups up to about ${Math.round(ageHi)} years old, so it scores this company as if it were ${Math.round(ageHi)}. Treat the score with extra care: it was not built for long-established firms.</p>`);
   const imb = imbalance(i);
   if (pp.note) $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(pp.note)}</p>`);
   if (imb) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">Caution: the balance sheet doesn't quite add up (assets minus liabilities is £${Math.round(imb.implied).toLocaleString("en-GB")}, shareholders' funds £${Math.round(imb.equity).toLocaleString("en-GB")}), so treat this rating with care.</p>`);
