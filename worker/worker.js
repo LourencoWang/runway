@@ -3,11 +3,13 @@
 // and caches each answer for a day so the 600-requests-per-5-minutes limit is never close.
 //
 // GET /search?q=company+name              ->  { items: [{ number, name, status, created, address }] } (up to 6 matches)
-// GET /lookup?company=12345678            ->  { company, filing, balanceSheet, notes, history }
+// GET /lookup?company=12345678            ->  { company, filing, balanceSheet, notes, history, people }
 // GET /lookup?company=12345678&history=0  ->  the same without history (used by the batch check, to save requests)
 // Usage log: if SUPABASE_URL and SUPABASE_KEY are set, every lookup and search from the site is recorded in the
 // Supabase table `lookups` (see worker/supabase.sql), after the answer is sent, so it never slows a lookup down.
 // history: up to two earlier sets of accounts, each { filing, balanceSheet }, counted as of their own filing date.
+// people: directors' appointment dates and registered charges, so the page can count the v4 model's director and lender
+// inputs as of any filing date. Filing lateness uses the v4 deadline rules (v4/runway_v4.py: due_date).
 // Phase 1 (filing record) comes from the profile and filing history and is reliable.
 // Phase 2 (balance sheet) reads tagged (iXBRL) accounts with the same rules as the v2.1 notebook,
 // and returns nothing for paper accounts, so the form's manual fields stay the fallback.
@@ -48,7 +50,7 @@ const app = {
     if (!number) return json({ error: "Enter an 8-character company number, like 01234567 or SC123456." }, 400, cors);
 
     const withHistory = url.searchParams.get("history") !== "0";
-    const cacheKey = new Request(`https://runway-lookup.cache/v4/${number}${withHistory ? "" : "/nohistory"}`);
+    const cacheKey = new Request(`https://runway-lookup.cache/v5/${number}${withHistory ? "" : "/nohistory"}`);
     const cache = caches.default;
     const hit = await cache.match(cacheKey);
     if (hit) return withHeaders(hit, cors);
@@ -93,7 +95,22 @@ async function ch(path, key, accept) {
 
 const day = s => s ? new Date(String(s).slice(0, 10) + "T00:00:00Z") : null;
 const iso = d => d ? d.toISOString().slice(0, 10) : null;
-const daysLate = a => Math.max(0, Math.round((a.filed - a.madeUp) / 864e5) - 274);   // due 9 months (274 days) after the year-end
+// Companies House deadlines, as in v4/runway_v4.py (due_date, conf_grace, covid; pre-registration amendments 3 and 4)
+const addMonths = (d, n) => { const y = d.getUTCFullYear(), m = d.getUTCMonth() + n, last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), last))); };
+const addDays = (d, n) => new Date(+d + n * 864e5);
+const COVID_LO = day("2020-06-27"), COVID_HI = day("2021-04-05");
+const covid = d => !!d && d >= COVID_LO && d <= COVID_HI;
+const confGrace = madeUp => covid(addDays(madeUp, 14)) ? 42 : 14;
+function dueDate(a, accts, created, aa01) {
+  let due = addMonths(a.madeUp, 9);
+  const first = created && !accts.some(b => b.madeUp < a.madeUp) && a.madeUp <= addMonths(created, 18);
+  if (first && a.madeUp > addMonths(created, 12)) due = new Date(Math.max(addMonths(created, 21), addMonths(a.madeUp, 3)));
+  for (const d of aa01) if (addDays(a.madeUp, -365) <= d && d <= addDays(a.madeUp, 274)) due = new Date(Math.max(due, addMonths(d, 3)));
+  if (covid(due)) due = addMonths(due, 3);
+  return due;
+}
+const lateBy = (a, accts, created, aa01) => Math.max(0, Math.round((a.filed - dueDate(a, accts, created, aa01)) / 864e5));
 const accKind = desc => { desc = (desc || "").toLowerCase(); return desc.includes("micro") ? "micro" : (desc.includes("full") || desc.includes("group")) ? "full" : "small"; };
 
 export async function lookup(number, key, withHistory = true) {
@@ -112,17 +129,23 @@ export async function lookup(number, key, withHistory = true) {
     if (!(page.items || []).length || filings.length >= (page.total_count || 0)) break;
   }
 
+  // as accounts_list() in the model: accounts with a balance sheet date, a filing date and a document
   const accts = filings
-    .filter(f => f.category === "accounts" && f.date && f.description_values && f.description_values.made_up_date)
-    .map(f => ({ madeUp: day(f.description_values.made_up_date), filed: day(f.date), kind: accKind(f.description), meta: f.links && f.links.document_metadata }))
+    .filter(f => f.category === "accounts" && f.date && f.description_values && f.description_values.made_up_date && f.links && f.links.document_metadata)
+    .map(f => ({ madeUp: day(f.description_values.made_up_date), filed: day(f.date), kind: accKind(f.description), meta: f.links.document_metadata }))
     .sort((a, b) => b.filed - a.filed);
+  const aa01 = filings.filter(f => f.type === "AA01" && f.date).map(f => day(f.date));
   const notes = [];
-  const company = { number, name: profile.company_name, status: profile.company_status, incorporated: profile.date_of_creation || null, insolvencyHistory: !!profile.has_insolvency_history };
+  const company = { number, name: profile.company_name, status: profile.company_status, incorporated: profile.date_of_creation || null,
+                    insolvencyHistory: !!profile.has_insolvency_history, sics: profile.sic_codes || [],
+                    sh01Dates: filings.filter(f => f.type === "SH01" && f.date).map(f => String(f.date).slice(0, 10)).sort() };
+  const created = day(company.incorporated);
   if (company.status !== "active") notes.push(`Companies House lists this company as ${String(company.status).replace(/-/g, " ")}.`);
-  if (!accts.length) return { company, filing: null, balanceSheet: null, notes: [...notes, "No accounts found in the filing history."], history: [] };
+  const people = await peopleOf(number, key);
+  if (!accts.length) return { company, filing: null, balanceSheet: null, notes: [...notes, "No accounts found in the filing history."], history: [], people };
 
   const a = accts[0];
-  const latest = await snapshot(a, accts, filings, company, key);
+  const latest = await snapshot(a, accts, filings, company, key, created, aa01);
   if (latest.note) notes.push(latest.note);
 
   // Earlier accounts for the trend: the two before the latest, each with a distinct balance sheet date
@@ -133,15 +156,37 @@ export async function lookup(number, key, withHistory = true) {
       if (history.length >= 2) break;
       if (!(b.madeUp < last)) continue;
       last = b.madeUp;
-      const snap = await snapshot(b, accts, filings, company, key);
+      const snap = await snapshot(b, accts, filings, company, key, created, aa01);
       if (snap.balanceSheet) history.push({ filing: snap.filing, balanceSheet: snap.balanceSheet });
     }
   }
-  return { company, filing: latest.filing, balanceSheet: latest.balanceSheet, notes, history };
+  return { company, filing: latest.filing, balanceSheet: latest.balanceSheet, notes, history, people };
+}
+
+// Directors (appointment and resignation dates) and charges (creation date and lenders), as people() in the model
+const DIRECTOR_ROLES = ["director", "corporate-director", "nominee-director", "corporate-nominee-director"];
+async function pages(path, key) {
+  let items = [];
+  for (let start = 0; start < 500; start += 100) {
+    const r = await ch(`${path}?items_per_page=100&start_index=${start}`, key);
+    if (r.status === 404) return items;
+    if (!r.ok) return null;
+    const p = await r.json(), batch = p.items || [];
+    items = items.concat(batch);
+    if (!batch.length || items.length >= (p.total_results ?? p.total_count ?? 0)) break;
+  }
+  return items;
+}
+async function peopleOf(number, key) {
+  const [officers, charges] = await Promise.all([pages(`/company/${number}/officers`, key), pages(`/company/${number}/charges`, key)]);
+  return {
+    directors: officers === null ? null : officers.filter(o => DIRECTOR_ROLES.includes(o.officer_role)).map(o => ({ on: o.appointed_on || null, off: o.resigned_on || null })),
+    charges: charges === null ? null : charges.map(c => ({ created: c.created_on || null, entitled: (c.persons_entitled || []).map(p => p.name || "") })),
+  };
 }
 
 // The filing record and balance sheet for one set of accounts, counted as of the day those accounts were filed
-async function snapshot(a, accts, filings, company, key) {
+async function snapshot(a, accts, filings, company, key, created, aa01) {
   const prev = accts.filter(b => b.madeUp < a.madeUp).sort((x, y) => y.madeUp - x.madeUp)[0];
   const lo = new Date(a.filed - 24 * 30.44 * 864e5);
   const win = filings.map(f => ({ f, d: day(f.date) })).filter(x => x.d && x.d >= lo && x.d <= a.filed);
@@ -149,11 +194,12 @@ async function snapshot(a, accts, filings, company, key) {
   const ds01 = win.filter(({ f }) => f.type === "DS01").map(x => x.d);
   const filing = {
     madeUp: iso(a.madeUp), filed: iso(a.filed), incorporated: company.incorporated, kind: a.kind,
-    daysLate: daysLate(a), prevDaysLate: prev ? daysLate(prev) : 0,
+    daysLate: lateBy(a, accts, created, aa01), prevDaysLate: prev ? lateBy(prev, accts, created, aa01) : null,
     tm01: count(f => f.type === "TM01" || f.type === "TM02"),
     mr01: count(f => f.type === "MR01"),
     sh01: count(f => f.type === "SH01"),
-    confLate: win.filter(({ f, d }) => (f.type === "CS01" || f.type === "AR01") && f.description_values && f.description_values.made_up_date && (d - day(f.description_values.made_up_date)) / 864e5 > 14).length,
+    confLate: win.filter(({ f, d }) => (f.type === "CS01" || f.type === "AR01") && f.description_values && f.description_values.made_up_date
+      && Math.round((d - day(f.description_values.made_up_date)) / 864e5) > confGrace(day(f.description_values.made_up_date))).length,
     ad01: count(f => f.type === "AD01"),
     gaz1: count(f => (f.type || "").startsWith("GAZ1")),
     aud: count(f => f.category === "auditors"),
@@ -184,15 +230,24 @@ export function parseIxbrl(doc) {
     const id = attr(m[1], "id"); const body = m[2];
     const dims = [...body.matchAll(/<(?:[\w-]+:)?explicitMember\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?explicitMember>/gi)].map(x => text(x[1]));
     const inst = body.match(/<(?:[\w-]+:)?instant\b[^>]*>([\s\S]*?)</i), end = body.match(/<(?:[\w-]+:)?endDate\b[^>]*>([\s\S]*?)</i);
-    ctx[id] = [((inst ? inst[1] : end ? end[1] : "") || "").trim().slice(0, 10), dims.join(" ")];
+    ctx[id] = [((inst ? inst[1] : end ? end[1] : "") || "").trim().slice(0, 10), dims.join(" "), !!inst];
   }
-  const facts = {};
+  // eqbal: equity components (share capital, premium, retained earnings) by date; issued: new shares in the period.
+  // Both feed the v4 model's "raised" input, as read_doc() in v4/runway_v4.py.
+  const facts = {}, eqbal = {}, issued = {};
   for (const m of doc.matchAll(/<(?:[\w-]+:)?nonFraction\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:[\w-]+:)?nonFraction>)/gi)) {
     const tag = m[1], name = (attr(tag, "name") || "").split(":").pop(), ref = attr(tag, "contextRef");
     if (!(ref in ctx)) continue;
     const v = num(tag, text(m[2] || ""));
     if (v === null) continue;
-    const [d, dims] = ctx[ref];
+    const [d, dims, isInst] = ctx[ref];
+    const comp = dims.includes("ShareCapital") && !dims.includes("Premium") ? "cap" : dims.includes("SharePremium") ? "prem"
+      : /RetainedEarningsAccumulatedLosses|ProfitLossAccountReserve/.test(dims) ? "res" : null;
+    if (isInst && name === "Equity" && comp) { eqbal[d] ||= {}; if (!(comp in eqbal[d])) eqbal[d][comp] = v; }
+    if (!isInst && /IssueOfEquityInstruments|IssueOfShares|IncreaseDecreaseThroughIssueOfShares/.test(name) && !/Number|Cost/.test(name)) {
+      const k = !dims ? d : comp ? d + "|" + comp : null;
+      if (k && !(k in issued)) issued[k] = v;
+    }
     let key = name;
     if (dims && name === "Equity" && /RetainedEarningsAccumulatedLosses|ProfitLossAccountReserve/.test(dims)) key = "Reserve|Equity"; else if (dims) {
       if (!(name.includes("Creditors") || dims.includes("Creditor"))) continue;
@@ -203,6 +258,7 @@ export function parseIxbrl(doc) {
     facts[d] ||= {};
     if (!(key in facts[d])) facts[d][key] = v;
   }
+  Object.defineProperty(facts, "_eq", { value: { eqbal, issued }, enumerable: false });
   return facts;
 }
 function num(tag, txt) {
@@ -240,6 +296,8 @@ const FIXED_PARTS = ["PropertyPlantEquipment", "IntangibleAssets", "InvestmentsF
 const SEP_ASSETS = ["PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal"];
 const SEP_UNPAID = ["CalledUpShareCapitalNotPaidNotExpressedAsCurrentAsset"];
 const SEP_LIABS = ["AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal", "AccrualsDeferredIncomeNotExpressedWithinCreditorsSubtotal"];
+const CAP_ALIASES = ["CalledUpShareCapital", "ShareCapital", "CalledUpShareCapitalPaid", "ShareCapitalIssuedFullyPaid"];
+const PREM_ALIASES = ["SharePremium", "SharePremiumAccount", "SharePremiumReserve"];
 const pick = (f, k) => { for (const a of (typeof k === "string" ? ALIASES[k] : k)) if (a in f) return f[a]; return null; };
 const some = (f, names) => names.some(n => n in f) ? names.reduce((a, n) => a + (n in f ? f[n] : 0), 0) : null;
 function tidy(bs, f) {
@@ -286,9 +344,22 @@ export function balanceSheetFrom(facts, madeUp) {
   if (!ok(gap())) { if (bs.nca !== null) bs.cl = bs.current - bs.nca; else if (pick(f, EXTRA_CL) !== null) bs.cl = (bs.cl || 0) + pick(f, EXTRA_CL); }
   if (!ok(gap()) && bs.talcl !== null && bs.equity !== null) bs.cd = Math.max(bs.talcl - bs.equity - (bs.prov || 0), 0);
   if (!ok(gap()) && pick(f, EXTRA_LT) !== null) bs.prov = (bs.prov || 0) + pick(f, EXTRA_LT);
+  // new equity raised in the year (as balance_sheet() in the model): shares issued as tagged, else the rise in share capital
+  // plus premium, else the rise in equity not explained by the rise in retained earnings
+  const { eqbal = {}, issued = {} } = facts._eq || {};
+  let raised = d in issued ? issued[d] : null;
+  if (raised === null && (d + "|cap") in issued) raised = (issued[d + "|cap"] || 0) + (issued[d + "|prem"] || 0);
+  if (raised === null && prior.length) {
+    const p = prior[prior.length - 1], eb = k => eqbal[k] || {};
+    const capC = pick(f, CAP_ALIASES) ?? eb(d).cap ?? null, capP = pick(pf, CAP_ALIASES) ?? eb(p).cap ?? null;
+    const prC = pick(f, PREM_ALIASES) ?? eb(d).prem ?? null, prP = pick(pf, PREM_ALIASES) ?? eb(p).prem ?? null;
+    if (capC !== null && capP !== null) raised = (capC + (prC || 0)) - (capP + (prP || 0));
+    else if (bs.equity !== null && pick(pf, "equity") !== null && bs.reserve !== null && pick(pf, "reserve") !== null)
+      raised = (bs.equity - pick(pf, "equity")) - (bs.reserve - pick(pf, "reserve"));
+  }
   return { date: d, fixed: bs.fixed, current: bs.current, stocks: bs.stocks, debtors: bs.debtors, cash: bs.cash,
            credShort: bs.cl, credLong: bs.cd, provisions: bs.prov, equity: bs.equity, reserve: bs.reserve, cashPrior: bs.cash_prior,
-           balanced: ok(gap()), balancedAsRead };
+           raised, balanced: ok(gap()), balancedAsRead };
 }
 
 // ---------------------------------------------------------------------------------------------- usage log
