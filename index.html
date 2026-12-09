@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%3Crect%20width=%2248%22%20height=%2248%22%20rx=%2212%22%20fill=%22%23000%22/%3E%3Cpath%20d=%27M37.59%2017.66%20A15%2015%200%201%201%2030.34%2010.41%27%20stroke=%27%23f5f5f2%27%20stroke-width=%278%27%20fill=%27none%27/%3E%3Ccircle%20cx=%2734.61%27%20cy=%2713.39%27%20r=%274.8%27%20fill=%27%234169e1%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet">
 
 <style>
 @font-face{font-family:"Runway Mono";src:url(/assets/fonts/RunwayMono-Regular.woff) format("woff");font-weight:400 500;font-display:swap}
@@ -287,8 +287,25 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
 </style><style>
 @media (max-width:900px){.main,.two{grid-template-columns:minmax(0,1fr)}.res{order:-1}.rtop{position:static}.grid3{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.stats{grid-template-columns:minmax(0,1fr);gap:28px}.row{grid-template-columns:minmax(0,1fr) 9.5em}.navr a:not(.pill){display:none}}
+</style><style>
+/* Homepage: plain bold type, no serif italics */
+.home em,.home .serif{font-family:inherit;font-style:normal;font-weight:inherit;letter-spacing:inherit;color:inherit}
+.home h1,.home h2{font-weight:700;letter-spacing:-.04em}
+.herofx{position:relative;overflow:hidden;background:#02040b;min-height:min(88vh,860px);display:flex;align-items:center;justify-content:center;border-bottom:1px solid #0d1530}
+.herofx .hero{position:relative;z-index:2;padding:clamp(72px,10vw,120px) max(4vw,18px) clamp(120px,14vw,190px)}
+.herofx .hero h1{font-size:clamp(44px,7.2vw,92px);line-height:1.02;max-width:14ch;color:#f5f5f2;text-shadow:0 2px 30px rgba(2,4,11,.6)}
+.herofx .hero p{color:#cfdaf3;text-shadow:0 1px 16px rgba(2,4,11,.8)}
+.herofx .hero .hint{color:#8fa0c6}
+.herofx .hero .pill:not(.ghost){box-shadow:0 8px 40px rgba(65,105,225,.35)}
+.herofx .hero .pill.ghost{background:rgba(6,10,24,.5);border-color:rgba(214,230,255,.28)}
+.cols{position:absolute;inset:0;z-index:0}
+.cols i{position:absolute;bottom:-4%;width:2.8%;border-radius:999px;background:linear-gradient(0deg,var(--c) 0%,var(--c) 30%,rgba(2,4,11,0));filter:blur(6px);opacity:.95}
+.herofx::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 58% 46% at 50% 46%,rgba(2,4,11,.88),rgba(2,4,11,0))}
+.herofx .grain{position:absolute;inset:0;width:100%;height:100%;z-index:1;opacity:.34;mix-blend-mode:overlay;pointer-events:none}
+.homestats .stats{margin-top:clamp(40px,6vw,72px)}
+@media (max-width:700px){.cols i:nth-child(odd){display:none}.cols i{width:5%;transform:scaleY(.55);transform-origin:50% 100%}.herofx{min-height:0}.herofx::after{background:radial-gradient(ellipse 90% 60% at 50% 42%,rgba(2,4,11,.92),rgba(2,4,11,0))}}
 </style></head>
-<body>
+<body class="home">
 <script>
 // Old shared links (runwaycheck.co.uk/?company=...) open the checker
 (function () { var c = new URLSearchParams(location.search).get("company"); if (c) location.replace("/check?company=" + encodeURIComponent(c)); })();
@@ -297,17 +314,18 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
   <a class="logo" href="#top" aria-label="Runway home"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="7.5" fill="none"/><circle cx="34.61" cy="13.39" r="4.4" fill="#4169e1"/></svg>runway</a>
   <div class="navr"><a href="#how">How it works</a><a href="#caught">Track record</a><a href="#findings">How it was tested</a><a class="pill" href="/check">Check a company</a></div>
 </div></nav>
-<header class="wrap hero" id="top">
-  <h1>How much <em>runway</em> does a startup really have?</h1>
+<div class="herofx"><div class="cols" aria-hidden="true"><i style="left:1.6%;height:37%;--c:#4169e1"></i><i style="left:6.1%;height:44%;--c:#2a4fc4"></i><i style="left:10.6%;height:24%;--c:#9ec5ff"></i><i style="left:15.1%;height:24%;--c:#4169e1"></i><i style="left:19.6%;height:51%;--c:#2a4fc4"></i><i style="left:24.1%;height:51%;--c:#4169e1"></i><i style="left:28.6%;height:24%;--c:#2a4fc4"></i><i style="left:33.1%;height:44%;--c:#5b82f0"></i><i style="left:37.6%;height:24%;--c:#4169e1"></i><i style="left:42.1%;height:24%;--c:#9ec5ff"></i><i style="left:46.6%;height:44%;--c:#2a4fc4"></i><i style="left:51.1%;height:66%;--c:#9ec5ff"></i><i style="left:55.6%;height:24%;--c:#4169e1"></i><i style="left:60.1%;height:58%;--c:#9ec5ff"></i><i style="left:64.6%;height:24%;--c:#9ec5ff"></i><i style="left:69.1%;height:51%;--c:#5b82f0"></i><i style="left:73.6%;height:24%;--c:#4169e1"></i><i style="left:78.1%;height:24%;--c:#9ec5ff"></i><i style="left:82.6%;height:66%;--c:#4169e1"></i><i style="left:87.1%;height:37%;--c:#5b82f0"></i><i style="left:91.6%;height:30%;--c:#9ec5ff"></i><i style="left:96.1%;height:24%;--c:#9ec5ff"></i></div><svg class="grain" aria-hidden="true"><filter id="hgrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0"/></filter><rect width="100%" height="100%" filter="url(#hgrain)"/></svg><header class="wrap hero" id="top">
+  <h1>How much runway does a startup really have?</h1>
   <p>Type in any UK company. Runway reads its public records and gives you a risk rating for the 12 months after its latest accounts, a clear breakdown of what's driving it, and practical next steps.</p>
   <div class="ctas"><a class="pill" href="/check?company=11308894">See it on a company that failed</a><a class="pill ghost" href="/check">Check your own</a></div>
   <p class="hint">Try it on a real company that went into liquidation 11 months after its accounts were published.</p>
-  <div class="stats">
+  
+</header></div>
+<div class="wrap homestats"><div class="stats">
     <p>1 in 3<span>companies that failed within a year were rated High risk beforehand, against 1 in 10 that survived</span></p>
     <p>5.7 months<span>typical warning before a High-rated company failed</span></p>
     <p>73%<span>of the time, it ranks a company that failed as riskier than one that survived <small class="mono">(AUC 0.73)</small></span></p>
-  </div>
-</header>
+  </div></div>
 <section class="explain" id="how">
   <div class="wrap sec">
     <div class="intro">
