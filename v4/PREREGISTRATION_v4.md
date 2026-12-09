@@ -105,3 +105,23 @@ counts calendar months instead of 274 days, and keeps the AA01 rule (now 3 calen
 with the corrected function from the cached filing histories before training, and the training log will report how many
 values changed. Found by an external review of the website on 9 Dec 2026; the website's explanation text uses the same
 rules (its model input stays on v2.1's 274-day rule until a new model ships).
+
+**4 (9 Dec 2026, about 02:00 UK time, before any v4 model was fitted or any v4 result seen).** Further corrections from
+the same external review, and from checking the code against it:
+- *COVID filing extensions.* The Companies etc. (Filing Requirements) (Temporary Modifications) Regulations 2020 gave 3 more
+  months to accounts whose deadline fell between 27 June 2020 and 5 April 2021, 42 days instead of 14 to confirmation
+  statements, and 31 days instead of 21 to register a charge. Training (filed 2012 to 2022) spans this window, so without
+  it on-time 2020-21 filings would count as up to 3 months late. `due_date`, `conf_grace` and `charge_public` now apply it.
+- *First accounts.* Accounts are treated as a company's first only if none earlier are on the register **and** they end no
+  more than 18 months after incorporation; older companies whose early accounts are missing are not treated as first-time filers.
+- *Point in time for charges.* The venture-debt signal (`vd_lender`) counts a charge only once it would have been public
+  (21 days after creation, 31 in the window), not from its creation date.
+- *Recompute.* `days_late`, `prev_days_late` and `conf_late_24m` are recomputed for every record before training by
+  `refresh_lateness`, from the filing histories (from the cache, downloaded where missing); the counts of changed values are
+  written to the results. Tests: tests/test_v4_deadlines.py.
+- *Known limitation, not changed:* `n_directors` counts directors by their effective appointment and resignation dates, not
+  the dates those changes were filed, so a late-reported resignation is visible slightly early. The pre-registered
+  feature-group removal (exploratory) shows how much the directors group matters.
+- *Added exploratory analyses (labelled as such, not used for any decision):* the new-sector test restricted to accounts
+  filed by 30 September 2025, so every outcome had at least two extra months to reach the register; and, for each sector,
+  the share of failures caught when 10% of survivors are flagged, with a 95% bootstrap interval and the failure count.

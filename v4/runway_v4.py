@@ -437,17 +437,24 @@ def acc_kind(desc):
 def add_months(d, n):
     y, m = divmod(d.month - 1 + n, 12); y += d.year; m += 1
     return dt.date(y, m, min(d.day, [31, 29 if y % 4 == 0 and (y % 100 or y % 400 == 0) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]))
+COVID_LO, COVID_HI = dt.date(2020, 6, 27), dt.date(2021, 4, 5)   # amendment 4: Companies etc. (Filing Requirements) (Temporary Modifications) Regulations 2020
+def covid(d): return d is not None and COVID_LO <= d <= COVID_HI
+def conf_grace(made_up_date): return 42 if covid(made_up_date + dt.timedelta(days=14)) else 14
+def charge_public(created_on): return created_on + dt.timedelta(days=31 if covid(created_on + dt.timedelta(days=21)) else 21)
 def due_date(a, accts, created, aa01):
     """Companies House deadline for a private company (amendment 3). First accounts covering more than 12 months: the later of
     21 months after incorporation and 3 months after the balance sheet date. Any other accounts, including first accounts
     covering 12 months or less: 9 calendar months after the balance sheet date. After a change of accounting date (AA01) filed
     between 12 months before and 9 months after the balance sheet date: the later of that deadline and 3 months after the AA01."""
     due = add_months(a["made_up"], 9)
-    first = not any(b["made_up"] < a["made_up"] for b in accts)
-    if first and created and a["made_up"] > add_months(created, 12):
+    # first accounts: none earlier on the register, and the period can't run past 18 months from incorporation (older
+    # companies whose early accounts are missing from the record are not treated as first-time filers)
+    first = created and not any(b["made_up"] < a["made_up"] for b in accts) and a["made_up"] <= add_months(created, 18)
+    if first and a["made_up"] > add_months(created, 12):
         due = max(add_months(created, 21), add_months(a["made_up"], 3))
     for d in aa01:
         if a["made_up"] - dt.timedelta(days=365) <= d <= a["made_up"] + dt.timedelta(days=274): due = max(due, add_months(d, 3))
+    if covid(due): due = add_months(due, 3)   # amendment 4: deadlines from 27 Jun 2020 to 5 Apr 2021 got 3 more months
     return due
 def window(filings, end, months=24):
     lo = end - dt.timedelta(days=int(months * 30.44))
@@ -457,7 +464,7 @@ def window(filings, end, months=24):
 def filing_signals(filings, a, accts, created, aa01, end=None):
     end = end or a["filed"]; w = list(window(filings, end))
     conf_late = sum(1 for f, d in w if f.get("type") in ("CS01", "AR01") and (f.get("description_values") or {}).get("made_up_date")
-                    and (d - D(f["description_values"]["made_up_date"])).days > 14)
+                    and (d - D(f["description_values"]["made_up_date"])).days > conf_grace(D(f["description_values"]["made_up_date"])))
     ds01 = sorted(d for f, d in w if f.get("type") == "DS01")
     prev = [b for b in accts if b["made_up"] < a["made_up"]]
     pb = max(prev, key=lambda b: b["made_up"]) if prev else None
@@ -485,6 +492,31 @@ def observe(num, a, accts, filings, created, aa01):
                                        "cash_prior", "raised", "balanced_as_read", "plugged"]})
     return rec
 
+def accounts_list(filings):
+    accts = sorted([{"made_up": D((f.get("description_values") or {}).get("made_up_date")), "filed": D(f.get("date")),
+                     "meta": (f.get("links") or {}).get("document_metadata"), "kind": acc_kind(f.get("description"))}
+                    for f in filings if f.get("category") == "accounts" and (f.get("description_values") or {}).get("made_up_date")
+                    and f.get("date") and (f.get("links") or {}).get("document_metadata")], key=lambda a: a["made_up"])
+    return accts, [D(f.get("date")) for f in filings if f.get("type") == "AA01" and f.get("date")]
+
+def refresh_lateness(recs):
+    """Amendments 3 and 4: recompute days_late, prev_days_late and conf_late_24m with the corrected deadline rules, from the
+    cached filing histories (the downloads stored them under the old rules). Returns how many values changed."""
+    changed = {"days_late": 0, "prev_days_late": 0, "conf_late_24m": 0, "records": 0, "no_history": 0}
+    for r in recs:
+        if r.get("drop") or not r.get("made_up"): continue
+        filings = all_filings(r["company_number"])
+        if not filings: changed["no_history"] += 1; continue
+        accts, aa01 = accounts_list(filings); created = D(r.get("created"))
+        for obs in [r] + ([r["h24"]] if isinstance(r.get("h24"), dict) and r["h24"].get("made_up") else []):
+            a = next((x for x in accts if x["made_up"].isoformat() == obs["made_up"] and x["filed"].isoformat() == obs["filed"]), None)
+            if a is None: continue
+            new = filing_signals(filings, a, accts, created, aa01)
+            for k in ("days_late", "prev_days_late", "conf_late_24m"):
+                if obs.get(k) != new[k]: changed[k] += 1; obs[k] = new[k]
+        changed["records"] += 1
+    return changed
+
 def process(num, sector):
     prof = api_get(f"/company/{num}")
     if not prof: return {"company_number": num, "sector": sector, "drop": "no profile"}
@@ -496,11 +528,7 @@ def process(num, sector):
     elif status != "active":
         return {"company_number": num, "sector": sector, "drop": "closed without insolvency"}
     filings = all_filings(num)
-    accts = sorted([{"made_up": D((f.get("description_values") or {}).get("made_up_date")), "filed": D(f.get("date")),
-                     "meta": (f.get("links") or {}).get("document_metadata"), "kind": acc_kind(f.get("description"))}
-                    for f in filings if f.get("category") == "accounts" and (f.get("description_values") or {}).get("made_up_date")
-                    and f.get("date") and (f.get("links") or {}).get("document_metadata")], key=lambda a: a["made_up"])
-    aa01 = [D(f.get("date")) for f in filings if f.get("type") == "AA01" and f.get("date")]
+    accts, aa01 = accounts_list(filings)
     obs = {}
     if fail_date is not None:
         c = [a for a in accts if a["filed"] < fail_date]
@@ -673,7 +701,7 @@ def add_v3_features(d, PEOPLE, OTHER, GR):
         p = PEOPLE.get(num)
         for k in BACK + PEOP: o[k] = np.nan
         if p:
-            o["vd_lender"] = int(any(D(c.get("created_on")) and D(c["created_on"]) <= filed and any(v in str(n).lower() for n in c.get("entitled") or [] for v in VD_NAMES) for c in p.get("charges") or []))
+            o["vd_lender"] = int(any(D(c.get("created_on")) and charge_public(D(c["created_on"])) <= filed and any(v in str(n).lower() for n in c.get("entitled") or [] for v in VD_NAMES) for c in p.get("charges") or []))
             serving = [x for x in p.get("officers") or [] if D(x.get("on")) and D(x["on"]) <= filed and (not D(x.get("off")) or D(x["off"]) > filed)]
             if serving:
                 conc, prior, fail = [], [], 0
@@ -759,8 +787,17 @@ def gather(prefix):
                 if r.get("error"): continue
                 if r.get("company_number") not in seen: seen.add(r.get("company_number")); out.append(r)
     return out
+def recall_at_fpr(y, s, fpr=0.10, n=1000):
+    """Share of failures scored above the level that flags `fpr` of survivors, with a 95% bootstrap interval."""
+    y, s = np.asarray(y), np.asarray(s)
+    def one(yy, ss):
+        if yy.sum() == 0 or (yy == 0).sum() == 0: return np.nan
+        return float((ss[yy == 1] >= np.quantile(ss[yy == 0], 1 - fpr)).mean())
+    rng = np.random.default_rng(42); b = [one(y[i], s[i]) for i in (rng.integers(0, len(y), len(y)) for _ in range(n))]
+    return [round(one(y, s), 3), round(float(np.nanpercentile(b, 2.5)), 3), round(float(np.nanpercentile(b, 97.5)), 3), int(y.sum())]
 def train():
     ALLREC = [r for r in gather("records") if r.get("sector") in SECTOR_ORDER]
+    lat = refresh_lateness(ALLREC); log("filing lateness recomputed (amendments 3 and 4): " + json.dumps(lat))
     recs = pd.DataFrame(ALLREC)
     PEOPLE = {r["company_number"]: r for r in gather("people") if not r.get("error")}
     OTHER = {r["company_number"]: D(r.get("start")) for r in gather("other")}
@@ -770,7 +807,7 @@ def train():
     h = [{**r["h24"], **{k: r[k] for k in ("company_number", "sector", "name", "created", "sh01_dates")}} for r in ALLREC if isinstance(r.get("h24"), dict)]
     d24 = add_v3_features(filters(build(pd.DataFrame(h))), PEOPLE, OTHER, GR) if h else pd.DataFrame()
     tr, va, te = split(d12, TRAIN), split(d12, VAL), split(d12, TEST)
-    res = {"stage": STAGE, "rows": {n: {"n": len(x), "failed": int(x["label"].sum()), "by_sector": x.groupby("sector")["label"].agg(["count", "sum"]).astype(int).to_dict("index")}
+    res = {"stage": STAGE, "lateness_recomputed": lat, "rows": {n: {"n": len(x), "failed": int(x["label"].sum()), "by_sector": x.groupby("sector")["label"].agg(["count", "sum"]).astype(int).to_dict("index")}
                                     for n, x in (("train", tr), ("validation", va), ("test", te))},
            "reader": {"balanced_as_read": round(float(d12["balanced_as_read"].mean()), 3), "plugged": round(float(d12["plugged"].notna().mean()), 3)},
            "coverage": {s: {"directors": round(float(g["n_directors"].notna().mean()), 3), "raised": round(float(g["raised_ta"].notna().mean()), 3),
@@ -792,6 +829,11 @@ def train():
         res["test_by_sector"] = {s: {"n": int(len(g)), "failed": int(g["label"].sum()), "auc": boot(g["label"].values, s_new(g)),
                                      "auc_lr_base": boot(g["label"].values, s_base(g))} for s, g in te.groupby("sector")}
         res["test_by_sector"].get("tech", {})["note"] = "reused test set (fourth look)"
+        # Exploratory (amendment 4): insolvency reporting lag, and recall at a fixed false-alarm rate with intervals
+        lagm = pd.to_datetime(tn["filed"]) <= pd.Timestamp("2025-09-30")
+        res["exploratory_reporting_lag"] = {"note": "new-sector test restricted to accounts filed by 30 Sep 2025, so every outcome had 2+ extra months to be reported",
+                                            "n": int(lagm.sum()), "failed": int(tn[lagm]["label"].sum()), "auc": boot(tn[lagm]["label"].values, s_new(tn[lagm]))}
+        res["exploratory_recall_at_10pct_fpr"] = {sx: recall_at_fpr(g["label"].values, s_new(g)) for sx, g in te.groupby("sector")}
         log("TEST new sectors: " + json.dumps(res["test_new_sectors"])); log("TEST by sector: " + json.dumps(res["test_by_sector"]))
         abl = {}
         for gname, gc in (("funding", FUND), ("backers", BACK), ("directors", PEOP), ("grants", GRNT), ("economy", ECON), ("sector", SECT)):
