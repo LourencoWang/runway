@@ -1,6 +1,6 @@
-Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
 
-Runway Mono is a modified version of Geist Mono (subset to Latin, plain zero as the default zero, renamed).
+Runway Mono is a modified version of IBM Plex Mono (subset to Latin, plain zero as the default zero, renamed, as the Reserved Font Name "Plex" requires).
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
