@@ -177,7 +177,11 @@ with sync_playwright() as p:
     pg.click('[data-p="burn"]'); pg.wait_for_timeout(150)
     hl, ev = pg.inner_text("#health"), pg.inner_text("#evid")
     check(hl.startswith("Weak") and "separate from failure risk" in hl and "0.85x" in hl, "health panel: cash-strapped example is Weak, labelled separate from risk")
-    check(ev.startswith("Limited") and "Made-up example" in ev and "Not in public records" in ev, "evidence panel: example rated Limited with its reasons")
+    check("Prediction expired" in ev and "Limited" in ev and "Made-up example" in ev and "not been independently verified" in ev, "evidence panel: expiry shown as its own status, evidence rated Limited with its reasons")
+    s_, c_, h_ = case({"fixed": "0", "current": "100,000", "credShort": "0", "credLong": "0", "equity": "100,000", "cash": "50", "cashPrior": "100", "incorporated": "2021-05-01", "madeUp": "2025-12-31", "filed": "2026-08-20"})
+    hl = pg.inner_text("#health")
+    check("None reported" in hl and "Strong" not in hl.split("Liquidity")[1].split("Capital")[0], "health: no short-term debt is 'None reported', not Strong")
+    check("Little change" in hl and "Falling fast" not in hl, "health: £100 to £50 cash is little change, not falling fast")
     # 7. the two examples and an empty form still behave
     pg.click('[data-p="burn"]'); pg.wait_for_timeout(150); check("High" in pg.inner_text("#band"), "cash-strapped example is still High")
     pg.click('[data-p="clear"]'); pg.wait_for_timeout(150); check("Waiting" in pg.inner_text("#band"), "empty form shows Waiting")
