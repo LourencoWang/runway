@@ -5,7 +5,8 @@ src = open(os.path.join(os.path.dirname(__file__), "..", "v4", "runway_v4.py")).
 seg = src[src.index("def add_months"):src.index("def observe(")] + src[src.index("def accounts_list"):src.index("def process(num, sector):")]
 D = lambda s: dt.date.fromisoformat(str(s)[:10]) if s and str(s)[:4].isdigit() else None
 FIL = {}
-ns = {"dt": dt, "D": D, "acc_kind": lambda d: "small", "all_filings": lambda n: FIL.get(n, [])}
+from concurrent.futures import ThreadPoolExecutor
+ns = {"ThreadPoolExecutor": ThreadPoolExecutor, "log": print, "dt": dt, "D": D, "acc_kind": lambda d: "small", "all_filings": lambda n: FIL.get(n, [])}
 exec(seg, ns)
 due, A = ns["due_date"], (lambda m: {"made_up": D(m), "filed": None})
 bad = 0

@@ -500,22 +500,28 @@ def accounts_list(filings):
                     and f.get("date") and (f.get("links") or {}).get("document_metadata")], key=lambda a: a["made_up"])
     return accts, [D(f.get("date")) for f in filings if f.get("type") == "AA01" and f.get("date")]
 
-def refresh_lateness(recs):
+def refresh_lateness(recs, workers=16):
     """Amendments 3 and 4: recompute days_late, prev_days_late and conf_late_24m with the corrected deadline rules, from the
     cached filing histories (the downloads stored them under the old rules). Returns how many values changed."""
     changed = {"days_late": 0, "prev_days_late": 0, "conf_late_24m": 0, "records": 0, "no_history": 0}
-    for r in recs:
-        if r.get("drop") or not r.get("made_up"): continue
+    todo = [r for r in recs if not r.get("drop") and r.get("made_up")]
+    def one(r):
         filings = all_filings(r["company_number"])
-        if not filings: changed["no_history"] += 1; continue
-        accts, aa01 = accounts_list(filings); created = D(r.get("created"))
+        if not filings: return r, None
+        accts, aa01 = accounts_list(filings); created = D(r.get("created")); out = []
         for obs in [r] + ([r["h24"]] if isinstance(r.get("h24"), dict) and r["h24"].get("made_up") else []):
             a = next((x for x in accts if x["made_up"].isoformat() == obs["made_up"] and x["filed"].isoformat() == obs["filed"]), None)
-            if a is None: continue
-            new = filing_signals(filings, a, accts, created, aa01)
-            for k in ("days_late", "prev_days_late", "conf_late_24m"):
-                if obs.get(k) != new[k]: changed[k] += 1; obs[k] = new[k]
-        changed["records"] += 1
+            if a is not None: out.append((obs, filing_signals(filings, a, accts, created, aa01)))
+        return r, out
+    with ThreadPoolExecutor(workers) as pool:
+        for n, (r, out) in enumerate(pool.map(one, todo), 1):
+            if out is None: changed["no_history"] += 1
+            else:
+                for obs, new in out:
+                    for k in ("days_late", "prev_days_late", "conf_late_24m"):
+                        if obs.get(k) != new[k]: changed[k] += 1; obs[k] = new[k]
+                changed["records"] += 1
+            if n % 1000 == 0 or n == len(todo): log(f"filing lateness recomputed: {n:,}/{len(todo):,}")
     return changed
 
 def process(num, sector):
