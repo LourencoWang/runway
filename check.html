@@ -1240,6 +1240,13 @@ function filingWhy(i) {
 function render() {
   const i = read(); $("check").textContent = checks(i);
   for (const d of ["madeUp", "filed", "incorporated"]) $(d + "_t").textContent = i[d] ? fmtDate(i[d]) : "";
+  if (!E.covered(i.sector)) {
+    last = null; $("band").textContent = "Not rated"; $("band").style.color = "var(--soft)";
+    $("score").innerHTML = `<b>Outside the sectors Runway covers.</b><small>${esc(notCovered(i.sector))}</small>`;
+    $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = "";
+    $("miniBand").textContent = "Not"; $("miniBand").style.color = "var(--soft)"; $("miniScore").textContent = "rated";
+    drawStrip(); drawDash(i, null); save(); return;
+  }
   const needed = ["fixed","current","credShort","equity"].every(k => i[k] !== "" && !Number.isNaN(i[k]));
   if (!needed && !blockers(i).length) {
     last = null; $("band").textContent = "Waiting"; $("band").style.color = "var(--soft)";
@@ -1252,13 +1259,6 @@ function render() {
     $("score").innerHTML = `<b>No rating until this is fixed.</b><small>${esc(bl.join(" "))}</small>`;
     $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = "";
     $("miniBand").textContent = "Check"; $("miniBand").style.color = "var(--amber)"; $("miniScore").textContent = "figures";
-    drawStrip(); drawDash(i, null); save(); return;
-  }
-  if (!E.covered(i.sector)) {
-    last = null; $("band").textContent = "Not rated"; $("band").style.color = "var(--soft)";
-    $("score").innerHTML = `<b>Outside the sectors Runway covers.</b><small>${esc(notCovered(i.sector))}</small>`;
-    $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = "";
-    $("miniBand").textContent = "Not"; $("miniBand").style.color = "var(--soft)"; $("miniScore").textContent = "rated";
     drawStrip(); drawDash(i, null); save(); return;
   }
   const pp = prep(i), X = liveExtra(); const r = E.score(withV4(pp.i, X)); last = r;
