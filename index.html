@@ -18,6 +18,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%3Crect%20width=%2248%22%20height=%2248%22%20rx=%2212%22%20fill=%22%23000%22/%3E%3Cpath%20d=%27M37.59%2017.66%20A15%2015%200%201%201%2030.34%2010.41%27%20stroke=%27%23f5f5f2%27%20stroke-width=%278%27%20fill=%27none%27/%3E%3Ccircle%20cx=%2734.61%27%20cy=%2713.39%27%20r=%274.8%27%20fill=%27%234169e1%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet">
+
 <style>
 /* VOICE a small product studio's site: confident, warm, precise, a little wry
    IDEA a night airfield: black ground, one row of amber runway lights, the company as a light moving down the strip
@@ -37,11 +38,7 @@ a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
 :focus-visible{outline:2px solid var(--light);outline-offset:3px}
 .pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 22px;border-radius:999px;background:var(--ink);color:#000;font:500 15px Manrope,sans-serif;text-decoration:none;border:0;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-</style>
-</head>
-<body>
-
-<style>
+</style><style>
 nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,#000 82%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
 .logo{display:flex;align-items:center;gap:10px;font:600 22px Manrope,sans-serif;letter-spacing:-.04em;text-decoration:none}
@@ -64,25 +61,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 .stats p{margin:0;font:300 clamp(38px,5vw,60px)/1 Manrope,sans-serif;letter-spacing:-.045em}
 .stats span{display:block;font:400 15px/1.4 Manrope,sans-serif;letter-spacing:0;color:var(--soft);margin-top:10px}
 .stats small{display:block;font-size:12.5px;margin-top:4px}
-</style>
-<nav><div class="wrap">
-  <a class="logo" href="#top" aria-label="Runway home"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="7.5" fill="none"/><circle cx="34.61" cy="13.39" r="4.4" fill="#4169e1"/></svg>runway</a>
-  <div class="navr"><a href="#how">How it works</a><a href="#caught">Track record</a><a href="#findings">How it was tested</a><a class="pill" href="#tool">Check a company</a></div>
-</div></nav>
-
-<header class="wrap hero" id="top">
-  <h1>How much <em>runway</em> does a startup really have?</h1>
-  <p>Type in any UK company. Runway reads its public records and gives you a risk rating for the year ahead, a clear breakdown of what's driving it, and practical next steps.</p>
-  <div class="ctas"><button type="button" class="pill" data-demo>See it on a company that failed</button><a class="pill ghost" href="#tool">Check your own</a></div>
-  <p class="hint">Try it on a real company that went into liquidation 11 months after its accounts were published.</p>
-  <div class="stats">
-    <p>1 in 3<span>companies that failed within a year were rated High risk beforehand, against 1 in 10 that survived</span></p>
-    <p>5.7 months<span>typical warning before a High-rated company failed</span></p>
-    <p>73%<span>of the time, it ranks a company that failed as riskier than one that survived <small class="mono">(AUC 0.73)</small></span></p>
-  </div>
-</header>
-
-<style>
+</style><style>
 .tool{padding:clamp(48px,7vw,96px) 0;border-top:1px solid var(--line)}
 .sec h2{font-size:clamp(34px,4.6vw,56px);max-width:18ch}
 .sec .lede{color:var(--soft);max-width:60ch;margin:16px 0 0;font-size:17px}
@@ -143,8 +122,7 @@ input[type=date]{text-align:left;font-family:"IBM Plex Mono",monospace;font-size
 input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--light) 18%,transparent)}
 .check{font-size:14px;margin:16px 0 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--blue) 12%,transparent);color:#d6e6ff}
 .check:empty{display:none}
-</style>
-<style>
+</style><style>
 .explain{padding:clamp(48px,7vw,96px) 0;border-top:1px solid var(--line)}
 .explain .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
 .explain .intro p{margin:0;color:var(--soft);font-size:clamp(17px,1.5vw,19px);max-width:52ch}
@@ -164,84 +142,7 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 .honest p{margin:0;color:var(--soft);font-size:15.5px}
 @media (max-width:900px){.explain .intro,.honest{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.how{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="explain" id="how">
-  <div class="wrap sec">
-    <div class="intro">
-      <h2>How it <em>works</em></h2>
-      <p>Every UK company publishes its accounts and key paperwork on Companies House. Runway reads them and looks for the warning signs that tend to come before failure.</p>
-    </div>
-    <ol class="how three">
-      <li><span class="k">Step 1</span><h3>Search for a company</h3><p>By name or company number. Runway pulls in its latest public filings for you.</p></li>
-      <li><span class="k">Step 2</span><h3>It checks two kinds of warning sign</h3><div class="clues"><span><b>Financial</b>Does it owe more than it owns? Is cash running low?</span><span><b>Behavioural</b>Is it filing late? Are directors leaving? Has it taken on new secured loans?</span></div></li>
-      <li><span class="k">Step 3</span><h3>You get a clear rating</h3><p>Low, Medium or High risk, the signs behind it, and practical next steps for each one.</p></li>
-    </ol>
-    <p class="plainnote">Runway learned from over 6,000 UK tech companies, some that failed and some that didn't, then was tested on 2,000 newer companies it had never seen. It can't see money raised since the last accounts, so read High as "worth a closer look" rather than a verdict.</p>
-  </div>
-</section>
-
-<main class="tool" id="tool">
-  <div class="wrap sec">
-    <h2>Check a <em>company</em></h2>
-    <p class="lede">Search by company name or number and Runway fills in the figures for you, or enter them yourself. Anything you type stays in your browser.</p>
-    <div class="lookup panel" id="lookup" hidden>
-          <label for="cn">Fill in from Companies House</label>
-          <div class="lk"><div class="acwrap"><input id="cn" class="plain" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg" placeholder="Company number or name" autocomplete="off" spellcheck="false"><ul class="sugg" id="sugg" role="listbox" hidden></ul></div><button type="button" id="cnGo">Look up</button><button type="button" class="demo" data-demo>Try a company that failed</button></div>
-          <p class="note" id="cnMsg" aria-live="polite"></p>
-        </div>
-    <div class="main">
-      <form class="panel ledger" id="f" autocomplete="off" novalidate>
-        <div class="presets" role="group" aria-label="Examples">
-          <button type="button" data-p="burn">A cash-strapped payments startup</button>
-          <button type="button" data-p="seed">A freshly funded seed startup</button>
-          <button type="button" data-p="clear">Clear</button>
-        </div>
-        <button type="button" class="unfold" id="unfold" aria-controls="f">Review the figures (edit if needed)<span>Green boxes came from Companies House</span></button>
-        <p class="note ex">Both examples are made up. Amounts in pounds; use brackets or a minus sign for negatives, and leave a box empty if the accounts don't show it.</p>
-        <fieldset><legend>What it owns</legend>
-          <div class="row"><label for="fixed">Fixed assets</label><div class="num"><span>£</span><input id="fixed" inputmode="decimal"></div></div>
-          <div class="row"><label for="current">Current assets</label><div class="num"><span>£</span><input id="current" inputmode="decimal"></div></div>
-          <div class="row sub"><label for="stocks">of which stocks</label><div class="num"><span>£</span><input id="stocks" inputmode="decimal"></div></div>
-          <div class="row sub"><label for="debtors">of which debtors due within a year</label><div class="num"><span>£</span><input id="debtors" inputmode="decimal"></div></div>
-          <div class="row sub"><label for="cash">of which cash at bank</label><div class="num"><span>£</span><input id="cash" inputmode="decimal"></div></div>
-        </fieldset>
-        <fieldset><legend>What it owes</legend>
-          <div class="row"><label for="credShort">Creditors due within one year<span class="hint">Amount owed, as a positive number</span></label><div class="num"><span>£</span><input id="credShort" inputmode="decimal"></div></div>
-          <div class="row"><label for="credLong">Creditors due after one year<span class="hint">Amount owed, as a positive number</span></label><div class="num"><span>£</span><input id="credLong" inputmode="decimal"></div></div>
-          <div class="row"><label for="provisions">Provisions<span class="hint">Amount owed, as a positive number</span></label><div class="num"><span>£</span><input id="provisions" inputmode="decimal"></div></div>
-        </fieldset>
-        <fieldset><legend>What's left for the owners</legend>
-          <div class="row"><label for="equity">Total shareholders' funds<span class="hint">Net assets</span></label><div class="num"><span>£</span><input id="equity" inputmode="decimal"></div></div>
-          <div class="row"><label for="reserve">Profit and loss reserve<span class="hint">Accumulated profit or loss</span></label><div class="num"><span>£</span><input id="reserve" inputmode="decimal"></div></div>
-        </fieldset>
-        <fieldset><legend>For the warnings</legend>
-          <div class="row"><label for="cashPrior">Cash at the previous year-end</label><div class="num"><span>£</span><input id="cashPrior" inputmode="decimal"></div></div>
-          <div class="row"><label for="goingConcern">Going concern warning in the accounts?</label><select id="goingConcern"><option value="no">No</option><option value="yes">Yes</option><option value="unknown">Not disclosed</option></select></div>
-        </fieldset>
-        <fieldset><legend>Its filing record</legend>
-          <div class="row"><label for="madeUp">Balance sheet date<span class="hint">"Made up to" date of these accounts</span><span class="hint dtxt" id="madeUp_t"></span></label><input id="madeUp" type="date" class="plain"></div>
-          <div class="row"><label for="filed">Date the accounts were filed<span class="hint dtxt" id="filed_t"></span></label><input id="filed" type="date" class="plain"></div>
-          <div class="row"><label for="incorporated">Incorporation date<span class="hint dtxt" id="incorporated_t"></span></label><input id="incorporated" type="date" class="plain"></div>
-          <div class="row"><label for="kind">Type of accounts<span class="hint">Small includes abridged; full includes group</span></label><select id="kind"><option value="small">Small</option><option value="micro">Micro</option><option value="full">Full</option></select></div>
-          <div class="row"><label for="prevDaysLate">Days late, previous accounts<span class="hint">0 if on time; due 9 months after the year-end</span></label><input id="prevDaysLate" inputmode="numeric" class="plain" placeholder="0"></div>
-        </fieldset>
-        <details id="counts"><summary><span>Filing history in the 2 years before filing</span><span class="hint">Optional. Counts as none unless you fill it in.</span></summary>
-        <fieldset style="margin-top:8px">
-          <p class="note" style="margin:0 0 6px">Count these on the company's filing history page on Companies House.</p>
-          <div class="row"><label for="tm01">Directors leaving<span class="hint">TM01 and TM02 filings</span></label><input id="tm01" inputmode="numeric" class="plain" placeholder="0"></div>
-          <div class="row"><label for="mr01">New charges registered<span class="hint">MR01, secured borrowing</span></label><input id="mr01" inputmode="numeric" class="plain" placeholder="0"></div>
-          <div class="row"><label for="sh01">Share allotments<span class="hint">SH01, new shares issued</span></label><input id="sh01" inputmode="numeric" class="plain" placeholder="0"></div>
-          <div class="row"><label for="confLate">Late confirmation statements<span class="hint">CS01 filed over 14 days after its date</span></label><input id="confLate" inputmode="numeric" class="plain" placeholder="0"></div>
-          <div class="row"><label for="ad01">Registered office changes<span class="hint">AD01</span></label><input id="ad01" inputmode="numeric" class="plain" placeholder="0"></div>
-          <div class="row"><label for="gaz1">Strike-off warnings<span class="hint">GAZ1 notices in the Gazette</span></label><input id="gaz1" inputmode="numeric" class="plain" placeholder="0"></div>
-          <div class="row"><label for="aud">Auditor changes<span class="hint">Auditors category</span></label><input id="aud" inputmode="numeric" class="plain" placeholder="0"></div>
-          <div class="row"><label for="dsWithdrawn">Withdrawn strike-off applications<span class="hint">DS02 after a DS01</span></label><input id="dsWithdrawn" inputmode="numeric" class="plain" placeholder="0"></div>
-        </fieldset>
-        </details>
-        <p class="check" id="check" aria-live="polite"></p>
-      </form>
-
-<style>
+</style><style>
 .res{--pad:clamp(18px,2.6vw,30px);padding:var(--pad);display:grid;gap:18px;align-self:stretch;align-content:start}
 .rtop{position:sticky;top:69px;z-index:2;display:grid;gap:14px;background:var(--card);margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;padding:var(--pad) var(--pad) 6px;border-radius:22px 22px 0 0}
 .stick-sentinel{height:1px;margin-bottom:-19px}
@@ -309,46 +210,7 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 .card li{margin:3px 0}
 .card li::marker{color:var(--soft)}
 .empty{font-size:15px;color:var(--soft);border-radius:16px;border:1px dashed var(--line);padding:14px 16px}
-</style>
-      <section class="panel res" id="top-result" aria-live="polite">
-        <div class="stick-sentinel" id="sentinel" aria-hidden="true"></div>
-        <div class="rtop" id="rtop">
-          <p class="src" id="src"></p>
-          <div class="verdict"><b id="band">-</b></div>
-          <div class="fig" id="strip" role="img" aria-label="Risk score shown as a light on a runway that vanishes towards High risk"><svg></svg></div>
-        </div>
-        <p class="verdict-note" id="score"></p>
-        <div class="trend" id="trend" hidden><h3>Over time</h3><div class="pts" id="trendPts"></div><p class="note" id="trendNote"></p></div>
-        <p class="duty" id="duty" hidden>Serious warning sign. When a company may not be able to pay its debts, UK directors must weigh the interests of the people it owes, and put them first if insolvency can't be avoided (BTI v Sequana, 2022). Talk to a licensed insolvency practitioner.</p>
-        <div>
-          <h3>What's worrying it</h3>
-          <div class="cards" id="cards"></div>
-        </div>
-        <details class="howto"><summary>How to read this score</summary><ul>
-          <li>The score is a ranking from 0 to 1. A score near 1 (say 0.98) means riskier than almost every company Runway learned from; it does not mean a 98% chance of failing. Most companies rated High don't fail.</li>
-          <li>It only sees what's been filed. Accounts are often a year old by the time they're public, and it can't see money raised since.</li>
-          <li>If it's your company and it's High, check the figures and talk to your accountant early.</li>
-        </ul></details>
-        <div class="share" id="share"><button type="button" id="copyLink" hidden>Copy link to this result</button><button type="button" id="printBtn">Save as PDF</button><span class="note" id="shareMsg" aria-live="polite"></span></div>
-        <p class="note">For information only. Not financial advice.</p>
-      </section>
-      <a class="mini" id="mini" href="#top-result" aria-label="Back to the result"><span><b id="miniBand">-</b> risk</span><span class="mono" id="miniScore"></span></a>
-    </div>
-    <details class="panel nums" id="nums"><summary><span>The numbers behind this score</span><span class="hint">16 measures for the company you're checking, next to the companies the model learned from. Amber means it's in the riskiest quarter.</span></summary>
-      <div class="scroll"><table id="ratios"><thead><tr><th>Measure</th><th class="n">This company</th><th class="n">Typical</th><th class="n">Riskiest quarter</th></tr></thead><tbody></tbody></table></div>
-      <p class="note">This table describes the company; it isn't the model's working. Related ratios overlap, so the model gives a few of them unexpected weights. For example, it gives a higher current ratio slightly more risk, even though a ratio below 1 is flagged here.</p>
-    </details>
-    <details class="panel batch" id="batch"><summary><span>Check several companies at once</span><span class="hint">Paste up to 20 company numbers, for a portfolio or a list of partners. Each is looked up on Companies House and scored from its latest accounts.</span></summary>
-      <textarea id="batchIn" rows="4" placeholder="One per line, or separated by commas: 11308894, 09660317, ..." spellcheck="false"></textarea>
-      <div class="brow"><button type="button" id="batchGo">Check all</button><button type="button" id="batchCsv" hidden>Download as CSV</button><span class="note" id="batchMsg" aria-live="polite"></span></div>
-      <div class="scroll"><table id="batchTbl" hidden><thead><tr><th>Company</th><th>Accounts to</th><th>Status</th><th class="n">Score</th><th>Band</th><th>Main worry</th></tr></thead><tbody></tbody></table></div>
-      <p class="note">Figures come straight from the tagged accounts with no checking, the going concern answer is left as not disclosed, and companies with paper accounts can't be scored. Click a row to open it in the checker above.</p>
-    </details>
-    <p class="printhead" id="printhead"></p>
-  </div>
-</main>
-
-<style>
+</style><style>
 .caught{padding:clamp(56px,8vw,112px) 0;border-top:1px solid var(--line)}
 .bars{display:grid;gap:14px;margin-top:36px;max-width:760px}
 .bar{display:grid;grid-template-columns:11em minmax(0,1fr) 4em;gap:14px;align-items:center;font-size:15px}
@@ -371,34 +233,7 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 .miss{margin-top:20px;background:var(--card);border:1px dashed var(--line);border-radius:22px;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px;align-items:center}
 .miss p{margin:0;color:var(--soft);font-size:15px}
 @media (max-width:900px){.bar{grid-template-columns:8.5em minmax(0,1fr) 3em;gap:10px}.cases{grid-template-columns:minmax(0,1fr)}.miss{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="caught" id="caught">
-  <div class="wrap sec">
-    <h2>Track <em>record</em></h2>
-    <p class="lede">How Runway rated 2,021 companies it had never seen, split by whether they failed within a year.</p>
-    <div class="bars" role="img" aria-label="Rated High: 33% of failures, 10% of survivors. Medium: 36% of failures, 24% of survivors. Low: 31% of failures, 66% of survivors.">
-      <div class="bar"><span>High<small>failed, 91 of 275</small></span><div class="track"><div class="fill" style="width:33.1%;background:var(--blue)"></div></div><span class="n">33%</span></div>
-      <div class="bar"><span><small style="margin-top:0">survived, 175 of 1,746</small></span><div class="track"><div class="fill" style="width:10.0%;background:#6b6b66"></div></div><span class="n">10%</span></div>
-      <div class="bar"><span>Medium<small>failed, 98 of 275</small></span><div class="track"><div class="fill" style="width:35.6%;background:var(--blue)"></div></div><span class="n">36%</span></div>
-      <div class="bar"><span><small style="margin-top:0">survived, 414 of 1,746</small></span><div class="track"><div class="fill" style="width:23.7%;background:#6b6b66"></div></div><span class="n">24%</span></div>
-      <div class="bar"><span>Low<small>failed, 86 of 275</small></span><div class="track"><div class="fill" style="width:31.3%;background:var(--blue)"></div></div><span class="n">31%</span></div>
-      <div class="bar"><span><small style="margin-top:0">survived, 1,157 of 1,746</small></span><div class="track"><div class="fill" style="width:66.3%;background:#6b6b66"></div></div><span class="n">66%</span></div>
-    </div>
-    <p class="note" style="max-width:760px">Blue bars are companies that failed within a year, grey bars are those that didn't. The test included far more failures than real life does (14%, against about 1 in 190 companies a year according to the <a href="https://www.gov.uk/government/statistics/company-insolvencies-september-2025" target="_blank" rel="noopener">Insolvency Service</a>), so in practice most High-rated companies survive.</p>
-
-    <div class="typical"><b>5.7 months</b><p>is the typical warning Runway gave: the time between the accounts being published and the company failing, for the 91 failures it rated High. It's best at spotting companies already close to the edge. Below are three it caught early, and one it missed.</p></div>
-    <p class="note" style="max-width:760px">Each card shows the score Runway gave in the test, from what was public when those accounts were filed. Looking the company up today can give a slightly different score, because a lookup also counts filings made since then and uses the latest version of the accounts reader.</p>
-    <div class="cases">
-      <article class="case"><span class="tagh" style="background:color-mix(in srgb,var(--brick) 18%,transparent);color:#ffb3a8">Rated High, 0.98 in the test</span><h3><a href="https://find-and-update.company-information.service.gov.uk/company/11308894" target="_blank" rel="noopener">Spark Change Group Limited</a></h3><div class="lead">11 months<span>between filing the accounts Runway scored and entering creditors' voluntary liquidation</span></div><div class="when"><span>Accounts filed</span><b>28 Apr 2025</b><span>Liquidation</span><b>31 Mar 2026</b></div></article>
-      <article class="case"><span class="tagh" style="background:color-mix(in srgb,var(--brick) 18%,transparent);color:#ffb3a8">Rated High, 0.98 in the test</span><h3><a href="https://find-and-update.company-information.service.gov.uk/company/06759752" target="_blank" rel="noopener">Feed It Back Limited</a></h3><div class="lead">10.6 months<span>between filing the accounts Runway scored and entering administration</span></div><div class="when"><span>Accounts filed</span><b>27 Aug 2024</b><span>Administration</span><b>17 Jul 2025</b></div></article>
-      <article class="case"><span class="tagh" style="background:color-mix(in srgb,var(--brick) 18%,transparent);color:#ffb3a8">Rated High, 0.95 in the test</span><h3><a href="https://find-and-update.company-information.service.gov.uk/company/08997051" target="_blank" rel="noopener">Hampshire Community BNK Ltd.</a></h3><div class="lead">8.5 months<span>between filing the accounts Runway scored and entering administration</span></div><div class="when"><span>Accounts filed</span><b>12 Mar 2024</b><span>Administration</span><b>26 Nov 2024</b></div></article>
-    </div>
-    <div class="miss"><div><span class="tagh" style="background:color-mix(in srgb,var(--calm) 16%,transparent);color:#bfeec9">Rated Low, 0.24 in the test</span><h3 style="font:500 17px/1.3 Manrope,sans-serif;letter-spacing:0;margin-top:10px"><a href="https://find-and-update.company-information.service.gov.uk/company/11995702" target="_blank" rel="noopener">Zhoosh Health Ltd</a></h3></div><p>And one it missed. Its accounts looked normal, yet a court wound it up ten months later. Public records can't show everything.</p></div>
-    <p class="note">All four are real companies Runway never trained on. The three it caught are the ones with the most warning, so they're better than typical. Names link to their Companies House pages.</p>
-  </div>
-</section>
-
-<style>
+</style><style>
 .find{padding:clamp(56px,8vw,112px) 0;border-top:1px solid var(--line)}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px}
 .fcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px}
@@ -431,7 +266,87 @@ tr.flag td{color:var(--blue)}
 @media (max-width:1000px){.dgrid{grid-template-columns:minmax(0,1fr)}}
 .panel h3.t{font:400 30px/1.05 "DM Serif Display",serif;font-style:italic;letter-spacing:0;margin-bottom:10px}
 .panel p.s{color:var(--soft);font-size:15px;margin:0 0 14px}
-</style>
+</style><style>
+.method{padding:clamp(56px,8vw,112px) 0;border-top:1px solid var(--line)}
+.steps{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.steps li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:12px;padding:22px 0;border-top:1px solid var(--line)}
+.steps li span{font:400 30px/1 "DM Serif Display",serif;font-style:italic;color:var(--accent)}
+.steps h3{font:500 17px/1.3 Manrope,sans-serif;letter-spacing:0;margin:0 0 6px}
+.steps p{margin:0;color:var(--soft);font-size:15px}
+</style><style>
+footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
+.fmain{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px;font-size:15px}
+.fmain b{display:block;font-weight:500;margin-bottom:6px}
+.fmain p{margin:0;color:var(--soft)}
+.flinks{display:flex;flex-wrap:wrap;gap:20px}
+.flinks a{color:var(--soft)}
+.flinks a:hover{color:var(--ink)}
+.base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+</style><style>
+@media (max-width:900px){.main,.two{grid-template-columns:minmax(0,1fr)}.res{order:-1}.rtop{position:static}.grid3{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.stats{grid-template-columns:minmax(0,1fr);gap:28px}.row{grid-template-columns:minmax(0,1fr) 9.5em}.navr a:not(.pill){display:none}}
+</style></head>
+<body>
+<script>
+// Old shared links (runwaycheck.co.uk/?company=...) open the checker
+(function () { var c = new URLSearchParams(location.search).get("company"); if (c) location.replace("/check?company=" + encodeURIComponent(c)); })();
+</script>
+<nav><div class="wrap">
+  <a class="logo" href="#top" aria-label="Runway home"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="7.5" fill="none"/><circle cx="34.61" cy="13.39" r="4.4" fill="#4169e1"/></svg>runway</a>
+  <div class="navr"><a href="#how">How it works</a><a href="#caught">Track record</a><a href="#findings">How it was tested</a><a class="pill" href="/check">Check a company</a></div>
+</div></nav>
+<header class="wrap hero" id="top">
+  <h1>How much <em>runway</em> does a startup really have?</h1>
+  <p>Type in any UK company. Runway reads its public records and gives you a risk rating for the year ahead, a clear breakdown of what's driving it, and practical next steps.</p>
+  <div class="ctas"><a class="pill" href="/check?company=11308894">See it on a company that failed</a><a class="pill ghost" href="/check">Check your own</a></div>
+  <p class="hint">Try it on a real company that went into liquidation 11 months after its accounts were published.</p>
+  <div class="stats">
+    <p>1 in 3<span>companies that failed within a year were rated High risk beforehand, against 1 in 10 that survived</span></p>
+    <p>5.7 months<span>typical warning before a High-rated company failed</span></p>
+    <p>73%<span>of the time, it ranks a company that failed as riskier than one that survived <small class="mono">(AUC 0.73)</small></span></p>
+  </div>
+</header>
+<section class="explain" id="how">
+  <div class="wrap sec">
+    <div class="intro">
+      <h2>How it <em>works</em></h2>
+      <p>Every UK company publishes its accounts and key paperwork on Companies House. Runway reads them and looks for the warning signs that tend to come before failure.</p>
+    </div>
+    <ol class="how three">
+      <li><span class="k">Step 1</span><h3>Search for a company</h3><p>By name or company number. Runway pulls in its latest public filings for you.</p></li>
+      <li><span class="k">Step 2</span><h3>It checks two kinds of warning sign</h3><div class="clues"><span><b>Financial</b>Does it owe more than it owns? Is cash running low?</span><span><b>Behavioural</b>Is it filing late? Are directors leaving? Has it taken on new secured loans?</span></div></li>
+      <li><span class="k">Step 3</span><h3>You get a clear rating</h3><p>Low, Medium or High risk, the signs behind it, and practical next steps for each one.</p></li>
+    </ol>
+    <p class="plainnote">Runway learned from over 6,000 UK tech companies, some that failed and some that didn't, then was tested on 2,000 newer companies it had never seen. It can't see money raised since the last accounts, so read High as "worth a closer look" rather than a verdict.</p>
+  </div>
+</section>
+<section class="caught" id="caught">
+  <div class="wrap sec">
+    <h2>Track <em>record</em></h2>
+    <p class="lede">How Runway rated 2,021 companies it had never seen, split by whether they failed within a year.</p>
+    <div class="bars" role="img" aria-label="Rated High: 33% of failures, 10% of survivors. Medium: 36% of failures, 24% of survivors. Low: 31% of failures, 66% of survivors.">
+      <div class="bar"><span>High<small>failed, 91 of 275</small></span><div class="track"><div class="fill" style="width:33.1%;background:var(--blue)"></div></div><span class="n">33%</span></div>
+      <div class="bar"><span><small style="margin-top:0">survived, 175 of 1,746</small></span><div class="track"><div class="fill" style="width:10.0%;background:#6b6b66"></div></div><span class="n">10%</span></div>
+      <div class="bar"><span>Medium<small>failed, 98 of 275</small></span><div class="track"><div class="fill" style="width:35.6%;background:var(--blue)"></div></div><span class="n">36%</span></div>
+      <div class="bar"><span><small style="margin-top:0">survived, 414 of 1,746</small></span><div class="track"><div class="fill" style="width:23.7%;background:#6b6b66"></div></div><span class="n">24%</span></div>
+      <div class="bar"><span>Low<small>failed, 86 of 275</small></span><div class="track"><div class="fill" style="width:31.3%;background:var(--blue)"></div></div><span class="n">31%</span></div>
+      <div class="bar"><span><small style="margin-top:0">survived, 1,157 of 1,746</small></span><div class="track"><div class="fill" style="width:66.3%;background:#6b6b66"></div></div><span class="n">66%</span></div>
+    </div>
+    <p class="note" style="max-width:760px">Blue bars are companies that failed within a year, grey bars are those that didn't. The test included far more failures than real life does (14%, against about 1 in 190 companies a year according to the <a href="https://www.gov.uk/government/statistics/company-insolvencies-september-2025" target="_blank" rel="noopener">Insolvency Service</a>), so in practice most High-rated companies survive.</p>
+
+    <div class="typical"><b>5.7 months</b><p>is the typical warning Runway gave: the time between the accounts being published and the company failing, for the 91 failures it rated High. It's best at spotting companies already close to the edge. Below are three it caught early, and one it missed.</p></div>
+    <p class="note" style="max-width:760px">Each card shows the score Runway gave in the test, from what was public when those accounts were filed. Looking the company up today can give a slightly different score, because a lookup also counts filings made since then and uses the latest version of the accounts reader.</p>
+    <div class="cases">
+      <article class="case"><span class="tagh" style="background:color-mix(in srgb,var(--brick) 18%,transparent);color:#ffb3a8">Rated High, 0.98 in the test</span><h3><a href="https://find-and-update.company-information.service.gov.uk/company/11308894" target="_blank" rel="noopener">Spark Change Group Limited</a></h3><div class="lead">11 months<span>between filing the accounts Runway scored and entering creditors' voluntary liquidation</span></div><div class="when"><span>Accounts filed</span><b>28 Apr 2025</b><span>Liquidation</span><b>31 Mar 2026</b></div></article>
+      <article class="case"><span class="tagh" style="background:color-mix(in srgb,var(--brick) 18%,transparent);color:#ffb3a8">Rated High, 0.98 in the test</span><h3><a href="https://find-and-update.company-information.service.gov.uk/company/06759752" target="_blank" rel="noopener">Feed It Back Limited</a></h3><div class="lead">10.6 months<span>between filing the accounts Runway scored and entering administration</span></div><div class="when"><span>Accounts filed</span><b>27 Aug 2024</b><span>Administration</span><b>17 Jul 2025</b></div></article>
+      <article class="case"><span class="tagh" style="background:color-mix(in srgb,var(--brick) 18%,transparent);color:#ffb3a8">Rated High, 0.95 in the test</span><h3><a href="https://find-and-update.company-information.service.gov.uk/company/08997051" target="_blank" rel="noopener">Hampshire Community BNK Ltd.</a></h3><div class="lead">8.5 months<span>between filing the accounts Runway scored and entering administration</span></div><div class="when"><span>Accounts filed</span><b>12 Mar 2024</b><span>Administration</span><b>26 Nov 2024</b></div></article>
+    </div>
+    <div class="miss"><div><span class="tagh" style="background:color-mix(in srgb,var(--calm) 16%,transparent);color:#bfeec9">Rated Low, 0.24 in the test</span><h3 style="font:500 17px/1.3 Manrope,sans-serif;letter-spacing:0;margin-top:10px"><a href="https://find-and-update.company-information.service.gov.uk/company/11995702" target="_blank" rel="noopener">Zhoosh Health Ltd</a></h3></div><p>And one it missed. Its accounts looked normal, yet a court wound it up ten months later. Public records can't show everything.</p></div>
+    <p class="note">All four are real companies Runway never trained on. The three it caught are the ones with the most warning, so they're better than typical. Names link to their Companies House pages.</p>
+  </div>
+</section>
+
+
 <section class="find" id="findings">
   <div class="wrap sec">
     <h2>How it was <em>tested</em></h2>
@@ -501,27 +416,6 @@ tr.flag td{color:var(--blue)}
     </details>
   </div>
 </section>
-
-<style>
-.method{padding:clamp(56px,8vw,112px) 0;border-top:1px solid var(--line)}
-.steps{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
-.steps li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:12px;padding:22px 0;border-top:1px solid var(--line)}
-.steps li span{font:400 30px/1 "DM Serif Display",serif;font-style:italic;color:var(--accent)}
-.steps h3{font:500 17px/1.3 Manrope,sans-serif;letter-spacing:0;margin:0 0 6px}
-.steps p{margin:0;color:var(--soft);font-size:15px}
-</style>
-
-
-<style>
-footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
-.fmain{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px;font-size:15px}
-.fmain b{display:block;font-weight:500;margin-bottom:6px}
-.fmain p{margin:0;color:var(--soft)}
-.flinks{display:flex;flex-wrap:wrap;gap:20px}
-.flinks a{color:var(--soft)}
-.flinks a:hover{color:var(--ink)}
-.base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line);color:var(--soft);font-size:14px}
-</style>
 <footer>
   <div class="wrap">
     <div class="fmain">
@@ -531,703 +425,5 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
     <div class="base"><span>Runway is an independent research prototype, not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Model v2.1, updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
   </div>
 </footer>
-
-<script>
-const MODEL = {"version":"2.1","chosen":"RS","horizon_months":12,"features":["X2","X3","X4","X6","X8","X10","X40","X51","days_late","sh01_24m","mr01_24m","tm01_24m","cash_change","age","acc_micro","acc_full","conf_late_24m","aud_24m","ad01_24m","gaz1_24m","ds_withdrawn_24m","prev_days_late"],"mean":[0.9999361981144348,0.15078753134496253,15.309083728211172,0.16544954407859291,5.143884679864903,0.10861550927861531,1.7040096546362293,0.7080122197745623,14.7322977136371,0.2420950218907086,0.029187611480460517,0.21031295605642938,0.00749484427290138,5.06908045866653,0.46602886330468624,0.3747365007296903,0.678125506729366,0,0.44251662072320413,0.09810280525377006,0,13.525253770066481],"scale":[1.497217681521594,1.0674273846423001,48.739786107738155,0.3447789366573418,18.642466680229614,1.3117217052181354,5.47841070648208,1.034734974525905,38.91361004693937,0.8838452602279607,0.16833209681022276,0.5720680844988849,0.35405504399906673,2.9406595745949256,0.49884462698482407,0.48405480655661,0.7602154554141383,1,0.7258765262214649,0.3495805364358179,1,40.02132872288109],"coef":[0.1464981951450861,-0.08752265307743004,0.11371644768294473,-0.06285255318575836,-0.17669280916588614,-0.2302310933540072,-0.07191206010502924,-0.06376869538701797,0.27441829666799017,0.07754022935581915,0.16029159178286786,0.33310599203738794,-0.15408074790363877,0.27743788345558407,-0.25695641572737343,-0.2506506695558082,0.13073038462455194,0,0.11590947792148681,0.16936220759546108,0,0.01029799810261854],"intercept":-0.29011881729182815,"rules":{"median":{"X2":0.7141959895218983,"X3":0.3713720316622691,"X4":1.6863544416361078,"X6":0.18338534700549858,"X8":0.41991773111063,"X10":0.3208695849839628,"X40":0.698605320964855,"X51":0.4649582431731612,"days_late":0,"sh01_24m":0,"mr01_24m":0,"tm01_24m":0,"cash_change":0.019172085931618576,"age":4.368969298245614,"acc_micro":0,"acc_full":0,"conf_late_24m":0,"aud_24m":0,"ad01_24m":0,"gaz1_24m":0,"ds_withdrawn_24m":0,"prev_days_late":0},"lo":{"X2":0,"X3":-6.6643410100073295,"X4":3.366080333076677e-05,"X6":-6.814563312991593,"X8":-0.9244604993069386,"X10":-8.822919310732535,"X40":0,"X51":0,"days_late":0,"sh01_24m":0,"mr01_24m":0,"tm01_24m":0,"cash_change":-2.559708965888122,"age":1.0109649122807018,"acc_micro":0,"acc_full":0,"conf_late_24m":0,"aud_24m":0,"ad01_24m":0,"gaz1_24m":0,"ds_withdrawn_24m":0,"prev_days_late":0},"hi":{"X2":11.120017218759868,"X3":1,"X4":224.85578222996523,"X6":0.9972981318084481,"X8":107.20738960720513,"X10":1.9296131527277167,"X40":48.29231972584414,"X51":7.482741668924841,"days_late":215.34000000000015,"sh01_24m":6,"mr01_24m":1,"tm01_24m":3,"cash_change":0.9404023093114151,"age":13.06578947368421,"acc_micro":1,"acc_full":1,"conf_late_24m":2,"aud_24m":0,"ad01_24m":3,"gaz1_24m":2,"ds_withdrawn_24m":0,"prev_days_late":254.77999999999975}},"high_cut":0.7154806645288772,"medium_cut":0.4796721478480084,"driver_thresholds":{"X2":{"dir":"above","value":0.9954920755915372},"X3":{"dir":"below","value":0.00586839103165736},"X4":{"dir":"below","value":1.000078844935016},"X6":{"dir":"below","value":0.002573048568573064},"X8":{"dir":"below","value":0.014115652526443813},"X10":{"dir":"below","value":0.016718810725277904},"X40":{"dir":"below","value":0.09993193425029812},"X51":{"dir":"above","value":0.8816739013103668},"days_late":{"dir":"above","value":0},"mr01_24m":{"dir":"above","value":0},"tm01_24m":{"dir":"above","value":0},"cash_change":{"dir":"below","value":-0.10168658314576348},"conf_late_24m":{"dir":"above","value":1},"aud_24m":{"dir":"above","value":0},"ad01_24m":{"dir":"above","value":1},"gaz1_24m":{"dir":"above","value":0},"ds_withdrawn_24m":{"dir":"above","value":0},"prev_days_late":{"dir":"above","value":0}},"min_total_assets":10000,"train_n":6167,"train_failed":634,"test_n":2021,"test_failed":275,"test_auc":0.7308341143392688};
-const LEVERS = {
- "D01": {
-  "id": "D01",
-  "label": "Short-term bills exceed short-term assets",
-  "explanation": "What you own that turns into cash within a year is less than what you owe within a year.",
-  "levers": [
-   "Agree longer payment terms with key suppliers",
-   "Speed up collection: invoice earlier, chase overdue debtors",
-   "Arrange a working capital facility before it is urgent"
-  ]
- },
- "D02": {
-  "id": "D02",
-  "label": "Very little cash to cover short-term bills",
-  "explanation": "Excluding stock and money owed to you, your liquid assets cover only a small share of what is due within a year.",
-  "levers": [
-   "Build a 13-week cash flow forecast and review it weekly",
-   "Cut monthly burn now",
-   "Raise a bridge round from existing investors"
-  ]
- },
- "D03": {
-  "id": "D03",
-  "label": "Negative working capital",
-  "explanation": "Your short-term debts are larger than your short-term assets, so day-to-day running depends on new money coming in.",
-  "levers": [
-   "Reprice or shorten customer payment terms",
-   "Move suppliers to longer terms or staged payments",
-   "Secure committed funding before the gap widens"
-  ]
- },
- "D04": {
-  "id": "D04",
-  "label": "Debts are high relative to assets",
-  "explanation": "Most of what the company owns is funded by what it owes, leaving little buffer if things go wrong.",
-  "levers": [
-   "Renegotiate repayment terms or holidays with lenders",
-   "Convert debt or investor loans to equity",
-   "Sell or license non-core assets to repay debt"
-  ]
- },
- "D05": {
-  "id": "D05",
-  "label": "Thin equity cushion",
-  "explanation": "Shareholders' funds are a small share of total assets, so small losses can wipe out the company's net worth.",
-  "levers": [
-   "Raise new equity, even a small top-up from existing investors",
-   "Convert shareholder or director loans into shares",
-   "Agree a minimum cash buffer with the board before new spending"
-  ]
- },
- "D06": {
-  "id": "D06",
-  "label": "Equity small compared with liabilities",
-  "explanation": "For every pound owed, the company has little of its own capital behind it.",
-  "levers": [
-   "Raise new equity to rebalance funding",
-   "Convert debt to equity",
-   "Avoid taking on new debt until equity is rebuilt"
-  ]
- },
- "D07": {
-  "id": "D07",
-  "label": "Debt is concentrated in the short term",
-  "explanation": "A large share of what you owe is due within a year, so refinancing pressure arrives soon.",
-  "levers": [
-   "Refinance short-term debt into longer-term facilities",
-   "Spread or stage large upcoming payments",
-   "Talk to lenders early, before covenants or due dates are hit"
-  ]
- },
- "D08": {
-  "id": "D08",
-  "label": "Accumulated losses",
-  "explanation": "Past losses have used up more capital than past profits created. Common in startups, but it means survival depends on outside funding.",
-  "levers": [
-   "Set a clear path to break-even with a target date",
-   "Focus on the products or customers with the best margins",
-   "Line up the next funding round early, with 12+ months of runway"
-  ]
- },
- "D12": {
-  "id": "D12",
-  "label": "Filings are late",
-  "explanation": "Accounts or confirmation statements reached Companies House after the deadline, or Companies House has warned it may strike the company off. Companies under strain often file late, so the model treats this as one of its strongest warning signs.",
-  "levers": [
-   "Agree a filing calendar with your accountant and aim to file a month early",
-   "Close the books monthly so the year-end doesn't drag",
-   "If a delay is unavoidable, apply to Companies House for an extension before the deadline"
-  ]
- },
- "D13": {
-  "id": "D13",
-  "label": "Recent leadership changes",
-  "explanation": "Directors have left, the registered office has moved or the auditor has changed in the last two years. Changes like these often come before or alongside financial trouble.",
-  "levers": [
-   "Fill key board and finance roles quickly, and tell investors and lenders your plan before they hear it elsewhere",
-   "Make sure someone with finance experience sits on or advises the board",
-   "Hold a frank, minuted board review of cash and funding"
-  ]
- },
- "D14": {
-  "id": "D14",
-  "label": "New secured borrowing",
-  "explanation": "Lenders took new security over company assets. Secured borrowing is normal, but new charges can mean the company is leaning on debt to keep going.",
-  "levers": [
-   "Check every facility's covenants and repayment dates against your cash forecast",
-   "Fund running costs with equity or revenue, not short-term secured debt",
-   "If covenants look tight, talk to lenders before a breach, when waivers are easier"
-  ]
- },
- "D15": {
-  "id": "D15",
-  "label": "Cash fell sharply",
-  "explanation": "Cash at bank fell by a large share of total assets over the year.",
-  "levers": [
-   "Find what drove it: losses, paying down debt, or a one-off purchase. Only losses need urgent action",
-   "Set a minimum cash level and a plan for when you hit it",
-   "Start fundraising well before the cash runs out, typically 6 to 9 months ahead"
-  ]
- },
- "R01": {
-  "id": "R01",
-  "label": "Short cash runway",
-  "explanation": "At the current burn rate, your cash runs out soon. Runway = cash divided by average monthly net burn.",
-  "levers": [
-   "Cut monthly burn now",
-   "Raise a bridge round from existing investors",
-   "Delay hiring and other new commitments"
-  ]
- },
- "R02": {
-  "id": "R02",
-  "label": "Going concern warning in the accounts",
-  "explanation": "The accounts say there is significant doubt about whether the company can keep trading for the next 12 months.",
-  "levers": [
-   "Secure committed funding (signed, not just in discussion)",
-   "Prepare a contingency plan, including a managed wind-down option",
-   "Take advice from an accountant or insolvency practitioner"
-  ]
- },
- "R03": {
-  "id": "R03",
-  "label": "Negative equity",
-  "explanation": "Liabilities exceed assets on the balance sheet. This is a balance-sheet insolvency signal.",
-  "levers": [
-   "Take advice from an accountant or insolvency practitioner",
-   "Raise equity or convert debt to restore net assets",
-   "Document board decisions and the creditor position"
-  ]
- }
-};
-</script>
-<script>
-// Runway v2.1 scoring engine: a line-for-line port of the v2.1 notebook's feature build and the exported
-// logistic regression (cleaning rules, scaler, coefficients), plus grouped drivers and the lever table's rule warnings.
-const RunwayEngine = (MODEL, LEVERS) => {
-  const F = MODEL.features;
-  const num = v => (v === "" || v === null || v === undefined || Number.isNaN(+v)) ? NaN : +v;
-  const nil = v => { const n = num(v); return Number.isNaN(n) ? 0 : n; };
-  // As in the notebook: a zero denominator gives +Infinity only when the numerator is positive; otherwise missing.
-  const div = (a, b) => (Number.isNaN(a) || Number.isNaN(b)) ? NaN : b === 0 ? (a > 0 ? Infinity : NaN) : a / b;
-
-  // Which features belong together when explaining a score, and the lever card each group maps to
-  const GROUPS = {
-    Liquidity: { features: ["X4", "X40", "X3"], card: { X4: "D01", X40: "D02", X3: "D03" } },
-    Leverage: { features: ["X2", "X10", "X8"], card: { X2: "D04", X10: "D05", X8: "D06" } },
-    "Short-term debt": { features: ["X51"], card: { X51: "D07" } },
-    "Track record": { features: ["X6"], card: { X6: "D08" } },
-    Cash: { features: ["cash_change"], card: { cash_change: "D15" } },
-    "Filing record": { features: ["days_late", "prev_days_late", "conf_late_24m", "gaz1_24m"], card: { days_late: "D12", prev_days_late: "D12", conf_late_24m: "D12", gaz1_24m: "D12" } },
-    "Leadership changes": { features: ["tm01_24m", "ad01_24m", "aud_24m"], card: { tm01_24m: "D13", ad01_24m: "D13", aud_24m: "D13" } },
-    "Secured borrowing": { features: ["mr01_24m"], card: { mr01_24m: "D14" } },
-  };
-
-  // months_between(a, b) / 12 in the notebook
-  const years = (a, b) => ((b.getUTCFullYear() - a.getUTCFullYear()) * 12 + (b.getUTCMonth() - a.getUTCMonth()) + (b.getUTCDate() - a.getUTCDate()) / 30.4) / 12;
-  const date = s => { if (!s) return null; const d = new Date(s + "T00:00:00Z"); return Number.isNaN(+d) ? null : d; };
-  const daysLate = (madeUp, filed) => (madeUp && filed) ? Math.max(0, Math.round((filed - madeUp) / 864e5) - 274) : NaN;
-
-  // Same formulas as build() in the notebook
-  function features(i) {
-    const fixed = nil(i.fixed), cur = num(i.current), cl = num(i.credShort);
-    const ta = fixed + cur, tl = cl + nil(i.credLong) + nil(i.provisions);
-    const eq = num(i.equity);
-    const madeUp = date(i.madeUp), filed = date(i.filed), inc = date(i.incorporated);
-    const age = (inc && madeUp) ? years(inc, madeUp) : num(i.age);
-    const f = {
-      X2: div(tl, ta), X3: div(cur - cl, ta), X4: div(cur, cl), X6: div(num(i.reserve), ta),
-      X8: div(eq, tl), X10: div(eq, ta), X40: div(cur - nil(i.stocks) - num(i.debtors), cl), X51: div(cl, ta),
-      days_late: num(i.daysLate) >= 0 ? num(i.daysLate) : daysLate(madeUp, filed),
-      sh01_24m: num(i.sh01), mr01_24m: num(i.mr01), tm01_24m: num(i.tm01),
-      cash_change: div(num(i.cash) - num(i.cashPrior), ta), age,
-      acc_micro: i.kind === "micro" ? 1 : 0, acc_full: i.kind === "full" ? 1 : 0,
-      conf_late_24m: num(i.confLate), aud_24m: num(i.aud), ad01_24m: num(i.ad01), gaz1_24m: num(i.gaz1),
-      ds_withdrawn_24m: num(i.dsWithdrawn), prev_days_late: num(i.prevDaysLate),
-    };
-    f._ta = ta;
-    return f;
-  }
-
-  function score(i) {
-    const raw = features(i);
-    const R = MODEL.rules;
-    const missing = F.filter(x => Number.isNaN(raw[x]));
-    const clean = {}, sv = {};
-    let logit = MODEL.intercept;
-    F.forEach((x, k) => {
-      let v = raw[x] === Infinity ? R.hi[x] : raw[x] === -Infinity ? R.lo[x] : Number.isNaN(raw[x]) ? R.median[x] : raw[x];
-      v = Math.min(Math.max(v, R.lo[x]), R.hi[x]);
-      clean[x] = v;
-      sv[x] = MODEL.coef[k] * (v - MODEL.mean[k]) / MODEL.scale[k];
-      logit += sv[x];
-    });
-    const risk = 1 / (1 + Math.exp(-logit));
-    const band = risk >= MODEL.high_cut ? "High" : risk >= MODEL.medium_cut ? "Medium" : "Low";
-
-    // A group is named only if its features together push the score up AND one of them is in the riskiest
-    // quarter of training companies, so a debt-free firm is never told its debt is the problem.
-    const sd = x => MODEL.scale[F.indexOf(x)] || 1;
-    const breach = x => {
-      const t = MODEL.driver_thresholds[x], v = raw[x];
-      if (!t || Number.isNaN(v)) return -Infinity;
-      const w = Number.isFinite(v) ? v : (v > 0 ? R.hi[x] : R.lo[x]);
-      return (t.dir === "below" ? t.value - w : w - t.value) / sd(x);
-    };
-    let drivers = [];
-    for (const [g, { features: xs, card }] of Object.entries(GROUPS)) {
-      const push = xs.reduce((s, x) => s + (sv[x] || 0), 0);
-      if (push <= 0) continue;
-      const best = xs.reduce((a, b) => breach(b) > breach(a) ? b : a);
-      if (breach(best) > 0) drivers.push({ id: card[best], group: g, feature: best, value: raw[best], push });
-    }
-    drivers.sort((a, b) => b.push - a.push);
-
-    // Rule warnings (outside the model)
-    const cash = num(i.cash), prior = num(i.cashPrior);
-    let runway = { band: null, months: null, burn: null, state: null };
-    // zero cash only counts as a runway problem when there's evidence of burn (cash fell from a positive figure)
-    if (!Number.isNaN(cash) && cash <= 0) runway = !Number.isNaN(prior) && prior > cash && prior > 0
-      ? { band: "High", months: 0, burn: (prior - cash) / 12, state: "noCash" } : { band: null, months: null, burn: null, state: "zeroCash" };
-    else if (!Number.isNaN(cash) && !Number.isNaN(prior)) {
-      const burn = (prior - cash) / 12;
-      if (burn > 0) runway = { burn, months: cash / burn, band: cash / burn < 6 ? "High" : cash / burn <= 12 ? "Medium" : "Low", state: "burn" };
-      else runway = { burn, months: null, band: "Low", state: burn === 0 ? "flat" : "rose" };
-    }
-    const rules = [];
-    if (runway.band === "High" || runway.band === "Medium") rules.push("R01");
-    if (i.goingConcern === "yes") rules.push("R02");
-    if (num(i.equity) < 0) rules.push("R03");
-
-    // Lever table show condition: D08 (accumulated losses) only alongside a short runway
-    // D15 (cash fell) overlaps with the runway rule R01, so only R01 is shown when both fire
-    // With negative equity the R03 card already says liabilities exceed assets, so a "thin cushion" style leverage card would contradict it
-    drivers = drivers.filter(d => (d.id !== "D08" || rules.includes("R01")) && (d.id !== "D15" || !rules.includes("R01")) && !(rules.includes("R03") && ["D04", "D05", "D06"].includes(d.id))).slice(0, 3);
-    const severe = rules.includes("R02") || rules.includes("R03") || runway.band === "High" || raw.X2 > 1;
-    const seen = new Set();
-    const cards = [...drivers.map(d => ({ ...LEVERS[d.id], kind: "model", d })), ...rules.map(r => ({ ...LEVERS[r], kind: "rule" }))]
-      .map(c => ({ ...c, levers: c.levers.filter(l => !seen.has(l) && seen.add(l)) }));
-    return { raw, clean, missing, risk, band, sv, drivers, rules, runway, severe, cards };
-  }
-  return { features, score, GROUPS };
-};
-if (typeof module !== "undefined") module.exports = RunwayEngine;
-
-</script>
-<script>
-{
-const E = RunwayEngine(MODEL, LEVERS);
-const LOOKUP_URL = "https://api.runwaycheck.co.uk";   // the Cloudflare Worker's address, e.g. "https://runway-lookup.example.workers.dev"; the lookup box stays hidden until it is set
-const MONEY = ["fixed","current","stocks","debtors","cash","credShort","credLong","provisions","equity","reserve","cashPrior"];
-const COUNTS = ["prevDaysLate","tm01","mr01","sh01","confLate","ad01","gaz1","aud","dsWithdrawn"];
-const OTHER = ["goingConcern","madeUp","filed","incorporated","kind"];
-const ALL = [...MONEY, ...COUNTS, ...OTHER];
-const PRESETS = {
-  burn:{fixed:"420,000",current:"610,000",stocks:"0",debtors:"455,000",cash:"155,000",credShort:"720,000",credLong:"350,000",provisions:"0",equity:"(40,000)",reserve:"(3,900,000)",cashPrior:"980,000",goingConcern:"no",
-        madeUp:"2024-12-31",filed:"2025-11-14",incorporated:"2018-03-12",kind:"small",prevDaysLate:"21",tm01:"2",mr01:"1",sh01:"1",confLate:"1",ad01:"0",gaz1:"1",aud:"0",dsWithdrawn:"0"},
-  seed:{fixed:"35,000",current:"1,840,000",stocks:"0",debtors:"120,000",cash:"1,720,000",credShort:"140,000",credLong:"0",provisions:"0",equity:"1,735,000",reserve:"(610,000)",cashPrior:"260,000",goingConcern:"no",
-        madeUp:"2024-12-31",filed:"2025-06-20",incorporated:"2021-09-01",kind:"small",prevDaysLate:"0",tm01:"0",mr01:"0",sh01:"2",confLate:"0",ad01:"0",gaz1:"0",aud:"0",dsWithdrawn:"0"},
-};
-// A real test-set company: Spark Change Group Limited (11308894), accounts made up to 31 Dec 2024 and filed 28 Apr 2025,
-// exactly as the Companies House lookup fills them in. Scores 0.98, matching the notebook. Creditors' voluntary liquidation 31 Mar 2026.
-const DEMO = {number:"11308894",fields:{fixed:"5,418",current:"340,071",stocks:"",debtors:"63,634",cash:"276,437",credShort:"3,504,756",credLong:"287,749",provisions:"",equity:"(3,447,016)",reserve:"",cashPrior:"65,964",goingConcern:"unknown",
-  madeUp:"2024-12-31",filed:"2025-04-28",incorporated:"2018-04-13",kind:"full",prevDaysLate:"0",tm01:"4",mr01:"0",sh01:"1",confLate:"0",ad01:"1",gaz1:"0",aud:"0",dsWithdrawn:"0"}};
-const NAMES = {X2:"Liabilities / assets",X3:"Working capital / assets",X4:"Current assets / short-term debt",X6:"Accumulated profit / assets",X8:"Equity / liabilities",X10:"Equity / assets",X40:"Quick assets / short-term debt",X51:"Short-term debt / assets",
-  cash_change:"Change in cash / assets",days_late:"Days late, these accounts",prev_days_late:"Days late, previous accounts",conf_late_24m:"Late confirmation statements",gaz1_24m:"Strike-off warnings",
-  tm01_24m:"Directors leaving",ad01_24m:"Registered office changes",aud_24m:"Auditor changes",mr01_24m:"New charges",ds_withdrawn_24m:"Withdrawn strike-offs"};
-const SHOWN = ["X2","X10","X8","X4","X40","X3","X51","X6","cash_change","days_late","prev_days_late","conf_late_24m","gaz1_24m","tm01_24m","ad01_24m","mr01_24m"];
-const INT = new Set(["days_late","prev_days_late","conf_late_24m","gaz1_24m","tm01_24m","ad01_24m","aud_24m","mr01_24m","ds_withdrawn_24m"]);
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-// UK number format only: 12000, 12,000, 12,000.50, £12,000, -12,000 or (12,000). Anything else (12.000,00, 12k, 1,2000)
-// is unreadable rather than guessed, because a wrong guess can change the result by a factor of a thousand.
-const parse = s => {
-  s = String(s ?? "").trim(); if (!s) return "";
-  let neg = false;
-  if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1).trim(); }
-  if (s.startsWith("-")) { neg = true; s = s.slice(1).trim(); }
-  s = s.replace(/^£/, "").replace(/\s/g, "");
-  if (!/^(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$/.test(s)) return NaN;
-  const v = Number(s.replace(/,/g, "")); return neg ? -v : v;
-};
-const fmtF = (x, v) => Number.isFinite(v) ? (INT.has(x) ? String(Math.round(v)) : v.toFixed(2)) : v === Infinity ? "no debt" : "n/a";
-const fmtDate = d => { const t = new Date(d + "T00:00:00"); return Number.isNaN(+t) ? "" : t.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
-const SRCKEY = "runway-v21-source";
-let SRC = { kind: "own" };
-function showSrc() {
-  let t = "Your figures";
-  if (SRC.kind === "example") t = `Example, made up: ${esc(SRC.label)}`;
-  if (SRC.kind === "company") {
-    const ST = { liquidation: "Now in liquidation.", administration: "Now in administration.", dissolved: "Now dissolved.", receivership: "Now in receivership.", "voluntary-arrangement": "Now in a voluntary arrangement." };
-    const st = SRC.status && SRC.status !== "active" ? " " + (ST[SRC.status] || `Now listed as ${esc(String(SRC.status).replace(/-/g, " "))}.`) : "";
-    t = `<b>${esc(SRC.name)}</b>, company ${esc(SRC.number)}. ${SRC.edited ? "Figures from Companies House, edited by you." : "Figures from Companies House."}${SRC.madeUp ? ` Accounts made up to ${fmtDate(SRC.madeUp)}.` : ""}${st}`;
-  }
-  $("src").innerHTML = t;
-  $("copyLink").hidden = !(SRC.kind === "company" && !SRC.edited);
-}
-function setSrc(o) { SRC = o; try { localStorage.setItem(SRCKEY, JSON.stringify(o)); } catch (e) {} showSrc(); }
-const tone = b => b === "High" ? "var(--brick)" : b === "Medium" ? "var(--amber)" : "var(--calm)";
-
-function read() {
-  const o = {};
-  for (const id of MONEY) o[id] = parse($(id).value);
-  for (const id of COUNTS) { const v = parse($(id).value); o[id] = v === "" ? 0 : v; }
-  for (const id of OTHER) o[id] = $(id).value;
-  return o;
-}
-function checks(i) {
-  const m = [];
-  const ta = (+i.fixed || 0) + (+i.current || 0);
-  if (i.current !== "" && i.stocks !== "" && i.debtors !== "" && i.cash !== "" && i.stocks + i.debtors + i.cash > i.current * 1.02) m.push("Stocks, debtors and cash add up to more than current assets.");
-  if (i.equity !== "" && i.credShort !== "" && ta > 0) { const implied = ta - (+i.credShort || 0) - (+i.credLong || 0) - (+i.provisions || 0); if (Math.abs(implied - i.equity) > Math.max(1000, Math.abs(ta) * .02)) m.push(`Assets minus liabilities comes to £${Math.round(implied).toLocaleString("en-GB")}, but shareholders' funds says £${Math.round(i.equity).toLocaleString("en-GB")}. Worth checking the balance sheet balances.`); }
-  if (i.madeUp && i.filed && i.filed < i.madeUp) m.push("The filing date is before the balance sheet date.");
-  const half = [["madeUp", "balance sheet date"], ["filed", "filing date"], ["incorporated", "incorporation date"]].filter(([id]) => $(id).validity && $(id).validity.badInput).map(([, l]) => l);
-  if (half.length) m.push(`The ${half.join(" and ")} ${half.length > 1 ? "aren't" : "isn't"} complete, so ${half.length > 1 ? "they're" : "it's"} being ignored. Fill in the day, month and year.`);
-  else if (!i.madeUp || !i.filed) m.push("Add the balance sheet and filing dates: how late the accounts were is one of the strongest signals.");
-  return m.join(" ");
-}
-
-// Hard checks: figures that can't be right, so no rating is shown until they're fixed
-const boxName = id => { const l = document.querySelector(`label[for="${id}"]`); return l ? (l.childNodes[0].textContent || id).trim().toLowerCase().replace(/^of which /, "") : id; };
-function blockers(i) {
-  const b = [], n = k => (i[k] === "" || i[k] === undefined || Number.isNaN(i[k])) ? null : +i[k];
-  const bad = [...MONEY, ...COUNTS].filter(id => Number.isNaN(i[id]));
-  if (bad.length) b.push(`Runway can't read the ${bad.map(boxName).join(", ")} box${bad.length > 1 ? "es" : ""}. Use digits with commas for thousands, like 12,000 or 12000.50.`);
-  const frac = COUNTS.filter(id => !Number.isNaN(i[id]) && i[id] !== "" && (i[id] < 0 || !Number.isInteger(+i[id])));
-  if (frac.length) b.push(`${frac.map(boxName).join(", ").replace(/^./, c => c.toUpperCase())} must be a whole number, 0 or more.`);
-  const today = new Date().toISOString().slice(0, 10);
-  for (const [k, lab] of [["madeUp", "balance sheet date"], ["filed", "filing date"], ["incorporated", "incorporation date"]]) if (i[k] && i[k] > today) b.push(`The ${lab} is in the future.`);
-  if (i.incorporated && i.madeUp && i.incorporated > i.madeUp) b.push("The company was incorporated after its balance sheet date.");
-  else if (i.incorporated && i.filed && i.incorporated > i.filed) b.push("The company was incorporated after the accounts were filed.");
-  const fx = n("fixed"), cur = n("current"), gbp = v => "£" + Math.round(v).toLocaleString("en-GB");
-  if ((fx !== null && fx < 0) || (cur !== null && cur < 0)) b.push("Assets can't be negative: check fixed and current assets.");
-  const negOwed = ["credShort", "credLong", "provisions"].filter(k => n(k) !== null && n(k) < 0);
-  if (negOwed.length) b.push(`${negOwed.map(boxName).join(", ").replace(/^./, c => c.toUpperCase())}: enter the amount owed as a positive number. Accounts often print liabilities in brackets, but here brackets would turn a debt into an asset.`);
-  if (n("cash") !== null && n("cash") < 0) b.push("Cash at bank can't be negative here. If the company is overdrawn, enter cash as 0; the overdraft belongs in creditors due within one year, where the accounts usually already include it.");
-  if (n("cashPrior") !== null && n("cashPrior") < 0) b.push("Cash at the previous year-end can't be negative here: enter 0 if the company was overdrawn.");
-  if (cur !== null) {
-    for (const [k, lab] of [["cash", "Cash at bank"], ["debtors", "Debtors"], ["stocks", "Stocks"]]) { const v = n(k); if (v !== null && v > cur * 1.02 + 1) b.push(`${lab} (${gbp(v)}) is more than current assets (${gbp(cur)}), but it's part of current assets.`); }
-    const parts = ["stocks", "debtors", "cash"].map(n).filter(v => v !== null && v > 0).reduce((a, v) => a + v, 0);
-    if (!b.length && parts > cur * 1.02 + 1) b.push(`Stocks, debtors and cash add up to ${gbp(parts)}, more than current assets (${gbp(cur)}).`);
-  }
-  if (fx !== null && cur !== null && fx + cur === 0) b.push("Total assets are zero, so there isn't enough financial information to rank this company. Dormant or empty accounts can't be scored this way.");
-  const ta = (fx || 0) + (cur || 0), eq = n("equity"), cs = n("credShort");
-  if (ta > 0 && eq !== null && cs !== null) { const implied = ta - cs - (n("credLong") || 0) - (n("provisions") || 0); if (Math.abs(implied - eq) > Math.max(1000, ta * 0.25)) b.push(`The balance sheet doesn't add up: assets minus liabilities is ${gbp(implied)}, but shareholders' funds says ${gbp(eq)}.`); }
-  if (i.madeUp && i.filed && i.filed < i.madeUp) b.push("The filing date is before the balance sheet date.");
-  return b;
-}
-function imbalance(i) {   // smaller mismatches still get a rating, with a caution next to it
-  const ta = (+i.fixed || 0) + (+i.current || 0);
-  if (!(ta > 0) || i.equity === "" || i.credShort === "") return null;
-  const implied = ta - (+i.credShort || 0) - (+i.credLong || 0) - (+i.provisions || 0);
-  return Math.abs(implied - i.equity) > Math.max(1000, ta * 0.02) ? { implied, equity: +i.equity } : null;
-}
-
-let last = null;
-// First accounts: a company under a year old at its balance sheet date has no previous year-end, so a
-// "previous year-end" cash figure can't be a year earlier and would turn into a made-up yearly burn.
-// It is left out of the score and the runway (training rows had no prior-year cash for first accounts).
-const ageDays = i => i.incorporated && i.madeUp ? Math.round((new Date(i.madeUp) - new Date(i.incorporated)) / 864e5) : null;
-function prep(i) {
-  const d = ageDays(i), has = i.cashPrior !== "" && !Number.isNaN(i.cashPrior);
-  if (d !== null && d >= 0 && d < 365 && has) return { i: { ...i, cashPrior: "" }, note: `These look like the company's first accounts: it was ${d} day${d === 1 ? "" : "s"} old at the balance sheet date, so there's no previous year-end. Runway left out the previous-year cash figure, so there's no burn rate or runway estimate. To estimate runway, compare two balance sheets a year apart.` };
-  if (d !== null && d >= 365 && d < 548 && has) return { i, note: "The company was under 18 months old at the balance sheet date. If these are its first accounts, leave \"Cash at the previous year-end\" blank: there's no earlier year-end, and an opening balance would give a misleading burn rate." };
-  return { i, note: "" };
-}
-function inputsFrom(f, bs) {
-  const o = {};
-  for (const id of MONEY) o[id] = bs && bs[id] !== null && bs[id] !== undefined ? bs[id] : "";
-  for (const id of COUNTS) o[id] = f && f[id] !== undefined && f[id] !== null ? +f[id] : 0;
-  o.goingConcern = "unknown"; o.madeUp = f ? f.madeUp : ""; o.filed = f ? f.filed : ""; o.incorporated = f ? (f.incorporated || "") : ""; o.kind = f ? f.kind : "small";
-  return o;
-}
-let TREND = null;
-function filingWhy(i) {
-  // the filing-record card groups four signals; list the ones actually present for this company
-  const late = (i.madeUp && i.filed ? Math.max(0, Math.round((new Date(i.filed) - new Date(i.madeUp)) / 864e5) - 274) : 0);
-  const bits = [];
-  if (late > 0) bits.push(`these accounts were filed about ${late} days after the usual 9-month deadline`);
-  if (+i.prevDaysLate > 0) bits.push(`the previous accounts were ${+i.prevDaysLate} days late`);
-  if (+i.confLate > 0) bits.push(`${+i.confLate} confirmation statement${+i.confLate > 1 ? "s were" : " was"} filed more than 14 days after ${+i.confLate > 1 ? "their dates" : "its date"}`);
-  if (+i.gaz1 > 0) bits.push(`${+i.gaz1} strike-off warning${+i.gaz1 > 1 ? "s" : ""} in the Gazette`);
-  return bits.length ? `<p class="why"><b>What triggered it:</b> ${esc(bits.join("; "))}. Only the steps that match apply.</p>` : "";
-}
-function render() {
-  const i = read(); $("check").textContent = checks(i);
-  for (const d of ["madeUp", "filed", "incorporated"]) $(d + "_t").textContent = i[d] ? fmtDate(i[d]) : "";
-  const needed = ["fixed","current","credShort","equity"].every(k => i[k] !== "" && !Number.isNaN(i[k]));
-  if (!needed && !blockers(i).length) {
-    last = null; $("band").textContent = "Waiting"; $("band").style.color = "var(--soft)";
-    $("score").textContent = "Fill in at least fixed assets, current assets, short-term creditors and shareholders' funds.";
-    $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = ""; drawStrip(); save(); return;
-  }
-  const bl = blockers(i);
-  if (bl.length) {
-    last = null; $("band").textContent = "Check the figures"; $("band").style.color = "var(--amber)";
-    $("score").innerHTML = `<b>No rating until this is fixed.</b><small>${esc(bl.join(" "))}</small>`;
-    $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = "";
-    $("miniBand").textContent = "Check"; $("miniBand").style.color = "var(--amber)"; $("miniScore").textContent = "figures";
-    drawStrip(); save(); return;
-  }
-  const pp = prep(i); const r = E.score(pp.i); last = r;
-  $("band").innerHTML = `${r.band} <em style="color:${tone(r.band)}">risk</em>`; $("band").style.color = "";
-  const miss = r.missing.filter(x => !["prev_days_late"].includes(x)).length;
-  const blank = SRC.kind !== "company" && ["tm01","mr01","sh01","confLate","ad01","gaz1","aud","dsWithdrawn"].every(id => !$(id).value.trim());
-  $("score").innerHTML = `<b>${r.band === "High" ? "Riskier than 9 in 10" : r.band === "Medium" ? "Riskier than 7 in 10" : "In the safer 70%"}</b> of the companies Runway learned from.<small>Score ${r.risk.toFixed(2)} out of 1. This is a ranking, not a percentage chance of failing.${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing and filled in with typical values.` : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small>`;
-  $("duty").hidden = !r.severe;
-  if (TREND && TREND.length) {
-    const pts = [...TREND, { madeUp: i.madeUp, risk: r.risk, band: r.band, now: true }];
-    $("trend").hidden = false;
-    $("trendPts").innerHTML = pts.map(p => `<span class="pt${p.now ? " now" : ""}">Accounts to ${esc(fmtDate(p.madeUp))}<b style="color:${tone(p.band)}">${p.band} ${p.risk.toFixed(2)}</b></span>`).join("");
-    const rs = pts.map(p => p.risk), up = rs.every((v, k) => k === 0 || v > rs[k - 1]), down = rs.every((v, k) => k === 0 || v < rs[k - 1]);
-    const prev = TREND[TREND.length - 1], d = r.risk - prev.risk;
-    const mo = (a, b) => (new Date(b) - new Date(a)) / (864e5 * 30.44);
-    const gaps = pts.some((p, k) => k > 0 && p.madeUp && pts[k - 1].madeUp && mo(pts[k - 1].madeUp, p.madeUp) > 15);   // a year (or more) of accounts missing in between
-    const vs = gaps ? `the previous readable accounts (${fmtDate(prev.madeUp)})` : "the year before";
-    let note = !gaps && up && rs.length > 2 ? "Riskier every year." : !gaps && down && rs.length > 2 ? "Less risky every year." : Math.abs(d) < 0.03 ? `About the same as ${vs}.` : d > 0 ? `Riskier than ${vs}.` : `Less risky than ${vs}.`;
-    if (gaps) { const iv = pts.map((p, k) => k > 0 && p.madeUp && pts[k - 1].madeUp && mo(pts[k - 1].madeUp, p.madeUp) > 15 ? `${fmtDate(pts[k - 1].madeUp)} and ${fmtDate(p.madeUp)}` : null).filter(Boolean);
-      note += ` Accounts between ${iv.join("; and between ")} couldn't be read automatically, so they're missing here.`; }
-    $("trendNote").textContent = note;
-  } else $("trend").hidden = true;
-  const rwTitle = r.runway.state === "noCash" ? ": no cash left" : r.runway.state === "burn" ? `: about ${r.runway.months < 1 ? "under 1 month" : Math.round(r.runway.months) + (Math.round(r.runway.months) === 1 ? " month" : " months")}` : "";
-  $("cards").innerHTML = r.cards.length ? r.cards.map(c => `<div class="card ${c.kind}"><h4>${esc(c.label + (c.id === "R01" ? rwTitle : ""))}<span class="tag">${c.kind === "rule" ? "extra check" : esc(NAMES[c.d.feature].toLowerCase()) + " " + fmtF(c.d.feature, c.d.value)}</span></h4><p>${esc(c.explanation)}</p>${c.id === "D12" ? filingWhy(i) : ""}${c.levers.length ? `<ul>${c.levers.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="note">Its levers are already listed above.</p>`}</div>`).join("")
-    : `<p class="empty">Nothing stands out on its own. The score comes from the mix of measures, and none is in the riskiest quarter of the companies the model learned from.</p>`;
-  const imb = imbalance(i);
-  if (pp.note) $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(pp.note)}</p>`);
-  if (imb) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">Caution: the balance sheet doesn't quite add up (assets minus liabilities is £${Math.round(imb.implied).toLocaleString("en-GB")}, shareholders' funds £${Math.round(imb.equity).toLocaleString("en-GB")}), so treat this rating with care.</p>`);
-  if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { zeroCash: "There was no cash at bank at the year-end. There's no earlier cash figure showing it fell, so Runway can't tell whether the company has been burning cash.", noCash: "There was no cash at bank at the year-end.", burn: `At last year's net burn, the cash lasts about ${(rw.months || 0).toFixed(1)} months.`, flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
-  $("ratios").tBodies[0].innerHTML = SHOWN.map(x => { const t = MODEL.driver_thresholds[x]; const v = r.raw[x]; const bad = t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); return `<tr class="${bad ? "flag" : ""}"><td>${NAMES[x]}</td><td class="n">${fmtF(x, v)}</td><td class="n">${fmtF(x, MODEL.rules.median[x])}</td><td class="n">${t ? t.dir + " " + fmtF(x, t.value) : ""}</td></tr>`; }).join("");
-  $("miniBand").textContent = r.band; $("miniBand").style.color = tone(r.band); $("miniScore").textContent = r.band === "High" ? "top 10%" : r.band === "Medium" ? "top 30%" : "bottom 70%"; $("mini").setAttribute("aria-label", `Back to the result: ${r.band} risk, score ${r.risk.toFixed(2)}`);
-  drawStrip(); save();
-}
-
-function drawStrip() {
-  // A runway seen from its threshold, vanishing to the right: equal steps of risk shrink towards the far (High) end.
-  // Edge lights switch on up to the company's score: white, then amber in the Medium zone, red in the High zone.
-  const box = $("strip"), s = box.querySelector("svg"), W = box.clientWidth;
-  if (!W) return;
-  const L = 10, R = W - 10, cy = 46, H0 = 30, vx = R + (R - L) * 0.55, narrow = W < 420;
-  const mc = MODEL.medium_cut, hc = MODEL.high_cut;
-  const X = t => L + (R - L) * (1 - 1 / (1 + t * 2.2)) / (1 - 1 / 3.2);
-  const half = x => H0 * (vx - x) / (vx - L);
-  const f = n => n.toFixed(1);
-  const col = t => t >= hc ? "var(--brick)" : t >= mc ? "var(--amber)" : "#d9d9d4";
-  let g = `<path class="rw" d="M${L} ${f(cy - half(L))} L${R} ${f(cy - half(R))} L${R} ${f(cy + half(R))} L${L} ${f(cy + half(L))} Z" fill="#141414" stroke="#262626"/>`;
-  for (let k = 0; k < 18; k++) {
-    const a = X(k / 18), b = X((k + 0.45) / 18), ha = 0.035 * half(a), hb = 0.035 * half(b);
-    g += `<path d="M${f(a)} ${f(cy - ha)} L${f(b)} ${f(cy - hb)} L${f(b)} ${f(cy + hb)} L${f(a)} ${f(cy + ha)} Z" fill="#3a3a3a"/>`;
-  }
-  const v = last ? last.risk : null;
-  for (let k = 0; k <= 30; k++) {
-    const t = k / 30, x = X(t), h = half(x), r = 2.6 * h / H0 + 0.6, op = v === null ? 0.55 : t <= v ? 1 : 0.28, cls = t < mc ? ' class="lw"' : "";
-    g += `<circle${cls} cx="${f(x)}" cy="${f(cy - h - 5)}" r="${r.toFixed(2)}" fill="${col(t)}" opacity="${op}"/><circle${cls} cx="${f(x)}" cy="${f(cy + h + 5)}" r="${r.toFixed(2)}" fill="${col(t)}" opacity="${op}"/>`;
-  }
-  const lab = [["Low", 0, mc], [narrow ? "Med" : "Medium", mc, hc], ["High", hc, 1]];
-  for (const [t, a, b] of lab) g += `<text x="${f(X((a + b) / 2))}" y="${cy + H0 + 34}" text-anchor="middle" fill="#9a9a94">${t}</text>`;
-  if (last) {
-    const x = Math.max(L + 12, Math.min(R - 8, X(v))), r = 7 * half(x) / H0 + 2, c = tone(last.band);
-    g += `<circle cx="${f(x)}" cy="${cy}" r="${f(r * 2.3)}" fill="${c}" opacity=".16"/><circle cx="${f(x)}" cy="${cy}" r="${f(r * 1.5)}" fill="${c}" opacity=".22"/><circle cx="${f(x)}" cy="${cy}" r="${f(r)}" fill="${c}"/>`;
-  }
-  s.innerHTML = g;
-}
-const KEY = "runway-v21-inputs";
-function save() { try { const o = {}; for (const id of ALL) o[id] = $(id).value; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
-function load(p) { for (const id of ALL) $(id).value = p[id] ?? (id === "goingConcern" ? "unknown" : id === "kind" ? "small" : ""); document.querySelectorAll("input.filled").forEach(x => x.classList.remove("filled")); $("counts").open = COUNTS.filter(id => id !== "prevDaysLate").some(id => +parse(p[id] || 0) > 0); render(); }
-
-document.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => { const k = b.dataset.p; cancelLookup(); $("f").classList.remove("folded"); TREND = null; if (location.search) history.replaceState(null, "", location.pathname + "#tool"); setSrc(k === "clear" ? { kind: "own" } : { kind: "example", label: b.textContent.replace(/^A /, "a ") }); $("cnMsg").textContent = ""; load(k === "clear" ? {} : PRESETS[k]); document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", String(o === b && k !== "clear"))); }));
-$("f").addEventListener("input", e => { if (e.target.id === "cn") return;
-  if (cancelLookup()) $("cnMsg").textContent = "Lookup stopped, because you started typing your own figures. Press Look up again to fill the form from Companies House.";
-  if (SRC.kind === "example") setSrc({ kind: "own" }); else if (SRC.kind === "company" && !SRC.edited) setSrc({ ...SRC, edited: true });
-  if (history.state !== "clean" && location.search) history.replaceState(null, "", location.pathname + "#tool"); e.target.classList.remove("filled"); document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false")); render(); });
-$("f").addEventListener("submit", e => e.preventDefault());
-for (const id of MONEY) $(id).addEventListener("blur", () => { const v = parse($(id).value); if (v !== "" && !Number.isNaN(v)) { const a = Math.abs(v), s = a.toLocaleString("en-GB", { maximumFractionDigits: 2 }); $(id).value = v < 0 ? `(${s})` : s; save(); } });
-for (const id of ["madeUp", "filed", "incorporated"]) for (const ev of ["keyup", "blur"]) $(id).addEventListener(ev, () => { $("check").textContent = checks(read()); });   // a half-typed date fires no input event
-$("unfold").addEventListener("click", () => { $("f").classList.remove("folded"); $("f").querySelector("fieldset input").focus({ preventScroll: true }); });
-new ResizeObserver(drawStrip).observe($("strip"));
-new IntersectionObserver(e => $("rtop").classList.toggle("stuck", !e[0].isIntersecting && e[0].boundingClientRect.top < 70), { rootMargin: "-70px 0px 0px 0px" }).observe($("sentinel"));
-
-// Company-number lookup through the Runway Worker (keeps the Companies House key off this page)
-const money = v => v === null || v === undefined ? "" : (v < 0 ? `(${Math.round(-v).toLocaleString("en-GB")})` : Math.round(v).toLocaleString("en-GB"));
-// A name instead of a number: show the closest Companies House matches to pick from
-// Every lookup or name search takes a number; any newer action (another lookup, Clear, an example, the demo,
-// typing a figure) takes a new one, so a slow reply that comes back afterwards is thrown away.
-let LOOKUP_SEQ = 0, PENDING = false;
-function cancelLookup() { LOOKUP_SEQ++; if (PENDING) { PENDING = false; $("cnGo").disabled = false; return true; } return false; }
-async function searchName(q, seq = ++LOOKUP_SEQ) {
-  PENDING = true;
-  $("cnGo").disabled = true; $("cnMsg").textContent = "Searching Companies House...";
-  try {
-    const r = await fetch(`${LOOKUP_URL}/search?q=${encodeURIComponent(q)}`);
-    const d = await r.json();
-    if (seq !== LOOKUP_SEQ) return;
-    if (r.status === 404) { $("cnMsg").textContent = "Name search isn't available right now. Type the 8-character company number instead."; return; }
-    if (!r.ok || d.error) { $("cnMsg").textContent = d.error || "The search didn't work. Try the company number."; return; }
-    if (!d.items.length) { $("cnMsg").textContent = "No companies with that name. Check the spelling, or use the company number."; return; }
-    $("cnMsg").innerHTML = `Which one? <span class="picks">${d.items.map(it => `<button type="button" class="pick" data-n="${esc(it.number)}"><b>${esc(it.name)}</b><span>${esc(it.number)}${it.status ? ", " + esc(String(it.status).replace(/-/g, " ")) : ""}${it.created ? ", since " + esc(it.created.slice(0, 4)) : ""}${it.address ? "<br>" + esc(it.address) : ""}</span></button>`).join("")}</span>`;
-    $("cnMsg").querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => { $("cn").value = b.dataset.n; lookupCompany(); }));
-  } catch (e) { if (seq === LOOKUP_SEQ) $("cnMsg").textContent = "The lookup service didn't answer. Try the company number."; }
-  finally { if (seq === LOOKUP_SEQ) { PENDING = false; $("cnGo").disabled = false; } }
-}
-async function lookupCompany() {
-  const q = $("cn").value.trim(); if (!q) return;
-  const seq = ++LOOKUP_SEQ;   // a slower, older lookup can never overwrite a newer action
-  if (!/^([A-Za-z]{2}\d{6}|\d{1,8})$/.test(q.replace(/\s/g, ""))) return searchName(q, seq);
-  PENDING = true; $("cnGo").disabled = true; $("cnMsg").textContent = "Asking Companies House...";
-  document.querySelectorAll("input.filled").forEach(x => x.classList.remove("filled"));
-  try {
-    const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(q)}`);
-    const d = await r.json();
-    if (seq !== LOOKUP_SEQ) return;
-    if (!r.ok || d.error) { $("cnMsg").textContent = d.error || "The lookup didn't work. Try again, or type the figures in."; return; }
-    const set = (id, v) => { if (v === null || v === undefined) return; $(id).value = v; $(id).classList.add("filled"); };
-    // start every company from a clean form, so nothing from a previous company, an example or a saved session survives
-    for (const id of [...MONEY, "madeUp", "filed", "incorporated", "prevDaysLate", ...COUNTS]) $(id).value = "";
-    $("kind").value = "small";
-    if (d.filing) { for (const id of ["madeUp","filed","incorporated","kind","prevDaysLate",...COUNTS]) set(id, String(d.filing[id] ?? "")); }
-    if (d.balanceSheet) { for (const id of MONEY) set(id, d.balanceSheet[id] === null ? null : money(d.balanceSheet[id])); }
-    $("goingConcern").value = "unknown";
-    $("counts").open = COUNTS.filter(id => id !== "prevDaysLate").some(id => +($(id).value || 0) > 0);
-    document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false"));
-    const madeUp = d.filing && d.filing.madeUp;
-    TREND = (d.history || []).filter(h => h.balanceSheet).map(h => { const x = E.score(prep(inputsFrom(h.filing, h.balanceSheet)).i); return { madeUp: h.filing.madeUp, risk: x.risk, band: x.band }; }).reverse();
-    setSrc({ kind: "company", name: d.company.name, number: d.company.number, status: d.company.status, madeUp });
-    history.replaceState(null, "", `${location.pathname}?company=${encodeURIComponent(d.company.number)}#tool`);
-    const label = id => document.querySelector(`label[for="${id}"]`).firstChild.textContent.trim().toLowerCase();
-    const todo = ["fixed","current","credShort","credLong","equity","reserve","cash","cashPrior"].filter(id => !$(id).value).map(label);
-    const parts = [`${d.company.name}: filled in ${d.balanceSheet ? "the balance sheet and the filing record" : "the filing record"}. Green boxes came from Companies House; check them against the accounts.`];
-    if (todo.length) parts.push(`Still to type in from the accounts, if they show it: ${todo.join(", ")}.`);
-    parts.push("Set the going concern answer yourself.");
-    if (madeUp && (Date.now() - new Date(madeUp + "T00:00:00")) / 864e5 > 548) parts.push(`These accounts are made up to ${fmtDate(madeUp)}, over 18 months ago, so the score may be out of date.`);
-    parts.push(...(d.notes || []));
-    if (d.company.status && d.company.status !== "active") parts.push("The score describes its last accounts, not its current state.");
-    if (!d.balanceSheet) parts.unshift("No score yet: the balance sheet couldn't be read automatically, so type the figures in from the accounts below.");
-    $("cnMsg").textContent = parts.join(" ");
-    $("f").classList.remove("folded");   // always show the filled-in figures
-    render();
-  } catch (e) { if (seq === LOOKUP_SEQ) $("cnMsg").textContent = "The lookup service didn't answer. You can still type the figures in."; }
-  finally { if (seq === LOOKUP_SEQ) { PENDING = false; $("cnGo").disabled = false; } }
-}
-function runDemo() {
-  cancelLookup();
-  load(DEMO.fields);
-  for (const [id, v] of Object.entries(DEMO.fields)) if (v !== "" && $(id).tagName === "INPUT") $(id).classList.add("filled");
-  document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false"));
-  $("cn").value = DEMO.number;
-  TREND = null;
-  setSrc({ kind: "company", name: "Spark Change Group Limited", number: DEMO.number, status: "liquidation", madeUp: "2024-12-31" });
-  history.replaceState(null, "", `${location.pathname}?company=${DEMO.number}#tool`);
-  $("f").classList.remove("folded");
-  $("cnMsg").innerHTML = `This is <a href="https://find-and-update.company-information.service.gov.uk/company/11308894" target="_blank" rel="noopener">Spark Change Group Limited</a> as Runway saw it: the accounts it filed on 28 Apr 2025, from the test set the model never trained on. It entered creditors' voluntary liquidation on 31 Mar 2026, 11 months later. Type your own company number above to check another.`;
-  $("lookup").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
-}
-document.querySelectorAll("[data-demo]").forEach(b => b.addEventListener("click", runDemo));
-// Suggestions as you type a name (after a short pause, 3+ letters, not for numbers)
-let acTimer = null, acSeq = 0, acItems = [], acIdx = -1;
-const isNumber = q => /^([A-Za-z]{2}\d{6}|\d{1,8})$/.test(q.replace(/\s/g, ""));
-function acClose() { $("sugg").hidden = true; $("cn").setAttribute("aria-expanded", "false"); acItems = []; acIdx = -1; }
-function acPick(it) { acClose(); $("cn").value = it.number; lookupCompany(); }
-function acDraw() {
-  $("sugg").innerHTML = acItems.map((it, k) => `<li role="option" id="sg${k}" aria-selected="${k === acIdx}" data-k="${k}"><b>${esc(it.name)}</b><span>${esc(it.number)}${it.status ? ", " + esc(String(it.status).replace(/-/g, " ")) : ""}${it.address ? ", " + esc(it.address) : ""}</span></li>`).join("");
-  $("sugg").hidden = !acItems.length; $("cn").setAttribute("aria-expanded", String(!!acItems.length));
-  if (acIdx >= 0) $("cn").setAttribute("aria-activedescendant", "sg" + acIdx); else $("cn").removeAttribute("aria-activedescendant");
-}
-async function acFetch(q) {
-  const my = ++acSeq;
-  try {
-    const r = await fetch(`${LOOKUP_URL}/search?q=${encodeURIComponent(q)}`);
-    const d = await r.json();
-    if (my !== acSeq || $("cn").value.trim() !== q) return;
-    const ql = q.toLowerCase(), rank = it => { const n = String(it.name || "").toLowerCase(); return n.startsWith(ql) ? 0 : n.includes(ql) ? 1 : 2; };
-    acItems = r.ok && d.items ? d.items.map((it, k) => ({ it, k })).sort((a, b) => rank(a.it) - rank(b.it) || a.k - b.k).map(x => x.it) : []; acIdx = -1; acDraw();
-  } catch (e) { if (my === acSeq) acClose(); }
-}
-if (LOOKUP_URL) {
-  $("lookup").hidden = false; $("cnGo").addEventListener("click", () => { acClose(); lookupCompany(); });
-  $("cn").addEventListener("input", () => {
-    clearTimeout(acTimer); const q = $("cn").value.trim();
-    if (q.length < 3 || isNumber(q)) { acSeq++; acClose(); return; }
-    acTimer = setTimeout(() => acFetch(q), 350);
-  });
-  $("cn").addEventListener("keydown", e => {
-    if (!$("sugg").hidden && acItems.length) {
-      if (e.key === "ArrowDown") { e.preventDefault(); acIdx = (acIdx + 1) % acItems.length; acDraw(); return; }
-      if (e.key === "ArrowUp") { e.preventDefault(); acIdx = (acIdx - 1 + acItems.length) % acItems.length; acDraw(); return; }
-      if (e.key === "Escape") { acClose(); return; }
-      if (e.key === "Enter" && acIdx >= 0) { e.preventDefault(); acPick(acItems[acIdx]); return; }
-    }
-    if (e.key === "Enter") { e.preventDefault(); acClose(); lookupCompany(); }
-  });
-  $("sugg").addEventListener("mousedown", e => { const li = e.target.closest("li[data-k]"); if (li) { e.preventDefault(); acPick(acItems[+li.dataset.k]); } });
-  $("cn").addEventListener("blur", () => setTimeout(acClose, 150));
-}
-// Mobile: when the result panel is off screen, show a small score bar at the bottom
-const mq = matchMedia("(max-width:900px)");
-let resVisible = true, formVisible = false;
-const showMini = () => { $("mini").style.display = (mq.matches && last && !resVisible && formVisible) ? "flex" : "none"; };
-new IntersectionObserver(e => { resVisible = e[0].isIntersecting; showMini(); }).observe($("top-result"));
-new IntersectionObserver(e => { formVisible = e[0].isIntersecting; showMini(); }).observe($("f"));
-mq.addEventListener("change", showMini);
-$("f").addEventListener("input", showMini);
-
-let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-$("copyLink").addEventListener("click", async () => {
-  const url = `${location.origin}${location.pathname}?company=${encodeURIComponent(SRC.number)}`;
-  try { await navigator.clipboard.writeText(url); $("shareMsg").textContent = "Link copied."; } catch (e) { $("shareMsg").textContent = url; }
-});
-$("printBtn").addEventListener("click", () => window.print());
-addEventListener("beforeprint", () => {
-  $("nums").dataset.was = $("nums").open; $("nums").open = true; const ht = document.querySelector(".howto"); ht.dataset.was = ht.open; ht.open = true;
-  $("printhead").textContent = `Runway report, made ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} at ${location.origin}${location.pathname}. Model v2.1. A research prototype, not financial advice.`;
-});
-addEventListener("afterprint", () => { $("nums").open = $("nums").dataset.was === "true"; const ht = document.querySelector(".howto"); ht.open = ht.dataset.was === "true"; });
-
-// Batch check
-let BATCH = [];
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-$("batchGo").addEventListener("click", async () => {
-  const nums = [...new Set($("batchIn").value.toUpperCase().split(/[\s,;]+/).map(x => x.trim()).filter(Boolean))].slice(0, 20);
-  if (!nums.length) { $("batchMsg").textContent = "Paste at least one company number."; return; }
-  if (!LOOKUP_URL) { $("batchMsg").textContent = "The lookup service isn't set up."; return; }
-  $("batchGo").disabled = true; $("batchCsv").hidden = true; BATCH = [];
-  const tb = $("batchTbl").tBodies[0]; tb.innerHTML = ""; $("batchTbl").hidden = false;
-  for (let k = 0; k < nums.length; k++) {
-    $("batchMsg").textContent = `Checking ${k + 1} of ${nums.length}...`;
-    let row = { number: nums[k], name: "", madeUp: "", status: "", risk: null, band: "", worry: "", caution: "" };
-    try {
-      const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(nums[k])}&history=0`);
-      const d = await r.json();
-      if (!r.ok || d.error) row.worry = d.error || "Lookup failed";
-      else {
-        row = { ...row, number: d.company.number, name: d.company.name, status: String(d.company.status || "").replace(/-/g, " "), madeUp: d.filing ? d.filing.madeUp : "" };
-        if (d.balanceSheet && d.filing) {
-          const inp = inputsFrom(d.filing, d.balanceSheet), bl = blockers(inp);
-          if (bl.length) row.worry = "No score: the figures read from the accounts don't add up. " + bl[0];
-          else {
-            const x = E.score(prep(inp).i); row.risk = x.risk; row.band = x.band; row.worry = x.cards.length ? x.cards[0].label : "Nothing stands out";
-            const cav = [];
-            if (row.madeUp && (Date.now() - new Date(row.madeUp + "T00:00:00")) / 864e5 > 548) cav.push("accounts over 18 months old, so the score may be out of date");
-            if (row.status && row.status !== "active") cav.push(`historical score: the company is now ${row.status}`);
-            if (imbalance(inp)) cav.push("the balance sheet doesn't quite add up");
-            row.caution = cav.join("; ");
-          }
-        }
-        else row.worry = "No readable balance sheet (paper accounts)";
-      }
-    } catch (e) { row.worry = "The lookup service didn't answer"; }
-    BATCH.push(row);
-    const tr = document.createElement("tr"); tr.dataset.n = row.number;
-    tr.innerHTML = `<td>${esc(row.name || row.number)}<br><span class="tag">${esc(row.number)}</span></td><td>${row.madeUp ? esc(fmtDate(row.madeUp)) : ""}</td><td>${esc(row.status)}</td><td class="n">${row.risk === null ? "" : row.risk.toFixed(2)}</td><td style="color:${row.band ? tone(row.band) : "inherit"}">${esc(row.band)}</td><td>${esc(row.worry)}${row.caution ? `<br><span class="tag" style="color:var(--amber)">Caution: ${esc(row.caution)}</span>` : ""}</td>`;
-    tb.appendChild(tr);
-    if (k < nums.length - 1) await sleep(1500);
-  }
-  const rows = [...tb.rows].sort((a, b) => (+(b.cells[3].textContent || -1)) - (+(a.cells[3].textContent || -1))); rows.forEach(r => tb.appendChild(r));
-  $("batchMsg").textContent = `Done: ${BATCH.filter(b => b.risk !== null).length} of ${nums.length} scored, riskiest first.`;
-  $("batchGo").disabled = false; $("batchCsv").hidden = false;
-});
-$("batchTbl").addEventListener("click", e => { const tr = e.target.closest("tr[data-n]"); if (!tr) return; $("cn").value = tr.dataset.n; $("lookup").scrollIntoView({ behavior: "smooth" }); lookupCompany(); });
-$("batchCsv").addEventListener("click", () => {
-  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const csv = ["company_number,name,accounts_made_up_to,status,score,band,main_worry,caution", ...BATCH.map(b => [b.number, b.name, b.madeUp, b.status, b.risk === null ? "" : b.risk.toFixed(3), b.band, b.worry, b.caution].map(q).join(","))].join("\n");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "runway-batch.csv"; a.click();
-});
-
-let savedSrc = null; try { savedSrc = JSON.parse(localStorage.getItem(SRCKEY) || "null"); } catch (e) {}
-if (saved && MONEY.some(id => saved[id])) { SRC = savedSrc || { kind: "own" }; showSrc(); load(saved); if (SRC.kind === "example") { const b = [...document.querySelectorAll("[data-p]")].find(o => o.textContent.replace(/^A /, "a ") === SRC.label); if (b) b.setAttribute("aria-pressed", "true"); } }
-else { setSrc({ kind: "example", label: "a cash-strapped payments startup" }); load(PRESETS.burn); document.querySelector('[data-p="burn"]').setAttribute("aria-pressed", "true"); }
-// A shared link (?company=12345678) opens that company's result straight away
-const shared = new URLSearchParams(location.search).get("company");
-if (shared) { const n = shared.toUpperCase().replace(/\s/g, ""); if (n.replace(/^0+/, "") === DEMO.number.replace(/^0+/, "")) runDemo(); else if (LOOKUP_URL) { $("cn").value = n; $("lookup").scrollIntoView(); lookupCompany(); } }
-}
-</script>
-<style>
-@media (max-width:900px){.main,.two{grid-template-columns:minmax(0,1fr)}.res{order:-1}.rtop{position:static}.grid3{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:600px){.stats{grid-template-columns:minmax(0,1fr);gap:28px}.row{grid-template-columns:minmax(0,1fr) 9.5em}.navr a:not(.pill){display:none}}
-</style>
 </body>
 </html>

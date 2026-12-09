@@ -36,7 +36,7 @@ with sync_playwright() as p:
         if n in SLOW: HELD.append((r, n)); return
         r.fulfill(status=200, content_type="application/json", body=json.dumps(LOOKUPS[n]), headers={"Access-Control-Allow-Origin": "*"})
     pg.route("**/lookup?**", route)
-    pg.goto("file://" + os.path.abspath("index.html")); pg.wait_for_timeout(500)
+    pg.goto("file://" + os.path.abspath("check.html")); pg.wait_for_timeout(500)
 
     def enter(vals, madeUp="", filed=""):
         pg.click('[data-p="clear"]')

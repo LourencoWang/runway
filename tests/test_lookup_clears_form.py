@@ -13,7 +13,7 @@ with sync_playwright() as p:
         body = paper if "10933652" in u else tagged
         r.fulfill(status=200, content_type="application/json", body=json.dumps(body), headers={"Access-Control-Allow-Origin":"*"})
     pg.route("**/lookup?**", route)
-    pg.goto("file://" + __import__("os").path.abspath("index.html") + ""); pg.wait_for_timeout(500)
+    pg.goto("file://" + __import__("os").path.abspath("check.html") + ""); pg.wait_for_timeout(500)
     # 1. stale figures typed/saved in the form, then a paper-accounts lookup
     for k,v in {"fixed":"30,939","current":"46,263","credShort":"33,300","credLong":"17,048","equity":"26,854"}.items(): pg.fill("#"+k, v)
     pg.fill("#cn","10933652"); pg.click("#cnGo"); pg.wait_for_timeout(800)
