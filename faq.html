@@ -50,13 +50,13 @@ footer .links{display:flex;gap:18px;flex-wrap:wrap}
 <h2>What does the score mean?</h2>
 <p>It is a ranking from 0 to 1 of how much a company's latest filings look like those of companies that failed within a year. High means riskier than 9 in 10 of the companies Runway learned from; Medium, riskier than 7 in 10; Low, the safer 70%. It is not a percentage chance of failing.</p>
 <h2>How accurate is it?</h2>
-<p>Runway was trained on 6,167 UK tech companies and tested on 2,021 it had never seen. Its AUC was 0.73 (95% confidence interval 0.70 to 0.76). In plain terms: shown one company that failed and one that didn't, it ranks the failing one as riskier about 73% of the time. Useful, but it gets plenty wrong.</p>
+<p>It depends on the sector. For tech companies, the tech model was tested on 2,021 it had never seen and scored an AUC of 0.73 (95% confidence interval 0.70 to 0.76). In plain terms: shown one company that failed and one that didn't, it ranks the failing one as riskier about 73% of the time. Version 4, which added four sectors, scored 0.70 for information and communication and for professional services, and 0.66 for construction, each on companies it had never seen. Each result on the site shows the figure for that company's sector. Useful, but it gets plenty wrong.</p>
 <h2>Where does the data come from?</h2>
 <p>From Companies House, the UK's public register. Runway reads a company's latest accounts and its filing record, such as late filings, director changes and strike-off warnings in the Gazette.</p>
 <h2>Why are some figures missing or old?</h2>
 <p>Runway can only read accounts filed in a digital format. Accounts filed as scanned paper can't be read automatically, so you can type the figures in from the accounts instead. Companies also have up to nine months after their year-end to file, so the latest accounts can already be over a year old.</p>
-<h2>Which companies does it work best for?</h2>
-<p>It was trained on UK tech companies, so its scores are most reliable for them. It will give a score for companies in other sectors, but those scores are less tested. More sectors are being added.</p>
+<h2>Which companies does it rate?</h2>
+<p>UK companies in tech, information and communication, construction and professional services, worked out from their SIC codes. It is most accurate for tech. Wholesale and retail was tested and didn't meet the accuracy bar set beforehand, and real estate wasn't tested, so neither gets a score. Companies in other sectors don't get one either.</p>
 <h2>Does a High score mean a company will fail?</h2>
 <p>No. Many High-risk companies survive, and some Low-risk ones fail. A High score means the filings share warning signs with companies that did fail, so it is worth looking closer.</p>
 <h2>My own company scored High. What should I do?</h2>

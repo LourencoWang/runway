@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Runway</title>
-<meta name="description" content="Type in a UK company number and see its risk of insolvency within a year of its latest accounts, what's driving it and what a founder could do about it. Trained on 6,167 UK tech companies and tested on 2,021 it had never seen (AUC 0.73).">
+<meta name="description" content="Type in a UK company number and see its risk of insolvency within a year of its latest accounts, what's driving it and what a founder could do about it. Covers tech, information and communication, construction and professional services, each tested on companies it had never seen.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Runway">
 <meta property="og:url" content="https://runwaycheck.co.uk/">
 <meta property="og:title" content="Runway: how much runway does a startup really have?">
-<meta property="og:description" content="Type in a UK company number and see its insolvency risk for the year after its latest accounts, what's driving it and what a founder could do. Tested on 2,021 UK companies it had never seen.">
+<meta property="og:description" content="Type in a UK company number and see its insolvency risk for the year after its latest accounts, what's driving it and what a founder could do. Covers four sectors, each tested on companies it had never seen.">
 <meta property="og:image" content="https://runwaycheck.co.uk/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -310,6 +310,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
 .herofx .grain{position:absolute;inset:0;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);width:100%;height:100%;z-index:1;opacity:.34;mix-blend-mode:overlay;pointer-events:none}
 .homestats{position:relative;z-index:1}
 .homestats .stats{margin-top:clamp(24px,3vw,40px)}
+.homestats .stats p.statnote{grid-column:1/-1;font:400 14px/1.5 Manrope,sans-serif;letter-spacing:0;color:var(--soft);margin:0;padding:0;border:0}
 @media (max-width:700px){.cols i:nth-child(odd){display:none}.cols i{width:5%;transform:scaleY(.55);transform-origin:50% 100%}.herofx{min-height:0}.herofx::after{background:radial-gradient(ellipse 90% 60% at 50% 42%,rgba(2,4,11,.92),rgba(2,4,11,0))}}
 </style></head>
 <body class="home">
@@ -323,7 +324,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
 </div></nav>
 <div class="herofx"><div class="cols" aria-hidden="true"><i style="left:1.6%;height:37%;--c:#4169e1"></i><i style="left:6.1%;height:44%;--c:#2a4fc4"></i><i style="left:10.6%;height:24%;--c:#9ec5ff"></i><i style="left:15.1%;height:24%;--c:#4169e1"></i><i style="left:19.6%;height:51%;--c:#2a4fc4"></i><i style="left:24.1%;height:51%;--c:#4169e1"></i><i style="left:28.6%;height:24%;--c:#2a4fc4"></i><i style="left:33.1%;height:44%;--c:#5b82f0"></i><i style="left:37.6%;height:24%;--c:#4169e1"></i><i style="left:42.1%;height:24%;--c:#9ec5ff"></i><i style="left:46.6%;height:44%;--c:#2a4fc4"></i><i style="left:51.1%;height:66%;--c:#9ec5ff"></i><i style="left:55.6%;height:24%;--c:#4169e1"></i><i style="left:60.1%;height:58%;--c:#9ec5ff"></i><i style="left:64.6%;height:24%;--c:#9ec5ff"></i><i style="left:69.1%;height:51%;--c:#5b82f0"></i><i style="left:73.6%;height:24%;--c:#4169e1"></i><i style="left:78.1%;height:24%;--c:#9ec5ff"></i><i style="left:82.6%;height:66%;--c:#4169e1"></i><i style="left:87.1%;height:37%;--c:#5b82f0"></i><i style="left:91.6%;height:30%;--c:#9ec5ff"></i><i style="left:96.1%;height:24%;--c:#9ec5ff"></i></div><svg class="grain" aria-hidden="true"><filter id="hgrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0"/></filter><rect width="100%" height="100%" filter="url(#hgrain)"/></svg><header class="wrap hero" id="top">
   <h1>How much runway does a startup really have?</h1>
-  <p>Type in any UK company. Runway reads its public records and gives you a risk rating for the 12 months after its latest accounts, a clear breakdown of what's driving it, and practical next steps.</p>
+  <p>Type in a UK company in tech, information and communication, construction or professional services. Runway reads its public records and gives you a risk rating for the 12 months after its latest accounts, a clear breakdown of what's driving it, and practical next steps.</p>
   <div class="ctas"><a class="pill" href="/check?company=11308894">See it on a company that failed</a><a class="pill ghost" href="/check">Check your own</a></div>
   <p class="hint">Try it on a real company that went into liquidation 11 months after its accounts were published.</p>
   
@@ -332,7 +333,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
     <p>1 in 3<span>companies that failed within a year were rated High risk beforehand, against 1 in 10 that survived</span></p>
     <p>5.7 months<span>typical warning before a High-rated company failed</span></p>
     <p>73%<span>of the time, it ranks a company that failed as riskier than one that survived <small class="mono">(AUC 0.73)</small></span></p>
-  </div></div>
+  <p class="statnote">Figures for tech companies, from the first test of the tech model. Information and communication, construction and professional services are also covered, and each check shows the accuracy for that company's sector.</p></div></div>
 <section class="explain" id="how">
   <div class="wrap sec">
     <div class="intro">
@@ -350,7 +351,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
 <section class="caught" id="caught">
   <div class="wrap sec">
     <h2>Track <em>record</em></h2>
-    <p class="lede">How Runway rated 2,021 companies it had never seen, split by whether they failed within a year.</p>
+    <p class="lede">How Runway rated 2,021 tech companies it had never seen, split by whether they failed within a year. This is the first test of the tech model (v2.1); results for the other sectors are under How it was tested.</p>
     <div class="bars" role="img" aria-label="Rated High: 33% of failures, 10% of survivors. Medium: 36% of failures, 24% of survivors. Low: 31% of failures, 66% of survivors.">
       <div class="bar"><span>High<small>failed, 91 of 275</small></span><div class="track"><div class="fill" style="width:33.1%;background:var(--accent)"></div></div><span class="n">33%</span></div>
       <div class="bar"><span><small style="margin-top:0">survived, 175 of 1,746</small></span><div class="track"><div class="fill" style="width:10.0%;background:#6b6b66"></div></div><span class="n">10%</span></div>
@@ -377,30 +378,43 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
 <section class="find" id="findings">
   <div class="wrap sec">
     <h2>How it was <em>tested</em></h2>
-    <p class="lede">Runway learned from companies whose accounts were filed up to 2023, then was tested once on 2,021 newer companies from 2024 and 2025. The testing rules were published on GitHub before the test was run, so the results couldn't be adjusted afterwards.</p>
+    <p class="lede">Runway learned from companies whose accounts were filed up to 2023, then was tested once on newer companies from 2024 and 2025. The testing rules were published on GitHub before each test was run, so the results couldn't be adjusted afterwards. The three figures below are for tech companies, from the first test of the tech model.</p>
     <div class="grid3">
       <div class="fcard"><b>0.73</b><div class="ci">95% CI 0.70 to 0.76</div><h3>Accurate on companies it had never seen</h3><p>Shown one company that failed and one that didn't, it rated the failed one riskier 73% of the time. Guessing would get 50%.</p></div>
       <div class="fcard"><b>+0.08</b><div class="ci">95% CI +0.04 to +0.12</div><h3>Better than the textbook model</h3><p>A well-known model trained on Polish companies scored 0.66 on the same UK companies. Runway ranked failures more accurately than that model on the same UK test companies.</p></div>
       <div class="fcard"><b>0.78</b><div class="ci">95% CI 0.74 to 0.82</div><h3>Even better over two years</h3><p>Looking two years ahead instead of one, it scored 0.78.</p></div>
     </div>
+    <div class="panel solo" style="max-width:none" id="sectors">
+      <h3 class="t">Four more sectors, version 4</h3>
+      <p class="s">Version 4 added four sectors and new public signals: when the company last issued shares, its directors, any venture-debt lender, Innovate UK grants and interest rates. It was tested once on 3,497 companies from those sectors that it had never seen. A sector is rated only if the low end of its 95% range is above 0.60, a bar set before the test.</p>
+      <div class="scroll"><table><thead><tr><th>Sector</th><th class="n">Tested on</th><th class="n">AUC</th><th class="n">95% range</th><th>Rated on Runway</th></tr></thead><tbody>
+        <tr><td>Information and communication</td><td class="n">820</td><td class="n">0.70</td><td class="n">0.67 to 0.74</td><td>Yes</td></tr>
+        <tr><td>Professional services</td><td class="n">746</td><td class="n">0.70</td><td class="n">0.66 to 0.73</td><td>Yes</td></tr>
+        <tr><td>Construction</td><td class="n">958</td><td class="n">0.66</td><td class="n">0.63 to 0.70</td><td>Yes</td></tr>
+        <tr><td>Wholesale and retail</td><td class="n">973</td><td class="n">0.60</td><td class="n">0.56 to 0.63</td><td>No: below the bar</td></tr>
+        <tr><td>Tech</td><td class="n">2,081</td><td class="n">0.77</td><td class="n">0.74 to 0.79</td><td>Yes. This test set had been used before, so 0.73 above is the safer guide</td></tr>
+      </tbody></table></div>
+      <p class="note">The four new sectors together: AUC 0.67 (0.65 to 0.68), only slightly ahead of a simple logistic regression on the same data (0.66; the range of the gain includes zero). Looking two years ahead, the new sectors scored 0.79 (0.77 to 0.81), a secondary result. Real estate was dropped before any data was collected, so it isn't rated. Full results are in <a href="https://github.com/LourencoWang/runway/tree/main/v4">v4 on GitHub</a>.</p>
+    </div>
     <details class="panel more" id="method"><summary><span>The full method and extra tests</span><span class="hint">For anyone who wants the detail: data, steps, version history and comparisons.</span></summary>
       <h3 class="t" style="margin-top:20px">The method</h3>
       <ol class="steps">
-      <li><span>1</span><div><h3>Collect UK companies from Companies House</h3><p>76,591 tech companies sampled from 174,401, with their accounts, filing history and any insolvency case. 8,259 passed every filter.</p></div></li>
-      <li><span>2</span><div><h3>Read the balance sheet and the filing record</h3><p>Eight balance-sheet ratios, plus signs in the filing history: late accounts, late confirmation statements, directors leaving, new charges, strike-off warnings.</p></div></li>
+      <li><span>1</span><div><h3>Collect UK companies from Companies House</h3><p>Tech: 76,591 companies sampled from 174,401, of which 8,259 passed every filter. Version 4 added up to 8,500 companies each from four more sectors. Each comes with its accounts, filing history, directors, charges and any insolvency case.</p></div></li>
+      <li><span>2</span><div><h3>Read the balance sheet and the filing record</h3><p>Eight balance-sheet ratios, signs in the filing history (late accounts against the real deadline, late confirmation statements, directors leaving, new charges, strike-off warnings), and since version 4 share issues, directors, lenders, grants and interest rates.</p></div></li>
       <li><span>3</span><div><h3>Never learn from the future</h3><p>Split by filing date: learn from accounts filed up to 2022, choose the model on 2023, test once on 2024 and 2025.</p></div></li>
-      <li><span>4</span><div><h3>Pick the simplest model that wins</h3><p>Logistic regression beat four gradient boosting versions on the 2023 companies, and it is easy to explain line by line.</p></div></li>
+      <li><span>4</span><div><h3>Pick the simplest model that wins</h3><p>In v2.1, logistic regression beat four gradient boosting versions on the 2023 companies. In version 4, with five sectors, LightGBM (gradient boosted trees) won on 2023 (0.77 against 0.75), so it ships, with each input's exact share of the score worked out the way LightGBM itself does it.</p></div></li>
       <li><span>5</span><div><h3>Explain it without fooling anyone</h3><p>Related measures are grouped, and a worry is named only if the company is in the riskiest quarter for it. No telling a debt-free firm its debt is too high.</p></div></li>
-      <li><span>6</span><div><h3>Commit the rules first</h3><p>Both UK versions had their rules committed to GitHub before any of their models were fitted. GitHub's server-side push times are listed in the repo.</p></div></li>
+      <li><span>6</span><div><h3>Commit the rules first</h3><p>Every UK version had its rules committed to GitHub before any of its models were fitted. GitHub's server-side push times are listed in the repo.</p></div></li>
     </ol>
 <div class="solo" style="max-width:none">
       <div>
         <h3 class="t">How it got here</h3>
-        <p class="s">Three versions, each tested on companies it had never seen. Each AUC comes from a different test set, so read the rows as separate checks, not a trend.</p>
+        <p class="s">Four versions, each tested on companies it had never seen. Each AUC comes from a different test set, so read the rows as separate checks, not a trend.</p>
         <div class="scroll"><table><thead><tr><th>Version</th><th>Trained on</th><th class="n">Tested on</th><th class="n">AUC</th></tr></thead><tbody>
           <tr><td>v1</td><td>8,402 Polish companies, balance sheet only</td><td class="n">20 UK startups</td><td class="n">0.57</td></tr>
           <tr><td>v2</td><td>178 UK companies, plus filing signals</td><td class="n">584</td><td class="n">0.68</td></tr>
-          <tr class="flag"><td>v2.1</td><td>6,167 UK companies, one-year horizon</td><td class="n">2,021</td><td class="n">0.73</td></tr>
+          <tr><td>v2.1</td><td>6,167 UK tech companies, one-year horizon</td><td class="n">2,021</td><td class="n">0.73</td></tr>
+          <tr class="flag"><td>v4</td><td>13,191 UK companies in five sectors, plus funding, directors, lenders, grants and interest rates</td><td class="n">3,497 in four new sectors</td><td class="n">0.67</td></tr>
         </tbody></table></div>
         <h3 class="t" style="margin-top:26px;font-size:24px">Like for like</h3>
         <p class="s">On the same 2,021 test companies, the Polish-trained model scored 0.66 and v2.1 scored 0.73, a difference of +0.08 (95% CI +0.04 to +0.12).</p>
@@ -449,7 +463,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
       <div><b>Get in touch</b><p><a href="https://www.linkedin.com/in/lourencowang">Message me on LinkedIn</a></p></div>
       <nav class="flinks" aria-label="About Runway"><a href="/faq.html">FAQ</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://github.com/LourencoWang/runway">Code on GitHub</a></nav>
     </div>
-    <div class="base"><span>Runway is not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Model v2.1, updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
+    <div class="base"><span>Runway is not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Model v4, updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
   </div>
 </footer>
 </body>

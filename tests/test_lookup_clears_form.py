@@ -1,9 +1,9 @@
 from playwright.sync_api import sync_playwright
 import json
-paper = {"company":{"name":"PAPER CO LTD","number":"10933652","status":"active"},
+paper = {"company":{"name":"PAPER CO LTD","number":"10933652","status":"active","sics":["62012"]},
          "filing":{"madeUp":"2025-12-31","filed":"2026-06-30","incorporated":"2017-08-21","kind":"full","prevDaysLate":0,"tm01":0,"mr01":0,"sh01":2,"confLate":0,"ad01":0,"gaz1":0,"aud":0,"dsWithdrawn":0},
          "balanceSheet":None,"notes":["The latest accounts were filed on paper, so the balance sheet can't be read automatically. Type the figures in from the accounts."],"history":[]}
-tagged = dict(paper, company={"name":"TAGGED CO LTD","number":"11111111","status":"active"},
+tagged = dict(paper, company={"name":"TAGGED CO LTD","number":"11111111","status":"active","sics":["62012"]},
               balanceSheet={"fixed":1000,"current":50000,"stocks":None,"debtors":10000,"cash":40000,"credShort":20000,"credLong":0,"provisions":None,"equity":31000,"reserve":-5000,"cashPrior":60000})
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page()

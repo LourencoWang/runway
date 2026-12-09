@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 import json, os
 
 def co(num, name, status, madeUp, bs):
-    return {"company": {"name": name, "number": num, "status": status},
+    return {"company": {"name": name, "number": num, "status": status, "sics": ["62012"], "sh01Dates": []},
             "filing": {"madeUp": madeUp, "filed": madeUp[:4] + "-09-30" if madeUp[5:7] < "07" else str(int(madeUp[:4]) + 1) + "-03-30",
                        "incorporated": "2016-01-01", "kind": "small", "prevDaysLate": 0, "tm01": 0, "mr01": 0, "sh01": 0, "confLate": 0, "ad01": 0, "gaz1": 0, "aud": 0, "dsWithdrawn": 0},
             "balanceSheet": bs, "notes": [], "history": []}
@@ -15,6 +15,8 @@ LOOKUPS = {
     "33333333": co("33333333", "WOUND UP LTD", "liquidation", "2025-12-31", OK_BS),
     "44444444": co("44444444", "BAD READ LTD", "active", "2026-03-31", dict(OK_BS, cash=90000)),
 }
+LOOKUPS["11308894"] = co("11308894", "SPARK CHANGE GROUP LIMITED", "liquidation", "2024-12-31", {"fixed": 5418, "current": 340071, "stocks": None, "debtors": 63634, "cash": 276437,
+    "credShort": 3504756, "credLong": 287749, "provisions": None, "equity": -3447016, "reserve": None, "cashPrior": 65964, "balanced": True})   # the demo looks it up live
 GAPPY = co("55555555", "GAPPY LTD", "active", "2025-01-31", OK_BS)
 GAPPY["history"] = [{"filing": dict(GAPPY["filing"], madeUp="2024-01-31", filed="2024-07-30"), "balanceSheet": OK_BS},
                     {"filing": dict(GAPPY["filing"], madeUp="2022-03-31", filed="2022-11-30"), "balanceSheet": OK_BS}]

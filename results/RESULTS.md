@@ -2,6 +2,59 @@
 
 All figures are copied from the notebook outputs. AUC intervals are 95% stratified bootstrap intervals (2,000 resamples, seed 42); differences use a paired bootstrap on the same companies. A difference is called significant only if its interval excludes zero.
 
+## v4 (pre-registered in `v4/PREREGISTRATION_v4.md` with amendments 1 to 5, trained and tested 9 December 2026)
+
+Five sectors in one model, with sector as an input. Full output: `results/results_v4.json`.
+
+### Rows
+
+| Split | Companies | Failed |
+|---|---|---|
+| train | 10,479 | 1,512 |
+| validation | 2,712 | 647 |
+| test | 5,578 | 1,806 |
+
+Filing lateness recomputed under amendments 3 and 4 before any fitting: days_late 10,472, prev_days_late 9,674, conf_late_24m 2,196, records 24,753, no_history 0.
+
+### Validation AUC (2023, all sectors pooled)
+
+| Model | AUC (95% interval) |
+|---|---|
+| LR-base | 0.750 (0.729 to 0.771) |
+| LR-all | 0.715 (0.694 to 0.738) |
+| LR-int | 0.716 (0.695 to 0.738) |
+| HGB | 0.758 (0.739 to 0.777) |
+| LGBM | 0.767 (0.748 to 0.786) |
+| XGB | 0.765 (0.746 to 0.784) |
+
+Chosen: **LGBM** (highest; no simpler model within 0.005).
+
+### Test (run once)
+
+**Primary, new sectors pooled** (3,497 companies, 1,533 failed): AUC 0.665 (0.648 to 0.684). LR-base 0.659 (0.642 to 0.678); paired difference +0.0058 (-0.0111 to +0.0221), not significant. The v2.1 tech model applied unchanged: 0.662 (0.644 to 0.681).
+
+| Sector | Companies | Failed | AUC | LR-base | Ships (lower end above 0.60) |
+|---|---|---|---|---|---|
+| construction | 958 | 386 | 0.665 (0.631 to 0.698) | 0.663 (0.629 to 0.699) | yes |
+| info_comm | 820 | 393 | 0.705 (0.670 to 0.739) | 0.691 (0.656 to 0.727) | yes |
+| professional | 746 | 298 | 0.696 (0.658 to 0.732) | 0.678 (0.639 to 0.718) | yes |
+| tech (reused test set, fourth look) | 2,081 | 273 | 0.766 (0.737 to 0.792) | 0.738 (0.705 to 0.770) | yes |
+| wholesale_retail | 973 | 456 | 0.599 (0.562 to 0.633) | 0.626 (0.590 to 0.659) | no |
+
+Model ships: True (new-sector AUC at least that of LR-base). Sectors on the site: construction, info_comm, professional, tech. Real estate was dropped before any data was collected (amendment 5).
+
+24 months, new sectors: AUC 0.794 (0.774 to 0.815), LR-base 0.730 (0.706 to 0.753).
+
+### Exploratory (labelled in amendment 4)
+
+- Reporting lag: new-sector test limited to accounts filed by 30 Sep 2025 (3,249 companies): AUC 0.668 (0.649 to 0.686).
+- Share of failures caught when 10% of survivors are flagged: construction 18% (14% to 26%); info_comm 20% (14% to 25%); professional 20% (14% to 27%); tech 31% (24% to 36%); wholesale_retail 12% (9% to 18%).
+- AUC change on the new-sector test when each group is removed and the model refit: funding +0.0037 (+0.0001 to +0.0074); backers +0.0000 (+0.0000 to +0.0000); directors +0.0007 (-0.0024 to +0.0041); grants +0.0015 (-0.0016 to +0.0046); economy -0.0461 (-0.0559 to -0.0357); sector -0.0017 (-0.0068 to +0.0036).
+
+### On the website
+
+The refit LightGBM model runs in the browser (`model/engine.js`, trees exported by `v4/export_site.py`). `model/parity.js` checks it against Python on 400 test companies: every input, the score and every per-input contribution (TreeSHAP) match. Bands use each sector's own training percentiles (Medium from the 70th, High from the 90th). Bank Rate changes after the training data (18 Dec 2025, 5 Nov 2026) were added to the rate table for live scoring only.
+
 ## v2.1 (pre-registered in `v2/PREREGISTRATION_v2.1.md`, run 6 December 2026)
 
 ### What happened to each sampled company (76,591)
