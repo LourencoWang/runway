@@ -1,5 +1,5 @@
-# Runway v4: export the shipped model for the website. Run in the same Colab kernel right after STAGE = "train"
-# (it reuses that run's functions and ROOT). Writes, next to model_v4.pkl:
+# Runway v4: export the shipped model for the website. Run after defining runway_v4.py's functions
+# (STAGE = "export"; exec(runway_v4.py); exec(this file)). Writes, next to model_v4.pkl:
 #   site_v4.json    the LightGBM trees in a compact form, the input list, per-sector score percentiles, cut-offs,
 #                   typical values and test results, so the browser scores exactly as Python does
 #   parity_v4.jsonl test companies with their inputs, the model's feature values, its score and its per-input
@@ -107,5 +107,4 @@ json.dump(iuk, open(f"{ROOT}/iuk_v4.json", "w"), separators=(",", ":"))
 import os
 for f in ("site_v4.json", "parity_v4.jsonl", "iuk_v4.json"): print(f, f"{os.path.getsize(f'{ROOT}/{f}') / 1e6:.2f} MB")
 print("trees", len(trees), "nodes", sum(len(t) for t in trees), "| parity rows", len(pr), "| iuk crn", len(crn), "names", len(nm))
-sync(force=True)
 print("RUNWAY_V4_EXPORT_DONE")
