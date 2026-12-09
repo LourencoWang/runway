@@ -4,7 +4,7 @@ Written and committed on 8 December 2026, before any v4 data was downloaded, any
 
 ## Question
 
-Can one model, told each company's sector, predict insolvency within 12 months for UK companies in five broad sectors plus tech, using only free public data, and does it beat simpler baselines on companies it has never seen?
+Can one model, told each company's sector, predict insolvency within 12 months for UK companies in four broad sectors plus tech (five before amendment 5), using only free public data, and does it beat simpler baselines on companies it has never seen?
 
 ## Sectors
 
@@ -17,7 +17,7 @@ The sector is taken from the company's SIC codes, matched in this order (first m
 | Wholesale and retail | Section G (divisions 45 to 47) |
 | Construction | Section F (divisions 41 to 43) |
 | Professional, scientific and technical | Section M (divisions 69 to 75) |
-| Real estate | Section L (division 68) |
+| ~~Real estate~~ (dropped, amendment 5) | Section L (division 68) |
 
 The exact 5-digit code lists are in `v4/runway_v4.py` (`SECTORS`). Codes that return no companies are skipped.
 
@@ -125,3 +125,12 @@ the same external review, and from checking the code against it:
 - *Added exploratory analyses (labelled as such, not used for any decision):* the new-sector test restricted to accounts
   filed by 30 September 2025, so every outcome had at least two extra months to reach the register; and, for each sector,
   the share of failures caught when 10% of survivors are flagged, with a 95% bootstrap interval and the failure count.
+
+**5 (9 Dec 2026, about 04:20 UK time, before any real estate company was downloaded and before any v4 model was fitted or
+any v4 result seen).** The real estate sector (Section L, division 68) is dropped from v4, which now covers four new sectors
+(information and communication, wholesale and retail, construction, professional services) plus tech. Reason, stated
+plainly: time. Every request goes through one Companies House key limited to 600 requests per 5 minutes, and real estate was
+the last sector in the download order, worth about 7 hours of downloading. It was chosen because it is the sector least like
+the startups Runway is built for, not because of anything seen in data. Dropping it changes no other company's sector (it was
+last in the assignment order) and no feature, model, split or decision rule. Real estate companies get the site's "not
+covered" message. The study question in the summary now reads "four broad sectors plus tech".

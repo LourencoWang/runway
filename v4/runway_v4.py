@@ -41,8 +41,9 @@ SECTORS = {
                      "74202", "74203", "74209", "74300", "74901", "74902", "74909", "74990", "75000"],
     "real_estate": ["68100", "68201", "68202", "68209", "68310", "68320"],
 }
-SECTOR_ORDER = list(SECTORS)
-RUN_SECTORS = RUN_SECTORS or SECTOR_ORDER
+DROPPED_SECTORS = {"real_estate"}   # amendment 5: dropped before any download or result, for time
+SECTOR_ORDER = [k for k in SECTORS if k not in DROPPED_SECTORS]
+RUN_SECTORS = [x for x in (RUN_SECTORS or SECTOR_ORDER) if x not in DROPPED_SECTORS]
 NEW_SECTORS = [s for s in SECTOR_ORDER if s != "tech"]
 INC_FROM, INC_TO = 2008, 2019
 INSOLVENT_STATUSES = ["liquidation", "administration", "receivership", "insolvency-proceedings"]
