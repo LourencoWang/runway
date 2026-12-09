@@ -125,7 +125,8 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 .check:empty{display:none}
 </style><style>
 .explain{padding:clamp(48px,7vw,96px) 0;border-top:1px solid var(--line)}
-.explain .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
+.explain .intro{display:block}
+.explain .intro p{margin-top:clamp(16px,2vw,22px)!important}
 .explain .intro p{margin:0;color:var(--soft);font-size:clamp(17px,1.5vw,19px);max-width:52ch}
 .explain .intro p b{color:var(--ink);font-weight:500}
 .how{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
@@ -350,11 +351,11 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
     <h2>Track <em>record</em></h2>
     <p class="lede">How Runway rated 2,021 companies it had never seen, split by whether they failed within a year.</p>
     <div class="bars" role="img" aria-label="Rated High: 33% of failures, 10% of survivors. Medium: 36% of failures, 24% of survivors. Low: 31% of failures, 66% of survivors.">
-      <div class="bar"><span>High<small>failed, 91 of 275</small></span><div class="track"><div class="fill" style="width:33.1%;background:var(--blue)"></div></div><span class="n">33%</span></div>
+      <div class="bar"><span>High<small>failed, 91 of 275</small></span><div class="track"><div class="fill" style="width:33.1%;background:var(--accent)"></div></div><span class="n">33%</span></div>
       <div class="bar"><span><small style="margin-top:0">survived, 175 of 1,746</small></span><div class="track"><div class="fill" style="width:10.0%;background:#6b6b66"></div></div><span class="n">10%</span></div>
-      <div class="bar"><span>Medium<small>failed, 98 of 275</small></span><div class="track"><div class="fill" style="width:35.6%;background:var(--blue)"></div></div><span class="n">36%</span></div>
+      <div class="bar"><span>Medium<small>failed, 98 of 275</small></span><div class="track"><div class="fill" style="width:35.6%;background:var(--accent)"></div></div><span class="n">36%</span></div>
       <div class="bar"><span><small style="margin-top:0">survived, 414 of 1,746</small></span><div class="track"><div class="fill" style="width:23.7%;background:#6b6b66"></div></div><span class="n">24%</span></div>
-      <div class="bar"><span>Low<small>failed, 86 of 275</small></span><div class="track"><div class="fill" style="width:31.3%;background:var(--blue)"></div></div><span class="n">31%</span></div>
+      <div class="bar"><span>Low<small>failed, 86 of 275</small></span><div class="track"><div class="fill" style="width:31.3%;background:var(--accent)"></div></div><span class="n">31%</span></div>
       <div class="bar"><span><small style="margin-top:0">survived, 1,157 of 1,746</small></span><div class="track"><div class="fill" style="width:66.3%;background:#6b6b66"></div></div><span class="n">66%</span></div>
     </div>
     <p class="note" style="max-width:760px">Blue bars are companies that failed within a year, grey bars are those that didn't. The test included far more failures than real life does (14%, against about 1 in 190 companies a year according to the <a href="https://www.gov.uk/government/statistics/company-insolvencies-september-2025" target="_blank" rel="noopener">Insolvency Service</a>), so in practice most High-rated companies survive.</p>
