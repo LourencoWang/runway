@@ -1,7 +1,6 @@
-# Runway v5: pre-registration (DRAFT)
+# Runway v5: pre-registration
 
-Status: draft, 12 December 2026. It becomes binding when committed with the word DRAFT removed, which must happen before
-any v5 company is sampled or downloaded. Everything learned before then came only from v4's training (2012-2022) and
+Committed on 12 December 2026, before any v5 company was sampled or downloaded. Everything learned before then came only from v4's training (2012-2022) and
 validation (2023) companies: `v5/diagnose_v4.py`, `v5/phase1.py`. No 2024-25 test company has been scored since the v4 test.
 
 ## Question
@@ -28,12 +27,14 @@ the same SIC lists and order (`v4/runway_v4.py`, `SECTORS`). Real estate stays o
 ## Sample
 
 - **Universe:** v4's universe files: private limited companies incorporated 2008 to 2019 with a sector code, every status.
-- **Never-seen companies:** every company in any v1, v2.1, v3 or v4 sample is excluded from the test set.
-- **Test set (fixed now):** among never-seen companies, those whose company number's SHA-256, read as an integer, is divisible
+- **New companies only:** v5 collects only companies no earlier version sampled (`v5/seen_tech.txt` for tech, v4's records
+  for the other sectors).
+- **Test set (fixed now):** among the new companies, those whose company number's SHA-256, read as an integer, is divisible
   by 5. Collected in the same runs as training, but no model or metric touches them until the final step.
-- **Training companies:** all other companies, including those in earlier samples (their downloads are reused).
-- **Strata and weights, per sector:** every company in an insolvent status, up to 6,000 dissolved and up to 6,000 active, drawn
-  at random (seed 5). The share drawn from each stratum is recorded so results can be reweighted to the universe.
+- **Training companies:** the other new companies, plus v4's training and validation companies (one observation each, the phase 1
+  inputs added from their cached downloads). v4's 2024-25 test companies are not used at all.
+- **Strata and weights, per sector:** up to 4,000 companies drawn at random (seed 5) from each of insolvent status, dissolved
+  and active. The share drawn from each stratum is recorded (`v5_sample_<sector>.json`) so results can be reweighted.
 - **Observations:** up to 3 accounts filed between 1 January 2014 and 30 November 2025 per company: for a company that entered
   insolvency, the last accounts filed before it began, plus up to 2 others at random; otherwise up to 3 at random.
 
