@@ -1,0 +1,76 @@
+# Runway v5, phase 2: collect never-seen companies for every status, up to 3 filings each, with the phase 1 inputs.
+# Runs on Kaggle in 12-hour sessions (each session's output attached to the next), after v4's functions are defined:
+#   STAGE = "v5"; exec(runway_v4.py); exec(v5/phase1_inputs.py); exec(v5/collect.py)   (key: Kaggle secret CH_API_KEY)
+# Rules are in v5/PREREGISTRATION_v5.md. Output per sector: v5_records_<sector>.jsonl (one line per company, with its
+# observations) and v5_people_<sector>.jsonl (directors and charges), plus v5_sample_<sector>.json (strata and shares drawn).
+import hashlib, random
+GH = globals().get("GH", "https://raw.githubusercontent.com/LourencoWang/runway/main/")
+# every company any earlier version sampled: tech from v2.1/v3/v4 (list in the repo), the other sectors from v4's records here
+SEEN = set(requests.get(GH + "v5/seen_tech.txt", timeout=120).text.split()) | set(V1_NUMBERS)
+for p in glob.glob(f"{ROOT}/records_*.jsonl"): SEEN |= {r.get("company_number") for r in jsonl(p)}
+assert len(SEEN) > 90000, f"seen list too short ({len(SEEN)}): attach v4 run 3's output and add v5/seen_tech.txt"
+def is_test(num): return int(hashlib.sha256(num.encode()).hexdigest(), 16) % 5 == 0
+PER_STRATUM = globals().get("PER_STRATUM", 4000)
+V5_SECTORS = globals().get("V5_SECTORS", ["tech", "info_comm", "wholesale_retail", "construction", "professional"])
+OBS_FROM, OBS_TO, OUTCOME_END = dt.date(2014, 1, 1), dt.date(2025, 11, 30), dt.date(2026, 11, 30)
+
+def v5_sample(sec):
+    path = f"{ROOT}/v5_sample_{sec}.json"
+    if os.path.exists(path): return json.load(open(path))
+    u = build_universe(sec)   # v4's file where present; on Kaggle tech is rebuilt from the advanced search (same codes, years)
+    u = u[~u["company_number"].isin(SEEN)]
+    strata = {"insolvent": u[u["status"].isin(INSOLVENT_STATUSES)], "dissolved": u[u["status"] == "dissolved"], "active": u[u["status"] == "active"]}
+    rng = random.Random(5); pick, shares = [], {}
+    for name, g in strata.items():
+        nums = sorted(g["company_number"]); rng.shuffle(nums); take = nums[:PER_STRATUM]
+        pick += [(n, name) for n in take]; shares[name] = {"universe": len(nums), "drawn": len(take)}
+    out = {"sector": sec, "shares": shares, "companies": pick}
+    json.dump(out, open(path, "w")); sync(force=True)
+    log(f"v5 sample {sec}: " + json.dumps(shares)); return out
+
+def v5_process(num, sec, stratum):
+    prof = api_get(f"/company/{num}")
+    if not prof: return {"company_number": num, "drop": "no profile"}
+    created = D(prof.get("date_of_creation")); status = prof.get("company_status", "")
+    rec = {"company_number": num, "sector": sec, "stratum": stratum, "test": is_test(num), "status": status, "name": prof.get("company_name", ""),
+           "created": created.isoformat() if created else None, "sics": prof.get("sic_codes") or [],
+           "date_of_cessation": prof.get("date_of_cessation"), "fail_date": None, "case_type": None, "obs": []}
+    if prof.get("has_insolvency_history"):
+        fd, ct = insolvency_start(num); rec["fail_date"] = fd.isoformat() if fd else None; rec["case_type"] = ct
+    filings = all_filings(num); accts, aa01 = accounts_list(filings)
+    rec["sh01_dates"] = sorted(str(f["date"])[:10] for f in filings if f.get("type") == "SH01" and f.get("date"))
+    fail = D(rec["fail_date"]) if rec["case_type"] in FAIL_CASE_TYPES else None
+    elig = [a for a in accts if OBS_FROM <= a["filed"] <= OBS_TO and (fail is None or a["filed"] < fail)
+            and a["filed"] + dt.timedelta(days=366) <= OUTCOME_END]
+    if not elig: rec["drop"] = "no eligible accounts"; return rec
+    r = random.Random(f"v5-{num}"); chosen = []
+    if fail is not None: chosen.append(elig[-1]); elig = elig[:-1]
+    r.shuffle(elig); chosen += elig[:3 - len(chosen)]
+    for a in sorted(chosen, key=lambda x: x["filed"]):
+        o = observe(num, a, accts, filings, created, aa01)
+        if o.get("drop"): rec["obs"].append({"made_up": a["made_up"].isoformat(), "filed": a["filed"].isoformat(), "drop": o["drop"]}); continue
+        o["label12"] = int(fail is not None and (fail - a["filed"]).days <= 366)
+        o["label24"] = int(fail is not None and (fail - a["filed"]).days <= 731) if a["filed"] + dt.timedelta(days=731) <= OUTCOME_END else None
+        o.update({k: v for k, v in extra_for({"company_number": num, "made_up": a["made_up"].isoformat(), "filed": a["filed"].isoformat()}).items()
+                  if k not in ("company_number", "made_up", "filed")})
+        rec["obs"].append(o)
+    if not any(not o.get("drop") for o in rec["obs"]): rec["drop"] = "no readable accounts"
+    return rec
+
+def v5_collect():
+    for sec in V5_SECTORS:
+        s = v5_sample(sec)
+        strat = {n: k for n, k in s["companies"]}
+        run_batch([n for n, _ in s["companies"]], lambda n: v5_process(n, sec, strat[n]), f"{ROOT}/v5_records_{sec}.jsonl", f"v5 {sec} companies")
+        kept = [r["company_number"] for r in jsonl(f"{ROOT}/v5_records_{sec}.jsonl") if not r.get("drop")]
+        run_batch(kept, people, f"{ROOT}/v5_people_{sec}.jsonl", f"v5 {sec} directors and charges")
+        recs = [r for r in jsonl(f"{ROOT}/v5_records_{sec}.jsonl") if not r.get("drop")]
+        obs = [o for r in recs for o in r["obs"] if not o.get("drop")]
+        summary = {"sector": sec, "companies": len(recs), "test_companies": sum(r["test"] for r in recs), "observations": len(obs),
+                   "failed_12m": sum(o["label12"] for o in obs), "live_calls": stats["calls"]}
+        print("RUNWAY_V5_COLLECT:" + json.dumps(summary), flush=True)
+
+try:
+    v5_collect(); print("RUNWAY_V5_DONE", flush=True)
+except OutOfTime as e:
+    print(f"RUNWAY_V5_PAUSED: {e}. Everything so far is saved; start the next run with this run's output attached.", flush=True)
