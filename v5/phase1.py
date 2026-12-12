@@ -98,14 +98,22 @@ d12 = pd.read_pickle(f"{ROOT}/features_12m.pkl")
 d12["filed_d"] = pd.to_datetime(d12["filed"]).dt.date
 dv = d12[d12["filed_d"] <= dt.date(2023, 12, 31)].reset_index(drop=True)          # never the test period
 FP = f"{P1}/phase1_features.pkl"
-if os.path.exists(FP): X1 = pd.read_pickle(FP)
-else:
-    rows = dv[["company_number", "made_up", "filed"]].to_dict("records"); out = []
-    with ThreadPoolExecutor(8) as pool:
+def run_rows(rows, workers=8):
+    out = []
+    with ThreadPoolExecutor(workers) as pool:
         for n, o in enumerate(pool.map(extra_for, rows), 1):
             out.append(o)
-            if n % 2000 == 0 or n == len(rows): print(f"phase 1 inputs: {n:,}/{len(rows):,}", flush=True)
-    X1 = pd.DataFrame(out); X1.to_pickle(FP)
+            if n % 1000 == 0 or n == len(rows): print(f"phase 1 inputs: {n:,}/{len(rows):,}", flush=True)
+    return pd.DataFrame(out)
+if os.path.exists(FP):
+    X1 = pd.read_pickle(FP)
+    redo = X1["p1_miss"].isin(["filings", "document"]) if "p1_miss" in X1 else pd.Series(False, index=X1.index)
+    if redo.any():   # rows whose cached files Drive was too slow to serve last time
+        print(f"retrying {int(redo.sum()):,} rows with a longer wait for Drive", flush=True)
+        X1 = pd.concat([X1[~redo], run_rows(X1.loc[redo, ["company_number", "made_up", "filed"]].to_dict("records"), workers=16)], ignore_index=True)
+        X1.to_pickle(FP)
+else:
+    X1 = run_rows(dv[["company_number", "made_up", "filed"]].to_dict("records")); X1.to_pickle(FP)
 say("cache_misses", X1["p1_miss"].value_counts(dropna=False).to_dict() if "p1_miss" in X1 else {})
 df = dv.merge(X1.drop(columns=["p1_miss"], errors="ignore"), on=["company_number", "made_up", "filed"], how="left")
 
