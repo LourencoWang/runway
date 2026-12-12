@@ -4,14 +4,16 @@
 import os, re, json, time, threading, requests, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 GDIR = f"{P1}/gazette"; os.makedirs(GDIR, exist_ok=True)
-BASE = "https://www.thegazette.co.uk/insolvency/notice/data.json"
+BASE = "https://www.thegazette.co.uk/all-notices/notice/data.json"
 H = {"User-Agent": "Mozilla/5.0 (Runway research; runwaycheck.co.uk)"}
-CAT = globals().get("GAZETTE_CATEGORY", "G205000000")          # corporate insolvency
+# 2410 administrators appointed, 2421 receivers appointed, 2431 members' (solvent) winding-up resolutions, kept only to exclude them,
+# 2441 creditors' winding-up resolutions, 2450 winding-up petitions, 2452 winding-up orders, 2461 petitions dismissed
+CODES = globals().get("GAZETTE_CODES", "2410,2421,2431,2441,2450,2452,2461")
 NUM = re.compile(r"Company\s*(?:Registration\s*)?(?:Number|No\.?)\s*[:.]?\s*([A-Z]{0,2}\d{5,8})", re.I)
 def page(start, end, k, size=100):
     for attempt in range(6):
         try:
-            r = requests.get(BASE, params={"categorycode": CAT, "start-publish-date": start, "end-publish-date": end,
+            r = requests.get(BASE, params={"noticetypes": CODES, "start-publish-date": start, "end-publish-date": end,
                                            "results-page-size": size, "results-page": k}, headers=H, timeout=60)
             if r.status_code == 200: return r.json()
         except Exception: pass

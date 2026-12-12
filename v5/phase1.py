@@ -118,7 +118,7 @@ say("cache_misses", X1["p1_miss"].value_counts(dropna=False).to_dict() if "p1_mi
 df = dv.merge(X1.drop(columns=["p1_miss"], errors="ignore"), on=["company_number", "made_up", "filed"], how="left")
 
 # ---------- The Gazette: winding-up petitions published before the filing date (added if gazette.jsonl exists)
-PETITION_CODES = globals().get("PETITION_CODES", ["2450"])   # Gazette notice code for petitions to wind up companies
+PETITION_CODES = ["2450"]                                  # Gazette: petitions to wind up companies
 GZ = f"{P1}/gazette.jsonl"
 if os.path.exists(GZ):
     gz = pd.read_json(GZ, lines=True)
