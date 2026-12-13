@@ -4,7 +4,7 @@
 #                   typical values and test results, so the browser scores exactly as Python does
 #   parity_v4.jsonl test companies with their inputs, the model's feature values, its score and its per-input
 #                   contributions (TreeSHAP), for the website's parity test
-#   iuk_v4.json     Innovate UK grant offers by company number and by normalised name (the model's grant inputs)
+#   iuk_v4.json     Innovate UK grant offers by company number and by normalised name (the model's grant inputs)  (then run v4/split_iuk.py to split it for the check page)
 import json, pickle, numpy as np, pandas as pd
 
 P = pickle.load(open(f"{ROOT}/model_v4.pkl", "rb")); cols = list(P["cols"]); m = P["model"]; b = m.booster_
