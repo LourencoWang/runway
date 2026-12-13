@@ -3,7 +3,7 @@
 # (train to 2019 -> 2020, to 2020 -> 2021, to 2021 -> 2022). 2023 is scored once per feature set at the end.
 # Run in Colab (Drive mounted, v4's functions not needed):  exec(requests.get(GH + "v5/tune.py").text)
 # Writes ROOT/v5/mlflow (tracking database and artifacts) and ROOT/v5/tune_results.json; prints RUNWAY_TUNE lines.
-import os, json, shutil, subprocess, datetime as dt, numpy as np, pandas as pd
+import os, json, shutil, subprocess, time, datetime as dt, numpy as np, pandas as pd
 subprocess.run("pip -q install optuna mlflow", shell=True, check=True)
 import optuna, mlflow, lightgbm as lgb
 from sklearn.metrics import roc_auc_score
@@ -123,7 +123,7 @@ def objective(trial):
         mlflow.log_params({"stage": "optuna_trial", **trial.params}); mlflow.log_metrics({"cv_auc_mean": float(np.mean(aucs)), **{f"cv_auc_{y}": a for y, a in zip((2020, 2021, 2022), aucs)}})
     return float(np.mean(aucs))
 with mlflow.start_run(run_name="optuna:plus_phase1_engineered"):
-    study = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=0), pruner=optuna.pruners.MedianPruner(n_startup_trials=15, n_warmup_steps=1))
+    study = optuna.create_study(direction="maximize", storage=f"sqlite:///{ML}/optuna.db", study_name=time.strftime("runway-v5-%Y%m%d-%H%M"), sampler=optuna.samplers.TPESampler(seed=0), pruner=optuna.pruners.MedianPruner(n_startup_trials=15, n_warmup_steps=1))
     study.enqueue_trial({k: v for k, v in DEFAULT.items() if k in ("num_leaves", "n_estimators", "learning_rate", "min_child_samples", "colsample_bytree", "reg_lambda", "subsample", "class_weight")} | {"max_depth": 12, "reg_alpha": 1e-3, "min_split_gain": 0.0, "path_smooth": 0.0})
     study.optimize(objective, n_trials=N_TRIALS)
     best = {**study.best_params, "subsample_freq": 1}
