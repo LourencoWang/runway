@@ -1,0 +1,40 @@
+# Keeps an up-to-date copy of every corporate insolvency notice in The Gazette (free JSON feed, no Companies House requests),
+# one file per month, as assets of the "gazette-archive" release. Runs weekly and refreshes the current and previous month,
+# so v5's fresh test can see recent insolvencies quickly. Uses v5/gazette.py.
+name: gazette-archive
+on:
+  schedule:
+    - cron: "11 5 * * 2"
+  workflow_dispatch:
+    inputs:
+      months_back: { description: "How many months back to refresh", default: "2" }
+permissions:
+  contents: write
+concurrency: gazette-archive
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: v5 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests pandas
+      - name: Fetch the months
+        run: |
+          python - <<'PY'
+          import datetime as dt
+          back = int("${{ github.event.inputs.months_back || '2' }}")
+          t = dt.date.today().replace(day=1); months = []
+          for k in range(back):
+              months.append((t.year, t.month)); t = (t - dt.timedelta(days=1)).replace(day=1)
+          P1 = "out"; GAZETTE_MONTHS = sorted(months)
+          exec(open("v5/gazette.py").read())
+          PY
+      - name: Upload
+        run: |
+          gh release view gazette-archive >/dev/null 2>&1 || gh release create gazette-archive --title "Gazette archive" --notes "Corporate insolvency notices from The Gazette, one file per month, read by v5/gazette.py."
+          for f in out/gazette/*.jsonl; do gzip -9 -c "$f" > "$f.gz"; gh release upload gazette-archive "$f.gz" --clobber; done

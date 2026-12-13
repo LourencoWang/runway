@@ -50,7 +50,7 @@ j1, j2 = page("2023-01-01", "2023-01-31", 1, 5), page("2023-01-01", "2023-01-31"
 ids1, ids2 = {r["id"] for r in rows_of(j1)}, {r["id"] for r in rows_of(j2)}
 print("RUNWAY_GZ:" + json.dumps({"check": {"total_jan_2023": (j1 or {}).get("f:total"), "pages_differ": bool(ids1 and ids2 and not ids1 & ids2),
                                            "codes": sorted({r["code"] + " " + str(r["category"]) for r in rows_of(j1)})}}), flush=True)
-months = [(y, m) for y in range(2011, 2027) for m in range(1, 13) if dt.date(y, m, 1) <= dt.date(2026, 11, 1)]
+months = globals().get("GAZETTE_MONTHS") or [(y, m) for y in range(2011, 2027) for m in range(1, 13) if dt.date(y, m, 1) <= dt.date(2026, 11, 1)]
 done = 0
 with ThreadPoolExecutor(4) as pool:
     for (path, status), (y, m) in zip(pool.map(lambda ym: month(*ym), months), months):
