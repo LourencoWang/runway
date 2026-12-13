@@ -1,6 +1,7 @@
 # Scores a set of synthetic companies through the real check page (single lookups, the batch check and a restored
 # session) and writes what the page shows, so a change to how the page loads its data can be checked for identical output.
 # Run from the repo root: python3 tests/test_check_page_scores.py OUT.json   (serves the repo on a local port)
+#   or: python3 tests/test_check_page_scores.py --check   (compares scores and bands with tests/fixtures/check_page_scores.json)
 import json, sys, os, threading, http.server, functools, random
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.dirname(__file__) + "/..")
@@ -43,5 +44,14 @@ with sync_playwright() as p:
     out["errors"] = errs; out["data_requests"] = sorted(set(got))
     b.close()
 srv.shutdown()
-json.dump(out, open(sys.argv[1], "w"), indent=1)
 print(len(out["single"]), "companies | errors:", errs, "| data files fetched:", len(out["data_requests"]))
+if sys.argv[1] == "--check":
+    fx = json.load(open(f"{ROOT}/tests/fixtures/check_page_scores.json")); bad = []
+    for k, v in fx["single"].items():
+        got = {f: out["single"][k][f] for f in ("bigScore", "band")}
+        if got != v: bad.append((k, v, got))
+    if {f: out["restored"][f] for f in ("bigScore", "band")} != fx["restored"]: bad.append(("restored", fx["restored"], out["restored"]))
+    if out["batch"] != fx["batch"]: bad.append(("batch", "table differs", ""))
+    if errs: bad.append(("page errors", errs, ""))
+    print("differences:", bad[:5]); print("PASS" if not bad else "FAIL"); sys.exit(1 if bad else 0)
+json.dump(out, open(sys.argv[1], "w"), indent=1)

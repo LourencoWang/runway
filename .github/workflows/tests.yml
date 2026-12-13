@@ -1,0 +1,31 @@
+# Runs every check of the website and model on each push, and weekly: the browser engine against Python (parity), the split
+# grants files, the accounts readers, filing deadlines, and the real check page in a headless browser (scores and bands
+# must match tests/fixtures/check_page_scores.json).
+name: tests
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install lxml playwright && python -m playwright install --with-deps chromium
+      - name: Browser engine matches Python on 400 companies
+        run: cd model && node parity.js
+      - name: Split grants files match the single file
+        run: node tests/test_iuk_shards.mjs
+      - name: Accounts readers (Python and worker)
+        run: python tests/test_reader_golden.py && node tests/test_reader_golden.mjs && node tests/test_worker_reader.mjs
+      - name: Filing deadlines
+        run: python tests/test_v4_deadlines.py
+      - name: Check page in a browser
+        run: python tests/test_lookup_clears_form.py && python tests/test_validation.py && python tests/test_check_page_scores.py --check

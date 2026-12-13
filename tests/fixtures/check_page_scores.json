@@ -1,0 +1,169 @@
+{
+ "single": {
+  "09431176": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "07049166": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "10933982": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "04793388": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "13417472": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "03986643": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "07827409": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "00653331": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "12301024": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "08044082": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "08137093": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "04063402": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "11339711": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "03135240": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "09599705": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "13489303": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "06840659": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "16352550": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "10226707": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "11548037": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "02636490": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "00754248": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "12228161": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "06661384": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "10727666": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "00000001": {
+   "bigScore": "0.15",
+   "band": "Low risk"
+  },
+  "12345678": {
+   "bigScore": "0.15",
+   "band": "Low risk"
+  },
+  "99999999": {
+   "bigScore": "0.15",
+   "band": "Low risk"
+  },
+  "01000000": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "01000001": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "01000002": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "01000003": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "01000004": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "01000005": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "01000006": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "01000007": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "01000008": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "01000009": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "01000010": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  },
+  "01000011": {
+   "bigScore": "0.17",
+   "band": "Low risk"
+  }
+ },
+ "restored": {
+  "bigScore": "0.17",
+  "band": "Low risk"
+ },
+ "batch": "Company\tAccounts to\tStatus\tScore\tBand\tMain worry\nCOMPANY 09431176 LIMITED\n09431176\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 07049166 LIMITED\n07049166\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 10933982 LIMITED\n10933982\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 04793388 LIMITED\n04793388\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 13417472 LIMITED\n13417472\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 03986643 LIMITED\n03986643\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 07827409 LIMITED\n07827409\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 00653331 LIMITED\n00653331\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 12301024 LIMITED\n12301024\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 08044082 LIMITED\n08044082\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 08137093 LIMITED\n08137093\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 04063402 LIMITED\n04063402\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 11339711 LIMITED\n11339711\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 03135240 LIMITED\n03135240\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 09599705 LIMITED\n09599705\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 13489303 LIMITED\n13489303\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 06840659 LIMITED\n06840659\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 16352550 LIMITED\n16352550\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 10226707 LIMITED\n10226707\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply\nCOMPANY 11548037 LIMITED\n11548037\t31 Dec 2025\tactive\t0.17\tLow\tCash fell sharply"
+}
