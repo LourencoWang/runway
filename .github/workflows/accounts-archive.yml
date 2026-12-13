@@ -1,0 +1,34 @@
+# Saves each day's Companies House accounts bulk file, read into a compact form, as an asset of the "accounts-archive"
+# release. Free, no API key, no Companies House API requests. See v5/archive_accounts.py.
+name: accounts-archive
+on:
+  schedule:
+    - cron: "40 9 * * *"
+  workflow_dispatch:
+    inputs:
+      days_back: { description: "How many days back to look", default: "60" }
+      max_files: { description: "Most days to archive in this run", default: "15" }
+permissions:
+  contents: write
+concurrency: accounts-archive
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: v5 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install lxml
+      - name: Make sure the release exists and list what it already holds
+        run: |
+          gh release view accounts-archive >/dev/null 2>&1 || gh release create accounts-archive --title "Accounts archive" --notes "Daily Companies House accounts bulk files, read by v5/archive_accounts.py. One asset per day."
+          gh release view accounts-archive --json assets --jq '.assets[].name' > have.txt
+          wc -l have.txt
+      - name: Read and upload new days
+        run: |
+          python v5/archive_accounts.py out "${{ github.event.inputs.days_back || '10' }}" "${{ github.event.inputs.max_files || '10' }}" have.txt
+          for f in out/*.jsonl.gz; do [ -e "$f" ] && gh release upload accounts-archive "$f" --clobber; done
