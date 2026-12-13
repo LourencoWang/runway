@@ -4,10 +4,13 @@
 # (less than two years of contract history) are left out of both sides of the comparison.
 # Input, using only awards dated before the filing date: contracts won in the previous 24 months, their log total value,
 # and whether the company had ever won one before.
+# The bulk files start in 2020, so only filings with a complete look-back window can be compared fairly: set START and WIN
+# (days) before running, e.g. START = dt.date(2021, 1, 1); WIN = 365 (train 2021-2022, check 2023).
 # Run in Colab (Drive mounted): exec(requests.get(GH + "v5/contracts_study.py").text). Writes ROOT/v5/contracts_study.json
 import os, re, gzip, json, pickle, datetime as dt, requests, numpy as np, pandas as pd, lightgbm as lgb
 from sklearn.metrics import roc_auc_score
 ROOT = "/content/drive/MyDrive/runway_v4"; P1 = f"{ROOT}/v5"; OUT = {}
+START = globals().get("START", dt.date(2017, 1, 1)); WIN = globals().get("WIN", 730)
 def say(k, v): OUT[k] = v; print("RUNWAY_CF:" + json.dumps({k: v}, default=str), flush=True)
 AW = f"{P1}/contracts_awards.parquet"
 def norm(x):
@@ -45,19 +48,19 @@ aw = pd.read_parquet(AW); aw["date"] = pd.to_datetime(aw["date"]).dt.date
 say("awards", {"rows": len(aw), "companies": int(aw["company_number"].nunique()), "first": str(aw["date"].min()), "last": str(aw["date"].max())})
 
 d = pd.read_pickle(f"{ROOT}/features_12m.pkl"); d["filed_d"] = pd.to_datetime(d["filed"]).dt.date
-d = d[(d["filed_d"] <= dt.date(2023, 12, 31)) & (d["filed_d"] >= dt.date(2017, 1, 1))]
+d = d[(d["filed_d"] <= dt.date(2023, 12, 31)) & (d["filed_d"] >= START)]
 X1 = pd.read_pickle(f"{P1}/phase1_features.pkl").drop(columns=["p1_miss"], errors="ignore")
 df = d.merge(X1, on=["company_number", "made_up", "filed"], how="left").reset_index(drop=True)
 by = {k: g.sort_values("date") for k, g in aw.groupby("company_number")}
 def feats(c, f):
     g = by.get(c)
     if g is None: return 0, 0.0, 0
-    past = g[g["date"] < f]; rec = past[past["date"] >= f - dt.timedelta(days=730)]
+    past = g[g["date"] < f]; rec = past[past["date"] >= f - dt.timedelta(days=WIN)]
     return len(rec), float(np.log1p(rec["value"].fillna(0).clip(lower=0).sum())), int(len(past) > 0)
 F = [feats(str(c).zfill(8) if str(c).isdigit() else str(c), f) for c, f in zip(df["company_number"], df["filed_d"])]
 df["cf_awards_24m"], df["cf_value_24m"], df["cf_ever"] = zip(*F)
 tr = df[df["filed_d"] <= dt.date(2022, 12, 31)].reset_index(drop=True); va = df[df["filed_d"] > dt.date(2022, 12, 31)].reset_index(drop=True)
-say("coverage", {"rows_train": len(tr), "rows_check": len(va), "share_with_award_24m_train": round(float((tr["cf_awards_24m"] > 0).mean()), 4),
+say("coverage", {"start": str(START), "window_days": WIN, "rows_train": len(tr), "rows_check": len(va), "share_with_award_24m_train": round(float((tr["cf_awards_24m"] > 0).mean()), 4),
                  "share_with_award_24m_check": round(float((va["cf_awards_24m"] > 0).mean()), 4),
                  "fail_rate_with_award": round(float(df.loc[df["cf_awards_24m"] > 0, "label"].mean()), 4) if (df["cf_awards_24m"] > 0).any() else None,
                  "fail_rate_without": round(float(df.loc[df["cf_awards_24m"] == 0, "label"].mean()), 4)})
@@ -75,5 +78,5 @@ for _ in range(1000):
 say("result", {"auc_base": round(float(roc_auc_score(y, a)), 4), "auc_plus_contracts": round(float(roc_auc_score(y, b)), 4),
                "gain": round(float(roc_auc_score(y, b) - roc_auc_score(y, a)), 4), "gain_95": [round(float(np.percentile(diffs, 2.5)), 4), round(float(np.percentile(diffs, 97.5)), 4)],
                "univariate_auc_awards": round(float(roc_auc_score(y, -va["cf_awards_24m"])), 4)})
-json.dump(OUT, open(f"{P1}/contracts_study.json", "w"), indent=1, default=str)
+json.dump(OUT, open(f"{P1}/contracts_study_{START}_{WIN}.json", "w"), indent=1, default=str)
 print("RUNWAY_CF_DONE")
