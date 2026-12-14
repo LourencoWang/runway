@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%3Crect%20width=%2248%22%20height=%2248%22%20rx=%2212%22%20fill=%22%23000%22/%3E%3Cpath%20d=%27M37.59%2017.66%20A15%2015%200%201%201%2030.34%2010.41%27%20stroke=%27%23f5f5f2%27%20stroke-width=%278%27%20fill=%27none%27/%3E%3Ccircle%20cx=%2734.61%27%20cy=%2713.39%27%20r=%274.8%27%20fill=%27%234169e1%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=DM+Serif+Display:ital@1&display=swap"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet"></noscript>
 
 <style>
 @font-face{font-family:"Bergoom";src:url(/assets/fonts/bergoom/Bergoom-Regular.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Bergoom";src:url(/assets/fonts/bergoom/Bergoom-Semibold.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -643,6 +643,11 @@ const MONEY = ["fixed","current","stocks","debtors","cash","credShort","credLong
 const COUNTS = ["prevDaysLate","tm01","mr01","sh01","confLate","ad01","gaz1","aud","dsWithdrawn"];
 const OTHER = ["goingConcern","madeUp","filed","incorporated","kind","sector"];
 const SECTOR_NAMES = { tech: "tech", info_comm: "information and communication", construction: "construction", professional: "professional services", wholesale_retail: "wholesale and retail", real_estate: "real estate", other: "other" };
+// Companies on the register that become insolvent in a year, by sector: Gazette insolvency notices in the 12 months to
+// November 2026 against the Companies House snapshot of 13 December 2026 (v5/base_rates.py, results/calibration_study.md).
+// Only about half of notices print a company number, so the measured rate is a floor; the range runs from it to twice it.
+const BASE_RATES = { tech: [280, 550], info_comm: [240, 480], professional: [260, 520], construction: [100, 210] };
+const baseRateLine = s => BASE_RATES[s] ? ` For scale, between about 1 in ${BASE_RATES[s][0]} and 1 in ${BASE_RATES[s][1]} ${SECTOR_NAMES[s]} companies on the register become insolvent each year.` : "";
 // Inputs only a Companies House lookup can give the v4 model: every share issue date, equity raised in the year, directors,
 // charges, grants and lateness against the company's real deadline (which can move after a change of accounting date)
 let EXTRA = null;
@@ -913,7 +918,7 @@ function render() {
     : ` It covers the 12 months after these accounts were filed (${fmtDate(i.filed)} to ${fmtDate(hEnd)})${left < 12 ? `, so ${left < 1 ? "under a month is" : left === 1 ? "about 1 month is" : `about ${left} months are`} left` : ""}.`;
   if ($("hzn")) $("hzn").textContent = hEnd ? (hEnd <= todayISO() ? `period ended ${fmtDate(hEnd)}` : `12 months to ${fmtDate(hEnd)}`) : "12 months from filing";
   const blank = SRC.kind !== "company" && ["tm01","mr01","sh01","confLate","ad01","gaz1","aud","dsWithdrawn"].every(id => !$(id).value.trim());
-  $("score").innerHTML = `<b>${r.band === "High" ? "Riskier than 9 in 10" : r.band === "Medium" ? "Riskier than 7 in 10" : "In the safer 70%"}</b> of the ${SECTOR_NAMES[r.sector]} companies Runway learned from.<small>Score ${r.risk.toFixed(2)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${clock}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector)}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small>`;
+  $("score").innerHTML = `<b>${r.band === "High" ? "Riskier than 9 in 10" : r.band === "Medium" ? "Riskier than 7 in 10" : "In the safer 70%"}</b> of the ${SECTOR_NAMES[r.sector]} companies Runway learned from.<small>Score ${r.risk.toFixed(2)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${clock}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector)}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small>`;
   $("duty").hidden = !r.severe;
   if (TREND && TREND.length) {
     const pts = [...TREND, { madeUp: i.madeUp, risk: r.risk, band: r.band, now: true }];
