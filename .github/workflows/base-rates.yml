@@ -1,0 +1,27 @@
+# Monthly estimate of how often companies in each sector become insolvent within a year (free Companies House snapshot +
+# The Gazette, no API requests). Saved as base_rates.json on the "reference-data" release. See v5/base_rates.py.
+name: base-rates
+on:
+  schedule:
+    - cron: "37 4 9 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "v5\nmodel" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests pandas
+      - run: python v5/base_rates.py out
+      - name: Upload
+        run: |
+          gh release view reference-data >/dev/null 2>&1 || gh release create reference-data --title "Reference data" --notes "Small reference files built from free public data (base rates by sector)."
+          cp out/base_rates.json "out/base_rates-$(date -u +%Y-%m).json"
+          gh release upload reference-data out/base_rates.json "out/base_rates-$(date -u +%Y-%m).json" --clobber
