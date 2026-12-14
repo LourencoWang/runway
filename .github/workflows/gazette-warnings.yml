@@ -1,0 +1,47 @@
+# Daily: refreshes the last two months of Gazette insolvency notices and rebuilds assets/data/gazette/, the files the
+# check page reads to warn about winding-up petitions, administrations and liquidations already on the public record.
+# Monthly source files are kept as assets of the "gazette-warnings-data" release, so each run fetches only two months.
+# Uses v5/gazette_warnings.py. Free data, no Companies House requests.
+name: gazette-warnings
+on:
+  schedule:
+    - cron: "43 5 * * *"
+  workflow_dispatch:
+    inputs:
+      refresh: { description: "Months to fetch again (24 rebuilds everything)", default: "2" }
+permissions:
+  contents: write
+  pages: write
+concurrency: gazette-warnings
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests
+      - name: Get the stored months
+        run: |
+          mkdir -p gw
+          gh release view gazette-warnings-data >/dev/null 2>&1 || gh release create gazette-warnings-data --title "Gazette warnings data" --notes "Monthly Gazette insolvency notices with company numbers and office-holder postcodes, read by v5/gazette_warnings.py. Site data, not a model input."
+          gh release download gazette-warnings-data -p "*.jsonl.gz" -D gw || true
+          for f in gw/*.jsonl.gz; do [ -e "$f" ] && gunzip -f "$f"; done; ls gw | head -40
+      - name: Build
+        run: python v5/gazette_warnings.py --months-dir gw --refresh "${{ github.event.inputs.refresh || '2' }}" --window 24 --out assets/data/gazette
+      - name: Store the refreshed months
+        run: |
+          while read -r f; do [ -n "$f" ] && gzip -9 -c "gw/$f" > "gw/$f.gz" && gh release upload gazette-warnings-data "gw/$f.gz" --clobber; done < gw/changed.txt
+      - name: Publish
+        run: |
+          git config user.name "runway-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/data/gazette
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Gazette warnings: data to $(date -u +%F)"
+          git pull --rebase -q && git push
+          # pushes made with this token don't start a Pages build by themselves
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
