@@ -149,4 +149,4 @@ if __name__ == "__main__":
     meta["ip_notices_with_postcode"] = round(sum(bool(r["postcodes"]) for r in with_pc) / max(1, len(with_pc)), 3)
     meta["share_with_number"] = round(sum(bool(r["numbers"]) for r in rows) / max(1, len(rows)), 3)
     print("RUNWAY_GW:" + json.dumps(meta), flush=True)
-    with open(os.path.join(a.months_dir, "changed.txt"), "w") as fh: fh.write("\n".join(changed))
+    with open(os.path.join(a.months_dir, "changed.txt"), "w") as fh: fh.write("".join(c + "\n" for c in changed))
