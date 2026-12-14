@@ -199,7 +199,7 @@ with sync_playwright() as p:
     pg.click("#batchGo"); pg.wait_for_function("document.getElementById('batchMsg').textContent.startsWith('Done')", timeout=20000)
     rows = {r.split("\t")[0].split("\n")[0]: r for r in pg.inner_text("#batchTbl tbody").split("\n\n")} if False else pg.inner_text("#batchTbl tbody")
     check("accounts over 18 months old" in rows, "portfolio: stale accounts flagged in the row")
-    check("historical score: the company is now liquidation" in rows, "portfolio: insolvent company's score labelled historical")
+    check("historical score: the company is now in liquidation" in rows, "portfolio: insolvent company's score labelled historical")
     check("don't add up" in rows, "portfolio: impossible figures get no score")
     check(pg.inner_text("#batchMsg").startswith("Done: 3 of 4 scored"), "portfolio: 3 of 4 scored")
     check(not errs, f"no page errors {errs}")
