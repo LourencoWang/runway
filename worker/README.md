@@ -25,3 +25,9 @@ The reader was checked against the notebook's Python reader on four sample docum
 ## History and batch (December 2026)
 
 `/lookup` now also returns `history`: up to two earlier sets of accounts, each with its filing record counted as of its own filing date, so the site can show whether the score is rising or falling. This costs up to 4 extra Companies House requests per new lookup. The batch check on the site calls `/lookup?company=...&history=0` to skip it. Cached answers are stored under a new key, so old cached answers without history are ignored.
+
+## Public-record warnings (14 December 2026)
+
+`company.office` (registered office postcode, whether it is "care of" someone, and the date of the last AD01 move) and
+`company.strikeOff` (latest GAZ1 or GAZ1(A) date, whether voluntary, and the date it was stopped, if it was) feed the check
+page's "On the public record" panel. They are not model inputs. Cached answers moved to a new key (`v6`).
