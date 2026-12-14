@@ -1,15 +1,23 @@
 <p align="center"><img src="assets/runway-wordmark.png" alt="Runway" width="480"></p>
 
-<p align="center"><b>Predicting which UK tech startups enter insolvency within a year, from public Companies House filings.</b><br>
-<a href="https://runwaycheck.co.uk/">Try it live</a></p>
+<p align="center"><b>Spots UK companies heading for insolvency, from their public Companies House filings.</b><br>
+<a href="https://runwaycheck.co.uk/">Try it live</a> · <a href="https://runwaycheck.co.uk/accuracy.html">How accurate it is</a> · <a href="results/RESULTS.md">Full results</a></p>
+
+<p align="center"><a href="https://github.com/LourencoWang/runway/actions/workflows/tests.yml"><img src="https://github.com/LourencoWang/runway/actions/workflows/tests.yml/badge.svg" alt="tests"></a> <a href="https://github.com/LourencoWang/runway/actions/workflows/uptime.yml"><img src="https://github.com/LourencoWang/runway/actions/workflows/uptime.yml/badge.svg" alt="uptime"></a></p>
 
 ---
 
-## Headline
+## At a glance
 
-Trained on 6,167 UK tech companies (fintech included) and tested once on 2,021 companies it had never seen (accounts filed January 2024 to November 2025), Runway ranks companies that entered insolvency within a year above those that didn't with **AUC 0.731 (95% CI 0.700 to 0.762)**. A model trained on 8,402 Polish companies scored 0.655 on the same companies. The difference, **+0.075 (95% CI +0.035 to +0.119), is significant.**
+- **What it does.** Type a company name or number. Runway reads the company's latest accounts and filing record from Companies House and rates its risk of insolvency in the 12 months after those accounts: Low, Medium or High, the signals behind the rating, and practical next steps for each.
+- **Where it works.** Tech, information and communication, construction and professional services. One LightGBM model with the sector as an input (version 4).
+- **How well it works.** Tested once on 5,578 companies it had never seen (accounts filed January 2024 to November 2025): AUC 0.77 for tech, 0.70 for information and communication, 0.70 for professional services and 0.66 for construction. Wholesale and retail scored 0.60, below the bar set before the test, so it isn't rated. The first test of the tech model, on 2,021 fresh companies, scored 0.73 (95% CI 0.70 to 0.76).
+- **Why the numbers can be trusted.** Every version's rules were committed to GitHub before its data was downloaded or any model was fitted, and each test set was used once.
+- **How it runs.** The model runs in the visitor's browser, so typed figures never leave it. A parity test checks every input, score and per-input explanation (TreeSHAP) against Python on 400 companies.
 
-Every rule (labels, filters, features, splits, models, the test set) was [committed to GitHub](v2/PREREGISTRATION_v2.1.md) before any v2.1 model was fitted or any 2024 to 2025 company was scored. The pre-registration was pushed to GitHub at 02:07 UTC on 6 December 2026 (server timestamp), before the notebook implementing it and before any results were pushed; download and fit times come from the notebook's logs. See [`v2/TIMESTAMPS.md`](v2/TIMESTAMPS.md).
+## Built with
+
+Python (pandas, LightGBM, scikit-learn) for data and modelling, on Google Colab and Kaggle; Optuna and MLflow for tuning experiments; plain JavaScript for the site, the model and its explanations in the browser; a Cloudflare Worker for the Companies House lookup; Supabase for an anonymous usage log; GitHub Pages for hosting and GitHub Actions for tests, uptime checks and free data archives; Playwright for browser tests.
 
 ## Proof
 
@@ -18,28 +26,39 @@ Everything below can be checked in this repository.
 - **Reads the accounts correctly.** On 3,000 real filings, 99.1% of balance sheets read by Runway add up exactly (88.6%
   before the latest fixes). 72 real problem filings are kept as tests that both readers must pass.
   [Reader audit](results/reader_audit.md)
-- **Tested on companies it never saw.** v2.1 ranks companies that failed within a year above survivors with AUC 0.731
-  (95% CI 0.700 to 0.762) on 2,021 companies whose accounts were filed in 2024 and 2025. [Results](results/RESULTS.md)
+- **Tested on companies it never saw.** Version 4's results by sector, and the first tech-only test, are in
+  [`results/RESULTS.md`](results/RESULTS.md) and summarised on the [accuracy page](https://runwaycheck.co.uk/accuracy.html).
 - **Plans written before results.** Each version's rules were committed to GitHub before its data was downloaded or any
   model was fitted: [v2.1](v2/PREREGISTRATION_v2.1.md) (6 Dec 2026, 02:07 UTC), [v3](v3/PREREGISTRATION_v3.md)
-  (7 Dec, 15:44 UTC), [v4](v4/PREREGISTRATION_v4.md) (8 Dec, 15:03 UTC). Commit times are in the GitHub history.
-- **Negative results reported.** v3's extra signals (funding, backers, directors, grants) did not improve on v2.1
-  (test AUC 0.728 vs 0.731), so the site stays on v2.1. [v3 results](results/RESULTS.md)
+  (7 Dec, 15:44 UTC), [v4](v4/PREREGISTRATION_v4.md) (8 Dec, 15:03 UTC), [v5](v5/PREREGISTRATION_v5.md) (12 Dec, 13:22 UTC).
+  Commit times are in the GitHub history.
+- **Negative results reported.** v3's extra signals (funding, backers, directors, grants) did not improve on v2.1, and
+  public-sector contracts added nothing in a v5 study ([contracts study](results/contracts_study.md)).
+- **Checked on every change.** Each push runs the parity test, both accounts readers and the live check page in a
+  headless browser, which must reproduce known scores ([tests workflow](.github/workflows/tests.yml)).
 - **Checked by outside reviewers.** Their bug reports (stale figures, impossible inputs, a missed reserve figure) were
   reproduced, fixed and turned into tests: `tests/`.
 
 ## What it does
 
-Enter a company's balance sheet and a few facts from its Companies House filing history. Runway returns:
+1. **A risk band** (Low, Medium or High) for insolvency within 12 months, against the companies Runway learned from in the same sector: High is the riskiest 10%, Medium the next 20%.
+2. **What's driving it**: per-input contributions (TreeSHAP), grouped into plain signals such as filing late, leadership changes or negative working capital.
+3. **Practical steps** for each signal, from a fixed, reviewable lever table.
+4. **Balance-sheet warnings** for negative equity, a going concern warning and a short cash runway, kept separate from the model.
+5. **Context**: how accurate the model is for that sector, and how often companies in the sector actually become insolvent each year.
 
-1. **A risk band** (Low, Medium or High) for insolvency within 12 months, from a logistic regression on 22 features.
-2. **Up to three drivers**: groups of features pushing the score up, named only when the company is in the riskiest quarter of training companies for one of them.
-3. **Survival levers** for each driver, from a fixed, reviewable lever table.
-4. **Rule warnings** for a short cash runway, a going concern warning and negative equity, kept separate from the model.
+Scoring runs in the browser, and nothing a visitor types is sent anywhere. The optional company lookup (`worker/`) fills the form from Companies House through a small Cloudflare Worker that holds the API key: the filing record from the filing history, and the balance sheet from tagged accounts, read with the same rules as the training data. A portfolio check scores up to 20 companies at once.
 
-Scoring runs in the browser, and nothing a visitor types is sent anywhere. The optional company-number lookup (`worker/`) fills the form from Companies House through a small Cloudflare Worker that holds the API key: the filing record from the filing history, and the balance sheet from tagged accounts, read with the same rules as the training data. The browser engine matches the notebook to within 1e-14 on 40 test companies (`node model/parity.js`).
+## What's next: version 5
 
-## Results
+Version 5 adds companies of every status (including those that closed without insolvency), staff numbers, tax owed and year-on-year trends. On 2023 check data these lift AUC from 0.77 to about 0.80; the website will only change after v5 passes its own [pre-registered](v5/PREREGISTRATION_v5.md) test on fresh companies. Studies so far: [calibration and real-world failure rates](results/calibration_study.md), [model ideas](results/model_ideas_study.md), [public contracts](results/contracts_study.md).
+
+## Earlier versions
+
+Version 2.1 was the first UK-trained model and the first that beat the original Polish-trained model. Its results and
+method are below.
+
+### v2.1 results
 
 AUC is the chance the model ranks a random failed company above a random survivor (0.5 is a coin flip). Intervals are 95% stratified bootstrap intervals (2,000 resamples); differences use a paired bootstrap on the same companies.
 
@@ -62,7 +81,7 @@ AUC is the chance the model ranks a random failed company above a random survivo
 
 Full numbers: [`results/RESULTS.md`](results/RESULTS.md).
 
-## How it got here
+### How it got here
 
 | Version | Trained on | Tested on | AUC | Record |
 |---|---|---|---|---|
@@ -72,7 +91,7 @@ Full numbers: [`results/RESULTS.md`](results/RESULTS.md).
 
 v1 asked whether bankruptcy signals learned from established foreign companies transfer to UK startups: on 20 fintechs, no method beat chance. v2 trained on UK data but a £100,000 size floor and a long horizon left only 178 training companies. v2.1, written after the v2 results and before any v2.1 model was fitted, lowered the floor to £10,000, used a one-year horizon, sampled more companies (reusing v2's downloads) and tested on a fresh period. More training data and the filing signals both helped; a more complex model did not.
 
-## Method (v2.1)
+### Method (v2.1)
 
 | Step | Detail |
 |---|---|
@@ -91,17 +110,24 @@ v1 asked whether bankruptcy signals learned from established foreign companies t
 
 | Path | Contents |
 |---|---|
-| `index.html` | The live site, with the v2.1 model embedded |
-| `model/` | v2.1 model parameters, scoring engine, lever table, parity test |
-| `results/` | v2.1 and v2 results |
-| `v2/` | Both pre-registrations, the v2 and v2.1 notebooks, and the model export script |
+| `index.html`, `check.html`, `accuracy.html` | The live site: homepage, the checker, and how accurate it is |
+| `model/` | The v4 model and lever cards, the browser scoring engine (with TreeSHAP) and its parity test |
+| `results/` | Results of every version, the reader audit and the v5 studies |
+| `v5/` | Version 5 in progress: pre-registration, data collection, tuning and studies |
+| `v4/` | Version 4: pre-registration, pipeline and site export |
+| `v3/`, `v2/` | Earlier pre-registrations, notebooks and export scripts |
+| `tests/` | Reader, parity, deadline and browser tests |
+| `.github/workflows/` | Tests on every push, uptime checks, and free daily, weekly and monthly data archives |
 | `worker/` | Cloudflare Worker for the company-number lookup, with deploy steps |
 | `v1/` | The original study: Polish-trained model, notebook, 20 UK fintechs, AI analyst test |
 | `assets/` | Logo files |
 
 To reproduce v2.1: open `v2/Runway_v2.1_Notebook.ipynb` in Google Colab, add a free Companies House API key as the secret `CH_API_KEY`, add a cell with `SMOKE_OVERRIDE = False` and choose Runtime > Run all. The download takes about 14 hours at the API's rate limit and resumes after a disconnect.
 
-## Limitations
+## Limitations (v2.1)
+
+The current model's limits are on the [accuracy page](https://runwaycheck.co.uk/accuracy.html).
+
 
 - **Small companies dominate.** Most training companies file micro-entity or abridged accounts, which leave out lines such as stocks and the profit and loss reserve. The reserve (ratio X6) was missing for most companies and filled with the training median.
 - **Public filings only.** The model can't see funding rounds in progress, parent support, client money or anything not yet filed.
