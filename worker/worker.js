@@ -50,7 +50,7 @@ const app = {
     if (!number) return json({ error: "Enter an 8-character company number, like 01234567 or SC123456." }, 400, cors);
 
     const withHistory = url.searchParams.get("history") !== "0";
-    const cacheKey = new Request(`https://runway-lookup.cache/v5/${number}${withHistory ? "" : "/nohistory"}`);
+    const cacheKey = new Request(`https://runway-lookup.cache/v6/${number}${withHistory ? "" : "/nohistory"}`);
     const cache = caches.default;
     const hit = await cache.match(cacheKey);
     if (hit) return withHeaders(hit, cors);
@@ -138,7 +138,8 @@ export async function lookup(number, key, withHistory = true) {
   const notes = [];
   const company = { number, name: profile.company_name, status: profile.company_status, incorporated: profile.date_of_creation || null,
                     insolvencyHistory: !!profile.has_insolvency_history, sics: profile.sic_codes || [],
-                    sh01Dates: filings.filter(f => f.type === "SH01" && f.date).map(f => String(f.date).slice(0, 10)).sort() };
+                    sh01Dates: filings.filter(f => f.type === "SH01" && f.date).map(f => String(f.date).slice(0, 10)).sort(),
+                    office: officeOf(profile, filings), strikeOff: strikeOffOf(filings) };
   const created = day(company.incorporated);
   if (company.status !== "active") notes.push(`Companies House lists this company as ${String(company.status).replace(/-/g, " ")}.`);
   const people = await peopleOf(number, key);
@@ -161,6 +162,24 @@ export async function lookup(number, key, withHistory = true) {
     }
   }
   return { company, filing: latest.filing, balanceSheet: latest.balanceSheet, notes, history, people };
+}
+
+// For the page's warnings (not model inputs): where the registered office is now and when it last moved, and whether
+// a strike-off is under way. Compulsory strike-off starts with GAZ1 and is stopped by DISS40 (discontinued) or DISS16(SOAS)
+// (suspended); voluntary strike-off starts with GAZ1(A) and is stopped by DS02 (application withdrawn).
+const latestDate = (filings, test) => filings.filter(f => f.date && test(f)).map(f => String(f.date).slice(0, 10)).sort().pop() || null;
+export function officeOf(profile, filings) {
+  const a = profile.registered_office_address || {};
+  return { postcode: a.postal_code ? String(a.postal_code).toUpperCase().replace(/\s+/g, " ").trim() : null,
+           careOf: !!(a.care_of || /^c\/o\b/i.test(a.address_line_1 || "")), moved: latestDate(filings, f => f.type === "AD01") };
+}
+export function strikeOffOf(filings) {
+  const comp = latestDate(filings, f => f.type === "GAZ1"), vol = latestDate(filings, f => f.type === "GAZ1(A)");
+  const proposed = [comp, vol].filter(Boolean).sort().pop() || null;
+  if (!proposed) return null;
+  const voluntary = proposed === vol;
+  const stopped = latestDate(filings, f => (voluntary ? ["DS02"] : ["DISS40", "DISS16(SOAS)"]).includes(f.type) && String(f.date).slice(0, 10) >= proposed);
+  return { proposed, voluntary, stopped };
 }
 
 // Directors (appointment and resignation dates) and charges (creation date and lenders), as people() in the model
