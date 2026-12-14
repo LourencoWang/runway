@@ -44,3 +44,30 @@ Study only: nothing on the website changed. Script: `v5/calibration_study.py`. D
 Keep the site's wording ("a ranking, not a chance of failing"). If a percentage is wanted, show a range such as
 "roughly 1 in 20 to 1 in 45 companies in the High band fail within a year", fitted on the v5 data with its own known
 sampling rates, and check it on v5's pre-registered test before it goes live.
+
+## Update: measured base rates (14 December 2026)
+
+`v5/base_rates.py` (run monthly by the `base-rates` GitHub Action, output on the `reference-data` release) counts, for each
+sector, companies with a qualifying Gazette insolvency notice in the 12 months to November 2026 against companies on the
+register (snapshot of 13 December 2026). Members' voluntary liquidations are excluded.
+
+| Sector | Active companies | With an insolvency notice | Measured rate |
+|---|---|---|---|
+| Tech | 215,563 | 390 | 1 in 554 |
+| Information and communication | 333,885 | 693 | 1 in 483 |
+| Professional services | 660,000 | 1,265 | 1 in 523 |
+| Construction | 499,324 | 2,422 | 1 in 207 |
+| Wholesale and retail | 675,544 | 2,162 | 1 in 313 |
+
+These are lower bounds: only about half of Gazette notices print a company number, so the true rates are likely up to
+about twice as high, roughly 0.2% to 0.4% a year outside construction and 0.5% to 1% in construction. Both are below the
+0.5% to 1% assumed above, so the band odds are lower still, for example (pooled bands, prior shift as above):
+
+| Band | Base rate 0.2% | Base rate 0.4% | Base rate 0.8% |
+|---|---|---|---|
+| Low | 1 in 758 | 1 in 379 | 1 in 189 |
+| Medium | 1 in 179 | 1 in 90 | 1 in 45 |
+| High | 1 in 107 | 1 in 54 | 1 in 27 |
+
+So even a High score usually means a few percent a year at most. This supports the site's wording that most High-rated
+companies survive.
