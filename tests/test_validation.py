@@ -133,12 +133,16 @@ with sync_playwright() as p:
     def release():
         for r, n in HELD: r.fulfill(status=200, content_type="application/json", body=json.dumps(SLOW[n]), headers={"Access-Control-Allow-Origin": "*"})
         HELD.clear(); pg.wait_for_timeout(400)
+    # While a lookup runs, only the loading ring shows, so the form can't be reached by hand; the actions below are
+    # sent straight to the page to prove the race logic still holds if anything does trigger them mid-lookup.
+    def typed(k, v): pg.evaluate("([k, v]) => { const e = document.getElementById(k); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }", [k, v])
     pg.fill("#cn", "03659980"); pg.click("#cnGo"); pg.wait_for_timeout(200)
-    pg.click('[data-p="clear"]'); pg.fill("#fixed", "12,345"); pg.wait_for_timeout(100)
+    check(pg.is_visible(".loader") and not pg.is_visible("#tool") and not pg.is_visible("#coName"), "mid-lookup: only the loading ring shows, never the previous result")
+    pg.dispatch_event('[data-p="clear"]', "click"); typed("fixed", "12,345"); pg.wait_for_timeout(100)
     release()
     check(pg.input_value("#fixed") == "12,345" and "COMPLEAT" not in pg.inner_text("body").upper(), f"Clear then typing survives a late lookup (fixed={pg.input_value('#fixed')!r})")
     pg.fill("#cn", "10603314"); pg.click("#cnGo"); pg.wait_for_timeout(200)
-    pg.click('[data-p="seed"]'); pg.wait_for_timeout(100); seed_band = pg.inner_text("#band")
+    pg.dispatch_event('[data-p="seed"]', "click"); pg.wait_for_timeout(100); seed_band = pg.inner_text("#band")
     release()
     check(pg.input_value("#current") == "1,840,000" and "CODEBASE" not in pg.inner_text("body").upper() and pg.inner_text("#band") == seed_band, "an example chosen mid-lookup survives the late reply")
     pg.fill("#cn", "10603314"); pg.click("#cnGo"); pg.wait_for_timeout(200)
@@ -146,7 +150,7 @@ with sync_playwright() as p:
     release()
     check(pg.input_value("#current") == "340,071" and "Feed It Back" in pg.inner_text("#cnMsg"), "the demo chosen mid-lookup survives the late reply")
     pg.fill("#cn", "03659980"); pg.click("#cnGo"); pg.wait_for_timeout(200)
-    pg.fill("#debtors", "7,000"); pg.wait_for_timeout(100)
+    typed("debtors", "7,000"); pg.wait_for_timeout(100)
     msg = pg.inner_text("#cnMsg"); release()
     check("Lookup stopped" in msg and pg.input_value("#debtors") == "7,000" and pg.input_value("#fixed") != "4,791" and not pg.is_disabled("#cnGo"), "typing a figure mid-lookup stops it")
     pg.fill("#cn", "03659980"); pg.click("#cnGo"); pg.wait_for_timeout(100); release()

@@ -409,6 +409,8 @@ body.term{font-size:14px}
 }
 @media (max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis div{border-bottom:1px solid var(--line)}.kpis div:nth-child(3n){border-right:1px solid var(--line)}.kpis div:nth-child(2n){border-right:0}.tnav{display:none}}
 @media print{.tbar,.side,.cnmsg,#figures,#batch,.cohead .share{display:none!important}.dash{display:block}.pn{break-inside:avoid-page;border:1px solid #d6d6d6}.kpis{border:1px solid #d6d6d6}}
+body.busy .cohead,body.busy .dash{display:none}
+.loader{display:none}body.busy .loader{display:flex;justify-content:center;padding:96px 0 18px}.loader svg{width:64px;height:64px;animation:turn 1.4s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}body.busy .cnmsg{text-align:center;font-size:15px;color:var(--soft);background:none;border:0;margin:0;padding:0 20px;min-height:calc(100vh - 330px)}
 .win{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;width:100%}.win svg{width:100%;height:20px;display:block}.win .wtag{font-size:12px;color:var(--ink);margin-bottom:2px}.wends{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);line-height:1.3;margin-top:4px}.wends span:last-child{text-align:right}.win p{margin:6px 0 0}.win .soft{color:var(--soft)}
 .win ul{list-style:none;margin:6px 0 0;padding:0}.win li{padding:2px 0;color:var(--soft)}.win li b{font-weight:500}
 .alerts{margin:0 0 12px}.alerts .pb{display:block}.alerts .ph h2{color:var(--brick)}.alerts.calm .ph h2{color:var(--fg,inherit)}
@@ -429,6 +431,7 @@ body.term{font-size:14px}
   <dl class="cells" id="coCells"></dl>
   <div class="share" id="share"><button type="button" id="copyLink" hidden>Copy link to this result</button><button type="button" id="printBtn">Save as PDF</button><span class="note" id="shareMsg" aria-live="polite"></span></div>
 </div>
+<div class="loader" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="5" fill="none"/><circle cx="34.61" cy="13.39" r="3.6" fill="#4169e1"/></svg></div>
 <p class="note cnmsg" id="cnMsg" aria-live="polite"></p>
 <div class="dash">
   <aside class="side" id="side" aria-label="Sections"><a href="#ov" data-sec="ov">Overview</a><a href="#healthP" data-sec="healthP">Financial health</a><a href="#evP" data-sec="evP">Evidence<span id="cEv"></span></a><a href="#drivers" data-sec="drivers">Score drivers<span id="cDrv"></span></a><a href="#bsP" data-sec="bsP">Balance sheet</a><a href="#nums" data-sec="nums">Ratios<span id="cRat"></span></a><a href="#filingP" data-sec="filingP">Filing record<span id="cFil"></span></a><a href="#trend" data-sec="trend">Score history</a><a href="#figures" data-sec="figures">Your figures</a><a href="#batch" data-sec="batch">Portfolio check</a><p class="model">Model v4: tech, information and communication, construction and professional services. Accuracy for the company's sector is shown with each result.</p></aside>
@@ -1146,10 +1149,10 @@ const money = v => v === null || v === undefined ? "" : (v < 0 ? `(${Math.round(
 // Every lookup or name search takes a number; any newer action (another lookup, Clear, an example, the demo,
 // typing a figure) takes a new one, so a slow reply that comes back afterwards is thrown away.
 let LOOKUP_SEQ = 0, PENDING = false;
-function cancelLookup() { LOOKUP_SEQ++; if (PENDING) { PENDING = false; $("cnGo").disabled = false; return true; } return false; }
+function cancelLookup() { LOOKUP_SEQ++; document.body.classList.remove("busy"); if (PENDING) { PENDING = false; $("cnGo").disabled = false; return true; } return false; }
 async function searchName(q, seq = ++LOOKUP_SEQ) {
-  PENDING = true;
-  $("cnGo").disabled = true; $("cnMsg").textContent = "Searching Companies House...";
+  PENDING = true; document.body.classList.add("busy");
+  $("cnGo").disabled = true; $("cnMsg").textContent = `Searching Companies House for "${q}"...`;
   try {
     const r = await fetch(`${LOOKUP_URL}/search?q=${encodeURIComponent(q)}`);
     const d = await r.json();
@@ -1162,13 +1165,13 @@ async function searchName(q, seq = ++LOOKUP_SEQ) {
     $("cnMsg").innerHTML = `Which one? <span class="picks">${d.items.map(it => `<button type="button" class="pick" data-n="${esc(it.number)}"><b>${esc(it.name)}</b><span>${esc(it.number)}${it.status ? ", " + esc(String(it.status).replace(/-/g, " ")) : ""}${it.created ? ", since " + esc(it.created.slice(0, 4)) : ""}${it.address ? "<br>" + esc(it.address) : ""}</span></button>`).join("")}</span>`;
     $("cnMsg").querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => { $("cn").value = b.dataset.n; lookupCompany(); }));
   } catch (e) { if (seq === LOOKUP_SEQ) $("cnMsg").textContent = "The lookup service didn't answer. Try the company number."; }
-  finally { if (seq === LOOKUP_SEQ) { PENDING = false; $("cnGo").disabled = false; } }
+  finally { if (seq === LOOKUP_SEQ) { PENDING = false; $("cnGo").disabled = false; document.body.classList.remove("busy"); } }
 }
 async function lookupCompany() {
   const q = $("cn").value.trim(); if (!q) return;
   const seq = ++LOOKUP_SEQ;   // a slower, older lookup can never overwrite a newer action
   if (!/^([A-Za-z]{2}\d{6}|\d{1,8})$/.test(q.replace(/\s/g, ""))) return searchName(q, seq);
-  PENDING = true; $("cnGo").disabled = true; $("cnMsg").textContent = "Asking Companies House...";
+  PENDING = true; $("cnGo").disabled = true; $("cnMsg").textContent = `Looking up ${q.toUpperCase()} at Companies House...`; document.body.classList.add("busy");
   document.querySelectorAll("input.filled").forEach(x => x.classList.remove("filled"));
   try {
     const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(q)}&v=6`);
@@ -1214,7 +1217,7 @@ async function lookupCompany() {
     $("f").classList.remove("folded");   // always show the filled-in figures
     render();
   } catch (e) { if (seq === LOOKUP_SEQ) $("cnMsg").textContent = "The lookup service didn't answer. You can still type the figures in."; }
-  finally { if (seq === LOOKUP_SEQ) { PENDING = false; $("cnGo").disabled = false; } }
+  finally { if (seq === LOOKUP_SEQ) { PENDING = false; $("cnGo").disabled = false; document.body.classList.remove("busy"); } }
 }
 async function runDemo() {
   // The demo is a live lookup of a real test-set company, so it is scored exactly as any lookup would be
@@ -1348,7 +1351,8 @@ $("batchCsv").addEventListener("click", () => {
 });
 
 let savedSrc = null; try { savedSrc = JSON.parse(localStorage.getItem(SRCKEY) || "null"); } catch (e) {}
-if (saved && MONEY.some(id => saved[id])) { SRC = savedSrc || { kind: "own" }; try { EXTRA = JSON.parse(localStorage.getItem(EXKEY) || "null"); } catch (e) {} if (EXTRA) loadIUK(EXTRA.number, EXTRA.name).then(() => render()); showSrc(); load(saved); if (SRC.kind === "example") { const b = [...document.querySelectorAll("[data-p]")].find(o => o.textContent.replace(/^A /, "a ") === SRC.label); if (b) b.setAttribute("aria-pressed", "true"); } }
+const SHARED0 = (new URLSearchParams(location.search).get("company") || "").toUpperCase().replace(/\s/g, "");
+if (saved && MONEY.some(id => saved[id]) && !(SHARED0 && LOOKUP_URL && SHARED0.replace(/^0+/, "") !== DEMO.number.replace(/^0+/, ""))) { SRC = savedSrc || { kind: "own" }; try { EXTRA = JSON.parse(localStorage.getItem(EXKEY) || "null"); } catch (e) {} if (EXTRA) loadIUK(EXTRA.number, EXTRA.name).then(() => render()); showSrc(); load(saved); if (SRC.kind === "example") { const b = [...document.querySelectorAll("[data-p]")].find(o => o.textContent.replace(/^A /, "a ") === SRC.label); if (b) b.setAttribute("aria-pressed", "true"); } }
 else { setSrc({ kind: "example", label: "a cash-strapped payments startup" }); load(PRESETS.burn); document.querySelector('[data-p="burn"]').setAttribute("aria-pressed", "true"); }
 // side menu: one section lit at a time. A reading line sits a third of the way down the screen; in a row of
 // panels side by side, the row is shared out between its panels in menu order, so each lights in turn as you scroll.
