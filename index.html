@@ -318,17 +318,17 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
 <body class="home">
 <script>
 // Old shared links (runwaycheck.co.uk/?company=...) open the checker
-(function () { var c = new URLSearchParams(location.search).get("company"); if (c) location.replace("/check?company=" + encodeURIComponent(c)); })();
+(function () { var c = new URLSearchParams(location.search).get("company"); if (c) location.replace("/check.html?company=" + encodeURIComponent(c)); })();
 </script>
 <nav><div class="wrap">
   <a class="logo" href="#top" aria-label="Runway home"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="7.5" fill="none"/><circle cx="34.61" cy="13.39" r="4.4" fill="#4169e1"/></svg>runway</a>
-  <div class="navr navmid"><a href="#how">How it works</a><a href="#caught">Track record</a><a href="#findings">How it was tested</a></div><div class="navr navend"><a class="pill" href="/check">Check a company</a></div>
+  <div class="navr navmid"><a href="#how">How it works</a><a href="#caught">Track record</a><a href="#findings">How it was tested</a></div><div class="navr navend"><a class="pill" href="/check.html">Check a company</a></div>
 </div></nav>
 <main id="main">
 <div class="herofx"><div class="cols" aria-hidden="true"><i style="left:1.6%;height:37%;--c:#4169e1"></i><i style="left:6.1%;height:44%;--c:#2a4fc4"></i><i style="left:10.6%;height:24%;--c:#9ec5ff"></i><i style="left:15.1%;height:24%;--c:#4169e1"></i><i style="left:19.6%;height:51%;--c:#2a4fc4"></i><i style="left:24.1%;height:51%;--c:#4169e1"></i><i style="left:28.6%;height:24%;--c:#2a4fc4"></i><i style="left:33.1%;height:44%;--c:#5b82f0"></i><i style="left:37.6%;height:24%;--c:#4169e1"></i><i style="left:42.1%;height:24%;--c:#9ec5ff"></i><i style="left:46.6%;height:44%;--c:#2a4fc4"></i><i style="left:51.1%;height:66%;--c:#9ec5ff"></i><i style="left:55.6%;height:24%;--c:#4169e1"></i><i style="left:60.1%;height:58%;--c:#9ec5ff"></i><i style="left:64.6%;height:24%;--c:#9ec5ff"></i><i style="left:69.1%;height:51%;--c:#5b82f0"></i><i style="left:73.6%;height:24%;--c:#4169e1"></i><i style="left:78.1%;height:24%;--c:#9ec5ff"></i><i style="left:82.6%;height:66%;--c:#4169e1"></i><i style="left:87.1%;height:37%;--c:#5b82f0"></i><i style="left:91.6%;height:30%;--c:#9ec5ff"></i><i style="left:96.1%;height:24%;--c:#9ec5ff"></i></div><svg class="grain" aria-hidden="true"><filter id="hgrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0"/></filter><rect width="100%" height="100%" filter="url(#hgrain)"/></svg><header class="wrap hero" id="top">
   <h1>How much runway does a startup really have?</h1>
   <p>Type in a UK company in tech, information and communication, construction or professional services. Runway reads its public records and gives you a risk rating for the 12 months after its latest accounts, a clear breakdown of what's driving it, and practical next steps.</p>
-  <div class="ctas"><a class="pill" href="/check?company=06759752">See it on a company that failed</a><a class="pill ghost" href="/check">Check your own</a></div>
+  <div class="ctas"><a class="pill" href="/check.html?company=06759752">See it on a company that failed</a><a class="pill ghost" href="/check.html">Check your own</a></div>
   <p class="hint">Try it on a real company that went into administration almost 11 months after its accounts were published.</p>
   
 </header></div>
