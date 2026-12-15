@@ -186,7 +186,12 @@ with sync_playwright() as p:
     pg.click('[data-p="burn"]'); pg.wait_for_timeout(150)
     hl, ev = pg.inner_text("#health"), pg.inner_text("#evid")
     check(hl.startswith("Weak") and "separate from failure risk" in hl and "0.85x" in hl, "health panel: cash-strapped example is Weak, labelled separate from risk")
-    check("Prediction expired" in ev and "Limited" in ev and "Made-up example" in ev and "not been independently verified" in ev, "evidence panel: expiry shown as its own status, evidence rated Limited with its reasons")
+    check("Prediction expired" not in ev and "Made-up example" in ev and "not been independently verified" in ev, f"evidence panel: the example's dates stay recent, so it is not expired ({pg.input_value('#filed')})")
+    pg.evaluate("v => { for (const [k, x] of Object.entries(v)) document.getElementById(k).value = x; document.getElementById('f').dispatchEvent(new Event('input', { bubbles: true })); }",
+                {"incorporated": "2018-03-12", "madeUp": "2023-12-31", "filed": "2024-11-14"}); pg.wait_for_timeout(150)
+    ev = pg.inner_text("#evid")
+    check("Prediction expired" in ev and "Limited" in ev and "not been independently verified" in ev, "evidence panel: expiry shown as its own status, evidence rated Limited with its reasons")
+    pg.click('[data-p="burn"]'); pg.wait_for_timeout(150)
     s_, c_, h_ = case({"fixed": "0", "current": "100,000", "credShort": "0", "credLong": "0", "equity": "100,000", "cash": "50", "cashPrior": "100", "incorporated": "2021-05-01", "madeUp": "2025-12-31", "filed": "2026-08-20"})
     hl = pg.inner_text("#health")
     check("None reported" in hl and "Strong" not in hl.split("Liquidity")[1].split("Capital")[0], "health: no short-term debt is 'None reported', not Strong")

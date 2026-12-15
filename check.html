@@ -806,6 +806,14 @@ const PRESETS = {
   seed:{fixed:"35,000",current:"1,840,000",stocks:"0",debtors:"120,000",cash:"1,720,000",credShort:"140,000",credLong:"0",provisions:"0",equity:"1,735,000",reserve:"(610,000)",cashPrior:"260,000",goingConcern:"no",
         madeUp:"2024-12-31",filed:"2025-06-20",incorporated:"2021-09-01",kind:"small",sector:"tech",prevDaysLate:"0",tm01:"0",mr01:"0",sh01:"2",confLate:"0",ad01:"0",gaz1:"0",aud:"0",dsWithdrawn:"0"},
 };
+// The examples are made up, so their dates move forward by whole years to stay recent: the filing date is the latest
+// anniversary at least a month before today. Whole years keep every gap between the dates, so only the Bank Rate on the
+// filing date can move the score (on 15 Dec 2026: 0.80 to 0.88 and 0.11 to 0.10, the same bands).
+for (const p of Object.values(PRESETS)) {
+  const cut = new Date(Date.now() - 30 * 864e5), f = new Date(p.filed + "T00:00:00");
+  let n = 0; while (new Date(f.getFullYear() + n + 1, f.getMonth(), f.getDate()) <= cut) n++;
+  for (const k of ["madeUp", "filed", "incorporated"]) p[k] = (+p[k].slice(0, 4) + n) + p[k].slice(4);
+}
 // A real test-set company, also on the track record: Feed It Back Limited (06759752), accounts made up to 30 Nov 2023 and
 // filed 27 Aug 2024; administration 17 Jul 2025. The demo looks it up live, so it is scored by the current model.
 const DEMO = {number:"06759752"};
@@ -865,7 +873,7 @@ let SRC = { kind: "own" };
 function showSrc() {
   try { drawDash(read(), last); } catch (e) {}
   let t = "Your figures";
-  if (SRC.kind === "example") t = `Example, made up: ${esc(SRC.label)}`;
+  if (SRC.kind === "example") t = "Made-up figures, to show how Runway works. Look up a real company above to check it.";
   if (SRC.kind === "company") {
     const ST = { liquidation: "Now in liquidation.", administration: "Now in administration.", dissolved: "Now dissolved.", receivership: "Now in receivership.", "voluntary-arrangement": "Now in a voluntary arrangement." };
     const st = SRC.status && SRC.status !== "active" ? " " + (ST[SRC.status] || `Now listed as ${esc(String(SRC.status).replace(/-/g, " "))}.`) : "";
@@ -1025,7 +1033,7 @@ function drawWindow(i) {
     <rect x="${x0}" y="7" width="${tx - x0}" height="6" rx="3" fill="currentColor" opacity=".45"/><line x1="${tx}" x2="${tx}" y1="0" y2="20" stroke="currentColor" stroke-width="3"/></svg><div class="wends"><span>${esc(fmtDate(w.filed))}<br>accounts filed</span><span>${esc(fmtDate(w.end))}<br>window ends</span></div>`;
   let t = `<p>Scored on accounts filed ${esc(fmtDate(w.filed))}. The score covers the 12 months to ${esc(fmtDate(w.end))}.`;
   if (w.state === "part") t += ` ${w.months} month${w.months === 1 ? " has" : "s have"} passed and ${12 - w.months} remain${12 - w.months === 1 ? "s" : ""}: the company has already come through ${w.months} of the 12 months.${w.months >= 6 && LATE_AUC[sec] ? ` In the test, the score still ranked companies for failures in months 6 to 12 about as well as over the whole year (exploratory AUC ${LATE_AUC[sec].toFixed(2)}).` : ""}`;
-  if (w.state === "ended") t += active ? " The scored year has ended and the company is still on the register. Treat this score as background until newer accounts are filed." : " The scored year has ended.";
+  if (w.state === "ended") t += !X ? " The scored year has ended. Treat this score as background until newer accounts are filed." : active ? " The scored year has ended and the company is still on the register. Treat this score as background until newer accounts are filed." : " The scored year has ended.";
   t += "</p>";
   if (X && (X.accountsDue || X.accountsOverdue)) t += `<p>${X.accountsDue ? `Next accounts due ${esc(fmtDate(X.accountsDue))}.` : ""}${X.accountsOverdue ? ' <b style="color:var(--brick)">Accounts are overdue.</b>' : ""}</p>`;
   if (X && Array.isArray(X.since)) t += X.since.length ? `<p class="soft">Filed at Companies House since these accounts:</p><ul>${X.since.filter((e, k, A) => A.findIndex(o => o.kind === e.kind && o.date === e.date) === k).slice(0, 8).map(e => `<li><b>${esc(fmtDate(e.date))}</b> ${esc(SINCE_TEXT[e.kind] || e.kind)}</li>`).join("")}</ul>` : `<p class="soft">Nothing filed since these accounts that Runway tracks (new charges, director departures, share issues, office changes, strike-off notices).</p>`;
