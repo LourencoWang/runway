@@ -31,4 +31,13 @@ jobs:
       - name: Read and upload new days
         run: |
           python v5/archive_accounts.py out "${{ github.event.inputs.days_back || '10' }}" "${{ github.event.inputs.max_files || '10' }}" have.txt
-          for f in out/*.jsonl.gz; do [ -e "$f" ] && gh release upload accounts-archive "$f" --clobber; done
+          for f in out/*.jsonl.gz; do if [ -e "$f" ]; then gh release upload accounts-archive "$f" --clobber; fi; done
+      # Companies House often publishes a day's file a few days late, so a day with nothing new is normal and passes.
+      # The job fails only if no new day has been saved for more than 7 days, which would mean something is wrong.
+      - name: Check the archive is not falling behind
+        run: |
+          newest=$( (cat have.txt; ls out 2>/dev/null) | grep -o '20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]' | sort | tail -1)
+          echo "newest day archived: ${newest:-none}"
+          if [ -z "$newest" ] || [ $(( ( $(date -u +%s) - $(date -u -d "$newest" +%s) ) / 86400 )) -gt 7 ]; then
+            echo "::error::No new Companies House accounts day archived for more than 7 days (newest: ${newest:-none})"; exit 1
+          fi
