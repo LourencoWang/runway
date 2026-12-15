@@ -7,7 +7,8 @@ const map = { fixed: "fixed", current: "current", cl: "credShort", cd: "credLong
 const bad = [];
 for (const c of cases) {
   const f = { ...c.facts }; if (c.dimensioned_equity.res !== undefined) f["Reserve|Equity"] = c.dimensioned_equity.res;
-  const bs = balanceSheetFrom({ [c.made_up]: f }, c.made_up);
+  const facts = { [c.made_up]: f }; Object.defineProperty(facts, "_eq", { value: { eqbal: { [c.made_up]: c.dimensioned_equity }, issued: {} }, enumerable: false });
+  const bs = balanceSheetFrom(facts, c.made_up);
   if (!c.balances) { if (bs.balanced) bad.push([c.id, "should not claim to balance"]); continue; }   // the model plugs these; the website must not
   const wrong = Object.entries(map).filter(([k, j]) => (c.expected[k] === null) !== (bs[j] === null) || (c.expected[k] !== null && Math.abs(c.expected[k] - bs[j]) > 1));
   if (wrong.length || !bs.balanced) bad.push([c.id, wrong.map(w => w[0]).join(",")]);

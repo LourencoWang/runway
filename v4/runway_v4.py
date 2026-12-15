@@ -364,6 +364,25 @@ def fix_equity_sign(bs):
     tol = max(1000, abs(ta) * 0.01)
     if abs(implied - bs["equity"]) > tol and abs(implied + bs["equity"]) <= tol: bs["equity"] = -bs["equity"]
 
+def fix_reserve_sign(bs, f, eq):
+    """v5 (figures check, Dec 2026): a loss reserve filed without its minus sign. Flip it only when share capital (plus
+    premium) minus the reserve gives equity and plus the reserve does not. The website's reader does exactly the same."""
+    r, e = bs["reserve"], bs["equity"]
+    cap = pick(f, CAP_ALIASES) if pick(f, CAP_ALIASES) is not None else eq.get("cap")
+    if None in (r, e, cap) or r <= 0: return
+    prem = pick(f, PREM_ALIASES) if pick(f, PREM_ALIASES) is not None else (eq.get("prem") or 0)
+    rest = e - cap - prem; tol = max(2, 0.005 * max(abs(e), abs(r), abs(cap)))
+    if abs(rest + r) <= tol and abs(rest - r) > tol: bs["reserve"] = -r
+
+def separate_accruals(bs, f, gap, ok):
+    """v5 (figures check, Dec 2026): micro-entity accounts show accruals as their own line below net current assets. When
+    that line is exactly what stops the balance sheet adding up, it joins provisions instead of being folded into creditors
+    after one year. The website's reader does exactly the same."""
+    a = pick(f, EXTRA_CL)
+    if a and not ok(gap()) and bs["cd"] is not None and bs["talcl"] is not None and bs["equity"] is not None:
+        g = bs["talcl"] - bs["cd"] - (bs["prov"] or 0) - bs["equity"]
+        if abs(g - abs(a)) <= max(2, 0.005 * abs(a)): bs["prov"] = (bs["prov"] or 0) + abs(a)
+
 def balance_sheet(doc, made_up):
     """v2.1 reader plus the improved balancing steps. Only figures dated within a week of the balance sheet date are used."""
     if not doc or not doc["facts"]: return None
@@ -382,10 +401,11 @@ def balance_sheet(doc, made_up):
     if bs["fixed"] is None and bs["current"] is not None: bs["fixed"] = 0.0
     if bs["cd"] is None and bs["talcl"] is not None and bs["equity"] is not None: bs["cd"] = max(bs["talcl"] - bs["equity"] - (bs["prov"] or 0), 0.0)
     if bs["current"] is None: return None
-    fix_equity_sign(bs)
+    fix_equity_sign(bs); fix_reserve_sign(bs, f, doc["eqbal"].get(d) or {})
     ta = (bs["fixed"] or 0) + bs["current"]
     gap = lambda: None if bs["equity"] is None or bs["cl"] is None else ta - bs["cl"] - (bs["cd"] or 0) - (bs["prov"] or 0) - bs["equity"]
     ok = lambda g: g is not None and abs(g) <= max(1000, abs(ta) * 0.01)
+    separate_accruals(bs, f, gap, ok)   # a micro-entity accruals line is read as written, so it counts as balancing as read
     bs["balanced_as_read"] = int(ok(gap()))
     if not ok(gap()):
         if bs["nca"] is not None: bs["cl"] = bs["current"] - bs["nca"]

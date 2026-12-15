@@ -363,6 +363,22 @@ function fixEquitySign(bs) {
   const ta = (bs.fixed || 0) + bs.current, implied = ta - bs.cl - (bs.cd || 0) - (bs.prov || 0), tol = Math.max(1000, Math.abs(ta) * 0.01);
   if (Math.abs(implied - bs.equity) > tol && Math.abs(implied + bs.equity) <= tol) bs.equity = -bs.equity;
 }
+// v5 (figures check, Dec 2026): a loss reserve filed without its minus sign; same as fix_reserve_sign in the model's reader
+function fixReserveSign(bs, f, eq) {
+  const r = bs.reserve, e = bs.equity, cap = pick(f, CAP_ALIASES) ?? eq.cap ?? null;
+  if (r === null || e === null || cap === null || r <= 0) return;
+  const prem = pick(f, PREM_ALIASES) ?? eq.prem ?? 0, rest = e - cap - prem;
+  const tol = Math.max(2, 0.005 * Math.max(Math.abs(e), Math.abs(r), Math.abs(cap)));
+  if (Math.abs(rest + r) <= tol && Math.abs(rest - r) > tol) bs.reserve = -r;
+}
+// v5: micro-entity accruals shown as their own line join provisions when they are exactly what is missing (separate_accruals)
+function separateAccruals(bs, f, gap, ok) {
+  const a = pick(f, EXTRA_CL);
+  if (a && !ok(gap()) && bs.cd !== null && bs.talcl !== null && bs.equity !== null) {
+    const g = bs.talcl - bs.cd - (bs.prov || 0) - bs.equity;
+    if (Math.abs(g - Math.abs(a)) <= Math.max(2, 0.005 * Math.abs(a))) bs.prov = (bs.prov || 0) + Math.abs(a);
+  }
+}
 export function balanceSheetFrom(facts, madeUp) {
   if (!facts) return null;
   const dates = Object.keys(facts).filter(Boolean).sort();
@@ -379,10 +395,11 @@ export function balanceSheetFrom(facts, madeUp) {
   if (bs.fixed === null && bs.current !== null) bs.fixed = 0;
   if (bs.cd === null && bs.talcl !== null && bs.equity !== null) bs.cd = Math.max(bs.talcl - bs.equity - (bs.prov || 0), 0);
   if (bs.current === null) return null;
-  fixEquitySign(bs);
+  fixEquitySign(bs); fixReserveSign(bs, f, ((facts._eq || {}).eqbal || {})[d] || {});
   const ta = (bs.fixed || 0) + bs.current, tol = Math.max(1000, Math.abs(ta) * 0.01);
   const gap = () => bs.equity === null || bs.cl === null ? null : ta - bs.cl - (bs.cd || 0) - (bs.prov || 0) - bs.equity;
   const ok = g => g !== null && Math.abs(g) <= tol;
+  separateAccruals(bs, f, gap, ok);   // a micro-entity accruals line is read as written, so it counts as balancing as read
   const balancedAsRead = ok(gap());
   if (!ok(gap())) { if (bs.nca !== null) bs.cl = bs.current - bs.nca; else if (pick(f, EXTRA_CL) !== null) bs.cl = (bs.cl || 0) + pick(f, EXTRA_CL); }
   if (!ok(gap()) && bs.talcl !== null && bs.equity !== null) bs.cd = Math.max(bs.talcl - bs.equity - (bs.prov || 0), 0);

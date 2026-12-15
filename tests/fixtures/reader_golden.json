@@ -1539,9 +1539,10 @@
 "cd": 0.0,
 "prov": null,
 "equity": -25208.0,
-"reserve": 25211.0
+"reserve": -25211.0
 },
-"balances": true
+"balances": true,
+"note": "reserve filed without its minus sign: equity is negative, so capital plus reserve only adds up with a negative reserve (corrected Dec 2026, v5 reader fix)"
 },
 {
 "id": "10384461",
@@ -1601,9 +1602,10 @@
 "cd": 2316696.0,
 "prov": null,
 "equity": -2254978.0,
-"reserve": 2255978.0
+"reserve": -2255978.0
 },
-"balances": true
+"balances": true,
+"note": "reserve filed without its minus sign: equity is negative, so capital plus reserve only adds up with a negative reserve (corrected Dec 2026, v5 reader fix)"
 },
 {
 "id": "10577291",
@@ -2140,5 +2142,66 @@
 "reserve": 7761.0
 },
 "balances": true
+},
+{
+"id": "14940815",
+"made_up": "2025-06-30",
+"software": "figures check",
+"facts": {
+"PropertyPlantEquipment": 1218.0,
+"FixedAssets": 1218.0,
+"Debtors": 1337.0,
+"CashBankOnHand": 148.0,
+"CurrentAssets": 1485.0,
+"Creditors|WithinOneYear": 861.0,
+"NetCurrentAssetsLiabilities": 624.0,
+"TotalAssetsLessCurrentLiabilities": 1842.0,
+"Creditors|AfterOneYear": 1000.0,
+"NetAssetsLiabilities": 842.0,
+"Equity": 842.0
+},
+"dimensioned_equity": {
+"cap": 1100.0,
+"res": 258.0
+},
+"expected": {
+"fixed": 1218.0,
+"current": 1485.0,
+"cl": 861.0,
+"cd": 1000.0,
+"prov": null,
+"equity": 842.0,
+"reserve": -258.0
+},
+"balances": true,
+"note": "figures check (Dec 2026): the 258 loss reserve is tagged without its minus sign; 1,100 capital less 258 gives the 842 equity"
+},
+{
+"id": "12183972",
+"made_up": "2025-09-30",
+"software": "figures check",
+"facts": {
+"CurrentAssets": 11804.0,
+"PrepaymentsAccruedIncomeNotExpressedWithinCurrentAssetSubtotal": 50765.0,
+"Creditors|WithinOneYear": 8903.0,
+"NetCurrentAssetsLiabilities": 53666.0,
+"TotalAssetsLessCurrentLiabilities": 53666.0,
+"Creditors|AfterOneYear": 130000.0,
+"AccruedLiabilitiesDeferredIncome": 1200.0,
+"NetAssetsLiabilities": -77534.0,
+"Equity": -77534.0
+},
+"dimensioned_equity": {},
+"expected": {
+"fixed": 0.0,
+"current": 62569.0,
+"cl": 8903.0,
+"cd": 130000.0,
+"prov": 1200.0,
+"equity": -77534.0,
+"reserve": null
+},
+"balances": true,
+"note": "figures check (Dec 2026): micro-entity accruals line (1,200) shown below net current assets; it belongs with provisions, not inside the 130,000 creditors after one year"
 }
 ]
