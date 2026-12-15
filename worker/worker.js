@@ -291,9 +291,11 @@ export function parseIxbrl(doc) {
     }
     let key = name;
     if (dims && name === "Equity" && /RetainedEarningsAccumulatedLosses|ProfitLossAccountReserve/.test(dims)) key = "Reserve|Equity"; else if (dims) {
-      if (!(name.includes("Creditors") || dims.includes("Creditor"))) continue;
-      if (/WithinOneYear|AmountsFallingDueWithinOneYear/.test(dims)) key = name + "|WithinOneYear";
-      else if (/AfterOneYear|AfterMoreThanOneYear/.test(dims)) key = name + "|AfterOneYear";
+      const one = dims.trim(), cur = /^(\w+:)?CurrentFinancialInstruments$/.test(one), noncur = /^(\w+:)?Non-currentFinancialInstruments$/.test(one);   // v5: current / non-current marking
+      if (name === "Debtors" && cur) key = "Debtors|Current";
+      else if (!(name.includes("Creditors") || dims.includes("Creditor"))) continue;
+      else if (/WithinOneYear|AmountsFallingDueWithinOneYear/.test(dims) || cur) key = name + "|WithinOneYear";
+      else if (/AfterOneYear|AfterMoreThanOneYear/.test(dims) || noncur) key = name + "|AfterOneYear";
       else continue;
     }
     facts[d] ||= {};
@@ -321,7 +323,7 @@ const ALIASES = {
   fixed: ["FixedAssets", "NoncurrentAssets"],
   current: ["CurrentAssets"],
   stocks: ["Stocks", "TotalInventories", "Inventories", "StocksInventory"],
-  debtors: ["Debtors", "TradeDebtorsTradeReceivables"],
+  debtors: ["Debtors", "TradeDebtorsTradeReceivables", "Debtors|Current"],
   cash: ["CashBankOnHand", "CashBankInHand", "CashAtBankAndInHand", "CashCashEquivalents"],
   cl: ["Creditors|WithinOneYear", "CreditorsDueWithinOneYear", "CreditorsAmountsFallingDueWithinOneYear"],
   cd: ["Creditors|AfterOneYear", "CreditorsDueAfterOneYear", "CreditorsAmountsFallingDueAfterMoreThanOneYear"],
@@ -363,6 +365,11 @@ function fixEquitySign(bs) {
   const ta = (bs.fixed || 0) + bs.current, implied = ta - bs.cl - (bs.cd || 0) - (bs.prov || 0), tol = Math.max(1000, Math.abs(ta) * 0.01);
   if (Math.abs(implied - bs.equity) > tol && Math.abs(implied + bs.equity) <= tol) bs.equity = -bs.equity;
 }
+// v5: current assets from stocks + debtors + cash + current investments when only the parts are tagged (current_from_parts)
+function currentFromParts(f, bs) {
+  const parts = [bs.stocks, bs.debtors, pick(f, "cash"), f.CurrentAssetInvestments ?? null];
+  return parts[1] !== null || parts[2] !== null ? parts.reduce((a, x) => a + (x ?? 0), 0) : null;
+}
 // v5 (figures check, Dec 2026): a loss reserve filed without its minus sign; same as fix_reserve_sign in the model's reader
 function fixReserveSign(bs, f, eq) {
   const r = bs.reserve, e = bs.equity, cap = pick(f, CAP_ALIASES) ?? eq.cap ?? null;
@@ -390,6 +397,7 @@ export function balanceSheetFrom(facts, madeUp) {
   bs.cash_prior = pick(pf, "cash");
   tidy(bs, f);
   if (bs.current === null && bs.nca !== null && bs.cl !== null) bs.current = bs.nca + bs.cl;
+  if (bs.current === null && bs.nca === null) bs.current = currentFromParts(f, bs);   // v5: no current-assets total tagged
   if (bs.cl === null && bs.current !== null && bs.nca !== null) bs.cl = bs.current - bs.nca;
   if (bs.fixed === null && bs.talcl !== null && bs.nca !== null) bs.fixed = bs.talcl - bs.nca;
   if (bs.fixed === null && bs.current !== null) bs.fixed = 0;

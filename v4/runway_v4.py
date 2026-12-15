@@ -298,7 +298,7 @@ SEP_UNPAID = ["CalledUpShareCapitalNotPaidNotExpressedAsCurrentAsset"]          
 SEP_LIABS = ["AccruedLiabilitiesNotExpressedWithinCreditorsSubtotal", "AccrualsDeferredIncomeNotExpressedWithinCreditorsSubtotal"]   # micro-entity accruals line, counted with provisions
 ALIASES = {
     "fixed": ["FixedAssets", "NoncurrentAssets"], "current": ["CurrentAssets"],
-    "stocks": ["Stocks", "TotalInventories", "Inventories", "StocksInventory"], "debtors": ["Debtors", "TradeDebtorsTradeReceivables"],
+    "stocks": ["Stocks", "TotalInventories", "Inventories", "StocksInventory"], "debtors": ["Debtors", "TradeDebtorsTradeReceivables", "Debtors|Current"],
     "cash": ["CashBankOnHand", "CashBankInHand", "CashAtBankAndInHand", "CashCashEquivalents"],
     "cl": ["Creditors|WithinOneYear", "CreditorsDueWithinOneYear", "CreditorsAmountsFallingDueWithinOneYear"],
     "cd": ["Creditors|AfterOneYear", "CreditorsDueAfterOneYear", "CreditorsAmountsFallingDueAfterMoreThanOneYear"],
@@ -311,6 +311,10 @@ def pick(f, k):
     for a in (ALIASES[k] if isinstance(k, str) else k):
         if a in f: return f[a]
     return None
+
+# v5 (Dec 2026): some software marks the balance sheet's creditors and debtors as current / non-current financial
+# instruments instead of "within one year" / "after one year". Only a fact with that one dimension counts.
+FI_CUR, FI_NONCUR = re.compile(r"(\w+:)?CurrentFinancialInstruments"), re.compile(r"(\w+:)?Non-currentFinancialInstruments")
 
 def read_doc(content):
     """One pass over an iXBRL document: undimensioned facts by date, dimensioned creditors, equity components, shares issued."""
@@ -332,8 +336,9 @@ def read_doc(content):
                ("res" if re.search(r"RetainedEarningsAccumulatedLosses|ProfitLossAccountReserve", dims) else None))
         if not dims: facts.setdefault(d, {}).setdefault(name, v)
         elif "Creditor" in name or "Creditor" in dims:
-            if re.search(r"WithinOneYear", dims): facts.setdefault(d, {}).setdefault(name + "|WithinOneYear", v)
-            elif re.search(r"AfterOneYear|AfterMoreThanOneYear", dims): facts.setdefault(d, {}).setdefault(name + "|AfterOneYear", v)
+            if re.search(r"WithinOneYear", dims) or FI_CUR.fullmatch(dims.strip()): facts.setdefault(d, {}).setdefault(name + "|WithinOneYear", v)
+            elif re.search(r"AfterOneYear|AfterMoreThanOneYear", dims) or FI_NONCUR.fullmatch(dims.strip()): facts.setdefault(d, {}).setdefault(name + "|AfterOneYear", v)
+        elif name == "Debtors" and FI_CUR.fullmatch(dims.strip()): facts.setdefault(d, {}).setdefault("Debtors|Current", v)
         if inst and name == "Equity" and comp: eqbal.setdefault(d, {}).setdefault(comp, v)
         if not inst and re.search(r"IssueOfEquityInstruments|IssueOfShares|IncreaseDecreaseThroughIssueOfShares", name) and not re.search(r"Number|Cost", name):
             if not dims: issued.setdefault(d, v)
@@ -363,6 +368,12 @@ def fix_equity_sign(bs):
     ta = (bs["fixed"] or 0) + bs["current"]; implied = ta - bs["cl"] - (bs["cd"] or 0) - (bs["prov"] or 0)
     tol = max(1000, abs(ta) * 0.01)
     if abs(implied - bs["equity"]) > tol and abs(implied + bs["equity"]) <= tol: bs["equity"] = -bs["equity"]
+
+def current_from_parts(f, bs):
+    """v5: current assets as stocks + debtors + cash + current investments, when only the parts are tagged. Each part
+    counts once (the first alias found). The website's reader does exactly the same."""
+    parts = [bs["stocks"], bs["debtors"], pick(f, ALIASES["cash"]), f.get("CurrentAssetInvestments")]
+    return sum(x for x in parts if x is not None) if any(x is not None for x in parts[1:3]) else None
 
 def fix_reserve_sign(bs, f, eq):
     """v5 (figures check, Dec 2026): a loss reserve filed without its minus sign. Flip it only when share capital (plus
@@ -396,6 +407,7 @@ def balance_sheet(doc, made_up):
     if bs["reserve"] is None: bs["reserve"] = (doc["eqbal"].get(d) or {}).get("res")   # retained earnings tagged as a component of Equity
     tidy(bs, f)
     if bs["current"] is None and bs["nca"] is not None and bs["cl"] is not None: bs["current"] = bs["nca"] + bs["cl"]
+    if bs["current"] is None and bs["nca"] is None: bs["current"] = current_from_parts(f, bs)   # v5: no current-assets total tagged
     if bs["cl"] is None and bs["current"] is not None and bs["nca"] is not None: bs["cl"] = bs["current"] - bs["nca"]
     if bs["fixed"] is None and bs["talcl"] is not None and bs["nca"] is not None: bs["fixed"] = bs["talcl"] - bs["nca"]
     if bs["fixed"] is None and bs["current"] is not None: bs["fixed"] = 0.0
