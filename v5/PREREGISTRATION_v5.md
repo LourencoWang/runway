@@ -69,3 +69,13 @@ The baseline is v4 refit on the same rows (its own inputs and settings).
 
 A sector is rated on the site if the low end of its 95% interval is above 0.60 and its AUC is not lower than v4's on the same
 test companies. Everything above is reported, whatever the outcome.
+
+## Amendments
+
+1. **15 December 2026, during collection, before any v5 model is fitted or any v5 test company is scored.** A hand check of
+   145 figures on 22 random companies (`results/figures_check.md`) found two reader errors shared by the model's reader and
+   the website's: a loss reserve filed without its minus sign, and a micro-entity accruals line counted inside creditors after
+   one year. Both are fixed identically in both readers on branch `reader-fixes-v5` (golden tests 74 of 74). Before training,
+   every collected v5 balance sheet is re-read with the fixed reader (`v5/reread.py`, from the download cache) and the counts
+   of changed values are reported. The fixed reader goes live on the website only together with v5. Nothing above changes:
+   same label, inputs, model, outcomes and bar.
