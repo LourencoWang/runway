@@ -638,7 +638,7 @@ function drawDash(i, r) {
     $("typNote").textContent = st && st.n_train ? `Typical and riskiest quarter come from the ${st.n_train.toLocaleString("en-GB")} ${sn} companies Runway was trained on (accounts filed 2012 to 2023), ${Math.round(100 * st.failed_train / st.n_train)}% of which became insolvent within a year: a sample rich in failures, not every company on the register.` : ""; }
   { const ta = (n(i.fixed) || 0) + (n(i.current) || 0), eq = n(i.equity), cs = n(i.credShort);
     if (ta > 0 && eq !== null && cs !== null) { const implied = ta - cs - (n(i.credLong) || 0) - (n(i.provisions) || 0), ok = Math.abs(implied - eq) <= Math.max(1000, ta * 0.02);
-      $("bsCheck").innerHTML = ok ? `<span style="color:var(--calm)">&#10003;</span> Assets less liabilities (${money(implied)}) equals shareholders' funds (${money(eq)}), within 2%.` : `<span style="color:var(--brick)">&#10007;</span> Assets less liabilities is ${money(implied)} but shareholders' funds is ${money(eq)}, so no score is shown.`; }
+      $("bsCheck").innerHTML = ok ? `<span style="color:var(--calm)">&#10003;</span> Assets less liabilities, ${money(implied)}, equals shareholders' funds, ${money(eq)}, within 2%.` : `<span style="color:var(--brick)">&#10007;</span> Assets less liabilities is ${money(implied)} but shareholders' funds is ${money(eq)}, so no score is shown.`; }
     else $("bsCheck").textContent = "Not enough figures to check that the balance sheet adds up."; }
   const dl = raw.days_late;
   const fil = [["Directors leaving", i.tm01, "tm01_24m"], ["Registered office changes", i.ad01, "ad01_24m"], ["New share issues", i.sh01, null], ["New charges", i.mr01, "mr01_24m"],
