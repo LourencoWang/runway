@@ -1031,6 +1031,13 @@ function drawWindow(i) {
   const pct = (100 * frac).toFixed(1), tag = w.state === "ended" ? "today, after the window" : "today";
   const svg = `<div class="wtag" style="${frac >= .75 ? "text-align:right" : frac <= .25 ? "text-align:left" : `padding-left:calc(${pct}% - 18px)`}">${tag}</div><svg viewBox="0 0 ${W} 20" preserveAspectRatio="none" aria-hidden="true"><rect x="${x0}" y="7" width="${x1 - x0}" height="6" rx="3" fill="currentColor" opacity=".15"/>
     <rect x="${x0}" y="7" width="${tx - x0}" height="6" rx="3" fill="currentColor" opacity=".45"/><line x1="${tx}" x2="${tx}" y1="0" y2="20" stroke="currentColor" stroke-width="3"/></svg><div class="wends"><span>${esc(fmtDate(w.filed))}<br>accounts filed</span><span>${esc(fmtDate(w.end))}<br>window ends</span></div>`;
+  const rated = E.covered(sec) && !(SRC.kind === "company" && !SRC.edited && EXTRA && EXTRA.dormant) && !blockers(i).length;
+  if (!rated) {   // no score on this page: say when the accounts were filed, and nothing about a score's window or accuracy
+    let u = `<p>Latest accounts filed ${esc(fmtDate(w.filed))}. A score would cover the 12 months to ${esc(fmtDate(w.end))}.</p>`;
+    if (X && (X.accountsDue || X.accountsOverdue)) u += `<p>${X.accountsDue ? `Next accounts due ${esc(fmtDate(X.accountsDue))}.` : ""}${X.accountsOverdue ? ' <b style="color:var(--brick)">Accounts are overdue.</b>' : ""}</p>`;
+    if (X && Array.isArray(X.since) && X.since.length) u += `<p class="soft">Filed at Companies House since these accounts:</p><ul>${X.since.filter((e, k, A) => A.findIndex(o => o.kind === e.kind && o.date === e.date) === k).slice(0, 8).map(e => `<li><b>${esc(fmtDate(e.date))}</b> ${esc(SINCE_TEXT[e.kind] || e.kind)}</li>`).join("")}</ul>`;
+    box.innerHTML = svg + u; box.hidden = false; return;
+  }
   let t = `<p>Scored on accounts filed ${esc(fmtDate(w.filed))}. The score covers the 12 months to ${esc(fmtDate(w.end))}.`;
   if (w.state === "part") t += ` ${w.months} month${w.months === 1 ? " has" : "s have"} passed and ${12 - w.months} remain${12 - w.months === 1 ? "s" : ""}: the company has already come through ${w.months} of the 12 months.${w.months >= 6 && LATE_AUC[sec] ? ` In the test, the score still ranked companies for failures in months 6 to 12 about as well as over the whole year (exploratory AUC ${LATE_AUC[sec].toFixed(2)}).` : ""}`;
   if (w.state === "ended") t += !X ? " The scored year has ended. Treat this score as background until newer accounts are filed." : active ? " The scored year has ended and the company is still on the register. Treat this score as background until newer accounts are filed." : " The scored year has ended.";
