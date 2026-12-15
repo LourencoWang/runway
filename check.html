@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Runway | Check a company</title>
-<meta name="description" content="Type in a UK company number and see its risk of insolvency within a year of its latest accounts, what's driving it and what a founder could do about it. Covers tech, information and communication, construction and professional services, each tested on companies it had never seen.">
+<title>Check a UK company's insolvency risk | Runway</title>
+<meta name="description" content="Search a UK company by name or number to see its insolvency risk score, warnings on its public record, its balance sheet and filing history. Free, no sign-up.">
 <link rel="canonical" href="https://runwaycheck.co.uk/check.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Runway">
-<meta property="og:url" content="https://runwaycheck.co.uk/check">
-<meta property="og:title" content="Runway: how much runway does a startup really have?">
-<meta property="og:description" content="Type in a UK company number and see its insolvency risk for the year after its latest accounts, what's driving it and what a founder could do. Covers four sectors, each tested on companies it had never seen.">
+<meta property="og:url" content="https://runwaycheck.co.uk/check.html">
+<meta property="og:title" content="Check a UK company's insolvency risk | Runway">
+<meta property="og:description" content="Search a UK company by name or number to see its insolvency risk score, warnings on its public record, its balance sheet and filing history. Free, no sign-up.">
 <meta property="og:image" content="https://runwaycheck.co.uk/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -121,7 +121,7 @@ summary::before{content:"+";position:absolute;right:0;top:2px;font:300 24px/1 Ma
 details[open] summary::before{content:"\2212"}
 summary .hint{font:400 13px Manrope,sans-serif;font-style:normal;color:var(--soft)}
 input[type=date]{text-align:left;font-family:Bergoom,Manrope,sans-serif;font-size:15px}
-input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--light) 18%,transparent)}
+input:focus,input:focus-within,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--light) 18%,transparent)}
 .check{font-size:14px;margin:16px 0 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--blue) 12%,transparent);color:#d6e6ff}
 .check:empty{display:none}
 </style><style>
@@ -208,8 +208,8 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 .res h3{font:400 24px/1.1 "DM Serif Display",serif;font-style:italic;letter-spacing:0}
 .cards{display:grid;gap:10px;margin-top:10px}
 .card{border-radius:16px;background:var(--card2);padding:14px 16px}
-.card h4{margin:0;font:500 16px/1.3 Manrope,sans-serif;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.card h4::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--amber);transform:translateY(-1px)}
+.card h3{margin:0;font:500 16px/1.3 Manrope,sans-serif;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.card h3::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--amber);transform:translateY(-1px)}
 .card.rule h4::before{background:var(--brick)}
 .tag{font:400 12.5px Bergoom,Manrope,sans-serif;color:var(--soft)}
 .card p{margin:6px 0 8px;font-size:15px;color:#cfcfca}
@@ -322,6 +322,8 @@ body.term{font-size:14px}
 #printBtn{background:var(--ink);color:#000;border-color:var(--ink)}
 .cnmsg{margin:0;padding:10px 20px;border-bottom:1px solid var(--line);font-size:13.5px;color:#cfcfca;background:#070707}
 .cnmsg:empty{display:none}
+.pickh{display:inline;font:inherit;margin:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .dash{display:grid;grid-template-columns:210px minmax(0,1fr);align-items:start}
 .side{position:sticky;top:59px;align-self:start;display:flex;flex-direction:column;gap:2px;padding:14px 10px;border-right:1px solid var(--line);min-height:calc(100vh - 59px)}
 .side a{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:7px;text-decoration:none;font-size:13.5px;color:var(--soft);border-left:2px solid transparent}
@@ -372,7 +374,7 @@ body.term{font-size:14px}
 .term .cards{gap:0;margin:0}
 .term .card{background:transparent;border-radius:0;padding:10px 0;border-bottom:1px solid var(--line)}
 .term .card:last-child{border-bottom:0}
-.term .card h4{font-size:14px}
+.term .card h3{font-size:14px}
 .term .card p,.term .card ul{font-size:13px}
 .term .duty{border-radius:8px;font-size:13px;margin:0 0 10px}
 .term .empty{font-size:13px}
@@ -429,16 +431,17 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash{displa
           </div>
   <nav class="tnav" aria-label="Site"><a href="#batch">Portfolio check</a><a href="/#how">How it works</a><a href="/faq.html">FAQ</a></nav>
 </header>
+<main id="main">
 <div class="cohead">
   <div class="coname"><h1 id="coName">Your figures</h1><p class="src" id="src"></p></div>
   <dl class="cells" id="coCells"></dl>
   <div class="share" id="share"><button type="button" id="copyLink" hidden>Copy link to this result</button><button type="button" id="printBtn">Save as PDF</button><span class="note" id="shareMsg" aria-live="polite"></span></div>
 </div>
 <div class="loader" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="5" fill="none"/><circle cx="34.61" cy="13.39" r="3.6" fill="#4169e1"/></svg></div>
-<p class="note cnmsg" id="cnMsg" aria-live="polite"></p>
+<div class="note cnmsg" id="cnMsg" aria-live="polite"></div>
 <div class="dash">
   <aside class="side" id="side" aria-label="Sections"><a href="#ov" data-sec="ov">Overview</a><a href="#healthP" data-sec="healthP">Financial health</a><a href="#evP" data-sec="evP">Evidence<span id="cEv"></span></a><a href="#drivers" data-sec="drivers">Score drivers<span id="cDrv"></span></a><a href="#bsP" data-sec="bsP">Balance sheet</a><a href="#nums" data-sec="nums">Ratios<span id="cRat"></span></a><a href="#filingP" data-sec="filingP">Filing record<span id="cFil"></span></a><a href="#trend" data-sec="trend">Score history</a><a href="#figures" data-sec="figures">Your figures</a><a href="#batch" data-sec="batch">Portfolio check</a><p class="model">Model v4: tech, information and communication, construction and professional services. Accuracy for the company's sector is shown with each result.</p></aside>
-  <main class="dmain" id="tool">
+  <div class="dmain" id="tool">
     <div class="stick-sentinel" id="sentinel" aria-hidden="true"></div>
     <section class="pn alerts" id="alerts" hidden aria-labelledby="alertsH"><div class="ph"><h2 id="alertsH">On the public record</h2><span class="pm" id="alertsMeta"></span></div><div class="pb" id="alertsBody"></div></section>
     <div class="g2" id="rtop">
@@ -459,12 +462,12 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash{displa
           <li>It only sees what's been filed. Accounts are often a year old by the time they're public, and it can't see money raised since.</li>
           <li>If it's your company and it's High, check the figures and talk to your accountant early.</li>
         </ul></details></div></section>
-      <section class="pn " id="bsP"><div class="ph"><h2>Balance sheet</h2><span class="pm" id="bsMeta"></span></div><div class="pb"><div class="scroll"><table class="bst"><thead><tr><th>Line</th><th class="n">£</th></tr></thead><tbody id="bsTbl"></tbody></table></div><p class="note" id="bsCheck"></p></div></section>
+      <section class="pn " id="bsP"><div class="ph"><h2>Balance sheet</h2><span class="pm" id="bsMeta"></span></div><div class="pb"><div class="scroll" tabindex="0"><table class="bst"><thead><tr><th>Line</th><th class="n">£</th></tr></thead><tbody id="bsTbl"></tbody></table></div><p class="note" id="bsCheck"></p></div></section>
     </div>
     <div class="g3">
-      <section class="pn " id="nums"><div class="ph"><h2>Ratios against typical companies</h2><span class="pm" id="ratMeta"></span></div><div class="pb"><div class="scroll"><table id="ratios"><thead><tr><th>Measure</th><th class="n">This company</th><th class="n">Typical</th><th class="n">Riskiest quarter</th></tr></thead><tbody></tbody></table></div><p class="note">This table describes the company; it isn't the model's working. Related ratios overlap, so the model gives a few of them unexpected weights. For example, it gives a higher current ratio slightly more risk, even though a ratio below 1 is flagged here.</p><p class="note" id="typNote"></p></div></section>
+      <section class="pn " id="nums"><div class="ph"><h2>Ratios against typical companies</h2><span class="pm" id="ratMeta"></span></div><div class="pb"><div class="scroll" tabindex="0"><table id="ratios"><thead><tr><th>Measure</th><th class="n">This company</th><th class="n">Typical</th><th class="n">Riskiest quarter</th></tr></thead><tbody></tbody></table></div><p class="note">This table describes the company; it isn't the model's working. Related ratios overlap, so the model gives a few of them unexpected weights. For example, it gives a higher current ratio slightly more risk, even though a ratio below 1 is flagged here.</p><p class="note" id="typNote"></p></div></section>
       <div class="col">
-        <section class="pn " id="filingP"><div class="ph"><h2>Filing record</h2><span class="pm">last 24 months</span></div><div class="pb"><div class="scroll"><table><tbody id="filTbl"></tbody></table></div></div></section>
+        <section class="pn " id="filingP"><div class="ph"><h2>Filing record</h2><span class="pm">last 24 months</span></div><div class="pb"><div class="scroll" tabindex="0"><table><tbody id="filTbl"></tbody></table></div></div></section>
         <section class="pn trend" id="trend" hidden><div class="ph"><h2>Score history</h2><span class="pm">earlier accounts</span></div><div class="pb"><div class="pts" id="trendPts"></div><p class="note" id="trendNote"></p></div></section>
       </div>
     </div>
@@ -519,17 +522,18 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash{displa
         </details>
         <p class="check" id="check" aria-live="polite"></p>
       </form></div></section>
-    <section class="pn batch" id="batch"><div class="ph"><h2>Portfolio check</h2><span class="pm">up to 20 companies</span></div><div class="pb"><p class="note watchnote" id="watchNote" hidden></p><textarea id="batchIn" rows="4" aria-label="Company numbers to check, one per line or separated by commas" placeholder="One per line, or separated by commas: 11308894, 09660317, ..." spellcheck="false"></textarea><div class="brow"><button type="button" id="batchGo">Check all</button><button type="button" id="batchCsv" hidden>Download as CSV</button><button type="button" id="watchSave" hidden>Save as watchlist</button><button type="button" id="watchDrop" hidden>Stop watching</button><span class="note" id="batchMsg" aria-live="polite"></span></div><div class="scroll"><table id="batchTbl" hidden><thead><tr><th>Company</th><th>Accounts to</th><th>Status</th><th class="n">Score</th><th>Band</th><th>Main worry</th></tr></thead><tbody></tbody></table></div><p class="note">Figures come straight from the tagged accounts with no checking, the going concern answer is left as not disclosed, and companies with paper accounts can't be scored. Click a row to open it in the checker.</p></div></section>
+    <section class="pn batch" id="batch"><div class="ph"><h2>Portfolio check</h2><span class="pm">up to 20 companies</span></div><div class="pb"><p class="note watchnote" id="watchNote" hidden></p><textarea id="batchIn" rows="4" aria-label="Company numbers to check, one per line or separated by commas" placeholder="One per line, or separated by commas: 11308894, 09660317, ..." spellcheck="false"></textarea><div class="brow"><button type="button" id="batchGo">Check all</button><button type="button" id="batchCsv" hidden>Download as CSV</button><button type="button" id="watchSave" hidden>Save as watchlist</button><button type="button" id="watchDrop" hidden>Stop watching</button><span class="note" id="batchMsg" aria-live="polite"></span></div><div class="scroll" tabindex="0"><table id="batchTbl" hidden><thead><tr><th>Company</th><th>Accounts to</th><th>Status</th><th class="n">Score</th><th>Band</th><th>Main worry</th></tr></thead><tbody></tbody></table></div><p class="note">Figures come straight from the tagged accounts with no checking, the going concern answer is left as not disclosed, and companies with paper accounts can't be scored. Click a row to open it in the checker.</p></div></section>
     <p class="note">For information only. Not financial advice.</p>
     <p class="printhead" id="printhead"></p>
-  </main>
+  </div>
 </div>
-<a class="mini" id="mini" href="#top-result" aria-label="Back to the result"><span><b id="miniBand">-</b> risk</span><span class="mono" id="miniScore"></span></a>
+</main>
+<a class="mini" id="mini" href="#top-result"><span class="vh">Back to the result: </span><span><b id="miniBand">-</b> risk</span><span class="mono" id="miniScore"></span></a>
 <footer>
   <div class="wrap">
     <div class="fmain">
       <div><b>Get in touch</b><p><a href="https://www.linkedin.com/in/lourencowang">Message me on LinkedIn</a></p></div>
-      <nav class="flinks" aria-label="About Runway"><a href="/faq.html">FAQ</a><a href="/accuracy.html">Accuracy</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://github.com/LourencoWang/runway">Code on GitHub</a></nav>
+      <nav class="flinks" aria-label="About Runway"><a href="/warning-signs.html">Warning signs</a><a href="/faq.html">FAQ</a><a href="/accuracy.html">Accuracy</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://github.com/LourencoWang/runway">Code on GitHub</a></nav>
     </div>
     <div class="base"><span>Runway is not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Model v4, updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
   </div>
@@ -1110,7 +1114,7 @@ function render() {
   } else $("trend").hidden = true;
   const rwTitle = r.runway.state === "noCash" ? ": no cash left" : r.runway.state === "burn" ? `: about ${r.runway.months < 1 ? "under 1 month" : Math.round(r.runway.months) + (Math.round(r.runway.months) === 1 ? " month" : " months")}${i.madeUp ? ` from ${fmtDate(i.madeUp)}` : ""}` : "";
   const cardsShown = [...r.cards.filter(c => c.kind === "rule"), ...r.cards.filter(c => c.kind !== "rule")];   // red (hard-fact) warnings first
-  $("cards").innerHTML = cardsShown.length ? cardsShown.map(c => `<div class="card ${c.kind}"><h4>${esc(c.label + (c.id === "R01" ? rwTitle : ""))}<span class="tag">${c.kind === "rule" ? "extra check" : esc(NAMES[c.d.feature].toLowerCase()) + " " + fmtF(c.d.feature, c.d.value)}</span></h4><p>${esc(c.id === "R01" ? cashWhy(i, r) || c.explanation : c.explanation)}</p>${c.id === "D12" ? filingWhy(i) : ""}${c.levers.length ? `<ul>${c.levers.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="note">Its levers are already listed above.</p>`}</div>`).join("")
+  $("cards").innerHTML = cardsShown.length ? cardsShown.map(c => `<div class="card ${c.kind}"><h3>${esc(c.label + (c.id === "R01" ? rwTitle : ""))}<span class="tag">${c.kind === "rule" ? "extra check" : esc(NAMES[c.d.feature].toLowerCase()) + " " + fmtF(c.d.feature, c.d.value)}</span></h3><p>${esc(c.id === "R01" ? cashWhy(i, r) || c.explanation : c.explanation)}</p>${c.id === "D12" ? filingWhy(i) : ""}${c.levers.length ? `<ul>${c.levers.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="note">Its levers are already listed above.</p>`}</div>`).join("")
     : pushList(r);
   const ta = (+i.fixed || 0) + (+i.current || 0);
   if (i.fixed !== "" && i.current !== "" && ta > 0 && ta < MODEL.min_total_assets) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">This company's total assets (£${Math.round(ta).toLocaleString("en-GB")}) are below £${MODEL.min_total_assets.toLocaleString("en-GB")}, smaller than any company Runway learned from. Treat the score with extra care.</p>`);
@@ -1190,7 +1194,7 @@ async function searchName(q, seq = ++LOOKUP_SEQ) {
     if (!d.items.length) { $("cnMsg").textContent = "No companies with that name. Check the spelling, or use the company number."; return; }
     const ql = q.toLowerCase(), rank = it => { const n = String(it.name || "").toLowerCase(); return n.startsWith(ql) ? 0 : n.includes(ql) ? 1 : 2; };
     d.items = d.items.map((it, k) => ({ it, k })).sort((a, b) => rank(a.it) - rank(b.it) || a.k - b.k).map(x => x.it);   // names that match first, as in the suggestions
-    $("cnMsg").innerHTML = `Which one? <span class="picks">${d.items.map(it => `<button type="button" class="pick" data-n="${esc(it.number)}"><b>${esc(it.name)}</b><span>${esc(it.number)}${it.status ? ", " + esc(String(it.status).replace(/-/g, " ")) : ""}${it.created ? ", since " + esc(it.created.slice(0, 4)) : ""}${it.address ? "<br>" + esc(it.address) : ""}</span></button>`).join("")}</span>`;
+    $("cnMsg").innerHTML = `<h1 class="pickh">Which one?</h1> <span class="picks">${d.items.map(it => `<button type="button" class="pick" data-n="${esc(it.number)}"><b>${esc(it.name)}</b><span>${esc(it.number)}${it.status ? ", " + esc(String(it.status).replace(/-/g, " ")) : ""}${it.created ? ", since " + esc(it.created.slice(0, 4)) : ""}${it.address ? "<br>" + esc(it.address) : ""}</span></button>`).join("")}</span>`;
     $("cnMsg").querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => { $("cn").value = b.dataset.n; lookupCompany(); }));
     document.body.classList.add("picking");   // the company shown before is not one of these, so it stays hidden until one is picked
   } catch (e) { if (seq === LOOKUP_SEQ) $("cnMsg").textContent = "The lookup service didn't answer. Try the company number."; }
