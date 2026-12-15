@@ -1026,7 +1026,7 @@ function drawWindow(i) {
   if (w.state === "ended") t += active ? " The scored year has ended and the company is still on the register. Treat this score as background until newer accounts are filed." : " The scored year has ended.";
   t += "</p>";
   if (X && (X.accountsDue || X.accountsOverdue)) t += `<p>${X.accountsDue ? `Next accounts due ${esc(fmtDate(X.accountsDue))}.` : ""}${X.accountsOverdue ? ' <b style="color:var(--brick)">Accounts are overdue.</b>' : ""}</p>`;
-  if (X && Array.isArray(X.since)) t += X.since.length ? `<p class="soft">Filed at Companies House since these accounts:</p><ul>${X.since.slice(0, 8).map(e => `<li><b>${esc(fmtDate(e.date))}</b> ${esc(SINCE_TEXT[e.kind] || e.kind)}</li>`).join("")}</ul>` : `<p class="soft">Nothing filed since these accounts that Runway tracks (new charges, director departures, share issues, office changes, strike-off notices).</p>`;
+  if (X && Array.isArray(X.since)) t += X.since.length ? `<p class="soft">Filed at Companies House since these accounts:</p><ul>${X.since.filter((e, k, A) => A.findIndex(o => o.kind === e.kind && o.date === e.date) === k).slice(0, 8).map(e => `<li><b>${esc(fmtDate(e.date))}</b> ${esc(SINCE_TEXT[e.kind] || e.kind)}</li>`).join("")}</ul>` : `<p class="soft">Nothing filed since these accounts that Runway tracks (new charges, director departures, share issues, office changes, strike-off notices).</p>`;
   box.innerHTML = svg + t; box.hidden = false;
 }
 function render() {
@@ -1172,7 +1172,7 @@ async function lookupCompany() {
   PENDING = true; $("cnGo").disabled = true; $("cnMsg").textContent = "Asking Companies House...";
   document.querySelectorAll("input.filled").forEach(x => x.classList.remove("filled"));
   try {
-    const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(q)}&v=5`);
+    const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(q)}&v=6`);
     const d = await r.json();
     if (seq !== LOOKUP_SEQ) return;
     if (!r.ok || d.error) { $("cnMsg").textContent = d.error || "The lookup didn't work. Try again, or type the figures in."; return; }
@@ -1300,7 +1300,7 @@ $("batchGo").addEventListener("click", async () => {
     $("batchMsg").textContent = `Checking ${k + 1} of ${nums.length}...`;
     let row = { number: nums[k], name: "", madeUp: "", status: "", risk: null, band: "", worry: "", caution: "", record: "", recordLevel: "" };
     try {
-      const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(nums[k])}&history=0&v=5`);
+      const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(nums[k])}&history=0&v=6`);
       const d = await r.json();
       if (!r.ok || d.error) row.worry = d.error || "Lookup failed";
       else {
