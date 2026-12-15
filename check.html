@@ -168,6 +168,9 @@ input:focus,select:focus{border-color:var(--light);outline:none;box-shadow:0 0 0
 .brow .note{margin:0}
 #batchGo{background:var(--ink);color:#000;border-color:var(--ink)}
 #batchTbl{margin-top:14px}
+.watchnote{margin:12px 0 0}
+.chg{color:var(--ink)}
+.nochg{color:var(--soft)}
 #batchTbl tbody tr{cursor:pointer}
 #batchTbl tbody tr:hover td{background:#141414}
 .printhead{display:none}
@@ -516,7 +519,7 @@ body.busy .cohead,body.busy .dash{display:none}
         </details>
         <p class="check" id="check" aria-live="polite"></p>
       </form></div></section>
-    <section class="pn batch" id="batch"><div class="ph"><h2>Portfolio check</h2><span class="pm">up to 20 companies</span></div><div class="pb"><textarea id="batchIn" rows="4" aria-label="Company numbers to check, one per line or separated by commas" placeholder="One per line, or separated by commas: 11308894, 09660317, ..." spellcheck="false"></textarea><div class="brow"><button type="button" id="batchGo">Check all</button><button type="button" id="batchCsv" hidden>Download as CSV</button><span class="note" id="batchMsg" aria-live="polite"></span></div><div class="scroll"><table id="batchTbl" hidden><thead><tr><th>Company</th><th>Accounts to</th><th>Status</th><th class="n">Score</th><th>Band</th><th>Main worry</th></tr></thead><tbody></tbody></table></div><p class="note">Figures come straight from the tagged accounts with no checking, the going concern answer is left as not disclosed, and companies with paper accounts can't be scored. Click a row to open it in the checker.</p></div></section>
+    <section class="pn batch" id="batch"><div class="ph"><h2>Portfolio check</h2><span class="pm">up to 20 companies</span></div><div class="pb"><p class="note watchnote" id="watchNote" hidden></p><textarea id="batchIn" rows="4" aria-label="Company numbers to check, one per line or separated by commas" placeholder="One per line, or separated by commas: 11308894, 09660317, ..." spellcheck="false"></textarea><div class="brow"><button type="button" id="batchGo">Check all</button><button type="button" id="batchCsv" hidden>Download as CSV</button><button type="button" id="watchSave" hidden>Save as watchlist</button><button type="button" id="watchDrop" hidden>Stop watching</button><span class="note" id="batchMsg" aria-live="polite"></span></div><div class="scroll"><table id="batchTbl" hidden><thead><tr><th>Company</th><th>Accounts to</th><th>Status</th><th class="n">Score</th><th>Band</th><th>Main worry</th></tr></thead><tbody></tbody></table></div><p class="note">Figures come straight from the tagged accounts with no checking, the going concern answer is left as not disclosed, and companies with paper accounts can't be scored. Click a row to open it in the checker.</p></div></section>
     <p class="note">For information only. Not financial advice.</p>
     <p class="printhead" id="printhead"></p>
   </main>
@@ -1312,6 +1315,47 @@ addEventListener("beforeprint", () => {
 });
 addEventListener("afterprint", () => { const ht = document.querySelector(".howto"); ht.open = ht.dataset.was === "true"; });
 
+// Watchlist: the portfolio list kept in this browser only, with what each company looked like at its last check
+const WKEY = "runway-watchlist";
+let WATCH = null; try { WATCH = JSON.parse(localStorage.getItem(WKEY) || "null"); } catch (e) {}
+if (!WATCH || !Array.isArray(WATCH.items)) WATCH = null;
+const snapOf = b => ({ number: b.number, name: b.name, status: b.status, filed: b.filed || "", overdue: b.overdue || "", band: b.band || "", risk: b.risk, record: b.record || "", at: todayISO() });
+function storeWatch() { try { if (WATCH) localStorage.setItem(WKEY, JSON.stringify(WATCH)); else localStorage.removeItem(WKEY); } catch (e) {} }
+function changesFor(b) {   // what is different from the last check, in plain words; null when the company isn't watched
+  const o = WATCH && WATCH.items.find(x => x.number === b.number);
+  if (!o || !b.name) return null;
+  const out = [];
+  if (b.status && o.status && b.status !== o.status) out.push(`status now ${b.status} (was ${o.status})`);
+  if (b.filed && b.filed !== o.filed) out.push(`new accounts filed ${fmtDate(b.filed)}`);
+  if (b.overdue === "yes" && o.overdue !== "yes") out.push("accounts now overdue");
+  if (o.band && b.band && o.band !== b.band) out.push(`band ${o.band} to ${b.band}`);
+  else if (o.band && !b.band) out.push("no longer scored");
+  else if (!o.band && b.band) out.push(`now scored: ${b.band}`);
+  else if (o.risk !== null && b.risk !== null && Math.abs(b.risk - o.risk) >= 0.05) out.push(`score ${o.risk.toFixed(2)} to ${b.risk.toFixed(2)}`);
+  const was = new Set((o.record || "").split("; ").filter(Boolean)), now = (b.record || "").split("; ").filter(Boolean).filter(x => !was.has(x));
+  if (now.length) out.push("new on the public record: " + now.join("; "));
+  return { since: o.at, list: out };
+}
+function drawWatch() {
+  const n = WATCH ? WATCH.items.length : 0;
+  $("watchNote").hidden = !n; $("watchDrop").hidden = !n;
+  if (n) {
+    const last = WATCH.items.map(x => x.at).sort()[0];
+    $("watchNote").textContent = `Your watchlist: ${n} ${n === 1 ? "company" : "companies"}, last checked ${fmtDate(last)}. Press Check all to see what has changed since then. It is kept in this browser only.`;
+  }
+}
+function sameSet(a, b) { return a.length === b.length && a.every(x => b.includes(x)); }
+if (WATCH && WATCH.items.length && !$("batchIn").value.trim()) $("batchIn").value = WATCH.items.map(x => x.number).join(", ");
+drawWatch();
+$("watchSave").addEventListener("click", () => {
+  WATCH = { items: BATCH.filter(b => b.name).map(snapOf) }; storeWatch(); drawWatch(); $("watchSave").hidden = true;
+  $("batchMsg").textContent = `Saved ${WATCH.items.length} ${WATCH.items.length === 1 ? "company" : "companies"}. Next time you open Runway in this browser they are filled in: press Check all to see what changed.`;
+});
+$("watchDrop").addEventListener("click", () => {
+  WATCH = null; storeWatch(); drawWatch(); $("batchMsg").textContent = "Watchlist removed from this browser.";
+  $("watchSave").hidden = !BATCH.some(b => b.name);
+});
+
 // Batch check
 let BATCH = [];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -1319,7 +1363,7 @@ $("batchGo").addEventListener("click", async () => {
   const nums = [...new Set($("batchIn").value.toUpperCase().split(/[\s,;]+/).map(x => x.trim()).filter(Boolean))].slice(0, 20);
   if (!nums.length) { $("batchMsg").textContent = "Paste at least one company number."; return; }
   if (!LOOKUP_URL) { $("batchMsg").textContent = "The lookup service isn't set up."; return; }
-  $("batchGo").disabled = true; $("batchCsv").hidden = true; BATCH = [];
+  $("batchGo").disabled = true; $("batchCsv").hidden = true; $("watchSave").hidden = true; BATCH = [];
   const tb = $("batchTbl").tBodies[0]; tb.innerHTML = ""; $("batchTbl").hidden = false;
   for (let k = 0; k < nums.length; k++) {
     $("batchMsg").textContent = `Checking ${k + 1} of ${nums.length}...`;
@@ -1354,9 +1398,10 @@ $("batchGo").addEventListener("click", async () => {
         else row.worry = "No readable balance sheet (paper accounts)";
       }
     } catch (e) { row.worry = "The lookup service didn't answer"; }
+    const ch = changesFor(row); if (ch) row.changed = ch.list.join("; ") || "no change";
     BATCH.push(row);
     const tr = document.createElement("tr"); tr.dataset.n = row.number;
-    tr.innerHTML = `<td>${esc(row.name || row.number)}<br><span class="tag">${esc(row.number)}</span></td><td>${row.madeUp ? esc(fmtDate(row.madeUp)) : ""}</td><td>${esc(row.status)}</td><td class="n">${row.risk === null ? "" : row.risk.toFixed(2)}</td><td style="color:${row.band ? tone(row.band) : "inherit"}">${esc(row.band)}</td><td>${row.record ? `<b style="color:${row.recordLevel === "severe" ? "var(--brick)" : "var(--amber)"}">On the public record: ${esc(row.record)}.</b><br>` : ""}${esc(row.worry)}${row.caution ? `<br><span class="tag" style="color:var(--amber)">Caution: ${esc(row.caution)}</span>` : ""}</td>`;
+    tr.innerHTML = `<td>${esc(row.name || row.number)}<br><span class="tag">${esc(row.number)}</span></td><td>${row.madeUp ? esc(fmtDate(row.madeUp)) : ""}</td><td>${esc(row.status)}</td><td class="n">${row.risk === null ? "" : row.risk.toFixed(2)}</td><td style="color:${row.band ? tone(row.band) : "inherit"}">${esc(row.band)}</td><td>${ch ? (ch.list.length ? `<b class="chg">Changed since ${esc(fmtDate(ch.since))}: ${esc(ch.list.join("; "))}.</b><br>` : `<span class="tag nochg">No change since ${esc(fmtDate(ch.since))}</span><br>`) : ""}${row.record ? `<b style="color:${row.recordLevel === "severe" ? "var(--brick)" : "var(--amber)"}">On the public record: ${esc(row.record)}.</b><br>` : ""}${esc(row.worry)}${row.caution ? `<br><span class="tag" style="color:var(--amber)">Caution: ${esc(row.caution)}</span>` : ""}</td>`;
     tb.appendChild(tr);
     if (k < nums.length - 1) await sleep(1500);
   }
@@ -1364,13 +1409,20 @@ $("batchGo").addEventListener("click", async () => {
   const rows = [...tb.rows].sort((a, b) => sevOf(b) - sevOf(a) || (+(b.cells[3].textContent || -1)) - (+(a.cells[3].textContent || -1))); rows.forEach(r => tb.appendChild(r));
   $("batchMsg").textContent = `Done: ${BATCH.filter(b => b.risk !== null).length} of ${nums.length} scored, riskiest first.`;
   $("batchGo").disabled = false; $("batchCsv").hidden = false;
+  if (WATCH) {   // watched companies that were just checked are compared against today's state next time
+    for (const b of BATCH) { const k = WATCH.items.findIndex(x => x.number === b.number); if (k >= 0 && b.name) WATCH.items[k] = snapOf(b); }
+    storeWatch(); drawWatch();
+  }
+  const got = BATCH.filter(b => b.name).map(b => b.number);
+  $("watchSave").hidden = !got.length || (WATCH && sameSet(got, WATCH.items.map(x => x.number)));
+  if (WATCH && !$("watchSave").hidden) $("watchSave").textContent = "Save these as my watchlist"; else $("watchSave").textContent = "Save as watchlist";
 });
 $("batchTbl").addEventListener("click", e => { const tr = e.target.closest("tr[data-n]"); if (!tr) return; $("cn").value = tr.dataset.n; window.scrollTo({ top: 0, behavior: "smooth" }); lookupCompany(); });
 $("batchCsv").addEventListener("click", () => {
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const win = b => windowInfo(b.filed);
-  const csv = ["company_number,name,accounts_made_up_to,accounts_filed,months_since_filing,scored_window_ends,accounts_overdue,status,score,band,what_the_band_means,public_record,main_worry,caution",
-    ...BATCH.map(b => [b.number, b.name, b.madeUp, b.filed || "", win(b) ? win(b).months : "", win(b) ? win(b).end : "", b.overdue || "", b.status, b.risk === null ? "" : b.risk.toFixed(3), b.band, b.evidence || "", b.record || "", b.worry, b.caution].map(q).join(","))].join("\n");
+  const csv = ["company_number,name,accounts_made_up_to,accounts_filed,months_since_filing,scored_window_ends,accounts_overdue,status,score,band,what_the_band_means,public_record,main_worry,caution,changed_since_last_check",
+    ...BATCH.map(b => [b.number, b.name, b.madeUp, b.filed || "", win(b) ? win(b).months : "", win(b) ? win(b).end : "", b.overdue || "", b.status, b.risk === null ? "" : b.risk.toFixed(3), b.band, b.evidence || "", b.record || "", b.worry, b.caution, b.changed || ""].map(q).join(","))].join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "runway-batch.csv"; a.click();
 });
 
