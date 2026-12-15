@@ -70,9 +70,12 @@ with sync_playwright() as p:
     # 5. £1m equity against £25k of net assets
     band, score, *_ = enter(dict(base, equity="1,000,000"))
     check("Check the figures" in band and "doesn't add up" in score, f"grossly unbalanced sheet withholds the rating ({band!r})")
-    # 6. a small mismatch is rated, with a caution in the result panel
+    # 6. a mismatch over 2% withholds the rating (a misread figure could move the score); within 2% (here £1,000 of
+    #    £30,000 of assets, under the £1,000 floor) it is rated
     band, score, cards, _ = enter(dict(base, equity="23,000"))
-    check("risk" in band and "doesn't quite add up" in cards, "small mismatch: rated with a caution")
+    check("Check the figures" in band and "doesn't add up" in score, f"mismatch over 2% withholds the rating ({band!r})")
+    band, score, cards, _ = enter(dict(base, equity="24,000"))
+    check("risk" in band, f"mismatch within tolerance is rated ({band!r})")
     # 6b. the retest's sequence: reversed dates, then Clear, then a fresh balance sheet (repeated, with and without pauses,
     #     and with a half-typed date left in a box), must leave no date warning and give a rating
     seq_ok = True
@@ -163,12 +166,12 @@ with sync_playwright() as p:
         pg.click('[data-p="clear"]')
         pg.evaluate("v => { for (const [k, x] of Object.entries(v)) document.getElementById(k).value = x; document.getElementById('f').dispatchEvent(new Event('input', { bubbles: true })); }", vals)
         pg.wait_for_timeout(150)
-        return pg.inner_text("#score"), pg.inner_text("#cards"), pg.inner_text("#hzn")
+        return pg.inner_text("#score") + " " + pg.inner_text("#win"), pg.inner_text("#cards"), pg.inner_text("#hzn")
     bs = {"fixed": "20,000", "current": "400,000", "credShort": "150,000", "credLong": "0", "equity": "270,000", "cash": "200,000"}
     s, c, h = case(dict(bs, cashPrior="600,000", incorporated="2018-03-01", madeUp="2024-12-31", filed="2025-06-01"))
     check("in the year to 31 Dec 2024" in c and "run out around Jun 2025" in c and "newer financial information is needed" in c and "probably raised" not in c and "rough guide" in c, "cash estimate is dated, says when it runs out and that it is a rough guide")
     check("from 31 Dec 2024" in c, "cash card title is dated")
-    check("ended on 1 Jun 2026" in s and "out of date" in s and h.startswith("period ended"), "score says which 12 months it covers, and that they have ended")
+    check("12 months to 1 Jun 2026" in s and "scored year has ended" in s and h.startswith("period ended"), "the scored window is shown as dates, and says it has ended")
     s, c, h = case(dict(bs, incorporated="2023-01-10", madeUp="2023-03-31", filed="2024-10-05"))
     check("days after their deadline of 31 Dec 2023" in c, "short first period: normal 9-month deadline (Companies House rule)")
     s, c, h = case(dict(bs, incorporated="2023-01-10", madeUp="2024-06-30", filed="2025-08-20"))

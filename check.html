@@ -409,6 +409,8 @@ body.term{font-size:14px}
 }
 @media (max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis div{border-bottom:1px solid var(--line)}.kpis div:nth-child(3n){border-right:1px solid var(--line)}.kpis div:nth-child(2n){border-right:0}.tnav{display:none}}
 @media print{.tbar,.side,.cnmsg,#figures,#batch,.cohead .share{display:none!important}.dash{display:block}.pn{break-inside:avoid-page;border:1px solid #d6d6d6}.kpis{border:1px solid #d6d6d6}}
+.win{margin-top:14px;font-size:14px}.win svg{width:100%;height:46px;display:block}.win p{margin:6px 0 0}.win .soft{color:var(--soft)}
+.win ul{list-style:none;margin:6px 0 0;padding:0}.win li{padding:2px 0;color:var(--soft)}.win li b{font-weight:500}
 .alerts{margin:0 0 12px}.alerts .pb{display:block}.alerts .ph h2{color:var(--brick)}.alerts.calm .ph h2{color:var(--fg,inherit)}
 .alerts ul{list-style:none;margin:0;padding:0}.alerts li{padding:8px 0 8px 12px;border-left:3px solid var(--soft);margin:0 0 6px}
 .alerts li.severe{border-left-color:var(--brick)}.alerts li.warn{border-left-color:var(--amber)}.alerts li b{display:block}
@@ -437,7 +439,7 @@ body.term{font-size:14px}
       <section class="pn" id="ov" aria-live="polite"><div class="ph"><h2>Failure risk</h2><span class="pm" id="hzn">12 months from filing</span></div><div class="pb" id="top-result">
         <p class="bigs" id="bigScore">-</p><div class="verdict"><b id="band">-</b></div><p class="verdict-note" id="score"></p></div></section>
       <div class="col">
-        <section class="pn " id="runwayP"><div class="ph"><h2>Position on the runway</h2><span class="pm" id="stripMeta"></span></div><div class="pb"><div class="fig" id="strip" role="img" aria-label="Risk score shown as a light on a runway that vanishes towards High risk"><svg></svg></div></div></section>
+        <section class="pn " id="runwayP"><div class="ph"><h2>Position on the runway</h2><span class="pm" id="stripMeta"></span></div><div class="pb"><div class="fig" id="strip" role="img" aria-label="Risk score shown as a light on a runway that vanishes towards High risk"><svg></svg></div><div class="win" id="win" hidden></div></div></section>
         <div class="kpis" id="kpis" aria-label="Key numbers"></div>
       </div>
     </div>
@@ -451,10 +453,10 @@ body.term{font-size:14px}
           <li>It only sees what's been filed. Accounts are often a year old by the time they're public, and it can't see money raised since.</li>
           <li>If it's your company and it's High, check the figures and talk to your accountant early.</li>
         </ul></details></div></section>
-      <section class="pn " id="bsP"><div class="ph"><h2>Balance sheet</h2><span class="pm" id="bsMeta"></span></div><div class="pb"><div class="scroll"><table class="bst"><thead><tr><th>Line</th><th class="n">£</th></tr></thead><tbody id="bsTbl"></tbody></table></div></div></section>
+      <section class="pn " id="bsP"><div class="ph"><h2>Balance sheet</h2><span class="pm" id="bsMeta"></span></div><div class="pb"><div class="scroll"><table class="bst"><thead><tr><th>Line</th><th class="n">£</th></tr></thead><tbody id="bsTbl"></tbody></table></div><p class="note" id="bsCheck"></p></div></section>
     </div>
     <div class="g3">
-      <section class="pn " id="nums"><div class="ph"><h2>Ratios against typical companies</h2><span class="pm" id="ratMeta"></span></div><div class="pb"><div class="scroll"><table id="ratios"><thead><tr><th>Measure</th><th class="n">This company</th><th class="n">Typical</th><th class="n">Riskiest quarter</th></tr></thead><tbody></tbody></table></div><p class="note">This table describes the company; it isn't the model's working. Related ratios overlap, so the model gives a few of them unexpected weights. For example, it gives a higher current ratio slightly more risk, even though a ratio below 1 is flagged here.</p></div></section>
+      <section class="pn " id="nums"><div class="ph"><h2>Ratios against typical companies</h2><span class="pm" id="ratMeta"></span></div><div class="pb"><div class="scroll"><table id="ratios"><thead><tr><th>Measure</th><th class="n">This company</th><th class="n">Typical</th><th class="n">Riskiest quarter</th></tr></thead><tbody></tbody></table></div><p class="note">This table describes the company; it isn't the model's working. Related ratios overlap, so the model gives a few of them unexpected weights. For example, it gives a higher current ratio slightly more risk, even though a ratio below 1 is flagged here.</p><p class="note" id="typNote"></p></div></section>
       <div class="col">
         <section class="pn " id="filingP"><div class="ph"><h2>Filing record</h2><span class="pm">last 24 months</span></div><div class="pb"><div class="scroll"><table><tbody id="filTbl"></tbody></table></div></div></section>
         <section class="pn trend" id="trend" hidden><div class="ph"><h2>Score history</h2><span class="pm">earlier accounts</span></div><div class="pb"><div class="pts" id="trendPts"></div><p class="note" id="trendNote"></p></div></section>
@@ -632,6 +634,12 @@ function drawDash(i, r) {
     ["Creditors due within a year", i.credShort], ["Creditors due after a year", i.credLong], ["Provisions", i.provisions], ["Net assets", i.equity], ["Profit and loss reserve", i.reserve], ["Cash at previous year-end", i.cashPrior]];
   $("bsTbl").innerHTML = bs.map(([a, v, sub]) => { const x = n(v); return `<tr><td${sub ? ' class="sub"' : ""}>${a}</td><td class="n${x !== null && x < 0 ? " neg" : ""}">${x === null ? '<span style="color:var(--soft)">n/a</span>' : money(x)}</td></tr>`; }).join("");
   $("bsMeta").textContent = i.madeUp ? fmtDate(i.madeUp) : "";
+  { const st = MODEL.sectors[i.sector] || MODEL.sectors.tech, sn = SECTOR_NAMES[MODEL.sectors[i.sector] ? i.sector : "tech"];
+    $("typNote").textContent = st && st.n_train ? `Typical and riskiest quarter come from the ${st.n_train.toLocaleString("en-GB")} ${sn} companies Runway was trained on (accounts filed 2012 to 2023), ${Math.round(100 * st.failed_train / st.n_train)}% of which became insolvent within a year: a sample rich in failures, not every company on the register.` : ""; }
+  { const ta = (n(i.fixed) || 0) + (n(i.current) || 0), eq = n(i.equity), cs = n(i.credShort);
+    if (ta > 0 && eq !== null && cs !== null) { const implied = ta - cs - (n(i.credLong) || 0) - (n(i.provisions) || 0), ok = Math.abs(implied - eq) <= Math.max(1000, ta * 0.02);
+      $("bsCheck").innerHTML = ok ? `<span style="color:var(--calm)">&#10003;</span> Assets less liabilities (${money(implied)}) equals shareholders' funds (${money(eq)}), within 2%.` : `<span style="color:var(--brick)">&#10007;</span> Assets less liabilities is ${money(implied)} but shareholders' funds is ${money(eq)}, so no score is shown.`; }
+    else $("bsCheck").textContent = "Not enough figures to check that the balance sheet adds up."; }
   const dl = raw.days_late;
   const fil = [["Directors leaving", i.tm01, "tm01_24m"], ["Registered office changes", i.ad01, "ad01_24m"], ["New share issues", i.sh01, null], ["New charges", i.mr01, "mr01_24m"],
     ["Late confirmation statements", i.confLate, "conf_late_24m"], ["Strike-off warnings", i.gaz1, "gaz1_24m"], ["Auditor changes", i.aud, "aud_24m"],
@@ -656,6 +664,32 @@ const SECTOR_NAMES = { tech: "tech", info_comm: "information and communication",
 const STATUS_PHRASE = { liquidation: "is in liquidation", administration: "is in administration", receivership: "is in receivership", "insolvency proceedings": "has insolvency proceedings under way", dissolved: "is dissolved", "voluntary arrangement": "has a voluntary arrangement with its creditors", closed: "is closed", "converted closed": "has been converted or closed", removed: "has been removed from the register" };
 const BASE_RATES = { tech: [280, 550], info_comm: [240, 480], professional: [260, 520], construction: [100, 210] };
 const baseRateLine = s => BASE_RATES[s] ? ` For scale, between about 1 in ${BASE_RATES[s][0]} and 1 in ${BASE_RATES[s][1]} ${SECTOR_NAMES[s]} companies on the register become insolvent each year.` : "";
+// What each band has meant in practice, from the already-used v4 test set (results/band_lift.json, v4/band_lift.py):
+// lift = the band's share of test failures / its share of test survivors, with a 95% bootstrap interval; surv = the share of
+// test survivors that landed in the band. Descriptive figures, not a new test.
+const BAND_LIFT = {
+  tech: { Low: [0.42, 0.35, 0.50, 0.736], Medium: [2.4, 2.05, 2.79, 0.198], High: [3.2, 2.38, 4.27, 0.066] },
+  info_comm: { Low: [0.71, 0.64, 0.79, 0.759], Medium: [1.88, 1.5, 2.45, 0.185], High: [2.04, 1.29, 3.45, 0.056] },
+  professional: { Low: [0.78, 0.70, 0.86, 0.781], Medium: [1.87, 1.42, 2.51, 0.156], High: [1.56, 0.93, 2.61, 0.062] },
+  construction: { Low: [0.78, 0.71, 0.85, 0.774], Medium: [1.66, 1.30, 2.13, 0.175], High: [2.1, 1.33, 3.38, 0.051] } };
+const LATE_AUC = { tech: 0.75, info_comm: 0.71, professional: 0.70, construction: 0.66 };   // exploratory, months 6 to 12
+const sig2 = v => { const p = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; };
+const oneIn = v => "1 in " + sig2(v).toLocaleString("en-GB");
+// the sentence that goes beside the band, everywhere the band goes (page, PDF, shared link, portfolio CSV)
+function bandEvidence(band, sec) {
+  const L = BAND_LIFT[sec] && BAND_LIFT[sec][band], br = BASE_RATES[sec]; if (!L) return "";
+  const [lift, lo, hi] = L, nm = SECTOR_NAMES[sec], Nm = nm[0].toUpperCase() + nm.slice(1), f = v => v < 1 ? v.toFixed(2) : v.toFixed(1);
+  const how = `${Nm} companies rated ${band} had a failure rate about ${f(lift)} times that of a typical ${nm} company`;
+  const ci = lo <= 1 && hi >= 1 ? `. The test can't rule out no difference (between ${f(lo)} and ${f(hi)} times).` : ` (between ${f(lo)} and ${f(hi)} times in the test).`;
+  const rate = br ? ` That is roughly ${oneIn(br[0] / lift)} to ${oneIn(br[1] / lift)} a year, an estimate for the group, not this company's own chance.` : "";
+  return `${band} for its sector. ${how}${ci}${rate}`;
+}
+// share of test survivors in each band, replacing the old "riskier than 9 in 10", which described the training sample
+function survivorLine(band, sec) {
+  const L = BAND_LIFT[sec] && BAND_LIFT[sec][band]; if (!L) return "";
+  const pc = Math.round(L[3] * 100);
+  return band === "Low" ? `About ${pc} in 100 ${SECTOR_NAMES[sec]} companies that survived the test year scored Low.` : `Only about ${pc} in 100 ${SECTOR_NAMES[sec]} companies that survived the test year scored ${band}.`;
+}
 // Inputs only a Companies House lookup can give the v4 model: every share issue date, equity raised in the year, directors,
 // charges, grants and lateness against the company's real deadline (which can move after a change of accounting date)
 let EXTRA = null;
@@ -745,7 +779,9 @@ function drawAlerts() {
 function extrasFrom(d, f, bs) {
   return { number: d.company.number, name: d.company.name, sics: d.company.sics || [], sh01Dates: d.company.sh01Dates || [], people: d.people || null,
            incorporated: d.company.incorporated || null, status: d.company.status || null, insolvencyHistory: !!d.company.insolvencyHistory,
-           office: d.company.office || null, strikeOff: d.company.strikeOff || null,
+           office: d.company.office || null, strikeOff: d.company.strikeOff || null, since: d.company.since || null,
+           accountsDue: d.company.accountsDue || null, accountsOverdue: !!d.company.accountsOverdue, accountsLink: d.company.accountsLink || null,
+           currency: bs ? bs.currency || null : null, periodMonths: bs ? bs.periodMonths || null : null, group: !!(bs && bs.group),
            madeUp: f ? f.madeUp : "", filed: f ? f.filed : "", daysLate: f && f.daysLate !== undefined ? f.daysLate : null,
            prevNone: !!f && f.prevDaysLate === null, raised: bs && bs.raised !== undefined ? bs.raised : null };
 }
@@ -830,7 +866,8 @@ function showSrc() {
   if (SRC.kind === "company") {
     const ST = { liquidation: "Now in liquidation.", administration: "Now in administration.", dissolved: "Now dissolved.", receivership: "Now in receivership.", "voluntary-arrangement": "Now in a voluntary arrangement." };
     const st = SRC.status && SRC.status !== "active" ? " " + (ST[SRC.status] || `Now listed as ${esc(String(SRC.status).replace(/-/g, " "))}.`) : "";
-    t = `${SRC.edited ? "Figures from Companies House, edited by you." : "Figures from Companies House."}${SRC.madeUp ? ` Accounts made up to ${fmtDate(SRC.madeUp)}.` : ""}${st}`;
+    const link = EXTRA && EXTRA.accountsLink && EXTRA.number === SRC.number ? ` <a href="${esc(EXTRA.accountsLink)}" target="_blank" rel="noopener">Open the filed accounts</a> to check any figure.` : "";
+    t = `${SRC.edited ? "Figures from Companies House, edited by you." : "Figures from Companies House."}${SRC.madeUp ? ` Accounts made up to ${fmtDate(SRC.madeUp)}.` : ""}${st}${link}`;
   }
   $("src").innerHTML = t;
   $("copyLink").hidden = !(SRC.kind === "company" && !SRC.edited);
@@ -852,6 +889,9 @@ function checks(i) {
   if (i.current !== "" && i.stocks !== "" && i.debtors !== "" && i.cash !== "" && i.stocks + i.debtors + i.cash > i.current * 1.02) m.push("Stocks, debtors and cash add up to more than current assets.");
   if (i.equity !== "" && i.credShort !== "" && ta > 0) { const implied = ta - (+i.credShort || 0) - (+i.credLong || 0) - (+i.provisions || 0); if (Math.abs(implied - i.equity) > Math.max(1000, Math.abs(ta) * .02)) m.push(`Assets minus liabilities comes to £${Math.round(implied).toLocaleString("en-GB")}, but shareholders' funds says £${Math.round(i.equity).toLocaleString("en-GB")}. Worth checking the balance sheet balances.`); }
   if (i.madeUp && i.filed && i.filed < i.madeUp) m.push("The filing date is before the balance sheet date.");
+  const X1 = SRC.kind === "company" && !SRC.edited ? EXTRA : null;
+  if (X1 && X1.periodMonths && (X1.periodMonths > 13 || X1.periodMonths < 11)) m.push(`These accounts cover about ${Math.round(X1.periodMonths)} months, not 12, so changes on the year (such as the cash trend) cover a different length of time.`);
+  if (X1 && X1.group) m.push("These accounts include group (consolidated) figures. Runway reads the figures that carry no group or company label, which may be the group's: check the balance sheet against the filed accounts.");
   const half = [["madeUp", "balance sheet date"], ["filed", "filing date"], ["incorporated", "incorporation date"]].filter(([id]) => $(id).validity && $(id).validity.badInput).map(([, l]) => l);
   if (half.length) m.push(`The ${half.join(" and ")} ${half.length > 1 ? "aren't" : "isn't"} complete, so ${half.length > 1 ? "they're" : "it's"} being ignored. Fill in the day, month and year.`);
   else if (!i.madeUp || !i.filed) m.push("Add the balance sheet and filing dates: how late the accounts were is one of the strongest signals.");
@@ -883,7 +923,7 @@ function blockers(i) {
   }
   if (fx !== null && cur !== null && fx + cur === 0) b.push("Total assets are zero, so there isn't enough financial information to rank this company. Dormant or empty accounts can't be scored this way.");
   const ta = (fx || 0) + (cur || 0), eq = n("equity"), cs = n("credShort");
-  if (ta > 0 && eq !== null && cs !== null) { const implied = ta - cs - (n("credLong") || 0) - (n("provisions") || 0); if (Math.abs(implied - eq) > Math.max(1000, ta * 0.25)) b.push(`The balance sheet doesn't add up: assets minus liabilities is ${gbp(implied)}, but shareholders' funds says ${gbp(eq)}.`); }
+  if (ta > 0 && eq !== null && cs !== null) { const implied = ta - cs - (n("credLong") || 0) - (n("provisions") || 0); if (Math.abs(implied - eq) > Math.max(1000, ta * 0.02)) b.push(`The balance sheet doesn't add up: assets less liabilities is ${gbp(implied)}, but shareholders' funds says ${gbp(eq)}. Runway doesn't score figures that don't add up, because a misread figure could move the score. Check them against the filed accounts and correct them under Your figures.`); }
   if (i.madeUp && i.filed && i.filed < i.madeUp) b.push("The filing date is before the balance sheet date.");
   return b;
 }
@@ -963,8 +1003,34 @@ function filingWhy(i) {
   if (+i.gaz1 > 0) bits.push(`${+i.gaz1} strike-off warning${+i.gaz1 > 1 ? "s" : ""} in the Gazette`);
   return bits.length ? `<p class="why"><b>What triggered it:</b> ${esc(bits.join("; "))}. Only the steps that match apply.</p>` : "";
 }
+// The scored window: the model predicts failure within 12 months of the accounts being FILED. Shows the window as dates,
+// where today falls in it, when the next accounts are due, and what has been filed since (as dated facts, not warnings).
+const SINCE_TEXT = { accounts: "Newer accounts filed (not read)", charge: "New charge registered (secured borrowing)", "director-left": "A director left",
+  shares: "New shares issued", office: "Registered office changed", "strike-off": "Compulsory strike-off proposed", "strike-off-voluntary": "Directors applied to close it (voluntary strike-off)" };
+function windowInfo(filed) {
+  if (!filed) return null;
+  const end = addMonths(filed, 12), today = todayISO(), m = Math.max(0, (new Date(today) - new Date(filed)) / (864e5 * 30.44));
+  return { filed, end, months: Math.floor(m), state: m < 3 ? "fresh" : m <= 12 ? "part" : "ended" };
+}
+function drawWindow(i) {
+  const box = $("win"); if (!box) return;
+  const w = windowInfo(i.filed); if (!w) { box.hidden = true; return; }
+  const X = SRC.kind === "company" ? EXTRA : null, active = !X || !X.status || X.status === "active", sec = i.sector;
+  const frac = Math.min(1, w.months / 12), W = 1000, x0 = 8, x1 = W - 8, tx = x0 + (x1 - x0) * frac;
+  const svg = `<svg viewBox="0 0 ${W} 46" preserveAspectRatio="none" aria-hidden="true"><rect x="${x0}" y="18" width="${x1 - x0}" height="6" rx="3" fill="currentColor" opacity=".15"/>
+    <rect x="${x0}" y="18" width="${tx - x0}" height="6" rx="3" fill="currentColor" opacity=".45"/><line x1="${tx}" x2="${tx}" y1="8" y2="34" stroke="currentColor" stroke-width="2"/>
+    <text x="${x0}" y="44" font-size="11" fill="currentColor" opacity=".7">${esc(fmtDate(w.filed))}</text><text x="${x1}" y="44" font-size="11" text-anchor="end" fill="currentColor" opacity=".7">${esc(fmtDate(w.end))}</text>
+    <text x="${Math.min(Math.max(tx, 40), W - 40)}" y="7" font-size="11" text-anchor="middle" fill="currentColor">${w.state === "ended" ? "today, after the window" : "today"}</text></svg>`;
+  let t = `<p>Scored on accounts filed ${esc(fmtDate(w.filed))}. The score covers the 12 months to ${esc(fmtDate(w.end))}.`;
+  if (w.state === "part") t += ` ${w.months} month${w.months === 1 ? " has" : "s have"} passed and ${12 - w.months} remain${12 - w.months === 1 ? "s" : ""}: the company has already come through ${w.months} of the 12 months.${w.months >= 6 && LATE_AUC[sec] ? ` In the test, the score still ranked companies for failures in months 6 to 12 about as well as over the whole year (exploratory AUC ${LATE_AUC[sec].toFixed(2)}).` : ""}`;
+  if (w.state === "ended") t += active ? " The scored year has ended and the company is still on the register. Treat this score as background until newer accounts are filed." : " The scored year has ended.";
+  t += "</p>";
+  if (X && (X.accountsDue || X.accountsOverdue)) t += `<p>${X.accountsDue ? `Next accounts due ${esc(fmtDate(X.accountsDue))}.` : ""}${X.accountsOverdue ? ' <b style="color:var(--brick)">Accounts are overdue.</b>' : ""}</p>`;
+  if (X && Array.isArray(X.since)) t += X.since.length ? `<p class="soft">Filed at Companies House since these accounts:</p><ul>${X.since.slice(0, 8).map(e => `<li><b>${esc(fmtDate(e.date))}</b> ${esc(SINCE_TEXT[e.kind] || e.kind)}</li>`).join("")}</ul>` : `<p class="soft">Nothing filed since these accounts that Runway tracks (new charges, director departures, share issues, office changes, strike-off notices).</p>`;
+  box.innerHTML = svg + t; box.hidden = false;
+}
 function render() {
-  const i = read(); $("check").textContent = checks(i);
+  const i = read(); $("check").textContent = checks(i); drawWindow(i);
   for (const d of ["madeUp", "filed", "incorporated"]) $(d + "_t").textContent = i[d] ? fmtDate(i[d]) : "";
   if (!E.covered(i.sector)) {
     last = null; $("band").textContent = "Not rated"; $("band").style.color = "var(--soft)";
@@ -979,7 +1045,8 @@ function render() {
     $("score").textContent = "Fill in at least fixed assets, current assets, short-term creditors and shareholders' funds.";
     $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = ""; drawStrip(); drawDash(i, null); save(); return;
   }
-  const bl = blockers(i);
+  const bl = blockers(i), X0 = SRC.kind === "company" && !SRC.edited ? EXTRA : null;
+  if (X0 && X0.currency && X0.currency !== "GBP") bl.push(`These accounts are in ${X0.currency}, not pounds, so they can't be compared with the sterling companies Runway learned from.`);
   if (bl.length) {
     last = null; $("band").textContent = "Check the figures"; $("band").style.color = "var(--amber)";
     $("score").innerHTML = `<b>No rating until this is fixed.</b><small>${esc(bl.join(" "))}</small>`;
@@ -993,11 +1060,9 @@ function render() {
   const miss = r.missing.filter(x => CORE.includes(x)).length;
   // The model predicts failure within 12 months of the accounts being FILED, not 12 months from today
   const hEnd = i.filed ? addMonths(i.filed, 12) : "", left = hEnd ? Math.floor((new Date(hEnd) - new Date(todayISO())) / (864e5 * 30.44)) : null;
-  const clock = !hEnd ? "" : hEnd <= todayISO() ? ` It covers the 12 months after these accounts were filed, which ended on ${fmtDate(hEnd)}, so it is out of date until newer accounts are filed.`
-    : ` It covers the 12 months after these accounts were filed (${fmtDate(i.filed)} to ${fmtDate(hEnd)})${left < 12 ? `, so ${left < 1 ? "under a month is" : left === 1 ? "about 1 month is" : `about ${left} months are`} left` : ""}.`;
   if ($("hzn")) $("hzn").textContent = hEnd ? (hEnd <= todayISO() ? `period ended ${fmtDate(hEnd)}` : `12 months to ${fmtDate(hEnd)}`) : "12 months from filing";
   const blank = SRC.kind !== "company" && ["tm01","mr01","sh01","confLate","ad01","gaz1","aud","dsWithdrawn"].every(id => !$(id).value.trim());
-  $("score").innerHTML = `<b>${r.band === "High" ? "Riskier than 9 in 10" : r.band === "Medium" ? "Riskier than 7 in 10" : "In the safer 70%"}</b> of the ${SECTOR_NAMES[r.sector]} companies Runway learned from.<small>Score ${r.risk.toFixed(2)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${clock}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector)}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small>`;
+  $("score").innerHTML = `<b>${esc(bandEvidence(r.band, r.sector))}</b><small>${esc(survivorLine(r.band, r.sector))} Score ${r.risk.toFixed(2)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector)}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small>`;
   $("duty").hidden = !r.severe;
   if (TREND && TREND.length) {
     const pts = [...TREND, { madeUp: i.madeUp, risk: r.risk, band: r.band, now: true }];
@@ -1239,7 +1304,8 @@ $("batchGo").addEventListener("click", async () => {
       const d = await r.json();
       if (!r.ok || d.error) row.worry = d.error || "Lookup failed";
       else {
-        row = { ...row, number: d.company.number, name: d.company.name, status: String(d.company.status || "").replace(/-/g, " "), madeUp: d.filing ? d.filing.madeUp : "" };
+        row = { ...row, number: d.company.number, name: d.company.name, status: String(d.company.status || "").replace(/-/g, " "), madeUp: d.filing ? d.filing.madeUp : "",
+                filed: d.filing ? d.filing.filed : "", overdue: d.company.accountsOverdue === undefined ? "" : d.company.accountsOverdue ? "yes" : "no" };
         await Promise.all([loadIUK(d.company.number, d.company.name), loadGazette(d.company.number, d.company.name)]);
         const pr = publicRecord(extrasFrom(d, d.filing, d.balanceSheet)) || [];
         row.record = pr.filter(o => o.level !== "info").map(o => o.head + (o.date ? ` (${fmtDate(o.date)})` : "")).join("; ");
@@ -1248,9 +1314,10 @@ $("batchGo").addEventListener("click", async () => {
         if (!E.covered(sec0)) row.worry = `Not rated: ${SECTOR_NAMES[sec0] === "other" ? "outside the sectors Runway covers" : SECTOR_NAMES[sec0] + " isn't covered"}`;
         else if (d.balanceSheet && d.filing) {
           const sec = sec0, inp = { ...inputsFrom(d.filing, d.balanceSheet), sector: sec }, bl = blockers(inp);
+          if (d.balanceSheet.currency && d.balanceSheet.currency !== "GBP") bl.unshift(`the accounts are in ${d.balanceSheet.currency}, not pounds`);
           if (bl.length) row.worry = "No score: the figures read from the accounts don't add up. " + bl[0];
           else {
-            const x = E.score(withV4(prep(inp).i, extrasFrom(d, d.filing, d.balanceSheet))); row.risk = x.risk; row.band = x.band; row.worry = x.cards.length ? (x.cards.find(c => c.kind === "rule") || x.cards[0]).label : "Nothing stands out";   // a balance-sheet warning (such as negative equity) outranks the model's drivers
+            const x = E.score(withV4(prep(inp).i, extrasFrom(d, d.filing, d.balanceSheet))); row.risk = x.risk; row.band = x.band; row.evidence = bandEvidence(x.band, sec); row.worry = x.cards.length ? (x.cards.find(c => c.kind === "rule") || x.cards[0]).label : "Nothing stands out";   // a balance-sheet warning (such as negative equity) outranks the model's drivers
             const cav = [];
             if (row.madeUp && (Date.now() - new Date(row.madeUp + "T00:00:00")) / 864e5 > 548) cav.push("accounts over 18 months old, so the score may be out of date");
             if (row.status && row.status !== "active") cav.push(`historical score: the company ${STATUS_PHRASE[row.status] ? STATUS_PHRASE[row.status].replace(/^is /, "is now ").replace(/^has /, "now has ") : "is now " + row.status}`);
@@ -1275,7 +1342,9 @@ $("batchGo").addEventListener("click", async () => {
 $("batchTbl").addEventListener("click", e => { const tr = e.target.closest("tr[data-n]"); if (!tr) return; $("cn").value = tr.dataset.n; window.scrollTo({ top: 0, behavior: "smooth" }); lookupCompany(); });
 $("batchCsv").addEventListener("click", () => {
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const csv = ["company_number,name,accounts_made_up_to,status,score,band,public_record,main_worry,caution", ...BATCH.map(b => [b.number, b.name, b.madeUp, b.status, b.risk === null ? "" : b.risk.toFixed(3), b.band, b.record || "", b.worry, b.caution].map(q).join(","))].join("\n");
+  const win = b => windowInfo(b.filed);
+  const csv = ["company_number,name,accounts_made_up_to,accounts_filed,months_since_filing,scored_window_ends,accounts_overdue,status,score,band,what_the_band_means,public_record,main_worry,caution",
+    ...BATCH.map(b => [b.number, b.name, b.madeUp, b.filed || "", win(b) ? win(b).months : "", win(b) ? win(b).end : "", b.overdue || "", b.status, b.risk === null ? "" : b.risk.toFixed(3), b.band, b.evidence || "", b.record || "", b.worry, b.caution].map(q).join(","))].join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "runway-batch.csv"; a.click();
 });
 

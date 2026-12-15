@@ -6,6 +6,27 @@ All figures are copied from the notebook outputs. AUC intervals are 95% stratifi
 
 Five sectors in one model, with sector as an input. Full output: `results/results_v4.json`.
 
+### What each band means (descriptive, added 15 December 2026)
+
+From the v4 test set, which had already been used for the test above, so these are descriptive figures, not a new test (`v4/band_lift.py`, `results/band_lift.json`). The failure rate against a typical company is the band's share of the test failures divided by its share of the test survivors, with a 95% bootstrap interval (2,000 resamples of failures and survivors separately). The band cut-offs are each sector's 70th and 90th percentiles of the training scores, a sample rich in failures, so fewer than 10% of real survivors land in High.
+
+| Sector | Band | Test failures | Test survivors | Survivors in this band | Failure rate against a typical company |
+|---|---|---|---|---|---|
+| Tech | High | 58 | 120 | 7% | 3.2 (2.4 to 4.3) |
+| Tech | Medium | 130 | 358 | 20% | 2.4 (2.0 to 2.8) |
+| Tech | Low | 85 | 1330 | 74% | 0.42 (0.35 to 0.50) |
+| Information and communication | High | 45 | 24 | 6% | 2.0 (1.3 to 3.5) |
+| Information and communication | Medium | 137 | 79 | 18% | 1.9 (1.5 to 2.5) |
+| Information and communication | Low | 211 | 324 | 76% | 0.71 (0.64 to 0.79) |
+| Professional services | High | 29 | 28 | 6% | 1.6 (0.93 to 2.6) |
+| Professional services | Medium | 87 | 70 | 16% | 1.9 (1.4 to 2.5) |
+| Professional services | Low | 182 | 350 | 78% | 0.78 (0.70 to 0.86) |
+| Construction | High | 41 | 29 | 5% | 2.1 (1.3 to 3.4) |
+| Construction | Medium | 112 | 100 | 18% | 1.7 (1.3 to 2.1) |
+| Construction | Low | 233 | 443 | 77% | 0.78 (0.71 to 0.85) |
+
+Professional services' High band is not clearly above typical: its interval includes 1. Exploratory: among companies still going 6 months after filing, the score ranked failures in months 6 to 12 with AUC 0.75 (tech), 0.71 (information and communication), 0.70 (professional services) and 0.66 (construction), close to the full-year figures; this is used only for wording on the site.
+
 ### Rows
 
 | Split | Companies | Failed |

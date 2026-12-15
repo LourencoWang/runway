@@ -50,7 +50,7 @@ const app = {
     if (!number) return json({ error: "Enter an 8-character company number, like 01234567 or SC123456." }, 400, cors);
 
     const withHistory = url.searchParams.get("history") !== "0";
-    const cacheKey = new Request(`https://runway-lookup.cache/v6/${number}${withHistory ? "" : "/nohistory"}`);
+    const cacheKey = new Request(`https://runway-lookup.cache/v7/${number}${withHistory ? "" : "/nohistory"}`);
     const cache = caches.default;
     const hit = await cache.match(cacheKey);
     if (hit) return withHeaders(hit, cors);
@@ -132,20 +132,24 @@ export async function lookup(number, key, withHistory = true) {
   // as accounts_list() in the model: accounts with a balance sheet date, a filing date and a document
   const accts = filings
     .filter(f => f.category === "accounts" && f.date && f.description_values && f.description_values.made_up_date && f.links && f.links.document_metadata)
-    .map(f => ({ madeUp: day(f.description_values.made_up_date), filed: day(f.date), kind: accKind(f.description), meta: f.links.document_metadata }))
+    .map(f => ({ madeUp: day(f.description_values.made_up_date), filed: day(f.date), kind: accKind(f.description), meta: f.links.document_metadata, tid: f.transaction_id || null }))
     .sort((a, b) => b.filed - a.filed);
   const aa01 = filings.filter(f => f.type === "AA01" && f.date).map(f => day(f.date));
   const notes = [];
   const company = { number, name: profile.company_name, status: profile.company_status, incorporated: profile.date_of_creation || null,
                     insolvencyHistory: !!profile.has_insolvency_history, sics: profile.sic_codes || [],
                     sh01Dates: filings.filter(f => f.type === "SH01" && f.date).map(f => String(f.date).slice(0, 10)).sort(),
-                    office: officeOf(profile, filings), strikeOff: strikeOffOf(filings) };
+                    office: officeOf(profile, filings), strikeOff: strikeOffOf(filings),
+                    accountsDue: (profile.accounts && (profile.accounts.next_due || (profile.accounts.next_accounts || {}).due_on)) || null,
+                    accountsOverdue: !!(profile.accounts && (profile.accounts.overdue || (profile.accounts.next_accounts || {}).overdue)) };
   const created = day(company.incorporated);
   if (company.status !== "active") notes.push(`Companies House lists this company as ${String(company.status).replace(/-/g, " ")}.`);
   const people = await peopleOf(number, key);
   if (!accts.length) return { company, filing: null, balanceSheet: null, notes: [...notes, "No accounts found in the filing history."], history: [], people };
 
   const a = accts[0];
+  company.accountsLink = a.tid ? `https://find-and-update.company-information.service.gov.uk/company/${number}/filing-history/${a.tid}/document?format=pdf&download=0` : null;
+  company.since = sinceOf(filings, String(a.filed.toISOString()).slice(0, 10));
   const latest = await snapshot(a, accts, filings, company, key, created, aa01);
   if (latest.note) notes.push(latest.note);
 
@@ -172,6 +176,13 @@ export function officeOf(profile, filings) {
   const a = profile.registered_office_address || {};
   return { postcode: a.postal_code ? String(a.postal_code).toUpperCase().replace(/\s+/g, " ").trim() : null,
            careOf: !!(a.care_of || /^c\/o\b/i.test(a.address_line_1 || "")), moved: latestDate(filings, f => f.type === "AD01") };
+}
+// What has been filed since the scored accounts, as dated facts (not warnings): newer accounts, new charges, director
+// departures, share issues, office moves and strike-off notices. Newest first, at most 20.
+const SINCE = { AA: "accounts", MR01: "charge", TM01: "director-left", SH01: "shares", AD01: "office", GAZ1: "strike-off", "GAZ1(A)": "strike-off-voluntary" };
+export function sinceOf(filings, filedIso) {
+  return filings.filter(f => f.date && SINCE[f.type] && String(f.date).slice(0, 10) > filedIso)
+    .map(f => ({ kind: SINCE[f.type], date: String(f.date).slice(0, 10) })).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 20);
 }
 export function strikeOffOf(filings) {
   const comp = latestDate(filings, f => f.type === "GAZ1"), vol = latestDate(filings, f => f.type === "GAZ1(A)");
@@ -249,8 +260,17 @@ export function parseIxbrl(doc) {
     const id = attr(m[1], "id"); const body = m[2];
     const dims = [...body.matchAll(/<(?:[\w-]+:)?explicitMember\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?explicitMember>/gi)].map(x => text(x[1]));
     const inst = body.match(/<(?:[\w-]+:)?instant\b[^>]*>([\s\S]*?)</i), end = body.match(/<(?:[\w-]+:)?endDate\b[^>]*>([\s\S]*?)</i);
-    ctx[id] = [((inst ? inst[1] : end ? end[1] : "") || "").trim().slice(0, 10), dims.join(" "), !!inst];
+    const start = body.match(/<(?:[\w-]+:)?startDate\b[^>]*>([\s\S]*?)</i);
+    ctx[id] = [((inst ? inst[1] : end ? end[1] : "") || "").trim().slice(0, 10), dims.join(" "), !!inst, start ? start[1].trim().slice(0, 10) : null];
   }
+  // checks for figures that can still balance yet be wrong: the currency of the money facts, the length of the
+  // accounting period, and whether the document holds group (consolidated) figures
+  const units = {};
+  for (const m of doc.matchAll(/<(?:[\w-]+:)?unit\b([^>]*)>([\s\S]*?)<\/(?:[\w-]+:)?unit>/gi)) {
+    const ms = m[2].match(/<(?:[\w-]+:)?measure\b[^>]*>([\s\S]*?)</i); units[attr(m[1], "id")] = ms ? text(ms[1]).toUpperCase() : "";
+  }
+  const cur = {}; let group = false;
+  for (const c of Object.values(ctx)) if (/Consolidated|GroupCompanyData/i.test(c[1]) && !/Company[^ ]*Only/i.test(c[1])) group = true;
   // eqbal: equity components (share capital, premium, retained earnings) by date; issued: new shares in the period.
   // Both feed the v4 model's "raised" input, as read_doc() in v4/runway_v4.py.
   const facts = {}, eqbal = {}, issued = {};
@@ -260,6 +280,7 @@ export function parseIxbrl(doc) {
     const v = num(tag, text(m[2] || ""));
     if (v === null) continue;
     const [d, dims, isInst] = ctx[ref];
+    const u = units[attr(tag, "unitRef")] || ""; if (/^ISO4217:/.test(u)) cur[u.slice(8)] = (cur[u.slice(8)] || 0) + 1;
     const comp = dims.includes("ShareCapital") && !dims.includes("Premium") ? "cap" : dims.includes("SharePremium") ? "prem"
       : /RetainedEarningsAccumulatedLosses|ProfitLossAccountReserve/.test(dims) ? "res" : null;
     if (isInst && name === "Equity" && comp) { eqbal[d] ||= {}; if (!(comp in eqbal[d])) eqbal[d][comp] = v; }
@@ -278,6 +299,8 @@ export function parseIxbrl(doc) {
     if (!(key in facts[d])) facts[d][key] = v;
   }
   Object.defineProperty(facts, "_eq", { value: { eqbal, issued }, enumerable: false });
+  const periods = Object.values(ctx).filter(c => !c[2] && c[3] && !c[1]).map(c => [c[0], c[3]]);
+  Object.defineProperty(facts, "_meta", { value: { currency: Object.keys(cur).sort((a, b) => cur[b] - cur[a])[0] || null, group, periods }, enumerable: false });
   return facts;
 }
 function num(tag, txt) {
@@ -378,7 +401,13 @@ export function balanceSheetFrom(facts, madeUp) {
   }
   return { date: d, fixed: bs.fixed, current: bs.current, stocks: bs.stocks, debtors: bs.debtors, cash: bs.cash,
            credShort: bs.cl, credLong: bs.cd, provisions: bs.prov, equity: bs.equity, reserve: bs.reserve, cashPrior: bs.cash_prior,
-           raised, balanced: ok(gap()), balancedAsRead };
+           raised, balanced: ok(gap()), balancedAsRead, ...metaFor(facts, d) };
+}
+// currency of most money facts, the accounting period ending at the balance sheet date (months), and group figures
+function metaFor(facts, d) {
+  const m = facts._meta || {}, ends = (m.periods || []).filter(([e]) => Math.abs(new Date(e) - new Date(d)) <= 7 * 864e5);
+  const months = ends.length ? Math.max(...ends.map(([e, s]) => (new Date(e) - new Date(s)) / (30.44 * 864e5))) : null;
+  return { currency: m.currency || null, periodMonths: months === null ? null : Math.round(months * 10) / 10, group: !!m.group };
 }
 
 // ---------------------------------------------------------------------------------------------- usage log
