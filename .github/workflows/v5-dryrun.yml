@@ -12,6 +12,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
       - run: pip install lightgbm scikit-learn pandas numpy lxml requests openpyxl
       - name: Train and export on made-up companies
         run: python tests/test_v5_dryrun.py
+      - name: v5 inputs on the website equal training's
+        run: python tests/test_v5_inputs_parity.py
+      - name: Accounts readers on the v5 branch (Python and worker)
+        run: python tests/test_reader_golden.py && node tests/test_reader_golden.mjs && node tests/test_worker_reader.mjs && python tests/test_reader_fi.py && node tests/test_reader_fi.mjs

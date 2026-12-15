@@ -126,5 +126,21 @@ check(len(S["ensembles"]) == 3 and S["features"] == M["cols"] and set(S["sectors
 check(S["max_walk_diff"] < 1e-9, f"tree walk equals LightGBM (max diff {S['max_walk_diff']:.1e})")
 par = [json.loads(l) for l in open(f"{ROOT}/parity_v5.jsonl")]
 check(len(par) > 50 and all("p" in r and "x" in r and len(r["x"]) == len(S["features"]) for r in par), "parity rows for the browser test")
+# ---- the browser engine scores the exported model exactly as Python does (three tree sets, contributions)
+import subprocess
+js = """const fs = require("fs"); const RunwayEngine = require(process.argv[2]);
+const M = JSON.parse(fs.readFileSync(process.argv[3], "utf8"));
+const E = RunwayEngine(M, new Proxy({}, { get: (t, k) => ({ id: k, label: k, explanation: "", levers: [] }) }));
+let wp = 0, wc = 0, n = 0;
+for (const l of fs.readFileSync(process.argv[4], "utf8").trim().split("\\n")) {
+  const r = JSON.parse(l), x = r.x.map(v => v === null ? NaN : v);
+  wp = Math.max(wp, Math.abs(E.predict(x) - r.p));
+  const { phi } = E.contributions(x); phi.forEach((v, j) => { wc = Math.max(wc, Math.abs(v - r.contrib[j])); }); n++;
+}
+console.log(JSON.stringify({ n, wp, wc }));"""
+open(f"{ROOT}/par.js", "w").write(js)
+o = json.loads(subprocess.run(["node", f"{ROOT}/par.js", f"{REPO}/model/engine.js", f"{ROOT}/site_v5.json", f"{ROOT}/parity_v5.jsonl"], capture_output=True, text=True, check=True).stdout)
+check(o["n"] > 50 and o["wp"] < 1e-9 and o["wc"] < 1e-6, f"browser engine matches Python on {o['n']} test rows (score diff {o['wp']:.1e}, contribution diff {o['wc']:.1e})")
+check(all("risk_quarter" in v and v["risk_quarter"] for v in S["sectors"].values()), "driver thresholds exported for every sector")
 print("PASS" if not bad else "FAIL", flush=True)
 sys.exit(1 if bad else 0)

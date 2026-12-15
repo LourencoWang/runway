@@ -89,9 +89,42 @@ const RunwayEngine = (MODEL, LEVERS) => {
       vd_lender: num(i.vdLender), n_directors: num(i.nDirectors), iuk_grant: num(i.iukGrant), iuk_total: num(i.iukTotal),
       bank_rate: filed ? bankRate(filed) : NaN, bank_rate_chg: filed ? bankRate(filed) - bankRate(new Date(+filed - 365 * 864e5)) : NaN,
     };
-    for (const s of MODEL.new_sectors) f["sec_" + s] = i.sector === s ? 1 : 0;
+    for (const s of (MODEL.new_sectors || MODEL.sector_order.filter(x => x !== "tech"))) f["sec_" + s] = i.sector === s ? 1 : 0;
+    if (i.v5) Object.assign(f, v5Inputs(i.v5, ta, cur, cl, eq, num(i.debtors), i.petitions));
     f._ta = ta;
     return f;
+  }
+  // v5's new inputs, the same formulas as extra_for() in v5/phase1_inputs.py, from the raw facts the lookup returns
+  // (filing.v5) and this year's figures as they stand on the page
+  const lg = v => (v === null || v === undefined || Number.isNaN(v)) ? NaN : Math.sign(v) * Math.log1p(Math.abs(v));
+  const ratio = (a, b) => (a === null || a === undefined || Number.isNaN(a) || b === null || b === undefined || Number.isNaN(b) || b === 0) ? NaN : a / b;
+  const has = v => v !== null && v !== undefined && !Number.isNaN(v);
+  function v5Inputs(r, ta, cur, cl, eq, debtors, petitions) {
+    const o = { delay_days: num(r.delay_days), delay_prev: num(r.delay_prev), delay_trend: num(r.delay_trend), period_m: num(r.period_m),
+      n_prev_accts: num(r.n_prev_accts), kind_down: num(r.kind_down), aa01_24m: num(r.aa01_24m),
+      petition_24m: has(petitions) ? petitions : NaN };
+    o.period_odd = has(r.period_m) ? (Math.abs(r.period_m - 12) > 1.5 ? 1 : 0) : NaN;
+    for (const k of ["d_equity_ta", "g_ta", "g_current", "g_cl", "g_debtors", "employees", "g_emp", "tax_ta", "tax_cl", "g_tax",
+                     "dirloan_ta", "turnover_ta", "margin", "roa", "gc_heading", "gc_mu"]) o[k] = NaN;
+    if (!r.read) return o;
+    const bp = r.prior;
+    if (bp && has(bp.current)) {
+      const tp = (has(bp.fixed) ? bp.fixed : 0) + bp.current;
+      o.d_equity_ta = has(eq) && has(bp.equity) ? ratio(eq - bp.equity, ta) : NaN;
+      o.g_ta = lg(ta) - lg(tp); o.g_current = lg(cur) - lg(bp.current);
+      o.g_cl = has(cl) && has(bp.cl) ? lg(cl) - lg(bp.cl) : NaN;
+      o.g_debtors = has(debtors) && has(bp.debtors) ? lg(debtors) - lg(bp.debtors) : NaN;
+    }
+    o.gc_heading = num(r.gc_heading); o.gc_mu = num(r.gc_mu);
+    o.employees = has(r.employees) ? r.employees : NaN;
+    o.g_emp = has(r.employees) && has(r.employees_prior) ? lg(r.employees) - lg(r.employees_prior) : NaN;
+    if (has(r.tax)) { o.tax_ta = ratio(Math.abs(r.tax), ta); o.tax_cl = ratio(Math.abs(r.tax), cl); }
+    o.g_tax = has(r.tax) && has(r.tax_prior) ? lg(Math.abs(r.tax)) - lg(Math.abs(r.tax_prior)) : NaN;
+    if (has(r.dir_loans)) o.dirloan_ta = ratio(Math.abs(r.dir_loans), ta);
+    if (has(r.turnover)) o.turnover_ta = ratio(r.turnover, ta);
+    if (has(r.profit) && has(r.turnover) && r.turnover !== 0) o.margin = ratio(r.profit, r.turnover);
+    if (has(r.profit)) o.roa = ratio(r.profit, ta);
+    return o;
   }
   const vec = raw => F.map(x => raw[x] === Infinity ? 1e12 : raw[x] === -Infinity ? -1e12 : raw[x]);
 
@@ -104,9 +137,10 @@ const RunwayEngine = (MODEL, LEVERS) => {
     if (Number.isNaN(v)) v = 0;
     return v <= thr;
   }
-  function rawScore(x) {
+  const SETS = MODEL.ensembles || [MODEL.trees];   // v5: three seeds, the score is the mean of their probabilities
+  function rawScore(x, T = SETS[0]) {
     let s = 0;
-    for (const t of MODEL.trees) { let n = t[0]; while (!leaf(n)) n = t[goLeft(n, x[n[0]]) ? n[4] : n[5]]; s += n[1]; }
+    for (const t of T) { let n = t[0]; while (!leaf(n)) n = t[goLeft(n, x[n[0]]) ? n[4] : n[5]]; s += n[1]; }
     return s;
   }
   // ---- TreeSHAP (Lundberg et al. 2018; LightGBM's Tree::TreeSHAP), in log-odds, one value per input plus the base value
@@ -149,13 +183,15 @@ const RunwayEngine = (MODEL, LEVERS) => {
     };
     rec(0, [], 0, 1, 1, -1);
   }
-  const EXPECTED = MODEL.trees.reduce((s, t) => s + t.filter(leaf).reduce((a, n) => a + n[1] * n[2] / t[0][6], 0), 0);
+  const expected = T => T.reduce((s, t) => s + t.filter(leaf).reduce((a, n) => a + n[1] * n[2] / t[0][6], 0), 0);
+  const EXPECTED = SETS.reduce((s, T) => s + expected(T), 0) / SETS.length;
+  // per-input contributions in log-odds; with several tree sets, their average (as export_site.py's pred_contrib)
   function contributions(x) {
     const phi = new Array(F.length).fill(0);
-    for (const t of MODEL.trees) treeShap(t, x, phi);
+    for (const T of SETS) { const p = new Array(F.length).fill(0); for (const t of T) treeShap(t, x, p); p.forEach((v, j) => { phi[j] += v / SETS.length; }); }
     return { phi, base: EXPECTED };
   }
-  const predict = x => 1 / (1 + Math.exp(-rawScore(x)));
+  const predict = x => SETS.reduce((s, T) => s + 1 / (1 + Math.exp(-rawScore(x, T))), 0) / SETS.length;
 
   // Share of the sector's training companies scoring below this one (0 to 100)
   const percentile = (s, p) => { const q = MODEL.sectors[s].pct; let k = 0; while (k < q.length - 1 && q[k + 1] <= p) k++; return k; };
@@ -214,6 +250,6 @@ const RunwayEngine = (MODEL, LEVERS) => {
       .map(c => ({ ...c, levers: c.levers.filter(l => !seen.has(l) && seen.add(l)) }));
     return { raw, x, missing, risk, band, pct, sector, S, sv, drivers, rules, runway, severe, cards };
   }
-  return { features, score, predict, contributions, vec, sectorOf, covered, people, grants, GROUPS };
+  return { features, score, predict, contributions, vec, sectorOf, covered, people, grants, GROUPS, v5Inputs };
 };
 if (typeof module !== "undefined") module.exports = RunwayEngine;

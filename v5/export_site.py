@@ -50,6 +50,10 @@ diff = float(np.max(np.abs(p_walk - predict(te)))); print("tree walk vs LightGBM
 final = final.assign(_s=predict(final))
 SHOW = ["X2", "X3", "X4", "X6", "X8", "X10", "X40", "X51", "cash_change", "days_late", "prev_days_late", "age", "raised_ta",
         "months_since_raise", "cash_left_m", "n_directors", "employees", "tax_ta", "dirloan_ta", "delay_days", "margin", "roa"]
+RISK_DIR = {"X2": "above", "X3": "below", "X4": "below", "X6": "below", "X8": "below", "X10": "below", "X40": "below", "X51": "above",
+            "cash_change": "below", "days_late": "above", "prev_days_late": "above", "conf_late_24m": "above", "gaz1_24m": "above",
+            "tm01_24m": "above", "ad01_24m": "above", "aud_24m": "above", "mr01_24m": "above", "cash_left_m": "below"}   # as v4's export
+SHOW = list(dict.fromkeys(SHOW + list(RISK_DIR)))
 sectors = {}
 for s, g in final.groupby("sector"):
     num = g[[c for c in SHOW if c in g]].apply(pd.to_numeric, errors="coerce").replace([np.inf, -np.inf], np.nan)
@@ -59,10 +63,11 @@ for s, g in final.groupby("sector"):
                   "pct": [float(x) for x in np.quantile(g["_s"].values, np.linspace(0, 1, 101))],
                   "high": R["sector_cuts"][s]["high"], "medium": R["sector_cuts"][s]["medium"],
                   "median": {c: q(c, .5) for c in num}, "lo": {c: q(c, .01) for c in num}, "hi": {c: q(c, .99) for c in num},
+                  "risk_quarter": {c: {"dir": dd, "value": q(c, .25 if dd == "below" else .75)} for c, dd in RISK_DIR.items() if c in num and num[c].notna().any()},
                   "test": {"rows": tp["rows"], "companies": tp["companies"], "failed": tp["failed"], "auc": tp["auc_v5"], "auc_v4": tp["auc_v4_baseline"]},
                   "shipped": s in R["ship_sectors"]}
 site = {"version": "5", "horizon_months": 12, "features": cols, "ensembles": ensembles, "combine": "mean_probability",
-        "sectors": sectors, "sector_order": SECTOR_ORDER, "sector_sics": SECTORS, "ship_sectors": R["ship_sectors"],
+        "sectors": sectors, "sector_order": SECTOR_ORDER, "new_sectors": NEW_SECTORS, "sector_sics": SECTORS, "ship_sectors": R["ship_sectors"],
         "min_total_assets": MIN_TOTAL_ASSETS, "vd_names": VD_NAMES, "test": R["test_primary"], "rows": R["rows"], "max_walk_diff": diff}
 json.dump(site, open(f"{ROOT}/site_v5.json", "w"), separators=(",", ":"))
 

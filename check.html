@@ -776,7 +776,7 @@ function drawAlerts() {
   const X = SRC.kind === "company" ? EXTRA : null, items = X ? publicRecord(X) : [];
   if (!X || !items || !items.length) {
     box.hidden = true;
-    if (X && items === null && !GZ_TRIED.has(X)) { GZ_TRIED.add(X); loadGazette(X.number, X.name).then(() => { if (EXTRA === X && publicRecord(X) !== null) drawAlerts(); }); }
+    if (X && items === null && !GZ_TRIED.has(X)) { GZ_TRIED.add(X); loadGazette(X.number, X.name).then(() => { if (EXTRA === X && publicRecord(X) !== null) { drawAlerts(); if (MODEL.ensembles) render(); } }); }
     return;
   }
   const sev = items.some(o => o.level === "severe");
@@ -793,7 +793,16 @@ function extrasFrom(d, f, bs) {
            accountsDue: d.company.accountsDue || null, accountsOverdue: !!d.company.accountsOverdue, accountsLink: d.company.accountsLink || null,
            currency: bs ? bs.currency || null : null, periodMonths: bs ? bs.periodMonths || null : null, group: !!(bs && bs.group),
            madeUp: f ? f.madeUp : "", filed: f ? f.filed : "", daysLate: f && f.daysLate !== undefined ? f.daysLate : null,
-           prevNone: !!f && f.prevDaysLate === null, dormant: !!(f && f.dormant), raised: bs && bs.raised !== undefined ? bs.raised : null };
+           prevNone: !!f && f.prevDaysLate === null, dormant: !!(f && f.dormant), raised: bs && bs.raised !== undefined ? bs.raised : null,
+           v5: f && f.v5 ? f.v5 : null };   // v5: raw material for the new inputs (worker v5Raw); unused by the v4 model
+}
+// v5 input petition_24m: winding-up petitions (Gazette code 2450) printed with this company number in the 24 months before the
+// filing date, as in v5/train.py; null until the notices have loaded
+function petitionsFor(X, filed) {
+  if (!X || !X.number || !filed) return null;
+  const id = gzIds(X.number, X.name)[0]; if (!GZ_DATA.has(id)) return null;
+  const f = new Date(filed + "T00:00:00Z"), lo = new Date(+f - 731 * 864e5);
+  return (GZ_DATA.get(id)[iukKey(X.number)] || []).filter(([code, date]) => code === "2450" && new Date(date + "T00:00:00Z") >= lo && new Date(date + "T00:00:00Z") < f).length;
 }
 const AUC = s => { const t = MODEL.sectors[s] && MODEL.sectors[s].test; return t ? t.auc : null; };
 function accuracyLine(s) {
@@ -991,6 +1000,7 @@ function withV4(i, X) {
   if (X) {
     const fd = i.filed ? new Date(i.filed + "T00:00:00Z") : null;
     o.sh01Dates = X.sh01Dates; o.raised = X.raised;
+    if (X.v5 && X.filed === i.filed) { o.v5 = X.v5; const pc = petitionsFor(X, i.filed); o.petitions = pc === null ? NaN : pc; }
     const pe = E.people(X.people, fd); o.nDirectors = pe.n_directors; o.vdLender = pe.vd_lender;
     const g = E.grants(iukFor(X.number, X.name), X.number, X.name, fd); o.iukGrant = g.iuk_grant; o.iukTotal = g.iuk_total;
     if (X.prevNone && (i.prevDaysLate === "" || i.prevDaysLate === 0) && X.filed === i.filed) o.prevDaysLate = "";

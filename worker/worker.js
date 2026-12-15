@@ -237,16 +237,17 @@ async function snapshot(a, accts, filings, company, key, created, aa01) {
     ...(a.dormant ? { dormant: true } : {}),   // filed as accounts for a dormant company: shown, never scored
   };
 
-  let balanceSheet = null, note = null;
+  let balanceSheet = null, note = null, facts = null;
   if (a.meta) {
     const mr = await ch(a.meta, key);
     const meta = mr.ok ? await mr.json() : null;
     if (meta && meta.resources && meta.resources["application/xhtml+xml"] && meta.links && meta.links.document) {
       const dr = await ch(meta.links.document, key, "application/xhtml+xml");
-      if (dr.ok) balanceSheet = balanceSheetFrom(parseIxbrl(await dr.text()), iso(a.madeUp));
+      if (dr.ok) { facts = parseIxbrl(await dr.text()); balanceSheet = balanceSheetFrom(facts, iso(a.madeUp)); }
       if (!balanceSheet) note = "The latest accounts are tagged but the balance sheet couldn't be read. Type the figures in from the accounts.";
     } else note = "The latest accounts were filed on paper, so the balance sheet can't be read automatically. Type the figures in from the accounts.";
   }
+  filing.v5 = v5Raw(a, accts, aa01, facts, balanceSheet);
   return { filing, balanceSheet, note };
 }
 
@@ -274,13 +275,15 @@ export function parseIxbrl(doc) {
   for (const c of Object.values(ctx)) if (/Consolidated|GroupCompanyData/i.test(c[1]) && !/Company[^ ]*Only/i.test(c[1])) group = true;
   // eqbal: equity components (share capital, premium, retained earnings) by date; issued: new shares in the period.
   // Both feed the v4 model's "raised" input, as read_doc() in v4/runway_v4.py.
-  const facts = {}, eqbal = {}, issued = {};
+  const facts = {}, eqbal = {}, issued = {}, xv = {};
   for (const m of doc.matchAll(/<(?:[\w-]+:)?nonFraction\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:[\w-]+:)?nonFraction>)/gi)) {
     const tag = m[1], name = (attr(tag, "name") || "").split(":").pop(), ref = attr(tag, "contextRef");
     if (!(ref in ctx)) continue;
     const v = num(tag, text(m[2] || ""));
     if (v === null) continue;
     const [d, dims, isInst] = ctx[ref];
+    const xk = Object.keys(XPAT).find(k => XPAT[k].test(name));   // v5: facts the balance sheet reader ignores (read_extra)
+    if (xk) { const k = xk + "|" + d, old = xv[k]; if (!old || (old[1] && !dims)) xv[k] = [v, dims]; }
     const u = units[attr(tag, "unitRef")] || ""; if (/^ISO4217:/.test(u)) cur[u.slice(8)] = (cur[u.slice(8)] || 0) + 1;
     const comp = dims.includes("ShareCapital") && !dims.includes("Premium") ? "cap" : dims.includes("SharePremium") ? "prem"
       : /RetainedEarningsAccumulatedLosses|ProfitLossAccountReserve/.test(dims) ? "res" : null;
@@ -291,20 +294,57 @@ export function parseIxbrl(doc) {
     }
     let key = name;
     if (dims && name === "Equity" && /RetainedEarningsAccumulatedLosses|ProfitLossAccountReserve/.test(dims)) key = "Reserve|Equity"; else if (dims) {
-      const one = dims.trim(), cur = /^(\w+:)?CurrentFinancialInstruments$/.test(one), noncur = /^(\w+:)?Non-currentFinancialInstruments$/.test(one);   // v5: current / non-current marking
-      if (name === "Debtors" && cur) key = "Debtors|Current";
+      const one = dims.trim(), fiCur = /^(\w+:)?CurrentFinancialInstruments$/.test(one), fiNon = /^(\w+:)?Non-currentFinancialInstruments$/.test(one);   // v5: current / non-current marking
+      if (name === "Debtors" && fiCur) key = "Debtors|Current";
       else if (!(name.includes("Creditors") || dims.includes("Creditor"))) continue;
-      else if (/WithinOneYear|AmountsFallingDueWithinOneYear/.test(dims) || cur) key = name + "|WithinOneYear";
-      else if (/AfterOneYear|AfterMoreThanOneYear/.test(dims) || noncur) key = name + "|AfterOneYear";
+      else if (/WithinOneYear|AmountsFallingDueWithinOneYear/.test(dims) || fiCur) key = name + "|WithinOneYear";
+      else if (/AfterOneYear|AfterMoreThanOneYear/.test(dims) || fiNon) key = name + "|AfterOneYear";
       else continue;
     }
     facts[d] ||= {};
     if (!(key in facts[d])) facts[d][key] = v;
   }
   Object.defineProperty(facts, "_eq", { value: { eqbal, issued }, enumerable: false });
+  const words = doc.replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;|&#xa0;/gi, " ").replace(/&amp;/g, "&").toLowerCase().replace(/\s+/g, " ");
+  Object.defineProperty(facts, "_x", { value: { vals: Object.fromEntries(Object.entries(xv).map(([k, x]) => [k, x[0]])),
+    gc_heading: words.includes("material uncertainty related to going concern") ? 1 : 0,
+    gc_mu: /material uncertaint/.test(words) && words.includes("going concern") && !/(not identified|no|not aware of any) material uncertaint/.test(words) ? 1 : 0 }, enumerable: false });
   const periods = Object.values(ctx).filter(c => !c[2] && c[3] && !c[1]).map(c => [c[0], c[3]]);
   Object.defineProperty(facts, "_meta", { value: { currency: Object.keys(cur).sort((a, b) => cur[b] - cur[a])[0] || null, group, periods }, enumerable: false });
   return facts;
+}
+// v5: facts read for the new inputs, the same patterns as PAT in v5/phase1_inputs.py (first match wins, in this order)
+const XPAT = { employees: /^(AverageNumberEmployeesDuringPeriod|AverageNumberOfEmployees|EmployeesTotal)$/,
+  tax_ss: /^(TaxationSocialSecurityPayable|OtherTaxationSocialSecurityPayable|TaxationSocialSecurity|OtherTaxesSocialSecurityPayable)$/,
+  dir_loans: /^(AmountsOwedToDirectors|DirectorsLoanAccounts?|LoansFromDirectors|DirectorsCurrentAccounts?|AmountsOwedToDirectorsCurrent)$/,
+  turnover: /^(TurnoverRevenue|Turnover|Revenue)$/, profit: /^(ProfitLoss|ProfitLossOnOrdinaryActivitiesBeforeTax|ProfitLossBeforeTax)$/,
+  op_profit: /^(OperatingProfitLoss)$/ };
+const KIND = { micro: 0, small: 1, full: 2 };
+const monthsBetween = (a, b) => (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + (b.getUTCMonth() - a.getUTCMonth()) + (b.getUTCDate() - a.getUTCDate()) / 30.4;
+// v5: the raw material for the new inputs of one filing, as extra_for() in v5/phase1_inputs.py. Ratios that use this
+// year's figures are worked out in the browser (model/engine.js), so they follow any figure the user edits.
+export function v5Raw(a, accts, aa01, facts, bs) {
+  const byMade = [...accts].sort((x, y) => x.madeUp - y.madeUp);
+  const i = byMade.findIndex(x => +x.madeUp === +a.madeUp && +x.filed === +a.filed);
+  const prev = byMade.slice(0, Math.max(i, 0)).filter(x => x.filed <= a.filed);
+  const dd = x => Math.round((x.filed - x.madeUp) / 864e5);
+  const delay = dd(a), pdl = prev.slice(-2).map(dd), last = prev[prev.length - 1];
+  const out = { delay_days: delay, delay_prev: pdl.length ? pdl.reduce((s, x) => s + x, 0) / pdl.length : null,
+    delay_trend: pdl.length ? delay - pdl[pdl.length - 1] : null, period_m: last ? monthsBetween(last.madeUp, a.madeUp) : null,
+    n_prev_accts: prev.length, kind_down: last ? (KIND[a.kind] < KIND[last.kind] ? 1 : 0) : null,
+    aa01_24m: aa01.filter(d => d && +a.filed - 731 * 864e5 <= +d && +d <= +a.filed).length };
+  if (!facts || !bs) return out;
+  const d = bs.date, x = facts._x || { vals: {} };
+  const dates = Object.keys(facts).filter(Boolean).sort();
+  const prior = dates.filter(t => t < d && (Date.parse(d) - Date.parse(t)) / 864e5 > 200);
+  const p = prior.length ? prior[prior.length - 1] : null;
+  const bp = p ? balanceSheetFrom(facts, p) : null;
+  const g = (k, t) => t && (k + "|" + t) in x.vals ? x.vals[k + "|" + t] : null;
+  Object.assign(out, { prior: bp ? { fixed: bp.fixed, current: bp.current, cl: bp.credShort, debtors: bp.debtors, equity: bp.equity } : null,
+    employees: g("employees", d), employees_prior: g("employees", p), tax: g("tax_ss", d), tax_prior: g("tax_ss", p),
+    dir_loans: g("dir_loans", d), turnover: g("turnover", d), profit: g("profit", d) !== null ? g("profit", d) : g("op_profit", d),
+    gc_heading: x.gc_heading, gc_mu: x.gc_mu, read: true });
+  return out;
 }
 function num(tag, txt) {
   const fmt = (attr(tag, "format") || "").toLowerCase();
