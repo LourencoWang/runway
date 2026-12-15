@@ -79,3 +79,10 @@ test companies. Everything above is reported, whatever the outcome.
    every collected v5 balance sheet is re-read with the fixed reader (`v5/reread.py`, from the download cache) and the counts
    of changed values are reported. The fixed reader goes live on the website only together with v5. Nothing above changes:
    same label, inputs, model, outcomes and bar.
+2. **15 December 2026, during collection, before any v5 model is fitted or any v5 test company is scored.** A real filing
+   (tagged as current / non-current financial instruments, with no current-assets total) read as blank in both readers. Both
+   now read that tagging and add current assets up from their parts when no total is tagged (branch `reader-fixes-v5`,
+   `tests/test_reader_fi.*`). The re-read step (`v5/reread.py`) also covers v4's training and validation rows and recomputes the
+   phase 1 inputs, which depend on the balance sheet, so every training row is read the same way. The training and export
+   scripts (`v5/train.py`, `v5/export_site.py`) were written and run only on made-up companies (`tests/test_v5_dryrun.py`).
+   Nothing in the question, sample, label, inputs, model, outcomes or bar changes.
