@@ -1,0 +1,180 @@
+# Runway v5: training and the one-time test, exactly as v5/PREREGISTRATION_v5.md says. No API calls.
+# Run once collection has finished (RUNWAY_V5_DONE), after re-reading every filing with the fixed reader:
+#   STAGE = "export"; exec(runway_v4.py from branch reader-fixes-v5); exec(v5/phase1_inputs.py); exec(v5/reread.py)
+#   counts = reread_all(); exec(v5/train.py)
+# Reads under ROOT: v5_records_<sector>.jsonl, v5_people_<sector>.jsonl, v5_sample_<sector>.json (v5 collection);
+# records_*.jsonl, people_*.jsonl, iuk_*.xlsx (v4); v5/phase1_features.pkl and v5/gazette.jsonl (phase 1).
+# Writes: v5_features.pkl, model_v5.pkl, results_v5.json; prints RUNWAY_V5_TRAIN lines.
+import os, json, math, pickle, datetime as dt, numpy as np, pandas as pd, lightgbm as lgb
+from sklearn.metrics import roc_auc_score
+
+OUT = {}
+def say(k, v): OUT[k] = v; print("RUNWAY_V5_TRAIN:" + json.dumps({k: v}, default=str), flush=True)
+P1 = f"{ROOT}/v5"
+FIT_TO, VAL_FROM, VAL_TO = dt.date(2022, 12, 31), dt.date(2023, 1, 1), dt.date(2023, 12, 31)
+SEEDS = (1, 2, 3)
+PARAMS = dict(num_leaves=15, n_estimators=400, learning_rate=0.03, min_child_samples=200, colsample_bytree=0.5, reg_lambda=20,
+              subsample=0.8, subsample_freq=1, class_weight="balanced", verbose=-1)          # pre-registered settings
+V4_PARAMS = dict(num_leaves=15, n_estimators=400, learning_rate=0.03, min_child_samples=50, subsample=0.8, subsample_freq=1,
+                 colsample_bytree=0.8, reg_lambda=1.0, class_weight="balanced", random_state=42, verbose=-1)   # v4's own (fit(), "lgbm")
+V4_COLS = RATIOS + SIGNALS + FUND + BACK + PEOP + GRNT + ECON + SECT     # v4's inputs, as shipped
+P1_GROUPS = {"trend": ["d_equity_ta", "g_ta", "g_current", "g_cl", "g_debtors"], "staff": ["employees", "g_emp"], "tax": ["tax_ta", "tax_cl", "g_tax"],
+             "director_loans": ["dirloan_ta"], "profit_turnover": ["turnover_ta", "margin", "roa"], "going_concern": ["gc_heading", "gc_mu"],
+             "filing_behaviour": ["delay_days", "delay_prev", "delay_trend", "period_m", "period_odd", "kind_down", "n_prev_accts", "aa01_24m"],
+             "petitions": ["petition_24m"]}
+P1_COLS = [c for g in P1_GROUPS.values() for c in g]
+V5_COLS = [c for c in V4_COLS if c not in ECON] + P1_COLS                 # Bank Rate out, phase 1 in
+PETITION_CODES = ["2450"]
+V5_SECTORS = globals().get("V5_SECTORS", ["tech", "info_comm", "wholesale_retail", "construction", "professional"])
+import hashlib
+def is_test(num): return int(hashlib.sha256(num.encode()).hexdigest(), 16) % 5 == 0   # same rule as v5/collect.py
+
+# ---------------------------------------------------------------- rows
+NOT_REREAD = []
+def v5_rows():
+    rows = []
+    for sec in V5_SECTORS:
+        p = f"{ROOT}/v5_reread_{sec}.jsonl"                    # written by v5/reread.py with the fixed reader
+        if not os.path.exists(p): p = f"{ROOT}/v5_records_{sec}.jsonl"; NOT_REREAD.append(sec)
+        if not os.path.exists(p): continue
+        for r in reversed(jsonl(p)):                          # newest line wins
+            if r.get("error") or r.get("drop"): continue
+            co = {k: r.get(k) for k in ("company_number", "sector", "name", "created", "sh01_dates", "status", "stratum", "test", "fail_date", "case_type")}
+            for o in r["obs"]:
+                if o.get("drop"): continue
+                rows.append({**co, **o, "label": o["label12"], "source": "v5"})
+    d = pd.DataFrame(rows)
+    return d.drop_duplicates(["company_number", "made_up", "filed"], keep="first") if len(d) else d
+
+def v4_rows():
+    recs = [r for r in gather("records") if r.get("sector") in SECTOR_ORDER and not r.get("drop")]
+    d = pd.DataFrame(recs)
+    if not len(d): return d
+    d = d[pd.to_datetime(d["filed"]).dt.date <= VAL_TO].copy()          # v4 training and validation companies only, never v4's test
+    d["test"], d["source"], d["stratum"] = False, "v4", None
+    RR = f"{ROOT}/v4_reread.pkl"                               # v4 rows re-read with the fixed reader (v5/reread.py)
+    if os.path.exists(RR):
+        rr = pd.read_pickle(RR); d = d.drop(columns=[c for c in rr.columns if c in d and c not in ("company_number", "made_up", "filed")])
+        return d.merge(rr, on=["company_number", "made_up", "filed"], how="left")
+    NOT_REREAD.append("v4")
+    FP = f"{P1}/phase1_features.pkl"
+    if os.path.exists(FP):
+        X1 = pd.read_pickle(FP).drop(columns=["p1_miss"], errors="ignore")
+        d = d.merge(X1, on=["company_number", "made_up", "filed"], how="left")
+    return d
+
+def add_petitions(d):
+    GZ = f"{P1}/gazette.jsonl"
+    if not os.path.exists(GZ): d["petition_24m"] = np.nan; return d
+    gz = pd.read_json(GZ, lines=True)
+    pet = gz[gz["code"].astype(str).isin(PETITION_CODES)][["company_number", "published"]].dropna()
+    pet["published"] = pd.to_datetime(pet["published"]).dt.date
+    pm = pet.groupby("company_number")["published"].apply(list).to_dict()
+    d["petition_24m"] = [sum(1 for p in pm.get(c, []) if f - dt.timedelta(days=731) <= p < f) for c, f in zip(d["company_number"], d["filed_d"])]
+    return d
+
+raw = pd.concat([v5_rows(), v4_rows()], ignore_index=True)
+say("not_reread", NOT_REREAD)   # should be empty in the real run: amendments 1 and 2
+for c in P1_COLS:
+    if c not in raw: raw[c] = np.nan
+PEOPLE = {r["company_number"]: r for r in gather("people") + [x for s in V5_SECTORS for x in (jsonl(f"{ROOT}/v5_people_{s}.jsonl") if os.path.exists(f"{ROOT}/v5_people_{s}.jsonl") else [])] if not r.get("error")}
+d = add_v3_features(filters(build(raw)), PEOPLE, {}, load_grants())
+d = add_petitions(d)
+for c in P1_COLS: d[c] = pd.to_numeric(d[c], errors="coerce")
+d["test"] = d["test"].fillna(False).astype(bool)
+
+# ---------------------------------------------------------------- sets: fixed by company, test never touched until the end
+test_cos = set(d.loc[d["test"], "company_number"]); v4_cos = set(d.loc[d["source"] == "v4", "company_number"])
+assert not (test_cos & v4_cos), "a v4 company is in the v5 test set"
+assert all(is_test(c) for c in test_cos) and not any(is_test(c) for c in set(d.loc[~d["test"] & (d["source"] == "v5"), "company_number"]))
+trn = d[~d["test"]]
+fit_rows = trn[trn["filed_d"] <= FIT_TO].reset_index(drop=True)
+val_rows = trn[(trn["filed_d"] >= VAL_FROM) & (trn["filed_d"] <= VAL_TO)].reset_index(drop=True)
+final = pd.concat([fit_rows, val_rows], ignore_index=True)
+te = d[d["test"]].reset_index(drop=True)
+assert not (set(final["company_number"]) & test_cos)
+say("rows", {n: {"rows": int(len(x)), "companies": int(x["company_number"].nunique()), "failed": int(x["label"].sum()),
+                 "by_sector": {s: [int(len(g)), int(g["label"].sum())] for s, g in x.groupby("sector")}}
+             for n, x in (("fit_to_2022", fit_rows), ("check_2023", val_rows), ("test", te))})
+say("coverage", {c: round(float(final[c].notna().mean()), 3) for c in P1_COLS})
+
+# ---------------------------------------------------------------- models
+def weights(x): return (1.0 / x.groupby("company_number")["company_number"].transform("size")).values   # each company counts once
+def X(z, cols): return z[cols].apply(pd.to_numeric, errors="coerce").replace([np.inf, -np.inf], [1e12, -1e12])
+def fit_v5(train):
+    cols = [c for c in V5_COLS if train[c].notna().any()]
+    ms = [lgb.LGBMClassifier(**PARAMS, random_state=s).fit(X(train, cols), train["label"], sample_weight=weights(train)) for s in SEEDS]
+    return (lambda z: np.mean([m.predict_proba(X(z, cols))[:, 1] for m in ms], axis=0)), ms, cols
+def fit_v4(train):
+    cols = [c for c in V4_COLS if train[c].notna().any()]
+    m = lgb.LGBMClassifier(**V4_PARAMS).fit(X(train, cols), train["label"])
+    return (lambda z: m.predict_proba(X(z, cols))[:, 1]), m, cols
+
+# ---------------------------------------------------------------- statistics: bootstrap over companies
+def auc(y, s, w=None):
+    y = np.asarray(y)
+    return float(roc_auc_score(y, s, sample_weight=w)) if 0 < y.sum() < len(y) else np.nan
+def cluster_boot(z, scores, n=2000, seed=5, w=None):
+    """AUC of each score with a 95% interval, and paired differences against the first, resampling companies."""
+    y = z["label"].values; cos = z["company_number"].values; uniq, inv = np.unique(cos, return_inverse=True)
+    idx = [np.where(inv == k)[0] for k in range(len(uniq))]; rng = np.random.default_rng(seed)
+    pts = [auc(y, s, w) for s in scores]; draws = []
+    for _ in range(n):
+        pick = np.concatenate([idx[k] for k in rng.integers(0, len(uniq), len(uniq))])
+        draws.append([auc(y[pick], s[pick], None if w is None else w[pick]) for s in scores])
+    dr = np.array(draws, float)
+    ci = lambda v: [round(float(np.nanpercentile(v, 2.5)), 4), round(float(np.nanpercentile(v, 97.5)), 4)]
+    out = {"auc": [[round(pts[k], 4)] + ci(dr[:, k]) for k in range(len(scores))]}
+    out["diff_vs_first"] = [[round(pts[k] - pts[0], 4)] + ci(dr[:, k] - dr[:, 0]) for k in range(1, len(scores))]
+    return out
+def caught_top10(y, s):
+    y, s = np.asarray(y), np.asarray(s); k = max(1, int(round(len(s) * 0.10)))
+    return round(float(y[np.argsort(-s)[:k]].sum() / max(y.sum(), 1)), 3)
+def deciles(y, s, w):
+    q = pd.qcut(pd.Series(s).rank(method="first"), 10, labels=False)
+    return [{"mean_score": round(float(np.average(s[q == k], weights=w[q == k])), 4), "failure_rate": round(float(np.average(y[q == k], weights=w[q == k])), 4),
+             "rows": int((q == k).sum())} for k in range(10)]
+
+# 1. fit on filings up to 2022, check on 2023 (informational: nothing is chosen on it, the settings were fixed in advance)
+if min(fit_rows["label"].sum(), val_rows["label"].sum(), te["label"].sum()) < 2:
+    say("stopped", "too few failures to fit (expected only in the dry run with tiny data)")
+else:
+    s5, _, _ = fit_v5(fit_rows); s4, _, _ = fit_v4(fit_rows)
+    say("check_2023", {s: {"v5": round(auc(g["label"], s5(g)), 4), "v4_refit": round(auc(g["label"], s4(g)), 4), "rows": int(len(g))}
+                       for s, g in [("pooled", val_rows)] + list(val_rows.groupby("sector"))})
+    # 2. refit on both, score the test companies once
+    p5, models, cols5 = fit_v5(final); p4, m4, cols4 = fit_v4(final)
+    te = te.assign(s_v5=p5(te), s_v4=p4(te))
+    shares = {}
+    for s in V5_SECTORS:
+        p = f"{ROOT}/v5_sample_{s}.json"
+        if os.path.exists(p): shares[s] = {k: v["universe"] / max(v["drawn"], 1) for k, v in json.load(open(p))["shares"].items()}
+    te["w_universe"] = [shares.get(s, {}).get(k, 1.0) for s, k in zip(te["sector"], te["stratum"])] * weights(te)
+    primary, secondary = {}, {}
+    for s, g in [("pooled", te)] + list(te.groupby("sector")):
+        g = g.reset_index(drop=True); y = g["label"].values
+        cb = cluster_boot(g, [g["s_v4"].values, g["s_v5"].values])
+        primary[s] = {"rows": int(len(g)), "companies": int(g["company_number"].nunique()), "failed": int(y.sum()),
+                      "auc_v5": cb["auc"][1], "auc_v4_baseline": cb["auc"][0], "diff_v5_minus_v4": cb["diff_vs_first"][0]}
+        dis = g[(g["label"] == 1) | (g["stratum"] == "dissolved")]
+        l24 = g[g["label24"].notna()] if "label24" in g else g.iloc[0:0]
+        secondary[s] = {
+            "auc_v5_reweighted_to_universe": round(auc(y, g["s_v5"].values, g["w_universe"].values), 4),
+            "failures_caught_in_riskiest_10pct": {"v5": caught_top10(y, g["s_v5"].values), "v4": caught_top10(y, g["s_v4"].values)},
+            "calibration_deciles_v5": deciles(y, g["s_v5"].values, g["w_universe"].values),
+            "auc_struck_off_vs_failures": round(auc(dis["label"].values, dis["s_v5"].values), 4) if len(dis) else None,
+            "auc_24m_outcome": round(auc(l24["label24"].astype(int).values, l24["s_v5"].values), 4) if len(l24) else None}
+    say("test_primary", primary); say("test_secondary", secondary)
+    # 3. the shipping rule, fixed in advance
+    ship = {s: bool(v["auc_v5"][1] == v["auc_v5"][1] and v["auc_v5"][1] > 0.60 and v["auc_v5"][0] >= v["auc_v4_baseline"][0])
+            for s, v in primary.items() if s != "pooled"}
+    say("ship_sectors", [s for s, ok in ship.items() if ok]); say("ship_detail", ship)
+    sc = pd.Series(p5(final), index=final.index)
+    cuts = {s: {"high": float(sc[g.index].quantile(.9)), "medium": float(sc[g.index].quantile(.7))} for s, g in final.groupby("sector")}
+    say("sector_cuts", cuts)
+    pickle.dump({"models": models, "cols": cols5, "params": PARAMS, "seeds": SEEDS, "v4_baseline": {"model": m4, "cols": cols4}},
+                open(f"{ROOT}/model_v5.pkl", "wb"))
+    OUT["test_scores"] = te[["company_number", "sector", "made_up", "filed", "label", "s_v5", "s_v4"]].to_dict("records")
+d.to_pickle(f"{ROOT}/v5_features.pkl")
+json.dump(OUT, open(f"{ROOT}/results_v5.json", "w"), default=str)
+print("RUNWAY_V5_TRAIN_DONE", flush=True)

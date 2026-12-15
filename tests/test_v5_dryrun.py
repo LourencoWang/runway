@@ -1,0 +1,130 @@
+"""Dry run of v5 training and export on made-up companies, so the real run is one press of a button.
+
+Builds files in exactly the shape the Kaggle collection writes (v5_records_<sector>.jsonl, v5_people, v5_sample) and v4's
+(records_*.jsonl, people_*.jsonl), plus phase 1 inputs and Gazette petitions, then runs v5/train.py and v5/export_site.py
+unchanged. No real company, no API call. Checks: the test companies never reach a model before the end, v4's own test
+companies are never used, every pre-registered outcome is reported, the shipping rule is applied, and the exported trees
+score exactly as LightGBM does. Run from the repo root: python3 tests/test_v5_dryrun.py  (needs lightgbm, scikit-learn)
+"""
+import os, sys, json, random, tempfile, hashlib, datetime as dt, math
+REPO = os.path.abspath(os.path.dirname(__file__) + "/..")
+ROOT = tempfile.mkdtemp(prefix="v5dry_"); os.environ["RUNWAY_ROOT"] = ROOT; os.environ["CH_API_KEY"] = ""
+os.makedirs(f"{ROOT}/v5", exist_ok=True)
+SECTORS = ["tech", "info_comm", "wholesale_retail", "construction", "professional"]
+rng = random.Random(11)
+def is_test(num): return int(hashlib.sha256(num.encode()).hexdigest(), 16) % 5 == 0
+def day(lo, hi): return lo + dt.timedelta(days=rng.randrange((hi - lo).days))
+
+def company(num, sec, source):
+    """One made-up company: a hidden 'health' drives its figures, its filing record and whether it fails."""
+    health = rng.gauss(0, 1); created = day(dt.date(2008, 1, 1), dt.date(2016, 1, 1))
+    def obs(filed):
+        made_up = filed - dt.timedelta(days=rng.randrange(150, 330))
+        ta = math.exp(rng.gauss(12, 1.2)); eq = ta * (0.3 + 0.25 * health + rng.gauss(0, 0.2))
+        cur = ta * rng.uniform(0.4, 0.9); cl = max(ta - eq, ta * 0.05) * rng.uniform(0.6, 1.0); cash = cur * rng.uniform(0.05, 0.6)
+        late = max(0, int(rng.gauss(-10 - 25 * health, 20)))
+        p = 1 / (1 + math.exp(-(-3.2 - 1.6 * health + rng.gauss(0, 0.5))))
+        fail = rng.random() < p
+        o = {"made_up": made_up.isoformat(), "filed": filed.isoformat(), "kind": rng.choice(["micro", "small", "full"]),
+             "age": (made_up - created).days / 365.25, "drop": None,
+             "fixed": ta - cur, "current": cur, "stocks": None, "debtors": cur - cash, "cash": cash, "cl": cl, "cd": max(ta - eq - cl, 0), "prov": None,
+             "equity": eq, "reserve": eq - 100, "cash_prior": cash * rng.uniform(0.6, 1.5), "raised": None, "balanced_as_read": 1, "plugged": None,
+             "days_late": late, "prev_days_late": max(0, late + rng.randrange(-20, 20)), "sh01_24m": rng.randrange(0, 2), "mr01_24m": int(rng.random() < 0.1),
+             "tm01_24m": rng.randrange(0, 2), "conf_late_24m": int(late > 20), "aud_24m": 0, "ad01_24m": int(rng.random() < 0.2), "gaz1_24m": int(late > 60),
+             "ds_withdrawn_24m": 0,
+             # phase 1 inputs
+             "d_equity_ta": 0.1 * health + rng.gauss(0, 0.1), "g_ta": rng.gauss(0.05, 0.3), "g_current": rng.gauss(0, 0.3), "g_cl": rng.gauss(0, 0.3),
+             "g_debtors": rng.gauss(0, 0.3), "employees": rng.randrange(1, 60), "g_emp": rng.gauss(0, 0.3), "tax_ta": abs(rng.gauss(0.05 - 0.02 * health, 0.03)),
+             "tax_cl": abs(rng.gauss(0.1, 0.05)), "g_tax": rng.gauss(0, 0.4), "dirloan_ta": abs(rng.gauss(0, 0.05)), "turnover_ta": abs(rng.gauss(1.5, 0.5)),
+             "margin": rng.gauss(0.05 + 0.03 * health, 0.05), "roa": rng.gauss(0.05 + 0.04 * health, 0.05), "gc_heading": int(health < -2 and rng.random() < 0.5),
+             "gc_mu": int(health < -1.8), "delay_days": (filed - made_up).days, "delay_prev": float((filed - made_up).days + rng.randrange(-30, 30)),
+             "delay_trend": float(rng.randrange(-30, 30)), "period_m": 12.0, "period_odd": 0, "kind_down": 0, "n_prev_accts": rng.randrange(0, 8), "aa01_24m": 0}
+        return o, fail, filed
+    lo, hi = (dt.date(2014, 1, 1), dt.date(2025, 11, 30)) if source == "v5" else (dt.date(2012, 1, 1), dt.date(2024, 12, 31))
+    rows = [obs(day(lo, hi)) for _ in range(rng.choice([1, 2, 3]) if source == "v5" else 1)]
+    fail_date = None
+    failed_rows = [r for r in rows if r[1]]
+    if failed_rows:
+        last = max(failed_rows, key=lambda r: r[2]); fail_date = last[2] + dt.timedelta(days=rng.randrange(30, 340))
+        rows = [r for r in rows if r[2] < fail_date]
+    rec = {"company_number": num, "sector": sec, "name": f"MADE UP {num} LTD", "created": created.isoformat(),
+           "status": "liquidation" if fail_date else rng.choice(["active", "dissolved"]), "fail_date": fail_date.isoformat() if fail_date else None,
+           "case_type": "creditors-voluntary-liquidation" if fail_date else None, "sh01_dates": [day(created, dt.date(2025, 1, 1)).isoformat()] if rng.random() < 0.4 else []}
+    people = {"company_number": num, "officers": [{"on": created.isoformat(), "off": None, "apps": []} for _ in range(rng.randrange(1, 4))], "charges": []}
+    labels = [int(fail_date is not None and (fail_date - f).days <= 366) for _, _, f in rows]
+    if source == "v5":
+        rec.update({"stratum": "insolvent" if fail_date else rec["status"], "test": is_test(num), "date_of_cessation": None, "obs": []})
+        for (o, _, f), lab in zip(rows, labels):
+            o["label12"] = lab; o["label24"] = int(fail_date is not None and (fail_date - f).days <= 731) if f <= dt.date(2024, 11, 30) else None
+            rec["obs"].append(o)
+        if not rec["obs"]: rec["drop"] = "no eligible accounts"
+        return rec, people
+    o, _, f = rows[0] if rows else (None, None, None)
+    if o is None: return {**rec, "drop": "no eligible accounts"}, people
+    rec.update({k: v for k, v in o.items() if not k.startswith(("d_", "g_")) and k not in ("employees", "tax_ta", "tax_cl", "dirloan_ta", "turnover_ta", "margin", "roa",
+                "gc_heading", "gc_mu", "delay_days", "delay_prev", "delay_trend", "period_m", "period_odd", "kind_down", "n_prev_accts", "aa01_24m")})
+    rec["label"] = labels[0]
+    p1 = {k: o[k] for k in o if k.startswith(("d_", "g_")) or k in ("employees", "tax_ta", "tax_cl", "dirloan_ta", "turnover_ta", "margin", "roa",
+          "gc_heading", "gc_mu", "delay_days", "delay_prev", "delay_trend", "period_m", "period_odd", "kind_down", "n_prev_accts", "aa01_24m")}
+    return rec, people, p1
+
+# ---- write the files
+import pandas as pd
+nums = set(); p1rows = []; v4_test_nums = []
+def newnum():
+    while True:
+        n = f"{rng.randrange(10**7, 10**8):08d}"
+        if n not in nums: nums.add(n); return n
+for sec in SECTORS:
+    v5r, v5p, shares = [], [], {"insolvent": {"universe": 9000, "drawn": 0}, "dissolved": {"universe": 40000, "drawn": 0}, "active": {"universe": 60000, "drawn": 0}}
+    for _ in range(700):
+        r, p = company(newnum(), sec, "v5"); v5r.append(r); v5p.append(p); shares[r["stratum"]]["drawn"] += 1
+    with open(f"{ROOT}/v5_records_{sec}.jsonl", "w") as fh: fh.writelines(json.dumps(r) + "\n" for r in v5r)
+    with open(f"{ROOT}/v5_people_{sec}.jsonl", "w") as fh: fh.writelines(json.dumps(p) + "\n" for p in v5p)
+    json.dump({"sector": sec, "shares": shares, "companies": [[r["company_number"], r["stratum"]] for r in v5r]}, open(f"{ROOT}/v5_sample_{sec}.json", "w"))
+    v4r, v4p = [], []
+    for _ in range(500):
+        out = company(newnum(), sec, "v4"); r, p = out[0], out[1]; v4r.append(r); v4p.append(p)
+        if len(out) == 3: p1rows.append({"company_number": r["company_number"], "made_up": r["made_up"], "filed": r["filed"], **out[2]})
+        if r.get("filed", "") > "2023-12-31": v4_test_nums.append(r["company_number"])
+    with open(f"{ROOT}/records_{sec}.jsonl", "w") as fh: fh.writelines(json.dumps(r) + "\n" for r in v4r)
+    with open(f"{ROOT}/people_{sec}.jsonl", "w") as fh: fh.writelines(json.dumps(p) + "\n" for p in v4p)
+pd.DataFrame(p1rows).to_pickle(f"{ROOT}/v5/phase1_features.pkl")
+gz = [{"company_number": n, "code": "2450", "published": day(dt.date(2016, 1, 1), dt.date(2025, 11, 1)).isoformat()} for n in rng.sample(sorted(nums), 300)]
+with open(f"{ROOT}/v5/gazette.jsonl", "w") as fh: fh.writelines(json.dumps(g) + "\n" for g in gz)
+
+# ---- run the real scripts, unchanged
+g = {"STAGE": "export", "__name__": "v5dry"}
+exec(open(f"{REPO}/v4/runway_v4.py").read(), g)
+exec(open(f"{REPO}/v5/train.py").read(), g)
+R = json.load(open(f"{ROOT}/results_v5.json"))
+bad = []
+def check(cond, what):
+    print(("ok   " if cond else "FAIL ") + what, flush=True)
+    if not cond: bad.append(what)
+feat = pd.read_pickle(f"{ROOT}/v5_features.pkl")
+check("stopped" not in R, "training ran (enough made-up failures)")
+check(not (set(feat.loc[feat["source"] == "v4", "company_number"]) & set(v4_test_nums)), "v4's own test companies (filed 2024-25) never used")
+check(set(feat.loc[feat["test"], "company_number"]) == {n for n in feat.loc[feat["source"] == "v5", "company_number"] if is_test(n)}, "test set is exactly the SHA-256 rule")
+check(set(R["rows"]) == {"fit_to_2022", "check_2023", "test"} and R["rows"]["test"]["rows"] > 0, "rows reported for fit, check and test")
+check(set(R["test_primary"]) == set(SECTORS) | {"pooled"}, "primary outcome for every sector and pooled")
+for s, v in R["test_primary"].items():
+    check(len(v["auc_v5"]) == 3 and v["auc_v5"][1] <= v["auc_v5"][2] and len(v["diff_v5_minus_v4"]) == 3, f"{s}: AUC with a 95% interval and the paired difference")
+check(all(set(v) >= {"auc_v5_reweighted_to_universe", "failures_caught_in_riskiest_10pct", "calibration_deciles_v5", "auc_struck_off_vs_failures", "auc_24m_outcome"}
+          for v in R["test_secondary"].values()), "every secondary outcome reported")
+rule = {s: v["auc_v5"][1] > 0.60 and v["auc_v5"][0] >= v["auc_v4_baseline"][0] for s, v in R["test_primary"].items() if s != "pooled"}
+check(sorted(R["ship_sectors"]) == sorted(s for s, ok in rule.items() if ok), "shipping rule applied as written")
+check(R["test_primary"]["pooled"]["auc_v5"][0] > 0.65, "the model learns the made-up signal (pooled test AUC > 0.65)")
+check(R["not_reread"] == [s for s in SECTORS] + ["v4"], "reports which data was not re-read (all of it, in the dry run)")
+import pickle
+M = pickle.load(open(f"{ROOT}/model_v5.pkl", "rb"))
+check(len(M["models"]) == 3 and not {"bank_rate", "bank_rate_chg"} & set(M["cols"]) and "petition_24m" in M["cols"], "3 seeds, no Bank Rate, phase 1 inputs in")
+# ---- export for the website, unchanged script
+exec(open(f"{REPO}/v5/export_site.py").read(), g)
+S = json.load(open(f"{ROOT}/site_v5.json"))
+check(len(S["ensembles"]) == 3 and S["features"] == M["cols"] and set(S["sectors"]) == set(SECTORS), "site file: 3 tree sets, inputs, every sector")
+check(S["max_walk_diff"] < 1e-9, f"tree walk equals LightGBM (max diff {S['max_walk_diff']:.1e})")
+par = [json.loads(l) for l in open(f"{ROOT}/parity_v5.jsonl")]
+check(len(par) > 50 and all("p" in r and "x" in r and len(r["x"]) == len(S["features"]) for r in par), "parity rows for the browser test")
+print("PASS" if not bad else "FAIL", flush=True)
+sys.exit(1 if bad else 0)
