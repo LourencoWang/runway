@@ -50,7 +50,7 @@ const app = {
     if (!number) return json({ error: "Enter an 8-character company number, like 01234567 or SC123456." }, 400, cors);
 
     const withHistory = url.searchParams.get("history") !== "0";
-    const cacheKey = new Request(`https://runway-lookup.cache/v7/${number}${withHistory ? "" : "/nohistory"}`);
+    const cacheKey = new Request(`https://runway-lookup.cache/v8/${number}${withHistory ? "" : "/nohistory"}`);
     const cache = caches.default;
     const hit = await cache.match(cacheKey);
     if (hit) return withHeaders(hit, cors);
@@ -132,7 +132,7 @@ export async function lookup(number, key, withHistory = true) {
   // as accounts_list() in the model: accounts with a balance sheet date, a filing date and a document
   const accts = filings
     .filter(f => f.category === "accounts" && f.date && f.description_values && f.description_values.made_up_date && f.links && f.links.document_metadata)
-    .map(f => ({ madeUp: day(f.description_values.made_up_date), filed: day(f.date), kind: accKind(f.description), meta: f.links.document_metadata, tid: f.transaction_id || null }))
+    .map(f => ({ madeUp: day(f.description_values.made_up_date), filed: day(f.date), kind: accKind(f.description), dormant: /dormant/i.test(f.description || ""), meta: f.links.document_metadata, tid: f.transaction_id || null }))
     .sort((a, b) => b.filed - a.filed);
   const aa01 = filings.filter(f => f.type === "AA01" && f.date).map(f => day(f.date));
   const notes = [];
@@ -234,6 +234,7 @@ async function snapshot(a, accts, filings, company, key, created, aa01) {
     gaz1: count(f => (f.type || "").startsWith("GAZ1")),
     aud: count(f => f.category === "auditors"),
     dsWithdrawn: win.filter(({ f, d }) => f.type === "DS02" && ds01.some(x => x <= d)).length,
+    ...(a.dormant ? { dormant: true } : {}),   // filed as accounts for a dormant company: shown, never scored
   };
 
   let balanceSheet = null, note = null;

@@ -1,0 +1,48 @@
+{
+ "company": {
+  "name": "URBAN TAPESTRY SOFTWARE LTD",
+  "number": "12172952",
+  "status": "active",
+  "sics": [
+   "62012"
+  ]
+ },
+ "filing": {
+  "madeUp": "2025-08-31",
+  "filed": "2026-05-26",
+  "incorporated": "2019-08-26",
+  "kind": "micro",
+  "daysLate": 0,
+  "prevDaysLate": 15,
+  "tm01": 0,
+  "mr01": 0,
+  "sh01": 0,
+  "confLate": 1,
+  "ad01": 0,
+  "gaz1": 0,
+  "aud": 0,
+  "dsWithdrawn": 0
+ },
+ "balanceSheet": {
+  "fixed": 0,
+  "current": 0,
+  "stocks": null,
+  "debtors": null,
+  "cash": null,
+  "credShort": 0,
+  "credLong": 0,
+  "provisions": 0,
+  "equity": 0,
+  "reserve": null,
+  "cashPrior": null,
+  "raised": null,
+  "balanced": true,
+  "balancedAsRead": true,
+  "currency": "GBP",
+  "periodMonths": 12,
+  "group": false,
+  "date": "2025-08-31"
+ },
+ "notes": [],
+ "history": []
+}

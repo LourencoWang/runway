@@ -1,0 +1,48 @@
+{
+ "company": {
+  "name": "JURASSIC VETS LIMITED",
+  "number": "12993183",
+  "status": "active",
+  "sics": [
+   "75000"
+  ]
+ },
+ "filing": {
+  "madeUp": "2025-04-30",
+  "filed": "2025-12-05",
+  "incorporated": "2020-11-03",
+  "kind": "full",
+  "daysLate": 0,
+  "prevDaysLate": 0,
+  "tm01": 0,
+  "mr01": 0,
+  "sh01": 0,
+  "confLate": 0,
+  "ad01": 0,
+  "gaz1": 0,
+  "aud": 0,
+  "dsWithdrawn": 0
+ },
+ "balanceSheet": {
+  "fixed": 140235,
+  "current": 113667,
+  "stocks": 24879,
+  "debtors": 72307,
+  "cash": 16481,
+  "credShort": 165086,
+  "credLong": 71442,
+  "provisions": 17173,
+  "equity": 201,
+  "reserve": 141,
+  "cashPrior": 28076,
+  "raised": 0,
+  "balanced": true,
+  "balancedAsRead": true,
+  "currency": "GBP",
+  "periodMonths": 12,
+  "group": false,
+  "date": "2025-04-30"
+ },
+ "notes": [],
+ "history": []
+}

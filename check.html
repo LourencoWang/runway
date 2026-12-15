@@ -786,7 +786,7 @@ function extrasFrom(d, f, bs) {
            accountsDue: d.company.accountsDue || null, accountsOverdue: !!d.company.accountsOverdue, accountsLink: d.company.accountsLink || null,
            currency: bs ? bs.currency || null : null, periodMonths: bs ? bs.periodMonths || null : null, group: !!(bs && bs.group),
            madeUp: f ? f.madeUp : "", filed: f ? f.filed : "", daysLate: f && f.daysLate !== undefined ? f.daysLate : null,
-           prevNone: !!f && f.prevDaysLate === null, raised: bs && bs.raised !== undefined ? bs.raised : null };
+           prevNone: !!f && f.prevDaysLate === null, dormant: !!(f && f.dormant), raised: bs && bs.raised !== undefined ? bs.raised : null };
 }
 const AUC = s => { const t = MODEL.sectors[s] && MODEL.sectors[s].test; return t ? t.auc : null; };
 function accuracyLine(s) {
@@ -1045,6 +1045,14 @@ function render() {
   if (!E.covered(i.sector)) {
     last = null; $("band").textContent = "Not rated"; $("band").style.color = "var(--soft)";
     $("score").innerHTML = `<b>Outside the sectors Runway covers.</b><small>${esc(notCovered(i.sector))}</small>`;
+    $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = "";
+    $("miniBand").textContent = "Not"; $("miniBand").style.color = "var(--soft)"; $("miniScore").textContent = "rated";
+    drawStrip(); drawDash(i, null); save(); return;
+  }
+  const XD = SRC.kind === "company" && !SRC.edited ? EXTRA : null;
+  if (XD && XD.dormant) {   // the company filed accounts for a dormant company: it did no business, so there is nothing to rate
+    last = null; $("band").textContent = "Not rated"; $("band").style.color = "var(--soft)";
+    $("score").innerHTML = "<b>Dormant accounts.</b><small>The company filed accounts for a dormant company: it reported no business in the year, so there is nothing for Runway to rate. If it starts trading, its next accounts can be scored.</small>";
     $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = "";
     $("miniBand").textContent = "Not"; $("miniBand").style.color = "var(--soft)"; $("miniScore").textContent = "rated";
     drawStrip(); drawDash(i, null); save(); return;
@@ -1325,7 +1333,8 @@ $("batchGo").addEventListener("click", async () => {
         else if (d.balanceSheet && d.filing) {
           const sec = sec0, inp = { ...inputsFrom(d.filing, d.balanceSheet), sector: sec }, bl = blockers(inp);
           if (d.balanceSheet.currency && d.balanceSheet.currency !== "GBP") bl.unshift(`the accounts are in ${d.balanceSheet.currency}, not pounds`);
-          if (bl.length) row.worry = "No score: the figures read from the accounts don't add up. " + bl[0];
+          if (d.filing.dormant) row.worry = "No score: dormant accounts, so there is nothing to rate";
+          else if (bl.length) row.worry = "No score: the figures read from the accounts don't add up. " + bl[0];
           else {
             const x = E.score(withV4(prep(inp).i, extrasFrom(d, d.filing, d.balanceSheet))); row.risk = x.risk; row.band = x.band; row.evidence = bandEvidence(x.band, sec); row.worry = x.cards.length ? (x.cards.find(c => c.kind === "rule") || x.cards[0]).label : "Nothing stands out";   // a balance-sheet warning (such as negative equity) outranks the model's drivers
             const cav = [];

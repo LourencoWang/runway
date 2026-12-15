@@ -1,0 +1,48 @@
+{
+ "company": {
+  "name": "DANIEL REILLY LTD",
+  "number": "12944761",
+  "status": "active",
+  "sics": [
+   "74901"
+  ]
+ },
+ "filing": {
+  "madeUp": "2025-10-31",
+  "filed": "2026-04-07",
+  "incorporated": "2020-10-12",
+  "kind": "micro",
+  "daysLate": 0,
+  "prevDaysLate": 0,
+  "tm01": 0,
+  "mr01": 0,
+  "sh01": 0,
+  "confLate": 0,
+  "ad01": 0,
+  "gaz1": 0,
+  "aud": 0,
+  "dsWithdrawn": 0
+ },
+ "balanceSheet": {
+  "fixed": 0,
+  "current": 7649,
+  "stocks": null,
+  "debtors": null,
+  "cash": null,
+  "credShort": 7595,
+  "credLong": 0,
+  "provisions": null,
+  "equity": 54,
+  "reserve": null,
+  "cashPrior": null,
+  "raised": null,
+  "balanced": true,
+  "balancedAsRead": true,
+  "currency": "GBP",
+  "periodMonths": 12,
+  "group": false,
+  "date": "2025-10-31"
+ },
+ "notes": [],
+ "history": []
+}

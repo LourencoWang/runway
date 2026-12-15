@@ -1,0 +1,48 @@
+{
+ "company": {
+  "name": "LFM STOKE LIMITED",
+  "number": "08982972",
+  "status": "active",
+  "sics": [
+   "43320"
+  ]
+ },
+ "filing": {
+  "madeUp": "2025-04-30",
+  "filed": "2026-01-22",
+  "incorporated": "2014-04-07",
+  "kind": "full",
+  "daysLate": 0,
+  "prevDaysLate": 77,
+  "tm01": 0,
+  "mr01": 0,
+  "sh01": 0,
+  "confLate": 1,
+  "ad01": 0,
+  "gaz1": 1,
+  "aud": 0,
+  "dsWithdrawn": 0
+ },
+ "balanceSheet": {
+  "fixed": 3403,
+  "current": 37030,
+  "stocks": null,
+  "debtors": 33654,
+  "cash": 3376,
+  "credShort": 40344,
+  "credLong": 0,
+  "provisions": null,
+  "equity": 89,
+  "reserve": -11,
+  "cashPrior": 0,
+  "raised": 0,
+  "balanced": true,
+  "balancedAsRead": true,
+  "currency": "GBP",
+  "periodMonths": 12,
+  "group": false,
+  "date": "2025-04-30"
+ },
+ "notes": [],
+ "history": []
+}

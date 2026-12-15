@@ -1,0 +1,48 @@
+{
+ "company": {
+  "name": "GIGASOUTH LIMITED",
+  "number": "12137613",
+  "status": "active",
+  "sics": [
+   "70229"
+  ]
+ },
+ "filing": {
+  "madeUp": "2025-10-31",
+  "filed": "2026-07-30",
+  "incorporated": "2019-08-05",
+  "kind": "micro",
+  "daysLate": 0,
+  "prevDaysLate": 0,
+  "tm01": 0,
+  "mr01": 0,
+  "sh01": 0,
+  "confLate": 1,
+  "ad01": 0,
+  "gaz1": 0,
+  "aud": 0,
+  "dsWithdrawn": 0
+ },
+ "balanceSheet": {
+  "fixed": 20000,
+  "current": 1966,
+  "stocks": null,
+  "debtors": null,
+  "cash": null,
+  "credShort": 19843,
+  "credLong": 0,
+  "provisions": null,
+  "equity": 2123,
+  "reserve": null,
+  "cashPrior": null,
+  "raised": null,
+  "balanced": true,
+  "balancedAsRead": true,
+  "currency": "GBP",
+  "periodMonths": 12,
+  "group": false,
+  "date": "2025-10-31"
+ },
+ "notes": [],
+ "history": []
+}

@@ -1,0 +1,50 @@
+{
+ "company": {
+  "name": "SECRETCTO LIMITED",
+  "number": "11966819",
+  "status": "active",
+  "sics": [
+   "58290",
+   "62012",
+   "62020"
+  ]
+ },
+ "filing": {
+  "madeUp": "2025-04-30",
+  "filed": "2025-10-20",
+  "incorporated": "2019-04-29",
+  "kind": "micro",
+  "daysLate": 0,
+  "prevDaysLate": 0,
+  "tm01": 0,
+  "mr01": 0,
+  "sh01": 0,
+  "confLate": 0,
+  "ad01": 1,
+  "gaz1": 0,
+  "aud": 0,
+  "dsWithdrawn": 0
+ },
+ "balanceSheet": {
+  "fixed": 2219,
+  "current": 116694,
+  "stocks": null,
+  "debtors": null,
+  "cash": null,
+  "credShort": 32869,
+  "credLong": 0,
+  "provisions": null,
+  "equity": 86044,
+  "reserve": null,
+  "cashPrior": null,
+  "raised": null,
+  "balanced": true,
+  "balancedAsRead": true,
+  "currency": "GBP",
+  "periodMonths": 12,
+  "group": false,
+  "date": "2025-04-30"
+ },
+ "notes": [],
+ "history": []
+}

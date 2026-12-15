@@ -1,0 +1,48 @@
+{
+ "company": {
+  "name": "GEORGEMONEY LIMITED",
+  "number": "14940815",
+  "status": "active",
+  "sics": [
+   "43290"
+  ]
+ },
+ "filing": {
+  "madeUp": "2025-06-30",
+  "filed": "2026-03-10",
+  "incorporated": "2023-06-16",
+  "kind": "small",
+  "daysLate": 0,
+  "prevDaysLate": 0,
+  "tm01": 0,
+  "mr01": 0,
+  "sh01": 0,
+  "confLate": 2,
+  "ad01": 2,
+  "gaz1": 1,
+  "aud": 0,
+  "dsWithdrawn": 0
+ },
+ "balanceSheet": {
+  "fixed": 1218,
+  "current": 1485,
+  "stocks": null,
+  "debtors": 1337,
+  "cash": 148,
+  "credShort": 861,
+  "credLong": 1000,
+  "provisions": null,
+  "equity": 842,
+  "reserve": 258,
+  "cashPrior": null,
+  "raised": null,
+  "balanced": true,
+  "balancedAsRead": true,
+  "currency": "GBP",
+  "periodMonths": 12,
+  "group": false,
+  "date": "2025-06-30"
+ },
+ "notes": [],
+ "history": []
+}

@@ -1,0 +1,48 @@
+{
+ "company": {
+  "name": "TALIEISIN LTD",
+  "number": "13817270",
+  "status": "active",
+  "sics": [
+   "62020"
+  ]
+ },
+ "filing": {
+  "madeUp": "2025-12-31",
+  "filed": "2026-07-13",
+  "incorporated": "2021-12-24",
+  "kind": "micro",
+  "daysLate": 0,
+  "prevDaysLate": 0,
+  "tm01": 0,
+  "mr01": 0,
+  "sh01": 0,
+  "confLate": 0,
+  "ad01": 0,
+  "gaz1": 0,
+  "aud": 0,
+  "dsWithdrawn": 0
+ },
+ "balanceSheet": {
+  "fixed": 66209.64,
+  "current": 190789.2,
+  "stocks": null,
+  "debtors": null,
+  "cash": null,
+  "credShort": 69702.72,
+  "credLong": 0,
+  "provisions": 34,
+  "equity": 187262.12,
+  "reserve": null,
+  "cashPrior": null,
+  "raised": null,
+  "balanced": true,
+  "balancedAsRead": true,
+  "currency": "GBP",
+  "periodMonths": 12,
+  "group": false,
+  "date": "2025-12-31"
+ },
+ "notes": [],
+ "history": []
+}

@@ -1,0 +1,50 @@
+{
+ "company": {
+  "name": "CHANCERY WALL FINANCIAL SERVICES LTD",
+  "number": "08099223",
+  "status": "active",
+  "sics": [
+   "66190",
+   "66220",
+   "66290"
+  ]
+ },
+ "filing": {
+  "madeUp": "2025-08-31",
+  "filed": "2026-07-07",
+  "incorporated": "2012-06-11",
+  "kind": "full",
+  "daysLate": 37,
+  "prevDaysLate": 0,
+  "tm01": 0,
+  "mr01": 0,
+  "sh01": 0,
+  "confLate": 2,
+  "ad01": 0,
+  "gaz1": 0,
+  "aud": 0,
+  "dsWithdrawn": 0
+ },
+ "balanceSheet": {
+  "fixed": 5903,
+  "current": 78858,
+  "stocks": null,
+  "debtors": 52499,
+  "cash": 26359,
+  "credShort": 11367,
+  "credLong": 7910,
+  "provisions": null,
+  "equity": 65484,
+  "reserve": 40484,
+  "cashPrior": 21044,
+  "raised": 0,
+  "balanced": true,
+  "balancedAsRead": true,
+  "currency": "GBP",
+  "periodMonths": 12,
+  "group": false,
+  "date": "2025-08-31"
+ },
+ "notes": [],
+ "history": []
+}

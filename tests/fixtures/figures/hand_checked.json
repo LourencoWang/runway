@@ -1,0 +1,267 @@
+{
+ "drawn": "15 December 2026: random company numbers 08000000 to 15999999 (seed 20261215) looked up on runwaycheck.co.uk until 22 active companies in the four rated sectors had readable accounts. 242 numbers tried; 31 were active in those sectors; 9 of those had no readable accounts.",
+ "checked_by": "each balance sheet read by eye from the filed accounts (PDF on Companies House) and typed in here",
+ "companies": {
+  "12993183": {
+   "name": "Jurassic Vets Limited",
+   "madeUp": "2025-04-30",
+   "fixed": 140235,
+   "current": 113667,
+   "stocks": 24879,
+   "debtors": 72307,
+   "cash": 16481,
+   "credShort": 165086,
+   "credLong": 71442,
+   "provisions": 17173,
+   "equity": 201,
+   "reserve": 141,
+   "cashPrior": 28076
+  },
+  "09753009": {
+   "name": "Williams Developments (Shenfield) Limited",
+   "madeUp": "2025-03-31",
+   "fixed": 348,
+   "current": 70642,
+   "credShort": 12722,
+   "credLong": 0,
+   "provisions": 3534,
+   "equity": 54734,
+   "note": "the 3,534 is 'Accruals and deferred income' in the accounts; Runway shows it under Provisions. Same total, different label."
+  },
+  "12137613": {
+   "name": "Gigasouth Limited",
+   "madeUp": "2025-10-31",
+   "fixed": 20000,
+   "current": 1966,
+   "credShort": 19843,
+   "credLong": 0,
+   "equity": 2123
+  },
+  "13730384": {
+   "name": "UBT Gateway Ltd",
+   "madeUp": "2025-12-31",
+   "fixed": 0,
+   "current": 100,
+   "credShort": 0,
+   "credLong": 0,
+   "equity": 100,
+   "note": "dormant accounts: figures right. Saved before the lookup passed on the dormant flag; dormant: true added to this answer by hand, as the lookup now sends it."
+  },
+  "08099223": {
+   "name": "Chancery Wall Financial Services Ltd",
+   "madeUp": "2025-08-31",
+   "fixed": 5903,
+   "current": 78858,
+   "debtors": 52499,
+   "cash": 26359,
+   "credShort": 11367,
+   "credLong": 7910,
+   "equity": 65484,
+   "reserve": 40484,
+   "cashPrior": 21044
+  },
+  "09976518": {
+   "name": "Ecovia Build Limited",
+   "madeUp": "2024-12-31",
+   "fixed": 291474,
+   "current": 543497,
+   "debtors": 177300,
+   "cash": 366197,
+   "credShort": 777058,
+   "credLong": 25674,
+   "provisions": 1013,
+   "equity": 31226,
+   "reserve": 31126,
+   "cashPrior": 224780,
+   "note": "11-month period (1 Feb to 31 Dec 2024), flagged by Runway. Debtors 177,300 is in the accounts but Runway shows n/a."
+  },
+  "11011390": {
+   "name": "Parker Wealth Management Limited",
+   "madeUp": "2025-12-31",
+   "fixed": 476688,
+   "current": 36038,
+   "debtors": 8475,
+   "cash": 27563,
+   "credShort": 299046,
+   "credLong": 178589,
+   "equity": 35091,
+   "cashPrior": 43864
+  },
+  "08566255": {
+   "name": "McGinty Demack Limited",
+   "madeUp": "2025-06-30",
+   "fixed": 322666,
+   "current": 116659,
+   "stocks": 21691,
+   "debtors": 53682,
+   "cash": 33984,
+   "credShort": 117222,
+   "credLong": 0,
+   "provisions": 830,
+   "equity": 321273,
+   "reserve": 321173,
+   "cashPrior": 68685,
+   "note": "current assets 109,357 plus prepayments 7,302 shown separately = 116,659, as Runway reads it. 830 is 'Accruals and deferred income', shown under Provisions. Debtors 53,682 and reserve 321,173 are in the accounts but Runway shows n/a."
+  },
+  "11966819": {
+   "name": "SecretCTO Limited",
+   "madeUp": "2025-04-30",
+   "fixed": 2219,
+   "current": 116694,
+   "credShort": 32869,
+   "equity": 86044
+  },
+  "12944761": {
+   "name": "Daniel Reilly Ltd",
+   "madeUp": "2025-10-31",
+   "fixed": 0,
+   "current": 7649,
+   "credShort": 7595,
+   "equity": 54
+  },
+  "08744306": {
+   "name": "East Marsh Regeneration Limited",
+   "madeUp": "2025-04-30",
+   "fixed": 0,
+   "current": 0,
+   "credShort": 282414,
+   "provisions": 7200,
+   "equity": -289614,
+   "note": "7,200 is 'Accruals and deferred income', shown under Provisions"
+  },
+  "08441354": {
+   "name": "Cambridge Computer Recycling Limited",
+   "madeUp": "2025-03-31",
+   "fixed": 0,
+   "current": 222521,
+   "credShort": 48964,
+   "provisions": 1100,
+   "equity": 172457,
+   "note": "current assets 221,227 plus prepayments 1,294 = 222,521. 1,100 is accruals, shown under Provisions"
+  },
+  "08829393": {
+   "name": "Howard Blake Entertainments Limited",
+   "madeUp": "2026-03-31",
+   "fixed": 0,
+   "current": 0,
+   "credShort": 11010,
+   "equity": -11010,
+   "note": "no assets and no employees: scored as a trading company"
+  },
+  "09422396": {
+   "name": "ICT North Limited",
+   "madeUp": "2026-06-30",
+   "fixed": 756,
+   "current": 128598,
+   "credShort": 10552,
+   "provisions": 36090,
+   "equity": 82712,
+   "note": "36,090 is 'Accruals and deferred income', shown under Provisions"
+  },
+  "13787451": {
+   "name": "Gates Accountants Limited",
+   "madeUp": "2025-12-31",
+   "fixed": 9258,
+   "current": 3655,
+   "credShort": 6029,
+   "credLong": 116328,
+   "equity": -109444
+  },
+  "15135710": {
+   "name": "Pregen Therapeutics & Research Ltd",
+   "madeUp": "2025-09-30",
+   "fixed": 0,
+   "current": 0,
+   "credShort": 0,
+   "credLong": 0,
+   "equity": 0,
+   "note": "every line is 0 in the accounts, as Runway reads it"
+  },
+  "13817270": {
+   "name": "Talieisin Ltd",
+   "madeUp": "2025-12-31",
+   "fixed": 66209.64,
+   "current": 190789.2,
+   "credShort": 69702.72,
+   "provisions": 34.0,
+   "equity": 187262.12,
+   "note": "figures in pounds and pence; current assets 184,623.33 plus prepayments 6,165.87; 34.00 is accruals, shown under Provisions"
+  },
+  "12183972": {
+   "name": "Traderpharm Ltd",
+   "madeUp": "2025-09-30",
+   "fixed": 0,
+   "current": 62569,
+   "credShort": 8903,
+   "credLong": 130000,
+   "equity": -77534,
+   "note": "Runway shows long-term creditors 131,200: it adds the 1,200 of accruals to the 130,000. Total liabilities and net assets are right."
+  },
+  "11811768": {
+   "name": "Kendall Facility Management Limited",
+   "madeUp": "2026-02-28",
+   "fixed": 117611,
+   "current": 152176,
+   "stocks": 1000,
+   "debtors": 76324,
+   "cash": 74852,
+   "credShort": 177780,
+   "credLong": 0,
+   "provisions": 11702,
+   "equity": 80305,
+   "reserve": 80095,
+   "cashPrior": 94306
+  },
+  "12172952": {
+   "name": "Urban Tapestry Software Ltd",
+   "madeUp": "2025-08-31",
+   "fixed": 0,
+   "current": 0,
+   "credShort": 0,
+   "credLong": 0,
+   "equity": 0,
+   "note": "every line is 0 in the accounts"
+  },
+  "14940815": {
+   "name": "Georgemoney Limited",
+   "madeUp": "2025-06-30",
+   "fixed": 1218,
+   "current": 1485,
+   "debtors": 1337,
+   "cash": 148,
+   "credShort": 861,
+   "credLong": 1000,
+   "equity": 842,
+   "reserve": -258,
+   "note": "Runway reads the profit and loss reserve as +258; the accounts show (258), a loss. The score uses this figure."
+  },
+  "08982972": {
+   "name": "LFM Stoke Limited",
+   "madeUp": "2025-04-30",
+   "fixed": 3403,
+   "current": 37030,
+   "debtors": 33654,
+   "cash": 3376,
+   "credShort": 40344,
+   "credLong": 0,
+   "equity": 89,
+   "reserve": -11,
+   "cashPrior": 0
+  }
+ },
+ "known_differences": {
+  "12183972": {
+   "credLong": "Runway shows 131,200: the 1,200 of accruals is added to the 130,000 of long-term creditors. Total liabilities are right."
+  },
+  "14940815": {
+   "reserve": "Runway reads +258; the accounts show (258). The loss is tagged without its minus sign."
+  },
+  "09976518": {
+   "debtors": "In the accounts (177,300) but not read: shown as n/a."
+  },
+  "08566255": {
+   "debtors": "In the accounts (53,682) but not read: shown as n/a.",
+   "reserve": "In the accounts (321,173) but not read: shown as n/a."
+  }
+ }
+}

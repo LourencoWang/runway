@@ -1,0 +1,48 @@
+{
+ "company": {
+  "name": "ECOVIA BUILD LIMITED",
+  "number": "09976518",
+  "status": "active",
+  "sics": [
+   "43999"
+  ]
+ },
+ "filing": {
+  "madeUp": "2024-12-31",
+  "filed": "2025-06-18",
+  "incorporated": "2016-01-29",
+  "kind": "full",
+  "daysLate": 0,
+  "prevDaysLate": 0,
+  "tm01": 0,
+  "mr01": 0,
+  "sh01": 0,
+  "confLate": 2,
+  "ad01": 0,
+  "gaz1": 0,
+  "aud": 0,
+  "dsWithdrawn": 0
+ },
+ "balanceSheet": {
+  "fixed": 291474,
+  "current": 543497,
+  "stocks": null,
+  "debtors": null,
+  "cash": 366197,
+  "credShort": 777058,
+  "credLong": 25674,
+  "provisions": 1013,
+  "equity": 31226,
+  "reserve": 31126,
+  "cashPrior": 224780,
+  "raised": 0,
+  "balanced": true,
+  "balancedAsRead": true,
+  "currency": "GBP",
+  "periodMonths": 11,
+  "group": false,
+  "date": "2024-12-31"
+ },
+ "notes": [],
+ "history": []
+}

@@ -1,0 +1,48 @@
+{
+ "company": {
+  "name": "ICT NORTH LTD",
+  "number": "09422396",
+  "status": "active",
+  "sics": [
+   "62030"
+  ]
+ },
+ "filing": {
+  "madeUp": "2026-06-30",
+  "filed": "2026-10-30",
+  "incorporated": "2015-02-04",
+  "kind": "micro",
+  "daysLate": 0,
+  "prevDaysLate": 0,
+  "tm01": 1,
+  "mr01": 0,
+  "sh01": 0,
+  "confLate": 0,
+  "ad01": 1,
+  "gaz1": 0,
+  "aud": 0,
+  "dsWithdrawn": 0
+ },
+ "balanceSheet": {
+  "fixed": 756,
+  "current": 128598,
+  "stocks": null,
+  "debtors": null,
+  "cash": null,
+  "credShort": 10552,
+  "credLong": 0,
+  "provisions": 36090,
+  "equity": 82712,
+  "reserve": null,
+  "cashPrior": null,
+  "raised": null,
+  "balanced": true,
+  "balancedAsRead": true,
+  "currency": "GBP",
+  "periodMonths": 12,
+  "group": false,
+  "date": "2026-06-30"
+ },
+ "notes": [],
+ "history": []
+}

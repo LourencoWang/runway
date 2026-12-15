@@ -1,0 +1,49 @@
+{
+ "company": {
+  "name": "GATES ACCOUNTANTS LIMITED",
+  "number": "13787451",
+  "status": "active",
+  "sics": [
+   "69201",
+   "69203"
+  ]
+ },
+ "filing": {
+  "madeUp": "2025-12-31",
+  "filed": "2026-09-17",
+  "incorporated": "2021-12-07",
+  "kind": "micro",
+  "daysLate": 0,
+  "prevDaysLate": 73,
+  "tm01": 0,
+  "mr01": 0,
+  "sh01": 0,
+  "confLate": 1,
+  "ad01": 0,
+  "gaz1": 0,
+  "aud": 0,
+  "dsWithdrawn": 0
+ },
+ "balanceSheet": {
+  "fixed": 9258,
+  "current": 3655,
+  "stocks": null,
+  "debtors": null,
+  "cash": null,
+  "credShort": 6029,
+  "credLong": 116328,
+  "provisions": null,
+  "equity": -109444,
+  "reserve": null,
+  "cashPrior": null,
+  "raised": null,
+  "balanced": true,
+  "balancedAsRead": true,
+  "currency": "GBP",
+  "periodMonths": 12,
+  "group": false,
+  "date": "2025-12-31"
+ },
+ "notes": [],
+ "history": []
+}

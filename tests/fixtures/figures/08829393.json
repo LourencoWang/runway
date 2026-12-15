@@ -1,0 +1,48 @@
+{
+ "company": {
+  "name": "HOWARD BLAKE ENTERTAINMENTS LIMITED",
+  "number": "08829393",
+  "status": "active",
+  "sics": [
+   "59111"
+  ]
+ },
+ "filing": {
+  "madeUp": "2026-03-31",
+  "filed": "2026-12-11",
+  "incorporated": "2014-01-02",
+  "kind": "micro",
+  "daysLate": 0,
+  "prevDaysLate": 0,
+  "tm01": 0,
+  "mr01": 0,
+  "sh01": 0,
+  "confLate": 0,
+  "ad01": 0,
+  "gaz1": 0,
+  "aud": 0,
+  "dsWithdrawn": 0
+ },
+ "balanceSheet": {
+  "fixed": 0,
+  "current": 0,
+  "stocks": null,
+  "debtors": null,
+  "cash": null,
+  "credShort": 11010,
+  "credLong": null,
+  "provisions": null,
+  "equity": -11010,
+  "reserve": null,
+  "cashPrior": null,
+  "raised": null,
+  "balanced": true,
+  "balancedAsRead": true,
+  "currency": "GBP",
+  "periodMonths": 12,
+  "group": false,
+  "date": "2026-03-31"
+ },
+ "notes": [],
+ "history": []
+}

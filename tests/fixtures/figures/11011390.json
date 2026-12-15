@@ -1,0 +1,48 @@
+{
+ "company": {
+  "name": "PARKER WEALTH MANAGEMENT LIMITED",
+  "number": "11011390",
+  "status": "active",
+  "sics": [
+   "66220"
+  ]
+ },
+ "filing": {
+  "madeUp": "2025-12-31",
+  "filed": "2026-09-25",
+  "incorporated": "2017-10-13",
+  "kind": "small",
+  "daysLate": 0,
+  "prevDaysLate": 0,
+  "tm01": 0,
+  "mr01": 0,
+  "sh01": 0,
+  "confLate": 2,
+  "ad01": 0,
+  "gaz1": 0,
+  "aud": 0,
+  "dsWithdrawn": 0
+ },
+ "balanceSheet": {
+  "fixed": 476688,
+  "current": 36038,
+  "stocks": null,
+  "debtors": 8475,
+  "cash": 27563,
+  "credShort": 299046,
+  "credLong": 178589,
+  "provisions": null,
+  "equity": 35091,
+  "reserve": 34991,
+  "cashPrior": 43864,
+  "raised": 0,
+  "balanced": true,
+  "balancedAsRead": true,
+  "currency": "GBP",
+  "periodMonths": 12,
+  "group": false,
+  "date": "2025-12-31"
+ },
+ "notes": [],
+ "history": []
+}

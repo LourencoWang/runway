@@ -1,0 +1,48 @@
+{
+ "company": {
+  "name": "PREGEN THERAPEUTICS LIMITED",
+  "number": "15135710",
+  "status": "active",
+  "sics": [
+   "72110"
+  ]
+ },
+ "filing": {
+  "madeUp": "2025-09-30",
+  "filed": "2026-09-22",
+  "incorporated": "2023-09-13",
+  "kind": "micro",
+  "daysLate": 84,
+  "prevDaysLate": 70,
+  "tm01": 0,
+  "mr01": 0,
+  "sh01": 0,
+  "confLate": 2,
+  "ad01": 0,
+  "gaz1": 4,
+  "aud": 0,
+  "dsWithdrawn": 0
+ },
+ "balanceSheet": {
+  "fixed": 0,
+  "current": 0,
+  "stocks": null,
+  "debtors": null,
+  "cash": null,
+  "credShort": 0,
+  "credLong": 0,
+  "provisions": 0,
+  "equity": 0,
+  "reserve": null,
+  "cashPrior": null,
+  "raised": null,
+  "balanced": true,
+  "balancedAsRead": true,
+  "currency": "GBP",
+  "periodMonths": 12,
+  "group": false,
+  "date": "2025-09-30"
+ },
+ "notes": [],
+ "history": []
+}

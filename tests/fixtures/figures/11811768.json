@@ -1,0 +1,48 @@
+{
+ "company": {
+  "name": "KENDALL FACILITY MANAGEMENT",
+  "number": "11811768",
+  "status": "active",
+  "sics": [
+   "41202"
+  ]
+ },
+ "filing": {
+  "madeUp": "2026-02-28",
+  "filed": "2026-11-20",
+  "incorporated": "2019-02-07",
+  "kind": "full",
+  "daysLate": 0,
+  "prevDaysLate": 0,
+  "tm01": 0,
+  "mr01": 0,
+  "sh01": 0,
+  "confLate": 2,
+  "ad01": 1,
+  "gaz1": 0,
+  "aud": 0,
+  "dsWithdrawn": 0
+ },
+ "balanceSheet": {
+  "fixed": 117611,
+  "current": 152176,
+  "stocks": 1000,
+  "debtors": 76324,
+  "cash": 74852,
+  "credShort": 177780,
+  "credLong": 0,
+  "provisions": 11702,
+  "equity": 80305,
+  "reserve": 80095,
+  "cashPrior": 94306,
+  "raised": 0,
+  "balanced": true,
+  "balancedAsRead": true,
+  "currency": "GBP",
+  "periodMonths": 12,
+  "group": false,
+  "date": "2026-02-28"
+ },
+ "notes": [],
+ "history": []
+}
