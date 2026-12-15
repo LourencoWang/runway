@@ -68,7 +68,7 @@ with sync_playwright() as p:
     v, t, _, _ = look("66666666")
     check(not v, "name-only notice older than the company is ignored")
     v, t, s3, _ = look("33333333")
-    check(v and "insolvency practitioners use" in t and pc in t, "office moved to an insolvency practitioner postcode")
+    check(not v, "untested office move is not shown as a warning")
     v, t, _, _ = look("44444444")
     check(v and "proposed striking it off" in t, "compulsory strike-off under way")
     v, t, s5, _ = look("55555555")

@@ -676,18 +676,20 @@ function iukFor(number, name) {
 }
 // Warnings on the public record (not model inputs): insolvency notices in The Gazette over the last two years, split into
 // small files rebuilt every day (v5/gazette_warnings.py), plus a strike-off under way and a recent move of the registered
-// office to an address insolvency practitioners use (both from the lookup). They sit beside the score and never change it.
+// (from the lookup). They sit beside the score and never change it. Standing rule: a warning that predicts something carries its
+// measured evidence (petitions: results/gazette_warnings.md); anything untested is shown only as a dated fact, in the filing record.
+// A move of the registered office to an insolvency practitioner's address is untested, so it is not a warning (see
+// v5/PREREGISTRATION_office_move.md for the test that would earn it one).
 const GZ_DATA = new Map(), GZ_P = new Map();
-let GZ_META = null, GZ_IP = null;
+let GZ_META = null;
 const GZ_TRIED = new WeakSet();
 const gzNorm = s => String(s || "").toLowerCase().replace(/&/g, " and ").replace(/\(.*?\)/g, " ").replace(/\b(limited|ltd|plc|llp|public limited company)\b/g, " ").replace(/[^a-z0-9]/g, "");
 const gzIds = (number, name) => ["c" + iukKey(number).slice(-2), ...(gzNorm(name).length >= 3 ? ["n" + gzNorm(name)[0]] : [])];
 const gzFetch = f => fetch(`/assets/data/gazette/${f}`).then(r => r.ok ? r.json() : r.status === 404 ? {} : null).catch(() => null);
 const gzShard = id => GZ_P.get(id) || GZ_P.set(id, gzFetch(id + ".json").then(j => { if (j) GZ_DATA.set(id, j); else GZ_P.delete(id); })).get(id);
-let GZ_MP = null, GZ_IPP = null;
-const loadGazette = (number, name, withIp) => Promise.all([...gzIds(number, name).map(gzShard),
-  GZ_MP || (GZ_MP = gzFetch("meta.json").then(j => { GZ_META = j; if (!j) GZ_MP = null; })),
-  withIp ? GZ_IPP || (GZ_IPP = gzFetch("ip.json").then(j => { GZ_IP = j; if (!j) GZ_IPP = null; })) : null]);
+let GZ_MP = null;
+const loadGazette = (number, name) => Promise.all([...gzIds(number, name).map(gzShard),
+  GZ_MP || (GZ_MP = gzFetch("meta.json").then(j => { GZ_META = j; if (!j) GZ_MP = null; }))]);
 const daysAgo = iso => (Date.now() - new Date(iso + "T00:00:00")) / 864e5;
 // returns null while the notices haven't loaded (unknown), else a list of { level, head, body, date, link }
 function publicRecord(X) {
@@ -721,21 +723,16 @@ function publicRecord(X) {
     out.push(so.voluntary ? { level: "warn", head: "Its directors have applied to close it", date: so.proposed, body: "This is a voluntary strike-off: the company will be removed from the register unless someone objects. Companies do this when they have stopped trading; they must not owe money they can't pay." }
       : { level: "warn", head: "Companies House has proposed striking it off", date: so.proposed, body: "This usually happens when accounts or other filings are overdue. Unless it is stopped, the company will be removed from the register and dissolved." });
   const severe = out.some(o => o.level === "severe");
-  const of = X.office, ipN = of && of.postcode && GZ_IP ? GZ_IP[of.postcode.replace(/\s/g, "")] : 0;
-  if (active && !severe && ipN && of.moved && daysAgo(of.moved) < 365)
-    out.push({ level: "warn", head: "It recently moved its registered office to an address insolvency practitioners use", date: of.moved,
-      body: `The new address (postcode ${of.postcode}) is named in ${ipN} liquidation or administration notices in the last two years. Companies often move their office to an insolvency practitioner shortly before a formal insolvency. Some accountants who do insolvency work also act as ordinary registered offices, so treat this as a prompt to check, not proof.` });
   if (active && !severe && X.insolvencyHistory)
     out.push({ level: "info", head: "Companies House records insolvency proceedings in its past", date: null, body: "For example a voluntary arrangement with its creditors. It is still listed as active." });
   return out;
 }
-const needIp = X => !!(X && X.office && X.office.postcode && X.office.moved && daysAgo(X.office.moved) < 365);
 function drawAlerts() {
   const box = $("alerts"); if (!box) return;
   const X = SRC.kind === "company" ? EXTRA : null, items = X ? publicRecord(X) : [];
   if (!X || !items || !items.length) {
     box.hidden = true;
-    if (X && items === null && !GZ_TRIED.has(X)) { GZ_TRIED.add(X); loadGazette(X.number, X.name, needIp(X)).then(() => { if (EXTRA === X && publicRecord(X) !== null) drawAlerts(); }); }
+    if (X && items === null && !GZ_TRIED.has(X)) { GZ_TRIED.add(X); loadGazette(X.number, X.name).then(() => { if (EXTRA === X && publicRecord(X) !== null) drawAlerts(); }); }
     return;
   }
   const sev = items.some(o => o.level === "severe");
@@ -1114,7 +1111,7 @@ async function lookupCompany() {
     const d = await r.json();
     if (seq !== LOOKUP_SEQ) return;
     if (!r.ok || d.error) { $("cnMsg").textContent = d.error || "The lookup didn't work. Try again, or type the figures in."; return; }
-    await Promise.all([loadIUK(d.company.number, d.company.name), loadGazette(d.company.number, d.company.name, needIp({ office: d.company.office }))]);
+    await Promise.all([loadIUK(d.company.number, d.company.name), loadGazette(d.company.number, d.company.name)]);
     if (seq !== LOOKUP_SEQ) return;
     const set = (id, v) => { if (v === null || v === undefined) return; $(id).value = v; $(id).classList.add("filled"); };
     // start every company from a clean form, so nothing from a previous company, an example or a saved session survives
@@ -1243,7 +1240,7 @@ $("batchGo").addEventListener("click", async () => {
       if (!r.ok || d.error) row.worry = d.error || "Lookup failed";
       else {
         row = { ...row, number: d.company.number, name: d.company.name, status: String(d.company.status || "").replace(/-/g, " "), madeUp: d.filing ? d.filing.madeUp : "" };
-        await Promise.all([loadIUK(d.company.number, d.company.name), loadGazette(d.company.number, d.company.name, needIp({ office: d.company.office }))]);
+        await Promise.all([loadIUK(d.company.number, d.company.name), loadGazette(d.company.number, d.company.name)]);
         const pr = publicRecord(extrasFrom(d, d.filing, d.balanceSheet)) || [];
         row.record = pr.filter(o => o.level !== "info").map(o => o.head + (o.date ? ` (${fmtDate(o.date)})` : "")).join("; ");
         row.recordLevel = pr.some(o => o.level === "severe") ? "severe" : row.record ? "warn" : "";

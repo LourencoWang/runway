@@ -35,10 +35,9 @@ Creditors' voluntary liquidations and administrations are started by the company
 
 - **For the website:** a petition on the record is a strong, specific warning (about 6 in 10 end in insolvency within nine
   months), so the check page now shows it, with the notice, above the score. It catches roughly 1 in 5 insolvencies, a few
-  weeks early. The panel also shows strike-offs under way and a registered office recently moved to an address that
-  insolvency practitioners use (702 such postcodes appear in five or more liquidation, administration or receivership
-  notices in two years). That last signal has not been measured yet: it needs Companies House office histories, which the
-  v5 collection has, so it can be checked after the v5 collection finishes.
+  weeks early. The panel also shows strike-offs under way. A registered office moved to an address that insolvency
+  practitioners use was shown from 14 to 15 December 2026 and then taken down because it had not been tested; its test is
+  pre-registered in `v5/PREREGISTRATION_office_move.md` and runs once the v5 collection finishes.
 - **For the model:** Runway predicts insolvency in the 12 months after accounts are filed, from what was known on the
   filing day. A petition comes a median of 26 days before insolvency, so on the filing day there is almost never one yet.
   Using petitions published after that day would leak the outcome into the inputs. So these notices stay out of v5, and
