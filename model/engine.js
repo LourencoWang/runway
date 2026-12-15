@@ -24,8 +24,8 @@ const RunwayEngine = (MODEL, LEVERS) => {
   const date = s => { if (!s) return null; const d = new Date(String(s).slice(0, 10) + "T00:00:00Z"); return Number.isNaN(+d) ? null : d; };
   // months_between(a, b) in the model
   const months = (a, b) => (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + (b.getUTCMonth() - a.getUTCMonth()) + (b.getUTCDate() - a.getUTCDate()) / 30.4;
-  const RATES = MODEL.bank_rate.map(([d, r]) => [date(d), r]);
-  const bankRate = d => { let r = RATES[0][1]; for (const [a, b] of RATES) if (a <= d) r = b; return r; };
+  const RATES = (MODEL.bank_rate || []).map(([d, r]) => [date(d), r]);   // v4 only: v5 has no Bank Rate inputs
+  const bankRate = d => { if (!RATES.length) return NaN; let r = RATES[0][1]; for (const [a, b] of RATES) if (a <= d) r = b; return r; };
 
   // Sector from SIC codes: the first sector, in the model's order, that any of the codes belongs to (sector_of in the model).
   // Real estate was dropped from v4 before any data was collected, so it's recognised only to say it isn't covered.
