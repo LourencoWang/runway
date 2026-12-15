@@ -28,4 +28,4 @@ jobs:
       - name: Filing deadlines
         run: python tests/test_v4_deadlines.py
       - name: Check page in a browser
-        run: python tests/test_lookup_clears_form.py && python tests/test_lookup_loading.py && python tests/test_figures_render.py && python tests/test_public_record.py && python tests/test_validation.py && python tests/test_check_page_scores.py --check
+        run: python tests/test_lookup_clears_form.py && python tests/test_lookup_loading.py && python tests/test_figures_render.py && python tests/test_watchlist.py && python tests/test_public_record.py && python tests/test_validation.py && python tests/test_check_page_scores.py --check
