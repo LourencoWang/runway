@@ -59,6 +59,19 @@ with sync_playwright() as p:
     held.pop().fulfill(status=200, content_type="application/json", body=json.dumps({"items": [{"name": "NEW CO LTD", "number": "22222222", "status": "active"}]}), headers=H)
     pg.wait_for_timeout(500)
     assert not vis(".loader") and "NEW CO LTD" in pg.inner_text("#cnMsg")
+    print("name search with a list: old company visible", vis("#coName"), "| dashboard visible", vis("#tool"))
+    assert not vis("#coName") and not vis("#tool"), "FAIL: the company from before shows under the 'Which one?' list"
     pg.screenshot(path="/tmp/after_search.png")
+    pg.click(".pick"); pg.wait_for_timeout(300)
+    held.pop().fulfill(status=200, content_type="application/json", body=json.dumps(NEW), headers=H); pg.wait_for_timeout(800)
+    assert vis("#coName") and "NEW CO" in pg.inner_text("#coName"), "FAIL: picked company not shown"
+
+    # 5. accounts that couldn't be read: no "Scored on" in the timing box, since there is no score
+    blank = co("BLANK LTD", "33333333"); blank["balanceSheet"] = None
+    pg.unroute("**/lookup?**"); pg.route("**/lookup?**", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(blank), headers=H))
+    pg.fill("#cn", "33333333"); pg.click("#cnGo"); pg.wait_for_timeout(900)
+    win = pg.inner_text("#win")
+    print("unreadable accounts, band:", pg.inner_text("#band"), "| timing box:", win.replace(chr(10), " ")[:120])
+    assert pg.inner_text("#band") == "Waiting" and "Scored on" not in win and "Latest accounts filed" in win, "FAIL: timing box says scored with no score"
     print("errors:", errs); assert not errs
     print("PASS")
