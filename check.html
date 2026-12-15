@@ -356,7 +356,7 @@ body.term{font-size:14px}
 #ov .verdict-note b{color:var(--ink);font-weight:500}
 #ov .verdict-note small{display:block;font-size:12.5px;margin-top:4px}
 .term .fig{height:80px;width:100%}
-#runwayP .pb{display:flex;align-items:center;padding:6px 14px}
+#runwayP .pb{display:flex;flex-direction:column;align-items:stretch;padding:6px 14px 14px}
 #rtop .col{gap:14px}
 #rtop .kpis{flex:1}
 .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -409,7 +409,7 @@ body.term{font-size:14px}
 }
 @media (max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis div{border-bottom:1px solid var(--line)}.kpis div:nth-child(3n){border-right:1px solid var(--line)}.kpis div:nth-child(2n){border-right:0}.tnav{display:none}}
 @media print{.tbar,.side,.cnmsg,#figures,#batch,.cohead .share{display:none!important}.dash{display:block}.pn{break-inside:avoid-page;border:1px solid #d6d6d6}.kpis{border:1px solid #d6d6d6}}
-.win{margin-top:14px;font-size:14px}.win svg{width:100%;height:46px;display:block}.win p{margin:6px 0 0}.win .soft{color:var(--soft)}
+.win{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;width:100%}.win svg{width:100%;height:20px;display:block}.win .wtag{font-size:12px;color:var(--ink);margin-bottom:2px}.wends{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);line-height:1.3;margin-top:4px}.wends span:last-child{text-align:right}.win p{margin:6px 0 0}.win .soft{color:var(--soft)}
 .win ul{list-style:none;margin:6px 0 0;padding:0}.win li{padding:2px 0;color:var(--soft)}.win li b{font-weight:500}
 .alerts{margin:0 0 12px}.alerts .pb{display:block}.alerts .ph h2{color:var(--brick)}.alerts.calm .ph h2{color:var(--fg,inherit)}
 .alerts ul{list-style:none;margin:0;padding:0}.alerts li{padding:8px 0 8px 12px;border-left:3px solid var(--soft);margin:0 0 6px}
@@ -1017,10 +1017,9 @@ function drawWindow(i) {
   const w = windowInfo(i.filed); if (!w) { box.hidden = true; return; }
   const X = SRC.kind === "company" ? EXTRA : null, active = !X || !X.status || X.status === "active", sec = i.sector;
   const frac = Math.min(1, w.months / 12), W = 1000, x0 = 8, x1 = W - 8, tx = x0 + (x1 - x0) * frac;
-  const svg = `<svg viewBox="0 0 ${W} 46" preserveAspectRatio="none" aria-hidden="true"><rect x="${x0}" y="18" width="${x1 - x0}" height="6" rx="3" fill="currentColor" opacity=".15"/>
-    <rect x="${x0}" y="18" width="${tx - x0}" height="6" rx="3" fill="currentColor" opacity=".45"/><line x1="${tx}" x2="${tx}" y1="8" y2="34" stroke="currentColor" stroke-width="2"/>
-    <text x="${x0}" y="44" font-size="11" fill="currentColor" opacity=".7">${esc(fmtDate(w.filed))}</text><text x="${x1}" y="44" font-size="11" text-anchor="end" fill="currentColor" opacity=".7">${esc(fmtDate(w.end))}</text>
-    <text x="${Math.min(Math.max(tx, 40), W - 40)}" y="7" font-size="11" text-anchor="middle" fill="currentColor">${w.state === "ended" ? "today, after the window" : "today"}</text></svg>`;
+  const pct = (100 * frac).toFixed(1), tag = w.state === "ended" ? "today, after the window" : "today";
+  const svg = `<div class="wtag" style="${frac >= .75 ? "text-align:right" : frac <= .25 ? "text-align:left" : `padding-left:calc(${pct}% - 18px)`}">${tag}</div><svg viewBox="0 0 ${W} 20" preserveAspectRatio="none" aria-hidden="true"><rect x="${x0}" y="7" width="${x1 - x0}" height="6" rx="3" fill="currentColor" opacity=".15"/>
+    <rect x="${x0}" y="7" width="${tx - x0}" height="6" rx="3" fill="currentColor" opacity=".45"/><line x1="${tx}" x2="${tx}" y1="0" y2="20" stroke="currentColor" stroke-width="3"/></svg><div class="wends"><span>${esc(fmtDate(w.filed))}<br>accounts filed</span><span>${esc(fmtDate(w.end))}<br>window ends</span></div>`;
   let t = `<p>Scored on accounts filed ${esc(fmtDate(w.filed))}. The score covers the 12 months to ${esc(fmtDate(w.end))}.`;
   if (w.state === "part") t += ` ${w.months} month${w.months === 1 ? " has" : "s have"} passed and ${12 - w.months} remain${12 - w.months === 1 ? "s" : ""}: the company has already come through ${w.months} of the 12 months.${w.months >= 6 && LATE_AUC[sec] ? ` In the test, the score still ranked companies for failures in months 6 to 12 about as well as over the whole year (exploratory AUC ${LATE_AUC[sec].toFixed(2)}).` : ""}`;
   if (w.state === "ended") t += active ? " The scored year has ended and the company is still on the register. Treat this score as background until newer accounts are filed." : " The scored year has ended.";
