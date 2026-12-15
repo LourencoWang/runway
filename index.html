@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Runway</title>
-<meta name="description" content="Type in a UK company number and see its risk of insolvency within a year of its latest accounts, what's driving it and what a founder could do about it. Covers tech, information and communication, construction and professional services, each tested on companies it had never seen.">
+<title>Free UK company insolvency risk check | Runway</title>
+<meta name="description" content="Is a UK company about to go bust? Type its name or number for a free score of its insolvency risk over the next year, from its filed accounts. No sign-up.">
 <link rel="canonical" href="https://runwaycheck.co.uk/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Runway">
 <meta property="og:url" content="https://runwaycheck.co.uk/">
-<meta property="og:title" content="Runway: how much runway does a startup really have?">
-<meta property="og:description" content="Type in a UK company number and see its insolvency risk for the year after its latest accounts, what's driving it and what a founder could do. Covers four sectors, each tested on companies it had never seen.">
+<meta property="og:title" content="Runway: free UK company insolvency risk check">
+<meta property="og:description" content="Is a UK company about to go bust? Type its name or number for a free score of its insolvency risk over the next year, from its filed accounts. No sign-up.">
 <meta property="og:image" content="https://runwaycheck.co.uk/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -324,6 +324,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
   <a class="logo" href="#top" aria-label="Runway home"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="7.5" fill="none"/><circle cx="34.61" cy="13.39" r="4.4" fill="#4169e1"/></svg>runway</a>
   <div class="navr navmid"><a href="#how">How it works</a><a href="#caught">Track record</a><a href="#findings">How it was tested</a></div><div class="navr navend"><a class="pill" href="/check">Check a company</a></div>
 </div></nav>
+<main id="main">
 <div class="herofx"><div class="cols" aria-hidden="true"><i style="left:1.6%;height:37%;--c:#4169e1"></i><i style="left:6.1%;height:44%;--c:#2a4fc4"></i><i style="left:10.6%;height:24%;--c:#9ec5ff"></i><i style="left:15.1%;height:24%;--c:#4169e1"></i><i style="left:19.6%;height:51%;--c:#2a4fc4"></i><i style="left:24.1%;height:51%;--c:#4169e1"></i><i style="left:28.6%;height:24%;--c:#2a4fc4"></i><i style="left:33.1%;height:44%;--c:#5b82f0"></i><i style="left:37.6%;height:24%;--c:#4169e1"></i><i style="left:42.1%;height:24%;--c:#9ec5ff"></i><i style="left:46.6%;height:44%;--c:#2a4fc4"></i><i style="left:51.1%;height:66%;--c:#9ec5ff"></i><i style="left:55.6%;height:24%;--c:#4169e1"></i><i style="left:60.1%;height:58%;--c:#9ec5ff"></i><i style="left:64.6%;height:24%;--c:#9ec5ff"></i><i style="left:69.1%;height:51%;--c:#5b82f0"></i><i style="left:73.6%;height:24%;--c:#4169e1"></i><i style="left:78.1%;height:24%;--c:#9ec5ff"></i><i style="left:82.6%;height:66%;--c:#4169e1"></i><i style="left:87.1%;height:37%;--c:#5b82f0"></i><i style="left:91.6%;height:30%;--c:#9ec5ff"></i><i style="left:96.1%;height:24%;--c:#9ec5ff"></i></div><svg class="grain" aria-hidden="true"><filter id="hgrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0"/></filter><rect width="100%" height="100%" filter="url(#hgrain)"/></svg><header class="wrap hero" id="top">
   <h1>How much runway does a startup really have?</h1>
   <p>Type in a UK company in tech, information and communication, construction or professional services. Runway reads its public records and gives you a risk rating for the 12 months after its latest accounts, a clear breakdown of what's driving it, and practical next steps.</p>
@@ -389,7 +390,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
     <div class="panel solo" style="max-width:none" id="sectors">
       <h3 class="t">Four more sectors, version 4</h3>
       <p class="s">Version 4 added four sectors and new public signals: when the company last issued shares, its directors, any venture-debt lender, Innovate UK grants and interest rates. It was tested once on 3,497 companies from those sectors that it had never seen. A sector is rated only if the low end of its 95% range is above 0.60, a bar set before the test.</p>
-      <div class="scroll"><table><thead><tr><th>Sector</th><th class="n">Tested on</th><th class="n">AUC</th><th class="n">95% range</th><th>Rated on Runway</th></tr></thead><tbody>
+      <div class="scroll" tabindex="0"><table><thead><tr><th>Sector</th><th class="n">Tested on</th><th class="n">AUC</th><th class="n">95% range</th><th>Rated on Runway</th></tr></thead><tbody>
         <tr><td>Information and communication</td><td class="n">820</td><td class="n">0.70</td><td class="n">0.67 to 0.74</td><td>Yes</td></tr>
         <tr><td>Professional services</td><td class="n">746</td><td class="n">0.70</td><td class="n">0.66 to 0.73</td><td>Yes</td></tr>
         <tr><td>Construction</td><td class="n">958</td><td class="n">0.66</td><td class="n">0.63 to 0.70</td><td>Yes</td></tr>
@@ -412,7 +413,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
       <div>
         <h3 class="t">How it got here</h3>
         <p class="s">Four versions, each tested on companies it had never seen. Each AUC comes from a different test set, so read the rows as separate checks, not a trend.</p>
-        <div class="scroll"><table><thead><tr><th>Version</th><th>Trained on</th><th class="n">Tested on</th><th class="n">AUC</th></tr></thead><tbody>
+        <div class="scroll" tabindex="0"><table><thead><tr><th>Version</th><th>Trained on</th><th class="n">Tested on</th><th class="n">AUC</th></tr></thead><tbody>
           <tr><td>v1</td><td>8,402 Polish companies, balance sheet only</td><td class="n">20 UK startups</td><td class="n">0.57</td></tr>
           <tr><td>v2</td><td>178 UK companies, plus filing signals</td><td class="n">584</td><td class="n">0.68</td></tr>
           <tr><td>v2.1</td><td>6,167 UK tech companies, one-year horizon</td><td class="n">2,021</td><td class="n">0.73</td></tr>
@@ -444,7 +445,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
         <div class="panel">
           <h4>Better than a rule of thumb?</h4>
           <p class="s">Simple yes/no rules an analyst might use, on the same test set.</p>
-          <div class="scroll"><table><thead><tr><th>Rule</th><th class="n">AUC</th><th class="n">Runway ahead by</th></tr></thead><tbody>
+          <div class="scroll" tabindex="0"><table><thead><tr><th>Rule</th><th class="n">AUC</th><th class="n">Runway ahead by</th></tr></thead><tbody>
             <tr><td>Filed these accounts late</td><td class="n">0.56</td><td class="n">+0.17</td></tr>
             <tr><td>Negative equity</td><td class="n">0.62</td><td class="n">+0.11</td></tr>
             <tr><td>Late filing or negative equity</td><td class="n">0.65</td><td class="n">+0.08</td></tr>
@@ -459,11 +460,12 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
     </details>
   </div>
 </section>
+</main>
 <footer>
   <div class="wrap">
     <div class="fmain">
       <div><b>Get in touch</b><p><a href="https://www.linkedin.com/in/lourencowang">Message me on LinkedIn</a></p></div>
-      <nav class="flinks" aria-label="About Runway"><a href="/faq.html">FAQ</a><a href="/accuracy.html">Accuracy</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://github.com/LourencoWang/runway">Code on GitHub</a></nav>
+      <nav class="flinks" aria-label="About Runway"><a href="/warning-signs.html">Warning signs</a><a href="/faq.html">FAQ</a><a href="/accuracy.html">Accuracy</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://github.com/LourencoWang/runway">Code on GitHub</a></nav>
     </div>
     <div class="base"><span>Runway is not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Model v4, updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
   </div>
