@@ -194,5 +194,15 @@ check(E3["early_tech_ships"] == (want3 or "no: tech keeps v4") and M3["passed"] 
 yv = [json.loads(l) for l in open(f"{ROOT}/young_v4_rows.jsonl")]
 check(len(yv) == et["rows"] and yv[0]["features"] == g3["V4_COLS"] and len(yv[0]["x"]) == len(g3["V4_COLS"]), "fresh tech inputs exported in the v4 order for the website model")
 check(not os.path.exists(f"{ROOT}/results_v5.json") or json.load(open(f"{ROOT}/results_v5.json")).get("chosen_variant"), "early run leaves the final results alone")
+# ---- v5 amendment 5: the early tech result trained on tech rows only
+g4 = {"STAGE": "export", "__name__": "v5dry", "V5_EARLY_TECH": True, "V5_SECTORS": ["tech_young", "tech"], "V4_SECTORS": ["tech"]}
+exec(open(f"{REPO}/v4/runway_v4.py").read(), g4); exec(open(f"{REPO}/v5/train.py").read(), g4)
+E4 = json.load(open(f"{ROOT}/results_v5_tech_young.json"))
+check(set(g4["final"]["sector"]) == {"tech"} and set(E4["early_rows"]["train_by_sector"]) == {"tech"}, "amendment 5: early run trains on tech rows only")
+check(E4["early_rows"]["fresh_tech_companies"] == er["fresh_tech_companies"], "amendment 5: same fresh tech set scored")
+g5 = {"STAGE": "export", "__name__": "v5dry", "V4_SECTORS": ["tech"]}
+exec(open(f"{REPO}/v4/runway_v4.py").read(), g5)
+try: exec(open(f"{REPO}/v5/train.py").read(), g5); check(False, "the final run refuses a tech-only setting")
+except AssertionError as e: check("every sector" in str(e), "the final run refuses a tech-only setting")
 print("PASS" if not bad else "FAIL", flush=True)
 sys.exit(1 if bad else 0)

@@ -79,11 +79,12 @@ def reread_all():
             for r in recs: fh.write(json.dumps(r, default=str) + "\n")
         os.replace(dst + ".tmp", dst); sync(force=True)
         log(f"re-read {sec} done: " + json.dumps(counts))
-    RR = f"{ROOT}/v4_reread.pkl"
+    V4S = list(globals().get("V4_SECTORS") or SECTOR_ORDER)            # amendment 5: the early tech result re-reads only v4's tech rows
+    RR = f"{ROOT}/v4_reread.pkl" if set(V4S) >= set(SECTOR_ORDER) else f"{ROOT}/v4_reread_{'_'.join(sorted(V4S))}.pkl"
     if not counts.get("stopped_for_time"):
-        if os.path.exists(RR): counts["kept_from_earlier_run"].append("v4")
+        if os.path.exists(RR): counts["kept_from_earlier_run"].append(os.path.basename(RR))
         else:
-            v4 = [r for r in gather("records") if r.get("sector") in SECTOR_ORDER and not r.get("drop") and r.get("filed") and r["filed"] <= "2023-12-31"]
+            v4 = [r for r in gather("records") if r.get("sector") in V4S and r.get("sector") in SECTOR_ORDER and not r.get("drop") and r.get("filed") and r["filed"] <= "2023-12-31"]
             items = [(k, r["company_number"], r["made_up"], r["filed"]) for k, r in enumerate(v4)]
             new = _reread_rows(items, counts, "v4")
             if not counts.get("stopped_for_time"):

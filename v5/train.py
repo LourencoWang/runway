@@ -32,6 +32,8 @@ V5_SECTORS = globals().get("V5_SECTORS", ["tech_young", "tech", "info_comm", "wh
 # Amendment 4: with V5_EARLY_TECH = True, fit once on the training rows collected so far and score only the fresh tech test set
 # (tech companies incorporated 2020 to 2022, file v5_*_tech_young), then stop. Without it, the fresh set is never scored.
 EARLY = bool(globals().get("V5_EARLY_TECH", False))
+# v5 amendment 5: the early tech result may train on tech rows only (V5_SECTORS = tech_young + tech, V4_SECTORS = tech); the final run never
+assert EARLY or (not globals().get("V4_SECTORS") and set(V5_SECTORS) >= {"tech", "info_comm", "wholesale_retail", "construction", "professional"}), "the final run trains on every sector"
 import hashlib
 def is_test(num): return int(hashlib.sha256(num.encode()).hexdigest(), 16) % 5 == 0   # same rule as v5/collect.py
 
@@ -54,12 +56,13 @@ def v5_rows():
     return d.drop_duplicates(["company_number", "made_up", "filed"], keep="first") if len(d) else d
 
 def v4_rows():
-    recs = [r for r in gather("records") if r.get("sector") in SECTOR_ORDER and not r.get("drop")]
+    V4S = list(globals().get("V4_SECTORS") or SECTOR_ORDER)            # amendment 5: tech only for the early tech result
+    recs = [r for r in gather("records") if r.get("sector") in V4S and r.get("sector") in SECTOR_ORDER and not r.get("drop")]
     d = pd.DataFrame(recs)
     if not len(d): return d
     d = d[pd.to_datetime(d["filed"]).dt.date <= VAL_TO].copy()          # v4 training and validation companies only, never v4's test
     d["test"], d["source"], d["stratum"] = False, "v4", None
-    RR = f"{ROOT}/v4_reread.pkl"                               # v4 rows re-read with the fixed reader (v5/reread.py)
+    RR = f"{ROOT}/v4_reread.pkl" if set(V4S) >= set(SECTOR_ORDER) else f"{ROOT}/v4_reread_{'_'.join(sorted(V4S))}.pkl"   # re-read with the fixed reader (v5/reread.py)
     if os.path.exists(RR):
         rr = pd.read_pickle(RR); d = d.drop(columns=[c for c in rr.columns if c in d and c not in ("company_number", "made_up", "filed")])
         return d.merge(rr, on=["company_number", "made_up", "filed"], how="left")
