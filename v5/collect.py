@@ -74,3 +74,10 @@ try:
     v5_collect(); print("RUNWAY_V5_DONE", flush=True)
 except OutOfTime as e:
     print(f"RUNWAY_V5_PAUSED: {e}. Everything so far is saved; start the next run with this run's output attached.", flush=True)
+except RuntimeError as e:
+    # 16 Dec 2026: Companies House refused the key for a while after ~61,000 calls; the run crashed and Kaggle kept none
+    # of its output. A refused key now ends the run cleanly like the time limit, so the work so far is kept.
+    if "API key rejected" not in str(e): raise
+    sync(force=True)
+    print(f"RUNWAY_V5_PAUSED: Companies House refused the key ({e}). Everything so far is saved; wait an hour, "
+          "then start the next run with this run's output attached.", flush=True)
