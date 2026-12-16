@@ -72,6 +72,48 @@ Model ships: True (new-sector AUC at least that of LR-base). Sectors on the site
 - Share of failures caught when 10% of survivors are flagged: construction 18% (14% to 26%); info_comm 20% (14% to 25%); professional 20% (14% to 27%); tech 31% (24% to 36%); wholesale_retail 12% (9% to 18%).
 - AUC change on the new-sector test when each group is removed and the model refit: funding +0.0037 (+0.0001 to +0.0074); backers +0.0000 (+0.0000 to +0.0000); directors +0.0007 (-0.0024 to +0.0041); grants +0.0015 (-0.0016 to +0.0046); economy -0.0461 (-0.0559 to -0.0357); sector -0.0017 (-0.0068 to +0.0036).
 
+### Checks added after the test (16 December 2026, exploratory, raised by an outside review)
+
+**Do inputs push the score the expected way?** Partial dependence of the shipped v4 model on the 400 test companies in
+`model/parity_v4.jsonl` (80 in each of the five v4 sectors): each input is set in turn to its 5th, 25th, 50th, 75th and 95th percentile in
+those companies, everything else kept as filed, and the score averaged. The last column is the rank correlation between the
+input's value and its own contribution (TreeSHAP) across the companies. Script: `v5/directions.js`.
+
+| Input | Values tried | Average score | Expected | Found | Value vs contribution |
+|---|---|---|---|---|---|
+| Company age (years) | 4.079, 6.008, 7.399, 11.036, 15.047 | 0.372, 0.412, 0.430, 0.466, 0.494 | down | up | +0.91 |
+| Current ratio (current assets / short-term debt) | 0.145, 0.872, 1.333, 2.835, 19.286 | 0.409, 0.426, 0.440, 0.435, 0.455 | down | up | +0.42 |
+| Working capital / assets | -1.461, -0.031, 0.216, 0.573, 0.932 | 0.377, 0.440, 0.450, 0.458, 0.424 | down | up | +0.49 |
+| Equity / assets | -1.85, 0.001, 0.15, 0.559, 0.958 | 0.495, 0.480, 0.429, 0.403, 0.368 | down | down | -0.97 |
+| Liabilities / assets | 0.035, 0.435, 0.849, 0.999, 2.786 | 0.408, 0.394, 0.429, 0.466, 0.473 | up | up | +0.92 |
+| Quick ratio | 0, 0.034, 0.263, 0.719, 3.779 | 0.595, 0.573, 0.507, 0.418, 0.406 | down | down | -0.93 |
+| Accumulated profit / assets | -6.532, -0.189, 0.055, 0.436, 0.77 | 0.485, 0.430, 0.370, 0.385, 0.352 | down | down | -0.86 |
+| Days late filing these accounts | 0, 1, 92 | 0.408, 0.435, 0.544 | up | up | +0.59 |
+| Directors leaving in 24 months | 0, 1 | 0.424, 0.523 | up | up | +0.22 |
+| Months of cash left | -8.653, -0.774, 60 | 0.448, 0.451, 0.429 | down | down | -0.63 |
+| Number of directors | 1, 2, 3 | 0.446, 0.427, 0.407 | no clear expectation | down | -0.61 |
+| Never issued new shares (1 = yes) | 0, 1 | 0.466, 0.427 | no clear expectation | down | -0.60 |
+| Months since last share issue | 24.197, 69.592, 89.934, 129.066, 173.822 | 0.430, 0.432, 0.437, 0.431, 0.448 | no clear expectation | up | +0.36 |
+
+Three inputs go against intuition. Older companies score as riskier in every rated sector (4 to 15 years old: tech 0.23 to
+0.33, information and communication 0.36 to 0.51, professional services 0.42 to 0.54, construction 0.44 to 0.54). A higher
+current ratio and more working capital add a little risk between the low and middle values. The likely cause is the sample
+design, not the companies: failed companies were seen at their last accounts and survivors at a random year, and insolvencies
+rose in the later years, when the same companies were older (the filing date alone predicts the label, 0.60 to 0.63; see the
+v5 pre-registration). v5 samples up to 3 filings per company and keeps companies that closed without insolvency, which is
+meant to remove this. Four or more share issues in 24 months raise the average score (0.437 at none, 0.483 at four); new
+equity as a share of assets lowers it slightly (0.444 at none, 0.420 at equal to assets). The check page's ratio table already
+says the model gives a higher current ratio slightly more risk, and its age explanation says older companies failed more often
+in the training data.
+
+**Director dates.** Some director appointments and resignations reach Companies House after the date they take effect, so an
+input counted on the effective date could see slightly into the future. Removing every director input and refitting changed
+the new-sector test AUC by +0.0007 (-0.0024 to +0.0041; the drop-one-group results above), so this cannot be inflating the
+reported accuracy by more than about 0.004. Directors leaving (TM01) is counted on the date the form was filed.
+
+**Separate models per sector.** v4 is one model with sector markers; removing the markers changed AUC by -0.0017 (-0.0068 to
++0.0036). Separate models per sector were not compared; that is left for a later version.
+
 ### On the website
 
 The refit LightGBM model runs in the browser (`model/engine.js`, trees exported by `v4/export_site.py`). `model/parity.js` checks it against Python on 400 test companies: every input, the score and every per-input contribution (TreeSHAP) match. Bands use each sector's own training percentiles (Medium from the 70th, High from the 90th). Bank Rate changes after the training data (18 Dec 2025, 5 Nov 2026) were added to the rate table for live scoring only.
