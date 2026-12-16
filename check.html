@@ -420,6 +420,7 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash{displa
 .win ul{list-style:none;margin:6px 0 0;padding:0}.win li{padding:2px 0;color:var(--soft)}.win li b{font-weight:500}
 .alerts{margin:0 0 12px}.alerts .pb{display:block}.alerts .ph h2{color:var(--brick)}.alerts.calm .ph h2{color:var(--fg,inherit)}
 .alerts ul{list-style:none;margin:0;padding:0}.alerts li{padding:8px 0 8px 12px;border-left:3px solid var(--soft);margin:0 0 6px}
+.sevnote{margin:8px 0 10px;padding:8px 12px;border-left:3px solid var(--brick);color:var(--ink);font-size:14px;line-height:1.45}
 .alerts li.severe{border-left-color:var(--brick)}.alerts li.warn{border-left-color:var(--amber)}.alerts li b{display:block}
 .alerts li a{color:inherit}.alerts .src{font-size:12px;color:var(--soft);margin:6px 0 0}
 @media print{.alerts li{break-inside:avoid}}
@@ -989,6 +990,16 @@ function inputsFrom(f, bs) {
   return o;
 }
 let TREND = null;
+// Some advice is written for funded startups (bridge rounds, burn, fundraising), which reads oddly for a builder or an accountancy
+// firm. Companies outside tech and information and communication that haven't issued shares recently get small-business wording
+// for the same warnings. Wording only: which warnings show, and the score, don't change.
+const SMALL_BIZ = {
+  R01: { explanation: "If cash kept falling at last year's pace, it would run out soon.", levers: ["Chase money owed by customers and tighten payment terms", "Talk to the bank or lender early about an overdraft or invoice finance", "Agree payment plans with HMRC and key suppliers before payments are missed"] },
+  D15: { levers: ["Find what drove it: losses, paying down debt, or a one-off purchase. Only losses need urgent action", "Set a minimum cash level and a plan for when you hit it", "Arrange extra borrowing or a cash buffer before it's needed, not after"] },
+  D08: { explanation: "Past losses have used up more capital than past profits created, so the business relies on its owners or lenders to keep going.", levers: ["Set a clear path to break-even with a target date", "Focus on the work and customers with the best margins", "Agree any extra support from owners or lenders early, in writing"] },
+};
+const startupLike = (i, r) => ["tech", "info_comm"].includes(r.sector) || +i.sh01 > 0;
+const adviceFor = (c, i, r) => !SMALL_BIZ[c.id] || startupLike(i, r) ? c : { ...c, ...SMALL_BIZ[c.id] };
 const periodWords = pm => Math.abs(pm - 12) <= 1 ? "year" : `${Math.round(pm)} months`;   // "the year to ..." or "the 6 months to ..."
 function cashWhy(i, r) {
   // Two year-end balances can't separate operating burn from one-off spending, loan repayments or new funding, so say what the figure is
@@ -1116,7 +1127,10 @@ function render() {
   const hEnd = i.filed ? addMonths(i.filed, 12) : "", left = hEnd ? Math.floor((new Date(hEnd) - new Date(todayISO())) / (864e5 * 30.44)) : null;
   if ($("hzn")) $("hzn").textContent = hEnd ? (hEnd <= todayISO() ? `period ended ${fmtDate(hEnd)}` : `12 months to ${fmtDate(hEnd)}`) : "12 months from filing";
   const blank = SRC.kind !== "company" && ["tm01","mr01","sh01","confLate","ad01","gaz1","aud","dsWithdrawn"].every(id => !$(id).value.trim());
-  $("score").innerHTML = `<b>${esc(bandEvidence(r.band, r.sector))}</b><small>${esc(survivorLine(r.band, r.sector))} Score ${r.risk.toFixed(2)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector)}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small>`;
+  // a Low or Medium ranking can sit next to hard warning signs (negative equity, a going concern warning, cash nearly gone),
+  // which are checked outside the model: say so where the band is shown, so the two don't read as contradicting each other
+  const sevNote = r.severe && r.band !== "High" ? `<p class="sevnote">The model ranks it ${r.band.toLowerCase()}, but the accounts also show serious warning signs, checked separately from the score. See What's driving it.</p>` : "";
+  $("score").innerHTML = `<b>${esc(bandEvidence(r.band, r.sector))}</b>${sevNote}<small>${esc(survivorLine(r.band, r.sector))} Score ${r.risk.toFixed(2)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector)}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small>`;
   $("duty").hidden = !r.severe;
   if (TREND && TREND.length) {
     const pts = [...TREND, { madeUp: i.madeUp, risk: r.risk, band: r.band, now: true }];
@@ -1133,7 +1147,7 @@ function render() {
     $("trendNote").textContent = note;
   } else $("trend").hidden = true;
   const rwTitle = r.runway.state === "noCash" ? ": no cash left" : r.runway.state === "burn" ? `: about ${r.runway.months < 1 ? "under 1 month" : Math.round(r.runway.months) + (Math.round(r.runway.months) === 1 ? " month" : " months")}${i.madeUp ? ` from ${fmtDate(i.madeUp)}` : ""}` : "";
-  const cardsShown = [...r.cards.filter(c => c.kind === "rule"), ...r.cards.filter(c => c.kind !== "rule")];   // red (hard-fact) warnings first
+  const cardsShown = [...r.cards.filter(c => c.kind === "rule"), ...r.cards.filter(c => c.kind !== "rule")].map(c => adviceFor(c, i, r));   // red (hard-fact) warnings first
   $("cards").innerHTML = cardsShown.length ? cardsShown.map(c => `<div class="card ${c.kind}"><h3>${esc(c.label + (c.id === "R01" ? rwTitle : ""))}<span class="tag">${c.kind === "rule" ? "extra check" : esc(NAMES[c.d.feature].toLowerCase()) + " " + fmtF(c.d.feature, c.d.value)}</span></h3><p>${esc(c.id === "R01" ? cashWhy(i, r) || c.explanation : c.explanation)}</p>${c.id === "D12" ? filingWhy(i) : ""}${c.levers.length ? `<ul>${c.levers.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="note">Its levers are already listed above.</p>`}</div>`).join("")
     : pushList(r);
   const ta = (+i.fixed || 0) + (+i.current || 0);
