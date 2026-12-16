@@ -7,7 +7,7 @@
 import os, json, datetime as dt, pandas as pd
 BS_KEYS = ["fixed", "current", "stocks", "debtors", "cash", "cl", "cd", "prov", "equity", "reserve",
            "cash_prior", "raised", "balanced_as_read", "plugged"]
-V5_SECTORS = globals().get("V5_SECTORS", ["tech", "info_comm", "wholesale_retail", "construction", "professional"])
+V5_SECTORS = globals().get("V5_SECTORS", ["tech_young", "tech", "info_comm", "wholesale_retail", "construction", "professional"])   # tech_young: amendment 4
 
 def reread_one(num, made_up, filed, counts):
     """Fresh balance sheet and phase 1 inputs for one filing, or None if it can't be read now."""

@@ -89,6 +89,17 @@ for sec in SECTORS:
         if r.get("filed", "") > "2023-12-31": v4_test_nums.append(r["company_number"])
     with open(f"{ROOT}/records_{sec}.jsonl", "w") as fh: fh.writelines(json.dumps(r) + "\n" for r in v4r)
     with open(f"{ROOT}/people_{sec}.jsonl", "w") as fh: fh.writelines(json.dumps(p) + "\n" for p in v4p)
+# amendment 4: the fresh tech test set (tech companies incorporated 2020 to 2022), all test, never trained on
+yr, yp = [], []
+for _ in range(600):
+    r, p = company(newnum(), "tech", "v5")
+    r["created"] = day(dt.date(2020, 1, 1), dt.date(2022, 12, 31)).isoformat(); r["test"] = True; r["young_tech_test"] = True
+    r["obs"] = [o for o in r["obs"] if o["filed"] > r["created"]]
+    if not r["obs"]: r["drop"] = "no eligible accounts"
+    yr.append(r); yp.append(p)
+young_nums = {r["company_number"] for r in yr if not r.get("drop")}
+with open(f"{ROOT}/v5_records_tech_young.jsonl", "w") as fh: fh.writelines(json.dumps(r) + "\n" for r in yr)
+with open(f"{ROOT}/v5_people_tech_young.jsonl", "w") as fh: fh.writelines(json.dumps(p) + "\n" for p in yp)
 pd.DataFrame(p1rows).to_pickle(f"{ROOT}/v5/phase1_features.pkl")
 gz = [{"company_number": n, "code": "2450", "published": day(dt.date(2016, 1, 1), dt.date(2025, 11, 1)).isoformat()} for n in rng.sample(sorted(nums), 300)]
 with open(f"{ROOT}/v5/gazette.jsonl", "w") as fh: fh.writelines(json.dumps(g) + "\n" for g in gz)
@@ -105,7 +116,9 @@ def check(cond, what):
 feat = pd.read_pickle(f"{ROOT}/v5_features.pkl")
 check("stopped" not in R, "training ran (enough made-up failures)")
 check(not (set(feat.loc[feat["source"] == "v4", "company_number"]) & set(v4_test_nums)), "v4's own test companies (filed 2024-25) never used")
-check(set(feat.loc[feat["test"], "company_number"]) == {n for n in feat.loc[feat["source"] == "v5", "company_number"] if is_test(n)}, "test set is exactly the SHA-256 rule")
+check(set(feat.loc[feat["test"] & ~feat["young"], "company_number"]) == {n for n in feat.loc[(feat["source"] == "v5") & ~feat["young"], "company_number"] if is_test(n)}, "test set is exactly the SHA-256 rule")
+check(set(feat.loc[feat["young"], "company_number"]) <= young_nums and feat.loc[feat["young"], "test"].all(), "fresh tech companies are all test companies")
+check(R["rows"]["test"]["rows"] == int((feat["test"] & ~feat["young"]).sum()), "the final run never scores the fresh tech set")
 check(set(R["rows"]) == {"fit_to_2022", "check_2023", "test"} and R["rows"]["test"]["rows"] > 0, "rows reported for fit, check and test")
 check(set(R["test_primary"]) == set(SECTORS) | {"pooled"}, "primary outcome for every sector and pooled")
 for s, v in R["test_primary"].items():
@@ -115,7 +128,7 @@ check(all(set(v) >= {"auc_v5_reweighted_to_universe", "failures_caught_in_riskie
 rule = {s: v["auc_v5"][1] > 0.60 and v["auc_v5"][0] >= v["auc_v4_baseline"][0] for s, v in R["test_primary"].items() if s != "pooled"}
 check(R["ship_by_version"]["without_bank_rate"] == rule and sorted(R["ship_sectors"]) == sorted(s for s, ok in R["ship_by_version"][R["chosen_variant"]].items() if ok), "shipping rule applied as written")
 check(R["test_primary"]["pooled"]["auc_v5"][0] > 0.65, "the model learns the made-up signal (pooled test AUC > 0.65)")
-check(R["not_reread"] == [s for s in SECTORS] + ["v4"], "reports which data was not re-read (all of it, in the dry run)")
+check(R["not_reread"] == ["tech_young"] + [s for s in SECTORS] + ["v4"], "reports which data was not re-read (all of it, in the dry run)")
 import pickle
 M = pickle.load(open(f"{ROOT}/model_v5.pkl", "rb"))
 has_br = {"bank_rate", "bank_rate_chg"} <= set(M["cols"])
@@ -167,5 +180,19 @@ console.log(JSON.stringify([f.bank_rate, f.bank_rate_chg]));"""
 open(f"{ROOT}/br.js", "w").write(js2)
 br = json.loads(subprocess.run(["node", f"{ROOT}/br.js", f"{REPO}/model/engine.js", f"{ROOT}/site_v5.json"], capture_output=True, text=True, check=True).stdout)
 check(br == [4.5, 3.5], f"Bank Rate version: the page computes Bank Rate as training does ({br})")
+# ---- amendment 4: the early tech result, on the fresh tech set only
+g3 = {"STAGE": "export", "__name__": "v5dry", "V5_EARLY_TECH": True}
+exec(open(f"{REPO}/v4/runway_v4.py").read(), g3); exec(open(f"{REPO}/v5/train.py").read(), g3)
+E3 = json.load(open(f"{ROOT}/results_v5_tech_young.json")); M3 = pickle.load(open(f"{ROOT}/model_v5_tech.pkl", "rb"))
+er, et = E3["early_rows"], E3["early_tech"]
+check(er["fresh_tech_companies"] > 300 and er["fresh_tech_failed"] >= 2, f"early run scores the fresh tech set ({er['fresh_tech_companies']} companies, {er['fresh_tech_failed']} failed)")
+fin3 = g3["final"]; check(not (set(fin3["company_number"]) & young_nums) and not fin3["test"].any(), "early run never trains on a test company")
+check(all(len(et[k]) == 3 for k in ("auc_v5", "auc_v4_baseline", "auc_v5_bank_rate", "auc_v4_no_bank_rate", "diff_v5_minus_v4", "diff_v5_minus_v4_no_bank_rate")), "early run reports both versions and both baselines with intervals")
+ok3 = lambda k: et[k][1] > 0.60 and et[k][0] >= et["auc_v4_baseline"][0]
+want3 = "without_bank_rate" if ok3("auc_v5") else "with_bank_rate" if ok3("auc_v5_bank_rate") else None
+check(E3["early_tech_ships"] == (want3 or "no: tech keeps v4") and M3["passed"] == (want3 is not None), f"early tech rule applied as written ({E3['early_tech_ships']})")
+yv = [json.loads(l) for l in open(f"{ROOT}/young_v4_rows.jsonl")]
+check(len(yv) == et["rows"] and yv[0]["features"] == g3["V4_COLS"] and len(yv[0]["x"]) == len(g3["V4_COLS"]), "fresh tech inputs exported in the v4 order for the website model")
+check(not os.path.exists(f"{ROOT}/results_v5.json") or json.load(open(f"{ROOT}/results_v5.json")).get("chosen_variant"), "early run leaves the final results alone")
 print("PASS" if not bad else "FAIL", flush=True)
 sys.exit(1 if bad else 0)

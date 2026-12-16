@@ -28,7 +28,10 @@ V5_COLS = [c for c in V4_COLS if c not in ECON] + P1_COLS                 # Bank
 V5_BR_COLS = V5_COLS + ECON
 V4_NOBR_COLS = [c for c in V4_COLS if c not in ECON]
 PETITION_CODES = ["2450"]
-V5_SECTORS = globals().get("V5_SECTORS", ["tech", "info_comm", "wholesale_retail", "construction", "professional"])
+V5_SECTORS = globals().get("V5_SECTORS", ["tech_young", "tech", "info_comm", "wholesale_retail", "construction", "professional"])
+# Amendment 4: with V5_EARLY_TECH = True, fit once on the training rows collected so far and score only the fresh tech test set
+# (tech companies incorporated 2020 to 2022, file v5_*_tech_young), then stop. Without it, the fresh set is never scored.
+EARLY = bool(globals().get("V5_EARLY_TECH", False))
 import hashlib
 def is_test(num): return int(hashlib.sha256(num.encode()).hexdigest(), 16) % 5 == 0   # same rule as v5/collect.py
 
@@ -43,6 +46,7 @@ def v5_rows():
         for r in reversed(jsonl(p)):                          # newest line wins
             if r.get("error") or r.get("drop"): continue
             co = {k: r.get(k) for k in ("company_number", "sector", "name", "created", "sh01_dates", "status", "stratum", "test", "fail_date", "case_type")}
+            co["young"] = bool(r.get("young_tech_test"))
             for o in r["obs"]:
                 if o.get("drop"): continue
                 rows.append({**co, **o, "label": o["label12"], "source": "v5"})
@@ -85,17 +89,21 @@ d = add_v3_features(filters(build(raw)), PEOPLE, {}, load_grants())
 d = add_petitions(d)
 for c in P1_COLS: d[c] = pd.to_numeric(d[c], errors="coerce")
 d["test"] = d["test"].fillna(False).astype(bool)
+d["young"] = d["young"].fillna(False).astype(bool) if "young" in d else False
+assert not (d["young"] & ~d["test"]).any(), "a fresh tech company is marked as training"
 
 # ---------------------------------------------------------------- sets: fixed by company, test never touched until the end
 test_cos = set(d.loc[d["test"], "company_number"]); v4_cos = set(d.loc[d["source"] == "v4", "company_number"])
+young_cos = set(d.loc[d["young"], "company_number"])
 assert not (test_cos & v4_cos), "a v4 company is in the v5 test set"
-assert all(is_test(c) for c in test_cos) and not any(is_test(c) for c in set(d.loc[~d["test"] & (d["source"] == "v5"), "company_number"]))
+assert all(is_test(c) for c in test_cos - young_cos) and not any(is_test(c) for c in set(d.loc[~d["test"] & (d["source"] == "v5"), "company_number"]))
 trn = d[~d["test"]]
 fit_rows = trn[trn["filed_d"] <= FIT_TO].reset_index(drop=True)
 val_rows = trn[(trn["filed_d"] >= VAL_FROM) & (trn["filed_d"] <= VAL_TO)].reset_index(drop=True)
 final = pd.concat([fit_rows, val_rows], ignore_index=True)
-te = d[d["test"]].reset_index(drop=True)
-assert not (set(final["company_number"]) & test_cos)
+te = d[d["test"] & ~d["young"]].reset_index(drop=True)      # the fresh tech set is scored only in the early tech step
+yt = d[d["young"]].reset_index(drop=True)
+assert not (set(final["company_number"]) & test_cos) and not (set(te["company_number"]) & young_cos)
 say("rows", {n: {"rows": int(len(x)), "companies": int(x["company_number"].nunique()), "failed": int(x["label"].sum()),
                  "by_sector": {s: [int(len(g)), int(g["label"].sum())] for s, g in x.groupby("sector")}}
              for n, x in (("fit_to_2022", fit_rows), ("check_2023", val_rows), ("test", te))})
@@ -138,66 +146,104 @@ def deciles(y, s, w):
     return [{"mean_score": round(float(np.average(s[q == k], weights=w[q == k])), 4), "failure_rate": round(float(np.average(y[q == k], weights=w[q == k])), 4),
              "rows": int((q == k).sum())} for k in range(10)]
 
-# 1. fit on filings up to 2022, check on 2023 (informational: nothing is chosen on it, the settings were fixed in advance)
-if min(fit_rows["label"].sum(), val_rows["label"].sum(), te["label"].sum()) < 2:
-    say("stopped", "too few failures to fit (expected only in the dry run with tiny data)")
+# ---------------------------------------------------------------- amendment 4: the early tech result on the fresh tech set
+def early_tech():
+    say("early_rows", {"train_rows": int(len(final)), "train_companies": int(final["company_number"].nunique()), "train_failed": int(final["label"].sum()),
+                       "train_by_sector": {s: [int(len(g)), int(g["label"].sum())] for s, g in final.groupby("sector")},
+                       "fresh_tech_rows": int(len(yt)), "fresh_tech_companies": int(yt["company_number"].nunique()), "fresh_tech_failed": int(yt["label"].sum())})
+    if min(final["label"].sum(), yt["label"].sum()) < 2: say("stopped", "too few failures to fit or test"); return
+    p5, m5, c5 = fit_v5(final); p5b, m5b, c5b = fit_v5(final, V5_BR_COLS); p4, m4, c4 = fit_v4(final); p4n, _, _ = fit_v4(final, V4_NOBR_COLS)
+    g = yt.assign(s_v5=p5(yt), s_v5b=p5b(yt), s_v4=p4(yt), s_v4n=p4n(yt))
+    cb = cluster_boot(g, [g["s_v4"].values, g["s_v5"].values, g["s_v5b"].values, g["s_v4n"].values])
+    cn = cluster_boot(g, [g["s_v4n"].values, g["s_v5"].values, g["s_v5b"].values])
+    res = {"rows": int(len(g)), "companies": int(g["company_number"].nunique()), "failed": int(g["label"].sum()),
+           "auc_v5": cb["auc"][1], "auc_v4_baseline": cb["auc"][0], "diff_v5_minus_v4": cb["diff_vs_first"][0],
+           "auc_v5_bank_rate": cb["auc"][2], "diff_v5_bank_rate_minus_v4": cb["diff_vs_first"][1],
+           "auc_v4_no_bank_rate": cb["auc"][3], "diff_v5_minus_v4_no_bank_rate": cn["diff_vs_first"][0],
+           "diff_v5_bank_rate_minus_v4_no_bank_rate": cn["diff_vs_first"][1],
+           "failures_caught_in_riskiest_10pct": {"v5": caught_top10(g["label"], g["s_v5"]), "v5_bank_rate": caught_top10(g["label"], g["s_v5b"]), "v4": caught_top10(g["label"], g["s_v4"])}}
+    ok = lambda k: bool(res[k][1] == res[k][1] and res[k][1] > 0.60 and res[k][0] >= res["auc_v4_baseline"][0])
+    passes = {"without_bank_rate": ok("auc_v5"), "with_bank_rate": ok("auc_v5_bank_rate")}
+    chosen = "without_bank_rate" if passes["without_bank_rate"] else "with_bank_rate" if passes["with_bank_rate"] else None
+    say("early_tech", res); say("early_tech_passes", passes); say("early_tech_ships", chosen or "no: tech keeps v4")
+    sc = pd.Series((p5 if chosen != "with_bank_rate" else p5b)(final), index=final.index)
+    cuts = {s: {"high": float(sc[x.index].quantile(.9)), "medium": float(sc[x.index].quantile(.7))} for s, x in final.groupby("sector")}
+    ms, cs = (m5, c5) if chosen != "with_bank_rate" else (m5b, c5b)
+    pickle.dump({"models": ms, "cols": cs, "params": PARAMS, "seeds": SEEDS, "variant": chosen or "without_bank_rate", "scope": "tech, amendment 4",
+                 "passed": chosen is not None, "sector_cuts": cuts, "v4_baseline": {"model": m4, "cols": c4}}, open(f"{ROOT}/model_v5_tech.pkl", "wb"))
+    # the fresh tech companies' inputs in the website's v4 order, so the v4 model as on the site can score them (model/engine.js)
+    xv = X(g, V4_COLS)
+    with open(f"{ROOT}/young_v4_rows.jsonl", "w") as fh:
+        for k in range(len(g)):
+            fh.write(json.dumps({"company_number": g.at[k, "company_number"], "label": int(g.at[k, "label"]), "features": V4_COLS,
+                                 "x": [None if v != v else float(v) for v in xv.iloc[k].tolist()]}) + "\n")
+    json.dump({"amendment": 4, **{k: OUT[k] for k in OUT if k.startswith("early") or k == "not_reread"}}, open(f"{ROOT}/results_v5_tech_young.json", "w"), default=str)
+    print("RUNWAY_V5_EARLY_TECH_DONE", flush=True)
+
+if EARLY:
+    early_tech()
 else:
-    s5, _, _ = fit_v5(fit_rows); s4, _, _ = fit_v4(fit_rows)
-    s5b, _, _ = fit_v5(fit_rows, V5_BR_COLS); s4n, _, _ = fit_v4(fit_rows, V4_NOBR_COLS)          # amendment 3
-    say("check_2023", {s: {"v5": round(auc(g["label"], s5(g)), 4), "v4_refit": round(auc(g["label"], s4(g)), 4),
-                           "v5_with_bank_rate": round(auc(g["label"], s5b(g)), 4), "v4_refit_without_bank_rate": round(auc(g["label"], s4n(g)), 4),
-                           "rows": int(len(g))}
-                       for s, g in [("pooled", val_rows)] + list(val_rows.groupby("sector"))})
-    # 2. refit on both, score the test companies once
-    p5, models, cols5 = fit_v5(final); p4, m4, cols4 = fit_v4(final)
-    p5b, models_b, cols5b = fit_v5(final, V5_BR_COLS); p4n, m4n, cols4n = fit_v4(final, V4_NOBR_COLS)   # amendment 3
-    te = te.assign(s_v5=p5(te), s_v4=p4(te), s_v5b=p5b(te), s_v4n=p4n(te))
-    shares = {}
-    for s in V5_SECTORS:
-        p = f"{ROOT}/v5_sample_{s}.json"
-        if os.path.exists(p): shares[s] = {k: v["universe"] / max(v["drawn"], 1) for k, v in json.load(open(p))["shares"].items()}
-    te["w_universe"] = [shares.get(s, {}).get(k, 1.0) for s, k in zip(te["sector"], te["stratum"])] * weights(te)
-    primary, secondary, secondary_br = {}, {}, {}
-    for s, g in [("pooled", te)] + list(te.groupby("sector")):
-        g = g.reset_index(drop=True); y = g["label"].values
-        cb = cluster_boot(g, [g["s_v4"].values, g["s_v5"].values, g["s_v5b"].values, g["s_v4n"].values])
-        cn = cluster_boot(g, [g["s_v4n"].values, g["s_v5"].values, g["s_v5b"].values])        # same seed, so the same resamples
-        primary[s] = {"rows": int(len(g)), "companies": int(g["company_number"].nunique()), "failed": int(y.sum()),
-                      "auc_v5": cb["auc"][1], "auc_v4_baseline": cb["auc"][0], "diff_v5_minus_v4": cb["diff_vs_first"][0],
-                      # amendment 3: v5 with Bank Rate, and the extra comparison against v4 refit without Bank Rate
-                      "auc_v5_bank_rate": cb["auc"][2], "diff_v5_bank_rate_minus_v4": cb["diff_vs_first"][1],
-                      "auc_v4_no_bank_rate": cb["auc"][3], "diff_v5_minus_v4_no_bank_rate": cn["diff_vs_first"][0],
-                      "diff_v5_bank_rate_minus_v4_no_bank_rate": cn["diff_vs_first"][1]}
-        secondary_br[s] = {"auc_reweighted_to_universe": round(auc(y, g["s_v5b"].values, g["w_universe"].values), 4),
-                           "failures_caught_in_riskiest_10pct": caught_top10(y, g["s_v5b"].values),
-                           "calibration_deciles": deciles(y, g["s_v5b"].values, g["w_universe"].values)}
-        dis = g[(g["label"] == 1) | (g["stratum"] == "dissolved")]
-        l24 = g[g["label24"].notna()] if "label24" in g else g.iloc[0:0]
-        secondary[s] = {
-            "auc_v5_reweighted_to_universe": round(auc(y, g["s_v5"].values, g["w_universe"].values), 4),
-            "failures_caught_in_riskiest_10pct": {"v5": caught_top10(y, g["s_v5"].values), "v4": caught_top10(y, g["s_v4"].values)},
-            "calibration_deciles_v5": deciles(y, g["s_v5"].values, g["w_universe"].values),
-            "auc_struck_off_vs_failures": round(auc(dis["label"].values, dis["s_v5"].values), 4) if len(dis) else None,
-            "auc_24m_outcome": round(auc(l24["label24"].astype(int).values, l24["s_v5"].values), 4) if len(l24) else None}
-    say("test_primary", primary); say("test_secondary", secondary); say("test_secondary_v5_bank_rate", secondary_br)
-    # 3. the shipping rule, fixed in advance (amendment 3: applied to both versions; Bank Rate ships only if it passes in more sectors)
-    def passes(k): return {s: bool(v[k][1] == v[k][1] and v[k][1] > 0.60 and v[k][0] >= v["auc_v4_baseline"][0])
-                           for s, v in primary.items() if s != "pooled"}
-    ship_by = {"without_bank_rate": passes("auc_v5"), "with_bank_rate": passes("auc_v5_bank_rate")}
-    n_pass = {k: sum(v.values()) for k, v in ship_by.items()}
-    chosen = "with_bank_rate" if n_pass["with_bank_rate"] > n_pass["without_bank_rate"] else "without_bank_rate"
-    FORCE = globals().get("V5_FORCE_VARIANT")      # dry run only, to test the Bank Rate path on the website end to end
-    if FORCE: assert "v5dry_" in ROOT, "V5_FORCE_VARIANT is for the made-up-data dry run only"; chosen = FORCE; say("forced_variant_dry_run_only", FORCE)
-    ship = ship_by[chosen]
-    say("ship_by_version", ship_by); say("chosen_variant", chosen)
-    say("ship_sectors", [s for s, ok in ship.items() if ok]); say("ship_detail", ship)
-    if chosen == "with_bank_rate": p5, models, cols5 = p5b, models_b, cols5b
-    sc = pd.Series(p5(final), index=final.index)
-    cuts = {s: {"high": float(sc[g.index].quantile(.9)), "medium": float(sc[g.index].quantile(.7))} for s, g in final.groupby("sector")}
-    say("sector_cuts", cuts)
-    pickle.dump({"models": models, "cols": cols5, "params": PARAMS, "seeds": SEEDS, "variant": chosen, "v4_baseline": {"model": m4, "cols": cols4}},
-                open(f"{ROOT}/model_v5.pkl", "wb"))
-    OUT["test_scores"] = te[["company_number", "sector", "made_up", "filed", "label", "s_v5", "s_v4", "s_v5b", "s_v4n"]].to_dict("records")
-d.to_pickle(f"{ROOT}/v5_features.pkl")
-json.dump(OUT, open(f"{ROOT}/results_v5.json", "w"), default=str)
-print("RUNWAY_V5_TRAIN_DONE", flush=True)
+    # 1. fit on filings up to 2022, check on 2023 (informational: nothing is chosen on it, the settings were fixed in advance)
+    if min(fit_rows["label"].sum(), val_rows["label"].sum(), te["label"].sum()) < 2:
+        say("stopped", "too few failures to fit (expected only in the dry run with tiny data)")
+    else:
+        s5, _, _ = fit_v5(fit_rows); s4, _, _ = fit_v4(fit_rows)
+        s5b, _, _ = fit_v5(fit_rows, V5_BR_COLS); s4n, _, _ = fit_v4(fit_rows, V4_NOBR_COLS)          # amendment 3
+        say("check_2023", {s: {"v5": round(auc(g["label"], s5(g)), 4), "v4_refit": round(auc(g["label"], s4(g)), 4),
+                               "v5_with_bank_rate": round(auc(g["label"], s5b(g)), 4), "v4_refit_without_bank_rate": round(auc(g["label"], s4n(g)), 4),
+                               "rows": int(len(g))}
+                           for s, g in [("pooled", val_rows)] + list(val_rows.groupby("sector"))})
+        # 2. refit on both, score the test companies once
+        p5, models, cols5 = fit_v5(final); p4, m4, cols4 = fit_v4(final)
+        p5b, models_b, cols5b = fit_v5(final, V5_BR_COLS); p4n, m4n, cols4n = fit_v4(final, V4_NOBR_COLS)   # amendment 3
+        te = te.assign(s_v5=p5(te), s_v4=p4(te), s_v5b=p5b(te), s_v4n=p4n(te))
+        shares = {}
+        for s in V5_SECTORS:
+            p = f"{ROOT}/v5_sample_{s}.json"
+            if os.path.exists(p): shares[s] = {k: v["universe"] / max(v["drawn"], 1) for k, v in json.load(open(p))["shares"].items()}
+        te["w_universe"] = [shares.get(s, {}).get(k, 1.0) for s, k in zip(te["sector"], te["stratum"])] * weights(te)
+        primary, secondary, secondary_br = {}, {}, {}
+        for s, g in [("pooled", te)] + list(te.groupby("sector")):
+            g = g.reset_index(drop=True); y = g["label"].values
+            cb = cluster_boot(g, [g["s_v4"].values, g["s_v5"].values, g["s_v5b"].values, g["s_v4n"].values])
+            cn = cluster_boot(g, [g["s_v4n"].values, g["s_v5"].values, g["s_v5b"].values])        # same seed, so the same resamples
+            primary[s] = {"rows": int(len(g)), "companies": int(g["company_number"].nunique()), "failed": int(y.sum()),
+                          "auc_v5": cb["auc"][1], "auc_v4_baseline": cb["auc"][0], "diff_v5_minus_v4": cb["diff_vs_first"][0],
+                          # amendment 3: v5 with Bank Rate, and the extra comparison against v4 refit without Bank Rate
+                          "auc_v5_bank_rate": cb["auc"][2], "diff_v5_bank_rate_minus_v4": cb["diff_vs_first"][1],
+                          "auc_v4_no_bank_rate": cb["auc"][3], "diff_v5_minus_v4_no_bank_rate": cn["diff_vs_first"][0],
+                          "diff_v5_bank_rate_minus_v4_no_bank_rate": cn["diff_vs_first"][1]}
+            secondary_br[s] = {"auc_reweighted_to_universe": round(auc(y, g["s_v5b"].values, g["w_universe"].values), 4),
+                               "failures_caught_in_riskiest_10pct": caught_top10(y, g["s_v5b"].values),
+                               "calibration_deciles": deciles(y, g["s_v5b"].values, g["w_universe"].values)}
+            dis = g[(g["label"] == 1) | (g["stratum"] == "dissolved")]
+            l24 = g[g["label24"].notna()] if "label24" in g else g.iloc[0:0]
+            secondary[s] = {
+                "auc_v5_reweighted_to_universe": round(auc(y, g["s_v5"].values, g["w_universe"].values), 4),
+                "failures_caught_in_riskiest_10pct": {"v5": caught_top10(y, g["s_v5"].values), "v4": caught_top10(y, g["s_v4"].values)},
+                "calibration_deciles_v5": deciles(y, g["s_v5"].values, g["w_universe"].values),
+                "auc_struck_off_vs_failures": round(auc(dis["label"].values, dis["s_v5"].values), 4) if len(dis) else None,
+                "auc_24m_outcome": round(auc(l24["label24"].astype(int).values, l24["s_v5"].values), 4) if len(l24) else None}
+        say("test_primary", primary); say("test_secondary", secondary); say("test_secondary_v5_bank_rate", secondary_br)
+        # 3. the shipping rule, fixed in advance (amendment 3: applied to both versions; Bank Rate ships only if it passes in more sectors)
+        def passes(k): return {s: bool(v[k][1] == v[k][1] and v[k][1] > 0.60 and v[k][0] >= v["auc_v4_baseline"][0])
+                               for s, v in primary.items() if s != "pooled"}
+        ship_by = {"without_bank_rate": passes("auc_v5"), "with_bank_rate": passes("auc_v5_bank_rate")}
+        n_pass = {k: sum(v.values()) for k, v in ship_by.items()}
+        chosen = "with_bank_rate" if n_pass["with_bank_rate"] > n_pass["without_bank_rate"] else "without_bank_rate"
+        FORCE = globals().get("V5_FORCE_VARIANT")      # dry run only, to test the Bank Rate path on the website end to end
+        if FORCE: assert "v5dry_" in ROOT, "V5_FORCE_VARIANT is for the made-up-data dry run only"; chosen = FORCE; say("forced_variant_dry_run_only", FORCE)
+        ship = ship_by[chosen]
+        say("ship_by_version", ship_by); say("chosen_variant", chosen)
+        say("ship_sectors", [s for s, ok in ship.items() if ok]); say("ship_detail", ship)
+        if chosen == "with_bank_rate": p5, models, cols5 = p5b, models_b, cols5b
+        sc = pd.Series(p5(final), index=final.index)
+        cuts = {s: {"high": float(sc[g.index].quantile(.9)), "medium": float(sc[g.index].quantile(.7))} for s, g in final.groupby("sector")}
+        say("sector_cuts", cuts)
+        pickle.dump({"models": models, "cols": cols5, "params": PARAMS, "seeds": SEEDS, "variant": chosen, "v4_baseline": {"model": m4, "cols": cols4}},
+                    open(f"{ROOT}/model_v5.pkl", "wb"))
+        OUT["test_scores"] = te[["company_number", "sector", "made_up", "filed", "label", "s_v5", "s_v4", "s_v5b", "s_v4n"]].to_dict("records")
+if not EARLY:
+    d.to_pickle(f"{ROOT}/v5_features.pkl")
+    json.dump(OUT, open(f"{ROOT}/results_v5.json", "w"), default=str)
+    print("RUNWAY_V5_TRAIN_DONE", flush=True)
