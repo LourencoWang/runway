@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install numpy pandas lxml requests
+      - run: pip install numpy pandas lxml requests scikit-learn
       - name: Which sector each company is in
         run: |
           mkdir -p work/archive; m=$(date -u +%Y-%m)

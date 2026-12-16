@@ -540,6 +540,7 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash{displa
 </footer>
 <script src="model/site_model.js"></script>
 <script src="model/engine.js"></script>
+<script src="assets/data/benchmarks.js"></script>
 <script>
 {
 const E = RunwayEngine(MODEL, LEVERS);
@@ -547,6 +548,11 @@ const E = RunwayEngine(MODEL, LEVERS);
 
 // ---- financial health (balance sheet only, plain rules) and evidence quality (what the result rests on)
 const SX = i => MODEL.sectors[i.sector] || MODEL.sectors.tech;   // the company's sector's training figures
+// "Typical" figures shown on the page: the middle values of ordinary companies' latest accounts (assets/data/benchmarks.js,
+// built from the accounts archive) where there are enough, otherwise the training sample's. Display only: never used in the score.
+const POP = typeof BENCH !== "undefined" && BENCH && BENCH.sectors ? BENCH : null;
+const popOf = sec => POP && POP.sectors[MODEL.sectors[sec] ? sec : "tech"];
+const TYP = sec => { const p = popOf(sec); return { ...(MODEL.sectors[sec] || MODEL.sectors.tech).median, ...(p ? Object.fromEntries(Object.entries(p.median).filter(([, v]) => v !== null)) : {}) }; };
 function drawHealth(i) {
   const n = v => (v === "" || v === null || v === undefined || Number.isNaN(+v)) ? null : +v;
   const cur = n(i.current), cl = n(i.credShort), eq = n(i.equity), cash = n(i.cash), cp = n(i.cashPrior);
@@ -555,7 +561,7 @@ function drawHealth(i) {
   const G = "var(--calm)", A = "var(--amber)", B = "var(--brick)";
   const rows = [];
   const cr = cl > 0 ? cur / cl : Infinity;
-  rows.push(["Liquidity", cl > 0 ? `Current assets cover short-term debt ${cr.toFixed(2)}x (typical for ${SECTOR_NAMES[MODEL.sectors[i.sector] ? i.sector : "tech"]} ${SX(i).median.X4.toFixed(2)}x)` : "No short-term debt reported, so there's no ratio to compare", cl <= 0 ? ["None reported", "var(--soft)"] : cr >= 1.5 ? ["Strong", G] : cr >= 1 ? ["Adequate", A] : ["Weak", B]]);
+  rows.push(["Liquidity", cl > 0 ? `Current assets cover short-term debt ${cr.toFixed(2)}x (typical for ${SECTOR_NAMES[MODEL.sectors[i.sector] ? i.sector : "tech"]} ${TYP(i.sector).X4.toFixed(2)}x)` : "No short-term debt reported, so there's no ratio to compare", cl <= 0 ? ["None reported", "var(--soft)"] : cr >= 1.5 ? ["Strong", G] : cr >= 1 ? ["Adequate", A] : ["Weak", B]]);
   const ea = eq / ta;
   rows.push(["Capital position", eq < 0 ? `Liabilities exceed assets by £${money(-eq)} on the balance sheet. On its own this doesn't mean the company can't pay its debts; shareholder or investor loans often sit here` : `Net assets £${money(eq)}, ${(ea * 100).toFixed(0)}% of total assets`, eq < 0 ? ["Weak", B] : ea < 0.2 ? ["Thin", A] : ["Strong", G]]);
   if (cash !== null && cp !== null && cp > 0) {
@@ -628,7 +634,7 @@ function drawDash(i, r) {
   try { drawHealth(i); drawEvidence(i, r); } catch (e) { console.error(e); }
   $("stripMeta").textContent = r ? `${SECTOR_NAMES[r.sector]} cut-offs ${r.S.medium.toFixed(2)} and ${r.S.high.toFixed(2)}` : "";
   $("bigScore").textContent = r ? r.risk.toFixed(2) : "-"; $("bigScore").style.color = r ? tone(r.band) : "var(--soft)";
-  const T = SX(i).risk_quarter, M = SX(i).median, raw = r ? r.raw : {};
+  const T = SX(i).risk_quarter, M = TYP(i.sector), raw = r ? r.raw : {};
   const bad = (x, v) => { const t = T[x]; return !!t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); };
   const cur = n(i.current), cl = n(i.credShort), cash = n(i.cash), cp = n(i.cashPrior), eq = n(i.equity);
   const k = [];
@@ -645,7 +651,9 @@ function drawDash(i, r) {
   $("bsTbl").innerHTML = bs.map(([a, v, sub]) => { const x = n(v); return `<tr><td${sub ? ' class="sub"' : ""}>${a}</td><td class="n${x !== null && x < 0 ? " neg" : ""}">${x === null ? '<span style="color:var(--soft)">n/a</span>' : money(x)}</td></tr>`; }).join("");
   $("bsMeta").textContent = i.madeUp ? fmtDate(i.madeUp) : "";
   { const st = MODEL.sectors[i.sector] || MODEL.sectors.tech, sn = SECTOR_NAMES[MODEL.sectors[i.sector] ? i.sector : "tech"];
-    $("typNote").textContent = st && st.n_train ? `Typical and riskiest quarter come from the ${st.n_train.toLocaleString("en-GB")} ${sn} companies Runway was trained on (accounts filed 2012 to 2023), ${Math.round(100 * st.failed_train / st.n_train)}% of which became insolvent within a year: a sample rich in failures, not every company on the register.` : ""; }
+    const pop = popOf(i.sector), train = st && st.n_train ? `the ${st.n_train.toLocaleString("en-GB")} ${sn} companies Runway was trained on (accounts filed 2012 to 2023), ${Math.round(100 * st.failed_train / st.n_train)}% of which became insolvent within a year: a sample rich in failures, not every company on the register` : "";
+    $("typNote").textContent = pop ? `Typical balance-sheet figures are the middle value among ${pop.companies.toLocaleString("en-GB")} active ${sn} companies' latest accounts filed at Companies House between ${fmtDate(POP.archive_days[0])} and ${fmtDate(POP.archive_days[1])}.${train ? ` Riskiest quarter, and typical filing figures, come from ${train}.` : ""}`
+      : train ? `Typical and riskiest quarter come from ${train}.` : ""; }
   { const ta = (n(i.fixed) || 0) + (n(i.current) || 0), eq = n(i.equity), cs = n(i.credShort);
     if (ta > 0 && eq !== null && cs !== null) { const implied = ta - cs - (n(i.credLong) || 0) - (n(i.provisions) || 0), ok = Math.abs(implied - eq) <= Math.max(1000, ta * 0.02);
       $("bsCheck").innerHTML = ok ? `<span style="color:var(--calm)">&#10003;</span> Assets less liabilities, ${money(implied)}, equals shareholders' funds, ${money(eq)}, within 2%.` : `<span style="color:var(--brick)">&#10007;</span> Assets less liabilities is ${money(implied)} but shareholders' funds is ${money(eq)}, so no score is shown.`; }
@@ -833,7 +841,7 @@ const SHOWN = ["X2","X10","X8","X4","X40","X3","X51","X6","cash_change","days_la
 
 // When no single measure is extreme, say which ones pushed the score up most (r.sv is each input's exact contribution, TreeSHAP)
 function pushList(r) {
-  const M = r.S.median, hi = r.S.hi;
+  const M = TYP(r.sector), hi = r.S.hi;
   const say = (x, v) => {
     if (x === "age") return `Company age: ${Math.floor(r.raw.age)} years${r.raw.age > hi.age ? ` (counted as ${Math.round(hi.age)}, the oldest the model learned from)` : ""}. In the companies Runway learned from, older ones failed more often.`;
     if (x === "acc") return "Files small-company accounts (not micro or full). Companies filing these failed more often in the training data.";
@@ -1125,7 +1133,7 @@ function render() {
   if (pp.note) $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(pp.note)}</p>`);
   if (imb) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">Caution: the balance sheet doesn't quite add up (assets minus liabilities is £${Math.round(imb.implied).toLocaleString("en-GB")}, shareholders' funds £${Math.round(imb.equity).toLocaleString("en-GB")}), so treat this rating with care.</p>`);
   if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { zeroCash: "There was no cash at bank at the year-end. There's no earlier cash figure showing it fell, so Runway can't tell whether the company has been burning cash.", noCash: "There was no cash at bank at the year-end.", burn: `If cash kept falling at the pace of the year to ${fmtDate(i.madeUp)}, it would last about ${(rw.months || 0) < 12 ? (rw.months || 0).toFixed(1) : Math.round(rw.months)} months from that date. This is a rough guide from two year-end balances, not a measured burn rate.${(() => { const owe = Number(i.credShort), c = Number(i.cash); return owe > 0 && c > 0 && owe > 2 * c ? ` It ignores debts: £${money(owe)} was due within a year, ${owe / c >= 10 ? Math.round(owe / c) : (owe / c).toFixed(1)} times the cash at bank, so the cash would run out much sooner if those had to be paid from it.` : ""; })()}`, flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
-  $("ratios").tBodies[0].innerHTML = SHOWN.map(x => { const t = r.S.risk_quarter[x]; const v = r.raw[x]; const bad = t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); return `<tr class="${bad ? "flag" : ""}"><td>${NAMES[x]}</td><td class="n">${fmtF(x, v)}</td><td class="n">${fmtF(x, r.S.median[x])}</td><td class="n">${t ? t.dir + " " + fmtF(x, t.value) : ""}</td></tr>`; }).join("");
+  $("ratios").tBodies[0].innerHTML = SHOWN.map(x => { const t = r.S.risk_quarter[x]; const v = r.raw[x]; const bad = t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); return `<tr class="${bad ? "flag" : ""}"><td>${NAMES[x]}</td><td class="n">${fmtF(x, v)}</td><td class="n">${fmtF(x, TYP(r.sector)[x])}</td><td class="n">${t ? t.dir + " " + fmtF(x, t.value) : ""}</td></tr>`; }).join("");
   $("miniBand").textContent = r.band; $("miniBand").style.color = tone(r.band); $("miniScore").textContent = r.band === "High" ? "top 10%" : r.band === "Medium" ? "top 30%" : "bottom 70%"; $("mini").setAttribute("aria-label", `Back to the result: ${r.band} risk, score ${r.risk.toFixed(2)}`);
   drawStrip(); drawDash(pp.i, r); save();
 }
