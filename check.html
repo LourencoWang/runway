@@ -11,10 +11,10 @@
 <meta property="og:url" content="https://runwaycheck.co.uk/check.html">
 <meta property="og:title" content="Check a UK company's insolvency risk | Runway">
 <meta property="og:description" content="Search a UK company by name or number to see its insolvency risk score, warnings on its public record, its balance sheet and filing history. Free, no sign-up.">
-<meta property="og:image" content="https://runwaycheck.co.uk/assets/og.png">
+<meta property="og:image" content="https://runwaycheck.co.uk/assets/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Runway: how much runway does a startup really have? Tested on 2,021 UK companies, AUC 0.73.">
+<meta property="og:image:alt" content="Runway: check a UK company's insolvency risk. Tested on 2,021 UK companies, AUC 0.73.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%3Crect%20width=%2248%22%20height=%2248%22%20rx=%2212%22%20fill=%22%23000%22/%3E%3Cpath%20d=%27M37.59%2017.66%20A15%2015%200%201%201%2030.34%2010.41%27%20stroke=%27%23f5f5f2%27%20stroke-width=%278%27%20fill=%27none%27/%3E%3Ccircle%20cx=%2734.61%27%20cy=%2713.39%27%20r=%274.8%27%20fill=%27%234169e1%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1468,7 +1468,10 @@ else { setSrc({ kind: "example", label: "a cash-strapped payments startup" }); l
 // A shared link (?company=12345678) opens that company's result straight away
 const shared = new URLSearchParams(location.search).get("company");
 if (!shared && matchMedia("(min-width:901px)").matches && LOOKUP_URL) $("cn").focus({ preventScroll: true });
-if (shared) { const n = shared.toUpperCase().replace(/\s/g, ""); if (n.replace(/^0+/, "") === DEMO.number.replace(/^0+/, "")) runDemo(); else if (LOOKUP_URL) { $("cn").value = n; $("lookup").scrollIntoView(); lookupCompany(); } }
+if (shared) {   // a number opens that company; a name (from the home page's search box) shows the matching companies
+  const n = shared.toUpperCase().replace(/\s/g, ""), isNum = /^([A-Z]{2}\d{6}|\d{1,8})$/.test(n);
+  if (isNum && n.replace(/^0+/, "") === DEMO.number.replace(/^0+/, "")) runDemo(); else if (LOOKUP_URL) { $("cn").value = isNum ? n : shared.trim().slice(0, 80); $("lookup").scrollIntoView(); lookupCompany(); }
+}
 }
 </script>
 
