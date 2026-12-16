@@ -11,18 +11,37 @@ for p in glob.glob(f"{ROOT}/records_*.jsonl"): SEEN |= {r.get("company_number") 
 assert len(SEEN) > 90000, f"seen list too short ({len(SEEN)}): attach v4 run 3's output and add v5/seen_tech.txt"
 def is_test(num): return int(hashlib.sha256(num.encode()).hexdigest(), 16) % 5 == 0
 PER_STRATUM = globals().get("PER_STRATUM", 4000)
-V5_SECTORS = globals().get("V5_SECTORS", ["tech", "info_comm", "wholesale_retail", "construction", "professional"])
+# Amendment 4 (16 Dec 2026): a separate tech test set first: tech companies incorporated 2020 to 2022, a range no version of
+# Runway ever sampled. Every one is a test company (never trained on). The run stops once it is collected, so the tech
+# result can be worked out before the rest of collection carries on (it carries on once results_v5_tech_young.json exists).
+YOUNG = "tech_young"
+YOUNG_PER = {"insolvent": 2000, "dissolved": 1000, "active": 1500}
+V5_SECTORS = globals().get("V5_SECTORS", [YOUNG, "tech", "info_comm", "wholesale_retail", "construction", "professional"])
+class YoungDone(Exception): pass
 OBS_FROM, OBS_TO, OUTCOME_END = dt.date(2014, 1, 1), dt.date(2025, 11, 30), dt.date(2026, 11, 30)
+
+def young_universe():
+    path = f"{ROOT}/universe_{YOUNG}.csv"
+    if os.path.exists(path): return pd.read_csv(path, dtype=str)
+    rows = []
+    for sic in SECTORS["tech"]:
+        for y in (2020, 2021, 2022):
+            for it in search_range(sic, f"{y}-01-01", f"{y}-12-31"):
+                rows.append({"company_number": it.get("company_number"), "status": it.get("company_status"),
+                             "sic": ",".join(it.get("sic_codes") or []), "name": it.get("company_name", "")})
+    u = pd.DataFrame(rows, columns=["company_number", "status", "sic", "name"]).drop_duplicates("company_number")
+    u = u[u["sic"].map(sector_of) == "tech"]; u = u[~u["company_number"].isin(V1_NUMBERS)]
+    u.to_csv(path, index=False); sync(force=True); log(f"universe {YOUNG}: {len(u):,} companies"); return u
 
 def v5_sample(sec):
     path = f"{ROOT}/v5_sample_{sec}.json"
     if os.path.exists(path): return json.load(open(path))
-    u = build_universe(sec)   # v4's file where present; on Kaggle tech is rebuilt from the advanced search (same codes, years)
+    u = young_universe() if sec == YOUNG else build_universe(sec)   # v4's file where present; on Kaggle tech is rebuilt from the advanced search
     u = u[~u["company_number"].isin(SEEN)]
     strata = {"insolvent": u[u["status"].isin(INSOLVENT_STATUSES)], "dissolved": u[u["status"] == "dissolved"], "active": u[u["status"] == "active"]}
     rng = random.Random(5); pick, shares = [], {}
     for name, g in strata.items():
-        nums = sorted(g["company_number"]); rng.shuffle(nums); take = nums[:PER_STRATUM]
+        nums = sorted(g["company_number"]); rng.shuffle(nums); take = nums[:YOUNG_PER[name] if sec == YOUNG else PER_STRATUM]
         pick += [(n, name) for n in take]; shares[name] = {"universe": len(nums), "drawn": len(take)}
     out = {"sector": sec, "shares": shares, "companies": pick}
     json.dump(out, open(path, "w")); sync(force=True)
@@ -32,7 +51,9 @@ def v5_process(num, sec, stratum):
     prof = api_get(f"/company/{num}")
     if not prof: return {"company_number": num, "drop": "no profile"}
     created = D(prof.get("date_of_creation")); status = prof.get("company_status", "")
-    rec = {"company_number": num, "sector": sec, "stratum": stratum, "test": is_test(num), "status": status, "name": prof.get("company_name", ""),
+    young = sec == YOUNG
+    rec = {"company_number": num, "sector": "tech" if young else sec, "stratum": stratum, "test": True if young else is_test(num),
+           "young_tech_test": young, "status": status, "name": prof.get("company_name", ""),
            "created": created.isoformat() if created else None, "sics": prof.get("sic_codes") or [],
            "date_of_cessation": prof.get("date_of_cessation"), "fail_date": None, "case_type": None, "obs": []}
     if prof.get("has_insolvency_history"):
@@ -69,9 +90,13 @@ def v5_collect():
         summary = {"sector": sec, "companies": len(recs), "test_companies": sum(r["test"] for r in recs), "observations": len(obs),
                    "failed_12m": sum(o["label12"] for o in obs), "live_calls": stats["calls"]}
         print("RUNWAY_V5_COLLECT:" + json.dumps(summary), flush=True)
+        if sec == YOUNG and not os.path.exists(f"{ROOT}/results_v5_tech_young.json"): sync(force=True); raise YoungDone()
 
 try:
     v5_collect(); print("RUNWAY_V5_DONE", flush=True)
+except YoungDone:
+    print("RUNWAY_V5_YOUNG_TECH_DONE: the young tech test set is collected and saved. Next: the early tech result (v5/train.py with "
+          "V5_EARLY_TECH = True), then start collection again to finish the other sectors.", flush=True)
 except OutOfTime as e:
     print(f"RUNWAY_V5_PAUSED: {e}. Everything so far is saved; start the next run with this run's output attached.", flush=True)
 except RuntimeError as e:
