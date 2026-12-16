@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /prospective/
 
 Sitemap: https://runwaycheck.co.uk/sitemap.xml
