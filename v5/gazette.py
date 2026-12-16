@@ -15,7 +15,9 @@ def page(start, end, k, size=100):
         try:
             r = requests.get(BASE, params={"noticetypes": CODES, "start-publish-date": start, "end-publish-date": end,
                                            "results-page-size": size, "results-page": k}, headers=H, timeout=60)
-            if r.status_code == 200: return r.json()
+            if r.status_code == 200:
+                try: return r.json()
+                except ValueError: return json.loads(r.text, strict=False)   # a few notices hold a raw line break inside a string
         except Exception: pass
         time.sleep(5 * (attempt + 1))
     return None
