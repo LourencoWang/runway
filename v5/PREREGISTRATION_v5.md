@@ -122,3 +122,16 @@ test companies. Everything above is reported, whatever the outcome.
      keeps its current v4 rating instead of losing it, and the site says which model rates it. The final v5 run, after
      collection finishes, is as registered for the other sectors; the fresh tech set is not scored again.
 
+5. **16 December 2026, 17:00 UK time, before any v5 model is fitted or any fresh tech company is scored.** Re-reading every
+   training filing with the fixed reader (amendments 1 and 2) runs at about 30 filings a minute, limited by Companies
+   House's request limit, so re-reading every sector before the early tech result would delay it by two to three days.
+   One change to amendment 4, made before any result is known:
+   - **The early tech result trains on tech rows only.** The fit in amendment 4 uses the tech training rows (v5's tech
+     training companies and v4's tech training and validation rows, all re-read with the fixed reader), not every sector.
+     The fresh tech test set, the settings, seeds, both versions, the v4 baseline (refit on the same tech rows), the bar
+     and the version rule are unchanged. If tech passes, this tech-only fit is the model used for tech on the site.
+   - **The final run is unchanged.** It trains on every sector as registered (the code refuses a tech-only setting outside
+     the early tech step) and does not score the fresh tech set.
+
+   Code: `V5_SECTORS` and `V4_SECTORS` in `v5/reread.py` and `v5/train.py` on branch `reader-fixes-v5`, run only on made-up
+   companies (`tests/test_v5_dryrun.py`).
