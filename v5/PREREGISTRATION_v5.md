@@ -122,7 +122,7 @@ test companies. Everything above is reported, whatever the outcome.
      keeps its current v4 rating instead of losing it, and the site says which model rates it. The final v5 run, after
      collection finishes, is as registered for the other sectors; the fresh tech set is not scored again.
 
-5. **16 December 2026, 17:00 UK time, before any v5 model is fitted or any fresh tech company is scored.** Re-reading every
+5. **16 December 2026, 16:50 UK time, before any v5 model is fitted or any fresh tech company is scored.** Re-reading every
    training filing with the fixed reader (amendments 1 and 2) runs at about 30 filings a minute, limited by Companies
    House's request limit, so re-reading every sector before the early tech result would delay it by two to three days.
    One change to amendment 4, made before any result is known:
