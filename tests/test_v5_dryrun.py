@@ -113,12 +113,19 @@ for s, v in R["test_primary"].items():
 check(all(set(v) >= {"auc_v5_reweighted_to_universe", "failures_caught_in_riskiest_10pct", "calibration_deciles_v5", "auc_struck_off_vs_failures", "auc_24m_outcome"}
           for v in R["test_secondary"].values()), "every secondary outcome reported")
 rule = {s: v["auc_v5"][1] > 0.60 and v["auc_v5"][0] >= v["auc_v4_baseline"][0] for s, v in R["test_primary"].items() if s != "pooled"}
-check(sorted(R["ship_sectors"]) == sorted(s for s, ok in rule.items() if ok), "shipping rule applied as written")
+check(R["ship_by_version"]["without_bank_rate"] == rule and sorted(R["ship_sectors"]) == sorted(s for s, ok in R["ship_by_version"][R["chosen_variant"]].items() if ok), "shipping rule applied as written")
 check(R["test_primary"]["pooled"]["auc_v5"][0] > 0.65, "the model learns the made-up signal (pooled test AUC > 0.65)")
 check(R["not_reread"] == [s for s in SECTORS] + ["v4"], "reports which data was not re-read (all of it, in the dry run)")
 import pickle
 M = pickle.load(open(f"{ROOT}/model_v5.pkl", "rb"))
-check(len(M["models"]) == 3 and not {"bank_rate", "bank_rate_chg"} & set(M["cols"]) and "petition_24m" in M["cols"], "3 seeds, no Bank Rate, phase 1 inputs in")
+has_br = {"bank_rate", "bank_rate_chg"} <= set(M["cols"])
+check(len(M["models"]) == 3 and has_br == (R["chosen_variant"] == "with_bank_rate") and "petition_24m" in M["cols"], f"3 seeds, phase 1 inputs in, Bank Rate only in the Bank Rate version ({R['chosen_variant']})")
+# amendment 3: both versions and the extra comparison are reported, and the choice follows the written rule
+for s, v in R["test_primary"].items():
+    check(all(len(v[k]) == 3 for k in ("auc_v5_bank_rate", "auc_v4_no_bank_rate", "diff_v5_minus_v4_no_bank_rate", "diff_v5_bank_rate_minus_v4_no_bank_rate")), f"{s}: Bank Rate version and fair comparison reported")
+rule_br = {s: v["auc_v5_bank_rate"][1] > 0.60 and v["auc_v5_bank_rate"][0] >= v["auc_v4_baseline"][0] for s, v in R["test_primary"].items() if s != "pooled"}
+want = "with_bank_rate" if sum(rule_br.values()) > sum(rule.values()) else "without_bank_rate"
+check(R["chosen_variant"] == want and R["ship_by_version"]["with_bank_rate"] == rule_br, "the version is chosen by the written rule (Bank Rate only if it passes in more sectors)")
 # ---- export for the website, unchanged script
 exec(open(f"{REPO}/v5/export_site.py").read(), g)
 S = json.load(open(f"{ROOT}/site_v5.json"))
@@ -142,5 +149,23 @@ open(f"{ROOT}/par.js", "w").write(js)
 o = json.loads(subprocess.run(["node", f"{ROOT}/par.js", f"{REPO}/model/engine.js", f"{ROOT}/site_v5.json", f"{ROOT}/parity_v5.jsonl"], capture_output=True, text=True, check=True).stdout)
 check(o["n"] > 50 and o["wp"] < 1e-9 and o["wc"] < 1e-6, f"browser engine matches Python on {o['n']} test rows (score diff {o['wp']:.1e}, contribution diff {o['wc']:.1e})")
 check(all("risk_quarter" in v and v["risk_quarter"] for v in S["sectors"].values()), "driver thresholds exported for every sector")
+# ---- amendment 3: force the Bank Rate version (dry run only) and check it exports and scores the same in the browser
+g2 = {"STAGE": "export", "__name__": "v5dry", "V5_FORCE_VARIANT": "with_bank_rate"}
+exec(open(f"{REPO}/v4/runway_v4.py").read(), g2); exec(open(f"{REPO}/v5/train.py").read(), g2)
+R2 = json.load(open(f"{ROOT}/results_v5.json")); M2 = pickle.load(open(f"{ROOT}/model_v5.pkl", "rb"))
+check(R2["chosen_variant"] == "with_bank_rate" and {"bank_rate", "bank_rate_chg"} <= set(M2["cols"]) and M2["variant"] == "with_bank_rate", "Bank Rate version: model saved with the Bank Rate inputs")
+exec(open(f"{REPO}/v5/export_site.py").read(), g2)
+S2 = json.load(open(f"{ROOT}/site_v5.json"))
+check(S2["variant"] == "with_bank_rate" and S2["bank_rate"][-1] == ["2025-08-07", 4.0] and S2["features"] == M2["cols"], "Bank Rate version: site file carries the rate table")
+for s, v in S2["sectors"].items(): check(v["test"]["auc"] == R2["test_primary"][s]["auc_v5_bank_rate"], f"{s}: site shows the Bank Rate version's test AUC")
+o2 = json.loads(subprocess.run(["node", f"{ROOT}/par.js", f"{REPO}/model/engine.js", f"{ROOT}/site_v5.json", f"{ROOT}/parity_v5.jsonl"], capture_output=True, text=True, check=True).stdout)
+check(o2["n"] > 50 and o2["wp"] < 1e-9 and o2["wc"] < 1e-6, f"Bank Rate version: browser engine matches Python ({o2['wp']:.1e}, {o2['wc']:.1e})")
+js2 = """const RunwayEngine = require(process.argv[2]); const M = JSON.parse(require("fs").readFileSync(process.argv[3], "utf8"));
+const E = RunwayEngine(M, new Proxy({}, { get: (t, k) => ({ id: k, label: k, explanation: "", levers: [] }) }));
+const f = E.features({ sector: "tech", filed: "2023-06-01", madeUp: "2022-12-31", incorporated: "2015-01-01", fixed: 1000, current: 50000, cash: 20000, credShort: 30000, equity: 21000 });
+console.log(JSON.stringify([f.bank_rate, f.bank_rate_chg]));"""
+open(f"{ROOT}/br.js", "w").write(js2)
+br = json.loads(subprocess.run(["node", f"{ROOT}/br.js", f"{REPO}/model/engine.js", f"{ROOT}/site_v5.json"], capture_output=True, text=True, check=True).stdout)
+check(br == [4.5, 3.5], f"Bank Rate version: the page computes Bank Rate as training does ({br})")
 print("PASS" if not bad else "FAIL", flush=True)
 sys.exit(1 if bad else 0)

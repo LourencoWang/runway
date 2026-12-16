@@ -7,6 +7,7 @@
 import json, pickle, numpy as np, pandas as pd
 M = pickle.load(open(f"{ROOT}/model_v5.pkl", "rb")); cols = list(M["cols"]); models = M["models"]
 R = json.load(open(f"{ROOT}/results_v5.json"))
+AUC_KEY = "auc_v5_bank_rate" if R.get("chosen_variant") == "with_bank_rate" else "auc_v5"   # the version that shipped (amendment 3)
 d = pd.read_pickle(f"{ROOT}/v5_features.pkl")
 trn = d[~d["test"]]; final = trn[trn["filed_d"] <= dt.date(2023, 12, 31)]; te = d[d["test"]]
 def rawX(Z): return Z[cols].apply(pd.to_numeric, errors="coerce").replace(np.inf, 1e12).replace(-np.inf, -1e12)
@@ -64,11 +65,14 @@ for s, g in final.groupby("sector"):
                   "high": R["sector_cuts"][s]["high"], "medium": R["sector_cuts"][s]["medium"],
                   "median": {c: q(c, .5) for c in num}, "lo": {c: q(c, .01) for c in num}, "hi": {c: q(c, .99) for c in num},
                   "risk_quarter": {c: {"dir": dd, "value": q(c, .25 if dd == "below" else .75)} for c, dd in RISK_DIR.items() if c in num and num[c].notna().any()},
-                  "test": {"rows": tp["rows"], "companies": tp["companies"], "failed": tp["failed"], "auc": tp["auc_v5"], "auc_v4": tp["auc_v4_baseline"]},
+                  "test": {"rows": tp["rows"], "companies": tp["companies"], "failed": tp["failed"], "auc": tp[AUC_KEY], "auc_v4": tp["auc_v4_baseline"]},
                   "shipped": s in R["ship_sectors"]}
 site = {"version": "5", "horizon_months": 12, "features": cols, "ensembles": ensembles, "combine": "mean_probability",
         "sectors": sectors, "sector_order": SECTOR_ORDER, "new_sectors": NEW_SECTORS, "sector_sics": SECTORS, "ship_sectors": R["ship_sectors"],
-        "min_total_assets": MIN_TOTAL_ASSETS, "vd_names": VD_NAMES, "test": R["test_primary"], "rows": R["rows"], "max_walk_diff": diff}
+        "min_total_assets": MIN_TOTAL_ASSETS, "vd_names": VD_NAMES, "test": R["test_primary"], "rows": R["rows"], "max_walk_diff": diff,
+        "variant": R.get("chosen_variant", "without_bank_rate")}
+if set(ECON) & set(cols):   # amendment 3: the Bank Rate version shipped, so the page needs the rate table (ship_site.py adds later changes)
+    site["bank_rate"] = [[a.isoformat(), b] for a, b in BANK_RATE]
 json.dump(site, open(f"{ROOT}/site_v5.json", "w"), separators=(",", ":"))
 
 # ---- parity rows: up to 80 test companies per sector

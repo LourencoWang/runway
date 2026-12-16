@@ -4,6 +4,10 @@
 import json, os, re, shutil, sys
 site = json.load(open(sys.argv[1]))
 assert site["version"] == "5" and len(site["ensembles"]) == 3 and site["ship_sectors"], "not a v5 export with at least one shipped sector"
+if "bank_rate" in site:   # the Bank Rate version shipped (amendment 3): keep the live table's later rate changes
+    live = {d: r for d, r in json.load(open("model/model.json")).get("bank_rate", [])}
+    live.update({d: r for d, r in site["bank_rate"]})
+    site["bank_rate"] = sorted([[d, r] for d, r in live.items()])
 js = open("model/site_model.js").read()
 levers = js[js.index("const LEVERS"):]
 for f in ("site_model.js", "model.json"):
