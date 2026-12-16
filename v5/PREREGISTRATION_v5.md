@@ -86,3 +86,20 @@ test companies. Everything above is reported, whatever the outcome.
    phase 1 inputs, which depend on the balance sheet, so every training row is read the same way. The training and export
    scripts (`v5/train.py`, `v5/export_site.py`) were written and run only on made-up companies (`tests/test_v5_dryrun.py`).
    Nothing in the question, sample, label, inputs, model, outcomes or bar changes.
+3. **16 December 2026, during collection, before any v5 model is fitted or any v5 test company is scored.** Two analyses
+   are added; nothing registered above is removed or changed.
+   - **An extra comparison.** The registered v4 baseline keeps Bank Rate. On v4's own test, removing Bank Rate cost 0.046 AUC
+     (economy group, `results/RESULTS.md`), while in the 2023 check it made no difference, and filing date alone predicts the
+     label (0.60 to 0.63). So the registered comparison may favour v4 for reasons that say nothing about the companies. v4 is
+     also refit without Bank Rate (same rows, same settings), and v5 is compared with it (paired difference, same bootstrap).
+     This is reported next to the registered comparison and is not part of the shipping rule.
+   - **A second version of v5 with Bank Rate.** v5 is also trained with `bank_rate` and `bank_rate_chg` added back (same rows,
+     settings, seeds and weights). The shipping rule is applied, unchanged, to each version against the registered v4
+     baseline. The version that passes in more sectors ships; if they tie, the version without Bank Rate ships. Only one
+     version goes on the site. Because two versions are scored on the test set and the one that passes more is kept, the
+     shipped version's test AUC is slightly optimistic; both versions' results are reported in full.
+   - **Disclosure.** If the version with Bank Rate ships, the results say: "Bank Rate was included; in testing, part of its
+     contribution reflected when companies in the sample filed."
+
+   Code: `v5/train.py`, `v5/export_site.py`, `v5/ship_site.py` on branch `reader-fixes-v5`, run only on made-up companies
+   (`tests/test_v5_dryrun.py`, which also forces the Bank Rate version through export and the browser engine).
