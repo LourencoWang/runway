@@ -1,0 +1,8008 @@
+{
+"chosen_on": "2026-12-16",
+"register_snapshot": "BasicCompanyDataAsOneFile-2026-12-15.zip",
+"size": 2000,
+"rule": "active private limited companies in the rated sectors ['construction', 'info_comm', 'professional', 'tech']; the 2000 with the lowest SHA-256 of 'runway-frozen|' + company number",
+"companies": [
+{
+"company_number": "12335571",
+"sector": "construction"
+},
+{
+"company_number": "14482755",
+"sector": "construction"
+},
+{
+"company_number": "02620271",
+"sector": "info_comm"
+},
+{
+"company_number": "10064283",
+"sector": "professional"
+},
+{
+"company_number": "11590124",
+"sector": "tech"
+},
+{
+"company_number": "16248278",
+"sector": "construction"
+},
+{
+"company_number": "07920529",
+"sector": "info_comm"
+},
+{
+"company_number": "16591293",
+"sector": "professional"
+},
+{
+"company_number": "13556755",
+"sector": "info_comm"
+},
+{
+"company_number": "17392643",
+"sector": "professional"
+},
+{
+"company_number": "11728651",
+"sector": "professional"
+},
+{
+"company_number": "16103609",
+"sector": "construction"
+},
+{
+"company_number": "12774414",
+"sector": "professional"
+},
+{
+"company_number": "16445357",
+"sector": "info_comm"
+},
+{
+"company_number": "16482691",
+"sector": "professional"
+},
+{
+"company_number": "16264295",
+"sector": "professional"
+},
+{
+"company_number": "05759349",
+"sector": "professional"
+},
+{
+"company_number": "10102081",
+"sector": "professional"
+},
+{
+"company_number": "11122548",
+"sector": "info_comm"
+},
+{
+"company_number": "11080032",
+"sector": "tech"
+},
+{
+"company_number": "02989788",
+"sector": "professional"
+},
+{
+"company_number": "14310075",
+"sector": "professional"
+},
+{
+"company_number": "09595521",
+"sector": "professional"
+},
+{
+"company_number": "06846922",
+"sector": "construction"
+},
+{
+"company_number": "12674671",
+"sector": "info_comm"
+},
+{
+"company_number": "11814754",
+"sector": "professional"
+},
+{
+"company_number": "14447579",
+"sector": "construction"
+},
+{
+"company_number": "SC734791",
+"sector": "construction"
+},
+{
+"company_number": "14682945",
+"sector": "professional"
+},
+{
+"company_number": "17630215",
+"sector": "professional"
+},
+{
+"company_number": "15958156",
+"sector": "construction"
+},
+{
+"company_number": "09536839",
+"sector": "professional"
+},
+{
+"company_number": "09118258",
+"sector": "info_comm"
+},
+{
+"company_number": "15040064",
+"sector": "professional"
+},
+{
+"company_number": "09382572",
+"sector": "professional"
+},
+{
+"company_number": "17036050",
+"sector": "construction"
+},
+{
+"company_number": "07102866",
+"sector": "construction"
+},
+{
+"company_number": "10300243",
+"sector": "professional"
+},
+{
+"company_number": "09131691",
+"sector": "info_comm"
+},
+{
+"company_number": "16719979",
+"sector": "info_comm"
+},
+{
+"company_number": "13881370",
+"sector": "professional"
+},
+{
+"company_number": "13696822",
+"sector": "construction"
+},
+{
+"company_number": "12913928",
+"sector": "tech"
+},
+{
+"company_number": "16662841",
+"sector": "tech"
+},
+{
+"company_number": "14055816",
+"sector": "construction"
+},
+{
+"company_number": "14585280",
+"sector": "construction"
+},
+{
+"company_number": "15103378",
+"sector": "professional"
+},
+{
+"company_number": "SC369254",
+"sector": "info_comm"
+},
+{
+"company_number": "13765757",
+"sector": "construction"
+},
+{
+"company_number": "17046599",
+"sector": "info_comm"
+},
+{
+"company_number": "13918191",
+"sector": "tech"
+},
+{
+"company_number": "12510569",
+"sector": "info_comm"
+},
+{
+"company_number": "07245807",
+"sector": "professional"
+},
+{
+"company_number": "13752442",
+"sector": "info_comm"
+},
+{
+"company_number": "07369357",
+"sector": "construction"
+},
+{
+"company_number": "16769512",
+"sector": "tech"
+},
+{
+"company_number": "07178085",
+"sector": "professional"
+},
+{
+"company_number": "13502507",
+"sector": "construction"
+},
+{
+"company_number": "SC885247",
+"sector": "tech"
+},
+{
+"company_number": "16009904",
+"sector": "professional"
+},
+{
+"company_number": "SC330358",
+"sector": "construction"
+},
+{
+"company_number": "07067897",
+"sector": "construction"
+},
+{
+"company_number": "04444560",
+"sector": "professional"
+},
+{
+"company_number": "09916879",
+"sector": "info_comm"
+},
+{
+"company_number": "03238882",
+"sector": "construction"
+},
+{
+"company_number": "15521043",
+"sector": "construction"
+},
+{
+"company_number": "12958668",
+"sector": "professional"
+},
+{
+"company_number": "13668187",
+"sector": "tech"
+},
+{
+"company_number": "16937099",
+"sector": "tech"
+},
+{
+"company_number": "17437535",
+"sector": "professional"
+},
+{
+"company_number": "15691057",
+"sector": "construction"
+},
+{
+"company_number": "03261246",
+"sector": "professional"
+},
+{
+"company_number": "17229167",
+"sector": "tech"
+},
+{
+"company_number": "16279825",
+"sector": "construction"
+},
+{
+"company_number": "07967309",
+"sector": "tech"
+},
+{
+"company_number": "15741708",
+"sector": "professional"
+},
+{
+"company_number": "14123150",
+"sector": "construction"
+},
+{
+"company_number": "15246769",
+"sector": "professional"
+},
+{
+"company_number": "10041082",
+"sector": "professional"
+},
+{
+"company_number": "17280563",
+"sector": "professional"
+},
+{
+"company_number": "08093825",
+"sector": "tech"
+},
+{
+"company_number": "06479661",
+"sector": "tech"
+},
+{
+"company_number": "17332052",
+"sector": "construction"
+},
+{
+"company_number": "08755496",
+"sector": "professional"
+},
+{
+"company_number": "17394537",
+"sector": "construction"
+},
+{
+"company_number": "10852103",
+"sector": "construction"
+},
+{
+"company_number": "12717176",
+"sector": "construction"
+},
+{
+"company_number": "10899987",
+"sector": "professional"
+},
+{
+"company_number": "07806223",
+"sector": "tech"
+},
+{
+"company_number": "16000018",
+"sector": "construction"
+},
+{
+"company_number": "16483935",
+"sector": "professional"
+},
+{
+"company_number": "14322831",
+"sector": "professional"
+},
+{
+"company_number": "SC581320",
+"sector": "professional"
+},
+{
+"company_number": "03622898",
+"sector": "construction"
+},
+{
+"company_number": "14116682",
+"sector": "professional"
+},
+{
+"company_number": "12435322",
+"sector": "info_comm"
+},
+{
+"company_number": "11339414",
+"sector": "info_comm"
+},
+{
+"company_number": "07049539",
+"sector": "tech"
+},
+{
+"company_number": "14543090",
+"sector": "tech"
+},
+{
+"company_number": "16085681",
+"sector": "professional"
+},
+{
+"company_number": "15672444",
+"sector": "construction"
+},
+{
+"company_number": "17250700",
+"sector": "construction"
+},
+{
+"company_number": "13484372",
+"sector": "construction"
+},
+{
+"company_number": "15090739",
+"sector": "professional"
+},
+{
+"company_number": "16816362",
+"sector": "construction"
+},
+{
+"company_number": "04062844",
+"sector": "construction"
+},
+{
+"company_number": "16310353",
+"sector": "construction"
+},
+{
+"company_number": "14776043",
+"sector": "construction"
+},
+{
+"company_number": "09188024",
+"sector": "professional"
+},
+{
+"company_number": "16546360",
+"sector": "professional"
+},
+{
+"company_number": "15986810",
+"sector": "professional"
+},
+{
+"company_number": "17478938",
+"sector": "professional"
+},
+{
+"company_number": "16144906",
+"sector": "info_comm"
+},
+{
+"company_number": "16468852",
+"sector": "professional"
+},
+{
+"company_number": "12024910",
+"sector": "info_comm"
+},
+{
+"company_number": "15386236",
+"sector": "professional"
+},
+{
+"company_number": "05549139",
+"sector": "professional"
+},
+{
+"company_number": "15094341",
+"sector": "professional"
+},
+{
+"company_number": "14912325",
+"sector": "tech"
+},
+{
+"company_number": "13184201",
+"sector": "construction"
+},
+{
+"company_number": "13028530",
+"sector": "construction"
+},
+{
+"company_number": "05326775",
+"sector": "info_comm"
+},
+{
+"company_number": "09788070",
+"sector": "construction"
+},
+{
+"company_number": "17279250",
+"sector": "professional"
+},
+{
+"company_number": "10551363",
+"sector": "construction"
+},
+{
+"company_number": "11695506",
+"sector": "construction"
+},
+{
+"company_number": "13059723",
+"sector": "professional"
+},
+{
+"company_number": "11146990",
+"sector": "construction"
+},
+{
+"company_number": "12617854",
+"sector": "construction"
+},
+{
+"company_number": "09273852",
+"sector": "construction"
+},
+{
+"company_number": "07457288",
+"sector": "professional"
+},
+{
+"company_number": "09714500",
+"sector": "professional"
+},
+{
+"company_number": "10856652",
+"sector": "professional"
+},
+{
+"company_number": "17428198",
+"sector": "construction"
+},
+{
+"company_number": "17581082",
+"sector": "construction"
+},
+{
+"company_number": "10585037",
+"sector": "professional"
+},
+{
+"company_number": "16337275",
+"sector": "construction"
+},
+{
+"company_number": "04449144",
+"sector": "tech"
+},
+{
+"company_number": "15938994",
+"sector": "tech"
+},
+{
+"company_number": "02263783",
+"sector": "info_comm"
+},
+{
+"company_number": "07132409",
+"sector": "info_comm"
+},
+{
+"company_number": "16764790",
+"sector": "professional"
+},
+{
+"company_number": "16791206",
+"sector": "professional"
+},
+{
+"company_number": "14252132",
+"sector": "construction"
+},
+{
+"company_number": "16948305",
+"sector": "info_comm"
+},
+{
+"company_number": "14184137",
+"sector": "info_comm"
+},
+{
+"company_number": "14773247",
+"sector": "professional"
+},
+{
+"company_number": "13225818",
+"sector": "construction"
+},
+{
+"company_number": "11829723",
+"sector": "info_comm"
+},
+{
+"company_number": "05072185",
+"sector": "professional"
+},
+{
+"company_number": "14197645",
+"sector": "construction"
+},
+{
+"company_number": "09594682",
+"sector": "professional"
+},
+{
+"company_number": "16799445",
+"sector": "info_comm"
+},
+{
+"company_number": "12490563",
+"sector": "tech"
+},
+{
+"company_number": "12527554",
+"sector": "professional"
+},
+{
+"company_number": "10869338",
+"sector": "professional"
+},
+{
+"company_number": "14707106",
+"sector": "professional"
+},
+{
+"company_number": "08173597",
+"sector": "info_comm"
+},
+{
+"company_number": "08264464",
+"sector": "professional"
+},
+{
+"company_number": "07285590",
+"sector": "professional"
+},
+{
+"company_number": "11811899",
+"sector": "professional"
+},
+{
+"company_number": "13634106",
+"sector": "info_comm"
+},
+{
+"company_number": "12086546",
+"sector": "info_comm"
+},
+{
+"company_number": "12482112",
+"sector": "construction"
+},
+{
+"company_number": "17276064",
+"sector": "professional"
+},
+{
+"company_number": "06090942",
+"sector": "professional"
+},
+{
+"company_number": "NI046959",
+"sector": "construction"
+},
+{
+"company_number": "09029380",
+"sector": "construction"
+},
+{
+"company_number": "08883368",
+"sector": "professional"
+},
+{
+"company_number": "SC059461",
+"sector": "professional"
+},
+{
+"company_number": "13705840",
+"sector": "construction"
+},
+{
+"company_number": "04419653",
+"sector": "professional"
+},
+{
+"company_number": "13766177",
+"sector": "info_comm"
+},
+{
+"company_number": "05280287",
+"sector": "info_comm"
+},
+{
+"company_number": "16197830",
+"sector": "info_comm"
+},
+{
+"company_number": "17152455",
+"sector": "professional"
+},
+{
+"company_number": "03971138",
+"sector": "professional"
+},
+{
+"company_number": "14325899",
+"sector": "professional"
+},
+{
+"company_number": "14762679",
+"sector": "info_comm"
+},
+{
+"company_number": "04815499",
+"sector": "professional"
+},
+{
+"company_number": "11219627",
+"sector": "construction"
+},
+{
+"company_number": "09036087",
+"sector": "info_comm"
+},
+{
+"company_number": "11251245",
+"sector": "professional"
+},
+{
+"company_number": "08087585",
+"sector": "tech"
+},
+{
+"company_number": "12154614",
+"sector": "professional"
+},
+{
+"company_number": "08381213",
+"sector": "professional"
+},
+{
+"company_number": "17407988",
+"sector": "construction"
+},
+{
+"company_number": "05889745",
+"sector": "professional"
+},
+{
+"company_number": "14571856",
+"sector": "professional"
+},
+{
+"company_number": "08427431",
+"sector": "construction"
+},
+{
+"company_number": "17406782",
+"sector": "tech"
+},
+{
+"company_number": "14360168",
+"sector": "info_comm"
+},
+{
+"company_number": "03392766",
+"sector": "professional"
+},
+{
+"company_number": "10263856",
+"sector": "construction"
+},
+{
+"company_number": "04935594",
+"sector": "construction"
+},
+{
+"company_number": "16682035",
+"sector": "professional"
+},
+{
+"company_number": "01847728",
+"sector": "professional"
+},
+{
+"company_number": "06968383",
+"sector": "info_comm"
+},
+{
+"company_number": "12996674",
+"sector": "construction"
+},
+{
+"company_number": "08764256",
+"sector": "construction"
+},
+{
+"company_number": "12594625",
+"sector": "info_comm"
+},
+{
+"company_number": "02695315",
+"sector": "construction"
+},
+{
+"company_number": "02452907",
+"sector": "professional"
+},
+{
+"company_number": "16563190",
+"sector": "construction"
+},
+{
+"company_number": "17350088",
+"sector": "construction"
+},
+{
+"company_number": "15078589",
+"sector": "professional"
+},
+{
+"company_number": "17318135",
+"sector": "professional"
+},
+{
+"company_number": "14019390",
+"sector": "construction"
+},
+{
+"company_number": "11759530",
+"sector": "construction"
+},
+{
+"company_number": "10602070",
+"sector": "construction"
+},
+{
+"company_number": "12026913",
+"sector": "info_comm"
+},
+{
+"company_number": "15365333",
+"sector": "info_comm"
+},
+{
+"company_number": "16283299",
+"sector": "info_comm"
+},
+{
+"company_number": "07451570",
+"sector": "professional"
+},
+{
+"company_number": "08918394",
+"sector": "professional"
+},
+{
+"company_number": "13667535",
+"sector": "professional"
+},
+{
+"company_number": "04520041",
+"sector": "tech"
+},
+{
+"company_number": "07928059",
+"sector": "professional"
+},
+{
+"company_number": "13269814",
+"sector": "tech"
+},
+{
+"company_number": "12550320",
+"sector": "info_comm"
+},
+{
+"company_number": "17188512",
+"sector": "tech"
+},
+{
+"company_number": "14294382",
+"sector": "professional"
+},
+{
+"company_number": "14155688",
+"sector": "construction"
+},
+{
+"company_number": "11207581",
+"sector": "construction"
+},
+{
+"company_number": "03673508",
+"sector": "info_comm"
+},
+{
+"company_number": "17375278",
+"sector": "construction"
+},
+{
+"company_number": "11064076",
+"sector": "tech"
+},
+{
+"company_number": "07895659",
+"sector": "info_comm"
+},
+{
+"company_number": "15859887",
+"sector": "info_comm"
+},
+{
+"company_number": "10531493",
+"sector": "tech"
+},
+{
+"company_number": "16795765",
+"sector": "professional"
+},
+{
+"company_number": "13817619",
+"sector": "construction"
+},
+{
+"company_number": "10437053",
+"sector": "professional"
+},
+{
+"company_number": "03672149",
+"sector": "tech"
+},
+{
+"company_number": "12071191",
+"sector": "construction"
+},
+{
+"company_number": "14797416",
+"sector": "professional"
+},
+{
+"company_number": "11387532",
+"sector": "tech"
+},
+{
+"company_number": "05009898",
+"sector": "info_comm"
+},
+{
+"company_number": "09314743",
+"sector": "construction"
+},
+{
+"company_number": "16495542",
+"sector": "professional"
+},
+{
+"company_number": "15965074",
+"sector": "professional"
+},
+{
+"company_number": "15134077",
+"sector": "professional"
+},
+{
+"company_number": "16482250",
+"sector": "info_comm"
+},
+{
+"company_number": "16019946",
+"sector": "info_comm"
+},
+{
+"company_number": "07290970",
+"sector": "info_comm"
+},
+{
+"company_number": "16001929",
+"sector": "tech"
+},
+{
+"company_number": "10595478",
+"sector": "construction"
+},
+{
+"company_number": "13352109",
+"sector": "professional"
+},
+{
+"company_number": "11896456",
+"sector": "professional"
+},
+{
+"company_number": "12038615",
+"sector": "info_comm"
+},
+{
+"company_number": "17320131",
+"sector": "professional"
+},
+{
+"company_number": "15828102",
+"sector": "construction"
+},
+{
+"company_number": "03824693",
+"sector": "construction"
+},
+{
+"company_number": "12304233",
+"sector": "construction"
+},
+{
+"company_number": "05418397",
+"sector": "professional"
+},
+{
+"company_number": "09037113",
+"sector": "professional"
+},
+{
+"company_number": "NI721971",
+"sector": "construction"
+},
+{
+"company_number": "16716720",
+"sector": "tech"
+},
+{
+"company_number": "08744657",
+"sector": "professional"
+},
+{
+"company_number": "11638209",
+"sector": "professional"
+},
+{
+"company_number": "09708781",
+"sector": "info_comm"
+},
+{
+"company_number": "17452604",
+"sector": "tech"
+},
+{
+"company_number": "15704266",
+"sector": "professional"
+},
+{
+"company_number": "12081332",
+"sector": "professional"
+},
+{
+"company_number": "12713019",
+"sector": "construction"
+},
+{
+"company_number": "17258119",
+"sector": "construction"
+},
+{
+"company_number": "17505978",
+"sector": "tech"
+},
+{
+"company_number": "16788137",
+"sector": "construction"
+},
+{
+"company_number": "09225672",
+"sector": "info_comm"
+},
+{
+"company_number": "15372042",
+"sector": "professional"
+},
+{
+"company_number": "15990192",
+"sector": "tech"
+},
+{
+"company_number": "03527684",
+"sector": "construction"
+},
+{
+"company_number": "16468245",
+"sector": "tech"
+},
+{
+"company_number": "03475091",
+"sector": "construction"
+},
+{
+"company_number": "08139865",
+"sector": "construction"
+},
+{
+"company_number": "03672433",
+"sector": "professional"
+},
+{
+"company_number": "04705084",
+"sector": "construction"
+},
+{
+"company_number": "12229926",
+"sector": "professional"
+},
+{
+"company_number": "12983346",
+"sector": "tech"
+},
+{
+"company_number": "12006691",
+"sector": "professional"
+},
+{
+"company_number": "07653209",
+"sector": "info_comm"
+},
+{
+"company_number": "12959493",
+"sector": "info_comm"
+},
+{
+"company_number": "06655191",
+"sector": "professional"
+},
+{
+"company_number": "07540782",
+"sector": "construction"
+},
+{
+"company_number": "04689533",
+"sector": "construction"
+},
+{
+"company_number": "07996577",
+"sector": "construction"
+},
+{
+"company_number": "12626598",
+"sector": "professional"
+},
+{
+"company_number": "17251234",
+"sector": "professional"
+},
+{
+"company_number": "12066575",
+"sector": "professional"
+},
+{
+"company_number": "16524583",
+"sector": "tech"
+},
+{
+"company_number": "11708819",
+"sector": "info_comm"
+},
+{
+"company_number": "15158396",
+"sector": "construction"
+},
+{
+"company_number": "10029346",
+"sector": "construction"
+},
+{
+"company_number": "15188371",
+"sector": "professional"
+},
+{
+"company_number": "08988376",
+"sector": "construction"
+},
+{
+"company_number": "09595514",
+"sector": "info_comm"
+},
+{
+"company_number": "10618293",
+"sector": "professional"
+},
+{
+"company_number": "15955528",
+"sector": "professional"
+},
+{
+"company_number": "17615598",
+"sector": "professional"
+},
+{
+"company_number": "17035911",
+"sector": "professional"
+},
+{
+"company_number": "17554285",
+"sector": "tech"
+},
+{
+"company_number": "13894536",
+"sector": "tech"
+},
+{
+"company_number": "02739418",
+"sector": "construction"
+},
+{
+"company_number": "12864137",
+"sector": "professional"
+},
+{
+"company_number": "05953663",
+"sector": "construction"
+},
+{
+"company_number": "12471194",
+"sector": "professional"
+},
+{
+"company_number": "04331350",
+"sector": "professional"
+},
+{
+"company_number": "17171669",
+"sector": "tech"
+},
+{
+"company_number": "11966383",
+"sector": "tech"
+},
+{
+"company_number": "09221487",
+"sector": "professional"
+},
+{
+"company_number": "07103453",
+"sector": "tech"
+},
+{
+"company_number": "11873106",
+"sector": "tech"
+},
+{
+"company_number": "09664936",
+"sector": "professional"
+},
+{
+"company_number": "08006145",
+"sector": "construction"
+},
+{
+"company_number": "15113961",
+"sector": "info_comm"
+},
+{
+"company_number": "17040109",
+"sector": "construction"
+},
+{
+"company_number": "17236990",
+"sector": "construction"
+},
+{
+"company_number": "08854207",
+"sector": "construction"
+},
+{
+"company_number": "12368530",
+"sector": "construction"
+},
+{
+"company_number": "07779288",
+"sector": "professional"
+},
+{
+"company_number": "14684435",
+"sector": "professional"
+},
+{
+"company_number": "14031296",
+"sector": "professional"
+},
+{
+"company_number": "SC873882",
+"sector": "tech"
+},
+{
+"company_number": "17364530",
+"sector": "info_comm"
+},
+{
+"company_number": "13120990",
+"sector": "info_comm"
+},
+{
+"company_number": "13081007",
+"sector": "info_comm"
+},
+{
+"company_number": "03883972",
+"sector": "professional"
+},
+{
+"company_number": "14804350",
+"sector": "professional"
+},
+{
+"company_number": "14100474",
+"sector": "construction"
+},
+{
+"company_number": "16296514",
+"sector": "info_comm"
+},
+{
+"company_number": "16978399",
+"sector": "construction"
+},
+{
+"company_number": "15955004",
+"sector": "professional"
+},
+{
+"company_number": "11772328",
+"sector": "construction"
+},
+{
+"company_number": "15310601",
+"sector": "professional"
+},
+{
+"company_number": "09896371",
+"sector": "tech"
+},
+{
+"company_number": "08543230",
+"sector": "info_comm"
+},
+{
+"company_number": "15705659",
+"sector": "construction"
+},
+{
+"company_number": "11821100",
+"sector": "construction"
+},
+{
+"company_number": "07750733",
+"sector": "info_comm"
+},
+{
+"company_number": "00271264",
+"sector": "professional"
+},
+{
+"company_number": "05835473",
+"sector": "professional"
+},
+{
+"company_number": "10510441",
+"sector": "construction"
+},
+{
+"company_number": "SC751752",
+"sector": "construction"
+},
+{
+"company_number": "17422361",
+"sector": "professional"
+},
+{
+"company_number": "11304786",
+"sector": "construction"
+},
+{
+"company_number": "02330366",
+"sector": "professional"
+},
+{
+"company_number": "16960386",
+"sector": "info_comm"
+},
+{
+"company_number": "09134467",
+"sector": "construction"
+},
+{
+"company_number": "17464685",
+"sector": "professional"
+},
+{
+"company_number": "12904859",
+"sector": "professional"
+},
+{
+"company_number": "09556171",
+"sector": "info_comm"
+},
+{
+"company_number": "02107994",
+"sector": "info_comm"
+},
+{
+"company_number": "12584567",
+"sector": "professional"
+},
+{
+"company_number": "17391788",
+"sector": "construction"
+},
+{
+"company_number": "05957251",
+"sector": "professional"
+},
+{
+"company_number": "17362441",
+"sector": "professional"
+},
+{
+"company_number": "17499277",
+"sector": "construction"
+},
+{
+"company_number": "17602164",
+"sector": "tech"
+},
+{
+"company_number": "04982826",
+"sector": "professional"
+},
+{
+"company_number": "17123716",
+"sector": "construction"
+},
+{
+"company_number": "11143161",
+"sector": "info_comm"
+},
+{
+"company_number": "07542008",
+"sector": "professional"
+},
+{
+"company_number": "13935091",
+"sector": "info_comm"
+},
+{
+"company_number": "13228118",
+"sector": "construction"
+},
+{
+"company_number": "14289013",
+"sector": "professional"
+},
+{
+"company_number": "08186707",
+"sector": "info_comm"
+},
+{
+"company_number": "16967930",
+"sector": "tech"
+},
+{
+"company_number": "17129081",
+"sector": "construction"
+},
+{
+"company_number": "15107503",
+"sector": "info_comm"
+},
+{
+"company_number": "08571648",
+"sector": "professional"
+},
+{
+"company_number": "13571350",
+"sector": "professional"
+},
+{
+"company_number": "12529259",
+"sector": "construction"
+},
+{
+"company_number": "06023066",
+"sector": "professional"
+},
+{
+"company_number": "16458407",
+"sector": "construction"
+},
+{
+"company_number": "16295467",
+"sector": "info_comm"
+},
+{
+"company_number": "04865650",
+"sector": "professional"
+},
+{
+"company_number": "09691853",
+"sector": "construction"
+},
+{
+"company_number": "13455701",
+"sector": "professional"
+},
+{
+"company_number": "06962939",
+"sector": "professional"
+},
+{
+"company_number": "12553439",
+"sector": "professional"
+},
+{
+"company_number": "13435264",
+"sector": "info_comm"
+},
+{
+"company_number": "07709417",
+"sector": "info_comm"
+},
+{
+"company_number": "11457860",
+"sector": "info_comm"
+},
+{
+"company_number": "17358152",
+"sector": "construction"
+},
+{
+"company_number": "17208664",
+"sector": "construction"
+},
+{
+"company_number": "SC855174",
+"sector": "construction"
+},
+{
+"company_number": "13899294",
+"sector": "professional"
+},
+{
+"company_number": "16921033",
+"sector": "construction"
+},
+{
+"company_number": "13378191",
+"sector": "professional"
+},
+{
+"company_number": "17319903",
+"sector": "info_comm"
+},
+{
+"company_number": "17596739",
+"sector": "construction"
+},
+{
+"company_number": "14592320",
+"sector": "info_comm"
+},
+{
+"company_number": "15966179",
+"sector": "info_comm"
+},
+{
+"company_number": "14374193",
+"sector": "construction"
+},
+{
+"company_number": "10387239",
+"sector": "construction"
+},
+{
+"company_number": "16018975",
+"sector": "tech"
+},
+{
+"company_number": "16509244",
+"sector": "professional"
+},
+{
+"company_number": "07044229",
+"sector": "professional"
+},
+{
+"company_number": "17383254",
+"sector": "tech"
+},
+{
+"company_number": "00353542",
+"sector": "construction"
+},
+{
+"company_number": "15997709",
+"sector": "professional"
+},
+{
+"company_number": "06710018",
+"sector": "construction"
+},
+{
+"company_number": "16786253",
+"sector": "info_comm"
+},
+{
+"company_number": "11303964",
+"sector": "construction"
+},
+{
+"company_number": "16486542",
+"sector": "professional"
+},
+{
+"company_number": "13027036",
+"sector": "info_comm"
+},
+{
+"company_number": "SC791440",
+"sector": "professional"
+},
+{
+"company_number": "17119938",
+"sector": "construction"
+},
+{
+"company_number": "10300941",
+"sector": "tech"
+},
+{
+"company_number": "00036581",
+"sector": "professional"
+},
+{
+"company_number": "15234868",
+"sector": "construction"
+},
+{
+"company_number": "14448922",
+"sector": "professional"
+},
+{
+"company_number": "10760074",
+"sector": "professional"
+},
+{
+"company_number": "13291963",
+"sector": "info_comm"
+},
+{
+"company_number": "15293829",
+"sector": "construction"
+},
+{
+"company_number": "09250489",
+"sector": "professional"
+},
+{
+"company_number": "02775216",
+"sector": "construction"
+},
+{
+"company_number": "SC819675",
+"sector": "construction"
+},
+{
+"company_number": "14433926",
+"sector": "construction"
+},
+{
+"company_number": "07058029",
+"sector": "info_comm"
+},
+{
+"company_number": "07392627",
+"sector": "info_comm"
+},
+{
+"company_number": "09324998",
+"sector": "professional"
+},
+{
+"company_number": "16864003",
+"sector": "tech"
+},
+{
+"company_number": "14422126",
+"sector": "professional"
+},
+{
+"company_number": "17503299",
+"sector": "info_comm"
+},
+{
+"company_number": "17372535",
+"sector": "professional"
+},
+{
+"company_number": "17122447",
+"sector": "info_comm"
+},
+{
+"company_number": "09630558",
+"sector": "info_comm"
+},
+{
+"company_number": "11884907",
+"sector": "tech"
+},
+{
+"company_number": "10199252",
+"sector": "construction"
+},
+{
+"company_number": "02971186",
+"sector": "info_comm"
+},
+{
+"company_number": "14482958",
+"sector": "professional"
+},
+{
+"company_number": "SC893717",
+"sector": "professional"
+},
+{
+"company_number": "04571750",
+"sector": "professional"
+},
+{
+"company_number": "17219134",
+"sector": "info_comm"
+},
+{
+"company_number": "13216043",
+"sector": "construction"
+},
+{
+"company_number": "04420672",
+"sector": "professional"
+},
+{
+"company_number": "15948769",
+"sector": "info_comm"
+},
+{
+"company_number": "14991698",
+"sector": "info_comm"
+},
+{
+"company_number": "10935627",
+"sector": "professional"
+},
+{
+"company_number": "14696660",
+"sector": "professional"
+},
+{
+"company_number": "14046481",
+"sector": "construction"
+},
+{
+"company_number": "06401373",
+"sector": "professional"
+},
+{
+"company_number": "14480023",
+"sector": "info_comm"
+},
+{
+"company_number": "17606071",
+"sector": "professional"
+},
+{
+"company_number": "09123225",
+"sector": "construction"
+},
+{
+"company_number": "13735411",
+"sector": "construction"
+},
+{
+"company_number": "16550797",
+"sector": "info_comm"
+},
+{
+"company_number": "11879089",
+"sector": "professional"
+},
+{
+"company_number": "13273233",
+"sector": "professional"
+},
+{
+"company_number": "SC304273",
+"sector": "construction"
+},
+{
+"company_number": "15748222",
+"sector": "professional"
+},
+{
+"company_number": "11680251",
+"sector": "construction"
+},
+{
+"company_number": "09819353",
+"sector": "professional"
+},
+{
+"company_number": "07038241",
+"sector": "professional"
+},
+{
+"company_number": "17272441",
+"sector": "construction"
+},
+{
+"company_number": "09138827",
+"sector": "tech"
+},
+{
+"company_number": "15208346",
+"sector": "construction"
+},
+{
+"company_number": "09693109",
+"sector": "info_comm"
+},
+{
+"company_number": "13579365",
+"sector": "construction"
+},
+{
+"company_number": "15602954",
+"sector": "info_comm"
+},
+{
+"company_number": "16678225",
+"sector": "construction"
+},
+{
+"company_number": "14829269",
+"sector": "professional"
+},
+{
+"company_number": "15357177",
+"sector": "info_comm"
+},
+{
+"company_number": "12046822",
+"sector": "info_comm"
+},
+{
+"company_number": "16747546",
+"sector": "professional"
+},
+{
+"company_number": "17070869",
+"sector": "professional"
+},
+{
+"company_number": "15332449",
+"sector": "construction"
+},
+{
+"company_number": "08189762",
+"sector": "professional"
+},
+{
+"company_number": "11467564",
+"sector": "construction"
+},
+{
+"company_number": "17346223",
+"sector": "construction"
+},
+{
+"company_number": "10306354",
+"sector": "professional"
+},
+{
+"company_number": "16875641",
+"sector": "info_comm"
+},
+{
+"company_number": "17183318",
+"sector": "professional"
+},
+{
+"company_number": "13677719",
+"sector": "construction"
+},
+{
+"company_number": "16762077",
+"sector": "info_comm"
+},
+{
+"company_number": "15468929",
+"sector": "construction"
+},
+{
+"company_number": "15269246",
+"sector": "professional"
+},
+{
+"company_number": "10280047",
+"sector": "professional"
+},
+{
+"company_number": "12144695",
+"sector": "info_comm"
+},
+{
+"company_number": "12750278",
+"sector": "info_comm"
+},
+{
+"company_number": "00432807",
+"sector": "professional"
+},
+{
+"company_number": "14056443",
+"sector": "professional"
+},
+{
+"company_number": "13813222",
+"sector": "tech"
+},
+{
+"company_number": "14029321",
+"sector": "construction"
+},
+{
+"company_number": "13875592",
+"sector": "construction"
+},
+{
+"company_number": "08969107",
+"sector": "info_comm"
+},
+{
+"company_number": "15402336",
+"sector": "professional"
+},
+{
+"company_number": "17183283",
+"sector": "professional"
+},
+{
+"company_number": "13315666",
+"sector": "info_comm"
+},
+{
+"company_number": "11461167",
+"sector": "tech"
+},
+{
+"company_number": "17211563",
+"sector": "construction"
+},
+{
+"company_number": "08491450",
+"sector": "professional"
+},
+{
+"company_number": "15021619",
+"sector": "construction"
+},
+{
+"company_number": "14111358",
+"sector": "info_comm"
+},
+{
+"company_number": "15626684",
+"sector": "professional"
+},
+{
+"company_number": "16325451",
+"sector": "professional"
+},
+{
+"company_number": "SC523870",
+"sector": "construction"
+},
+{
+"company_number": "04476239",
+"sector": "construction"
+},
+{
+"company_number": "04727797",
+"sector": "info_comm"
+},
+{
+"company_number": "06191005",
+"sector": "construction"
+},
+{
+"company_number": "08673909",
+"sector": "professional"
+},
+{
+"company_number": "16953290",
+"sector": "info_comm"
+},
+{
+"company_number": "10471305",
+"sector": "construction"
+},
+{
+"company_number": "16292093",
+"sector": "construction"
+},
+{
+"company_number": "15873719",
+"sector": "professional"
+},
+{
+"company_number": "07652075",
+"sector": "info_comm"
+},
+{
+"company_number": "11659389",
+"sector": "professional"
+},
+{
+"company_number": "11231090",
+"sector": "tech"
+},
+{
+"company_number": "16911037",
+"sector": "info_comm"
+},
+{
+"company_number": "07519084",
+"sector": "info_comm"
+},
+{
+"company_number": "08071486",
+"sector": "professional"
+},
+{
+"company_number": "08587810",
+"sector": "construction"
+},
+{
+"company_number": "SC801685",
+"sector": "professional"
+},
+{
+"company_number": "17216723",
+"sector": "info_comm"
+},
+{
+"company_number": "06119739",
+"sector": "professional"
+},
+{
+"company_number": "17407234",
+"sector": "tech"
+},
+{
+"company_number": "13861242",
+"sector": "info_comm"
+},
+{
+"company_number": "11876352",
+"sector": "construction"
+},
+{
+"company_number": "13062477",
+"sector": "construction"
+},
+{
+"company_number": "15145576",
+"sector": "professional"
+},
+{
+"company_number": "16851403",
+"sector": "professional"
+},
+{
+"company_number": "09828722",
+"sector": "info_comm"
+},
+{
+"company_number": "04707580",
+"sector": "professional"
+},
+{
+"company_number": "14584643",
+"sector": "construction"
+},
+{
+"company_number": "17203221",
+"sector": "professional"
+},
+{
+"company_number": "14328024",
+"sector": "tech"
+},
+{
+"company_number": "05725723",
+"sector": "construction"
+},
+{
+"company_number": "08236371",
+"sector": "info_comm"
+},
+{
+"company_number": "07944267",
+"sector": "professional"
+},
+{
+"company_number": "17188021",
+"sector": "info_comm"
+},
+{
+"company_number": "17144800",
+"sector": "info_comm"
+},
+{
+"company_number": "14724210",
+"sector": "tech"
+},
+{
+"company_number": "15202908",
+"sector": "professional"
+},
+{
+"company_number": "15564912",
+"sector": "construction"
+},
+{
+"company_number": "11329887",
+"sector": "construction"
+},
+{
+"company_number": "08743608",
+"sector": "info_comm"
+},
+{
+"company_number": "15614476",
+"sector": "professional"
+},
+{
+"company_number": "09476686",
+"sector": "info_comm"
+},
+{
+"company_number": "NI052261",
+"sector": "professional"
+},
+{
+"company_number": "12238521",
+"sector": "professional"
+},
+{
+"company_number": "11390792",
+"sector": "info_comm"
+},
+{
+"company_number": "17522967",
+"sector": "tech"
+},
+{
+"company_number": "15777597",
+"sector": "construction"
+},
+{
+"company_number": "16624860",
+"sector": "info_comm"
+},
+{
+"company_number": "16450198",
+"sector": "professional"
+},
+{
+"company_number": "06350364",
+"sector": "professional"
+},
+{
+"company_number": "03551744",
+"sector": "info_comm"
+},
+{
+"company_number": "16976139",
+"sector": "tech"
+},
+{
+"company_number": "11456305",
+"sector": "professional"
+},
+{
+"company_number": "16978543",
+"sector": "tech"
+},
+{
+"company_number": "09187957",
+"sector": "construction"
+},
+{
+"company_number": "12865531",
+"sector": "construction"
+},
+{
+"company_number": "07933021",
+"sector": "info_comm"
+},
+{
+"company_number": "10437201",
+"sector": "professional"
+},
+{
+"company_number": "10402762",
+"sector": "info_comm"
+},
+{
+"company_number": "00864634",
+"sector": "professional"
+},
+{
+"company_number": "09346807",
+"sector": "info_comm"
+},
+{
+"company_number": "03573780",
+"sector": "tech"
+},
+{
+"company_number": "06218850",
+"sector": "professional"
+},
+{
+"company_number": "17222275",
+"sector": "tech"
+},
+{
+"company_number": "05488939",
+"sector": "professional"
+},
+{
+"company_number": "01939695",
+"sector": "professional"
+},
+{
+"company_number": "15708860",
+"sector": "info_comm"
+},
+{
+"company_number": "14457355",
+"sector": "info_comm"
+},
+{
+"company_number": "17164507",
+"sector": "professional"
+},
+{
+"company_number": "03399502",
+"sector": "info_comm"
+},
+{
+"company_number": "17130011",
+"sector": "construction"
+},
+{
+"company_number": "15932143",
+"sector": "professional"
+},
+{
+"company_number": "11135963",
+"sector": "professional"
+},
+{
+"company_number": "07720047",
+"sector": "professional"
+},
+{
+"company_number": "13767137",
+"sector": "info_comm"
+},
+{
+"company_number": "16664694",
+"sector": "info_comm"
+},
+{
+"company_number": "14220066",
+"sector": "professional"
+},
+{
+"company_number": "01472227",
+"sector": "construction"
+},
+{
+"company_number": "15887801",
+"sector": "construction"
+},
+{
+"company_number": "17519800",
+"sector": "professional"
+},
+{
+"company_number": "15184308",
+"sector": "professional"
+},
+{
+"company_number": "11132795",
+"sector": "professional"
+},
+{
+"company_number": "14985114",
+"sector": "professional"
+},
+{
+"company_number": "15992194",
+"sector": "professional"
+},
+{
+"company_number": "12507015",
+"sector": "professional"
+},
+{
+"company_number": "11455432",
+"sector": "tech"
+},
+{
+"company_number": "09650084",
+"sector": "info_comm"
+},
+{
+"company_number": "07917704",
+"sector": "professional"
+},
+{
+"company_number": "SC738442",
+"sector": "professional"
+},
+{
+"company_number": "13988851",
+"sector": "professional"
+},
+{
+"company_number": "05135516",
+"sector": "professional"
+},
+{
+"company_number": "16171615",
+"sector": "info_comm"
+},
+{
+"company_number": "13158307",
+"sector": "construction"
+},
+{
+"company_number": "17227282",
+"sector": "info_comm"
+},
+{
+"company_number": "12296261",
+"sector": "tech"
+},
+{
+"company_number": "09848427",
+"sector": "professional"
+},
+{
+"company_number": "14085693",
+"sector": "construction"
+},
+{
+"company_number": "10362545",
+"sector": "professional"
+},
+{
+"company_number": "15490911",
+"sector": "tech"
+},
+{
+"company_number": "03373141",
+"sector": "professional"
+},
+{
+"company_number": "09087547",
+"sector": "professional"
+},
+{
+"company_number": "05548422",
+"sector": "construction"
+},
+{
+"company_number": "09911959",
+"sector": "construction"
+},
+{
+"company_number": "NI743503",
+"sector": "tech"
+},
+{
+"company_number": "12387757",
+"sector": "construction"
+},
+{
+"company_number": "17300912",
+"sector": "info_comm"
+},
+{
+"company_number": "NI639486",
+"sector": "construction"
+},
+{
+"company_number": "08891875",
+"sector": "info_comm"
+},
+{
+"company_number": "11568419",
+"sector": "professional"
+},
+{
+"company_number": "11870014",
+"sector": "info_comm"
+},
+{
+"company_number": "15299301",
+"sector": "info_comm"
+},
+{
+"company_number": "16308050",
+"sector": "construction"
+},
+{
+"company_number": "08683612",
+"sector": "construction"
+},
+{
+"company_number": "16624772",
+"sector": "info_comm"
+},
+{
+"company_number": "17281957",
+"sector": "construction"
+},
+{
+"company_number": "SC721938",
+"sector": "professional"
+},
+{
+"company_number": "00151537",
+"sector": "info_comm"
+},
+{
+"company_number": "12936207",
+"sector": "professional"
+},
+{
+"company_number": "16454745",
+"sector": "construction"
+},
+{
+"company_number": "06179649",
+"sector": "professional"
+},
+{
+"company_number": "17402715",
+"sector": "professional"
+},
+{
+"company_number": "17629851",
+"sector": "info_comm"
+},
+{
+"company_number": "17131260",
+"sector": "professional"
+},
+{
+"company_number": "10016621",
+"sector": "tech"
+},
+{
+"company_number": "09846603",
+"sector": "tech"
+},
+{
+"company_number": "03166733",
+"sector": "professional"
+},
+{
+"company_number": "SC645195",
+"sector": "info_comm"
+},
+{
+"company_number": "15246512",
+"sector": "info_comm"
+},
+{
+"company_number": "16899060",
+"sector": "construction"
+},
+{
+"company_number": "13845767",
+"sector": "professional"
+},
+{
+"company_number": "11760586",
+"sector": "info_comm"
+},
+{
+"company_number": "16931915",
+"sector": "construction"
+},
+{
+"company_number": "09752538",
+"sector": "construction"
+},
+{
+"company_number": "05490579",
+"sector": "professional"
+},
+{
+"company_number": "03144295",
+"sector": "construction"
+},
+{
+"company_number": "11472153",
+"sector": "construction"
+},
+{
+"company_number": "09073895",
+"sector": "tech"
+},
+{
+"company_number": "17375355",
+"sector": "tech"
+},
+{
+"company_number": "SC824439",
+"sector": "tech"
+},
+{
+"company_number": "14099720",
+"sector": "construction"
+},
+{
+"company_number": "14628735",
+"sector": "professional"
+},
+{
+"company_number": "15211854",
+"sector": "construction"
+},
+{
+"company_number": "08839905",
+"sector": "professional"
+},
+{
+"company_number": "13418027",
+"sector": "professional"
+},
+{
+"company_number": "12744201",
+"sector": "construction"
+},
+{
+"company_number": "14975258",
+"sector": "info_comm"
+},
+{
+"company_number": "17584738",
+"sector": "tech"
+},
+{
+"company_number": "11304543",
+"sector": "professional"
+},
+{
+"company_number": "14147576",
+"sector": "info_comm"
+},
+{
+"company_number": "12004984",
+"sector": "professional"
+},
+{
+"company_number": "08756677",
+"sector": "construction"
+},
+{
+"company_number": "14628333",
+"sector": "professional"
+},
+{
+"company_number": "02691558",
+"sector": "professional"
+},
+{
+"company_number": "01081170",
+"sector": "construction"
+},
+{
+"company_number": "11266724",
+"sector": "info_comm"
+},
+{
+"company_number": "16138868",
+"sector": "professional"
+},
+{
+"company_number": "16009393",
+"sector": "tech"
+},
+{
+"company_number": "01550227",
+"sector": "construction"
+},
+{
+"company_number": "14426019",
+"sector": "tech"
+},
+{
+"company_number": "12696415",
+"sector": "construction"
+},
+{
+"company_number": "09832748",
+"sector": "info_comm"
+},
+{
+"company_number": "03223796",
+"sector": "professional"
+},
+{
+"company_number": "03528023",
+"sector": "info_comm"
+},
+{
+"company_number": "07576503",
+"sector": "tech"
+},
+{
+"company_number": "13529645",
+"sector": "construction"
+},
+{
+"company_number": "17347312",
+"sector": "construction"
+},
+{
+"company_number": "08869975",
+"sector": "professional"
+},
+{
+"company_number": "15258832",
+"sector": "tech"
+},
+{
+"company_number": "12082766",
+"sector": "professional"
+},
+{
+"company_number": "02583609",
+"sector": "tech"
+},
+{
+"company_number": "11159215",
+"sector": "professional"
+},
+{
+"company_number": "16897223",
+"sector": "professional"
+},
+{
+"company_number": "13595274",
+"sector": "professional"
+},
+{
+"company_number": "05190934",
+"sector": "professional"
+},
+{
+"company_number": "16010693",
+"sector": "construction"
+},
+{
+"company_number": "14070220",
+"sector": "construction"
+},
+{
+"company_number": "16382750",
+"sector": "tech"
+},
+{
+"company_number": "05891535",
+"sector": "construction"
+},
+{
+"company_number": "08618290",
+"sector": "construction"
+},
+{
+"company_number": "09258357",
+"sector": "professional"
+},
+{
+"company_number": "12667311",
+"sector": "professional"
+},
+{
+"company_number": "15837485",
+"sector": "professional"
+},
+{
+"company_number": "10775322",
+"sector": "professional"
+},
+{
+"company_number": "17481146",
+"sector": "construction"
+},
+{
+"company_number": "11025626",
+"sector": "professional"
+},
+{
+"company_number": "17120860",
+"sector": "construction"
+},
+{
+"company_number": "10754665",
+"sector": "construction"
+},
+{
+"company_number": "06655516",
+"sector": "construction"
+},
+{
+"company_number": "17629005",
+"sector": "tech"
+},
+{
+"company_number": "07844494",
+"sector": "professional"
+},
+{
+"company_number": "14228971",
+"sector": "tech"
+},
+{
+"company_number": "06515833",
+"sector": "professional"
+},
+{
+"company_number": "16759379",
+"sector": "info_comm"
+},
+{
+"company_number": "13474924",
+"sector": "tech"
+},
+{
+"company_number": "15305731",
+"sector": "professional"
+},
+{
+"company_number": "06662172",
+"sector": "construction"
+},
+{
+"company_number": "12114037",
+"sector": "construction"
+},
+{
+"company_number": "12524965",
+"sector": "construction"
+},
+{
+"company_number": "12579294",
+"sector": "professional"
+},
+{
+"company_number": "14372346",
+"sector": "professional"
+},
+{
+"company_number": "09876766",
+"sector": "professional"
+},
+{
+"company_number": "17343947",
+"sector": "professional"
+},
+{
+"company_number": "16979519",
+"sector": "professional"
+},
+{
+"company_number": "09181813",
+"sector": "professional"
+},
+{
+"company_number": "07799439",
+"sector": "construction"
+},
+{
+"company_number": "17541862",
+"sector": "info_comm"
+},
+{
+"company_number": "16783799",
+"sector": "professional"
+},
+{
+"company_number": "12894517",
+"sector": "info_comm"
+},
+{
+"company_number": "09538702",
+"sector": "professional"
+},
+{
+"company_number": "06220249",
+"sector": "professional"
+},
+{
+"company_number": "09868239",
+"sector": "construction"
+},
+{
+"company_number": "SC803247",
+"sector": "construction"
+},
+{
+"company_number": "17220961",
+"sector": "construction"
+},
+{
+"company_number": "07243147",
+"sector": "professional"
+},
+{
+"company_number": "09739943",
+"sector": "construction"
+},
+{
+"company_number": "12519976",
+"sector": "info_comm"
+},
+{
+"company_number": "15508946",
+"sector": "tech"
+},
+{
+"company_number": "12249750",
+"sector": "construction"
+},
+{
+"company_number": "13767623",
+"sector": "construction"
+},
+{
+"company_number": "15506496",
+"sector": "construction"
+},
+{
+"company_number": "16436234",
+"sector": "construction"
+},
+{
+"company_number": "03843488",
+"sector": "info_comm"
+},
+{
+"company_number": "07363491",
+"sector": "construction"
+},
+{
+"company_number": "12112094",
+"sector": "professional"
+},
+{
+"company_number": "09385085",
+"sector": "professional"
+},
+{
+"company_number": "16861690",
+"sector": "construction"
+},
+{
+"company_number": "16333064",
+"sector": "professional"
+},
+{
+"company_number": "15504088",
+"sector": "construction"
+},
+{
+"company_number": "12822012",
+"sector": "professional"
+},
+{
+"company_number": "07341999",
+"sector": "professional"
+},
+{
+"company_number": "17307305",
+"sector": "professional"
+},
+{
+"company_number": "13392354",
+"sector": "construction"
+},
+{
+"company_number": "09276484",
+"sector": "construction"
+},
+{
+"company_number": "NI735472",
+"sector": "construction"
+},
+{
+"company_number": "16123532",
+"sector": "tech"
+},
+{
+"company_number": "16778287",
+"sector": "professional"
+},
+{
+"company_number": "12739632",
+"sector": "tech"
+},
+{
+"company_number": "10296760",
+"sector": "construction"
+},
+{
+"company_number": "16266416",
+"sector": "professional"
+},
+{
+"company_number": "NI700837",
+"sector": "tech"
+},
+{
+"company_number": "05071364",
+"sector": "construction"
+},
+{
+"company_number": "17353297",
+"sector": "info_comm"
+},
+{
+"company_number": "15577489",
+"sector": "professional"
+},
+{
+"company_number": "16935386",
+"sector": "tech"
+},
+{
+"company_number": "10956523",
+"sector": "professional"
+},
+{
+"company_number": "16068076",
+"sector": "professional"
+},
+{
+"company_number": "05005689",
+"sector": "professional"
+},
+{
+"company_number": "16858291",
+"sector": "tech"
+},
+{
+"company_number": "05167893",
+"sector": "construction"
+},
+{
+"company_number": "11485347",
+"sector": "info_comm"
+},
+{
+"company_number": "13272246",
+"sector": "tech"
+},
+{
+"company_number": "08595549",
+"sector": "construction"
+},
+{
+"company_number": "12821026",
+"sector": "professional"
+},
+{
+"company_number": "SC878899",
+"sector": "professional"
+},
+{
+"company_number": "14947111",
+"sector": "construction"
+},
+{
+"company_number": "07141874",
+"sector": "professional"
+},
+{
+"company_number": "05149182",
+"sector": "construction"
+},
+{
+"company_number": "SC836950",
+"sector": "construction"
+},
+{
+"company_number": "04799346",
+"sector": "construction"
+},
+{
+"company_number": "09036174",
+"sector": "info_comm"
+},
+{
+"company_number": "16298845",
+"sector": "professional"
+},
+{
+"company_number": "17547512",
+"sector": "professional"
+},
+{
+"company_number": "07792585",
+"sector": "tech"
+},
+{
+"company_number": "12832256",
+"sector": "construction"
+},
+{
+"company_number": "16168527",
+"sector": "construction"
+},
+{
+"company_number": "14459255",
+"sector": "info_comm"
+},
+{
+"company_number": "01764574",
+"sector": "professional"
+},
+{
+"company_number": "13256661",
+"sector": "construction"
+},
+{
+"company_number": "17237012",
+"sector": "construction"
+},
+{
+"company_number": "08761998",
+"sector": "professional"
+},
+{
+"company_number": "16648619",
+"sector": "info_comm"
+},
+{
+"company_number": "16567759",
+"sector": "professional"
+},
+{
+"company_number": "06588411",
+"sector": "tech"
+},
+{
+"company_number": "17567376",
+"sector": "professional"
+},
+{
+"company_number": "17626249",
+"sector": "professional"
+},
+{
+"company_number": "17445991",
+"sector": "construction"
+},
+{
+"company_number": "16581484",
+"sector": "professional"
+},
+{
+"company_number": "04723837",
+"sector": "professional"
+},
+{
+"company_number": "10652201",
+"sector": "professional"
+},
+{
+"company_number": "16067529",
+"sector": "construction"
+},
+{
+"company_number": "04330246",
+"sector": "professional"
+},
+{
+"company_number": "05653037",
+"sector": "construction"
+},
+{
+"company_number": "16023827",
+"sector": "professional"
+},
+{
+"company_number": "02890113",
+"sector": "construction"
+},
+{
+"company_number": "14469408",
+"sector": "construction"
+},
+{
+"company_number": "06933599",
+"sector": "info_comm"
+},
+{
+"company_number": "10765412",
+"sector": "construction"
+},
+{
+"company_number": "04186955",
+"sector": "professional"
+},
+{
+"company_number": "02123687",
+"sector": "info_comm"
+},
+{
+"company_number": "08596670",
+"sector": "professional"
+},
+{
+"company_number": "08648580",
+"sector": "professional"
+},
+{
+"company_number": "16771072",
+"sector": "professional"
+},
+{
+"company_number": "13136972",
+"sector": "construction"
+},
+{
+"company_number": "11301383",
+"sector": "info_comm"
+},
+{
+"company_number": "08499169",
+"sector": "professional"
+},
+{
+"company_number": "17025250",
+"sector": "construction"
+},
+{
+"company_number": "10941453",
+"sector": "professional"
+},
+{
+"company_number": "09216678",
+"sector": "info_comm"
+},
+{
+"company_number": "15626063",
+"sector": "info_comm"
+},
+{
+"company_number": "11155940",
+"sector": "professional"
+},
+{
+"company_number": "16507130",
+"sector": "construction"
+},
+{
+"company_number": "16470181",
+"sector": "construction"
+},
+{
+"company_number": "10936923",
+"sector": "info_comm"
+},
+{
+"company_number": "11156043",
+"sector": "professional"
+},
+{
+"company_number": "11996422",
+"sector": "tech"
+},
+{
+"company_number": "10615251",
+"sector": "tech"
+},
+{
+"company_number": "15212543",
+"sector": "professional"
+},
+{
+"company_number": "SC580425",
+"sector": "construction"
+},
+{
+"company_number": "06932262",
+"sector": "professional"
+},
+{
+"company_number": "14555379",
+"sector": "professional"
+},
+{
+"company_number": "12319231",
+"sector": "tech"
+},
+{
+"company_number": "10865056",
+"sector": "construction"
+},
+{
+"company_number": "15538771",
+"sector": "construction"
+},
+{
+"company_number": "06942145",
+"sector": "construction"
+},
+{
+"company_number": "09400744",
+"sector": "construction"
+},
+{
+"company_number": "09454393",
+"sector": "info_comm"
+},
+{
+"company_number": "08665832",
+"sector": "construction"
+},
+{
+"company_number": "07665008",
+"sector": "info_comm"
+},
+{
+"company_number": "05275254",
+"sector": "info_comm"
+},
+{
+"company_number": "16003636",
+"sector": "professional"
+},
+{
+"company_number": "17308123",
+"sector": "info_comm"
+},
+{
+"company_number": "17103961",
+"sector": "professional"
+},
+{
+"company_number": "03895936",
+"sector": "construction"
+},
+{
+"company_number": "12318731",
+"sector": "construction"
+},
+{
+"company_number": "17308388",
+"sector": "construction"
+},
+{
+"company_number": "08343135",
+"sector": "professional"
+},
+{
+"company_number": "10061015",
+"sector": "construction"
+},
+{
+"company_number": "15204620",
+"sector": "professional"
+},
+{
+"company_number": "07646895",
+"sector": "construction"
+},
+{
+"company_number": "04691621",
+"sector": "professional"
+},
+{
+"company_number": "17045165",
+"sector": "professional"
+},
+{
+"company_number": "14524613",
+"sector": "construction"
+},
+{
+"company_number": "10806680",
+"sector": "info_comm"
+},
+{
+"company_number": "09289026",
+"sector": "professional"
+},
+{
+"company_number": "00792986",
+"sector": "construction"
+},
+{
+"company_number": "16024410",
+"sector": "professional"
+},
+{
+"company_number": "16711903",
+"sector": "construction"
+},
+{
+"company_number": "15264989",
+"sector": "professional"
+},
+{
+"company_number": "06805124",
+"sector": "info_comm"
+},
+{
+"company_number": "16705478",
+"sector": "professional"
+},
+{
+"company_number": "10085353",
+"sector": "construction"
+},
+{
+"company_number": "11000364",
+"sector": "construction"
+},
+{
+"company_number": "13509455",
+"sector": "info_comm"
+},
+{
+"company_number": "15852443",
+"sector": "info_comm"
+},
+{
+"company_number": "15458165",
+"sector": "professional"
+},
+{
+"company_number": "12794946",
+"sector": "construction"
+},
+{
+"company_number": "15774845",
+"sector": "professional"
+},
+{
+"company_number": "12192283",
+"sector": "professional"
+},
+{
+"company_number": "01694899",
+"sector": "professional"
+},
+{
+"company_number": "13287516",
+"sector": "professional"
+},
+{
+"company_number": "11020369",
+"sector": "construction"
+},
+{
+"company_number": "08622045",
+"sector": "construction"
+},
+{
+"company_number": "12928026",
+"sector": "construction"
+},
+{
+"company_number": "15629052",
+"sector": "tech"
+},
+{
+"company_number": "13704916",
+"sector": "construction"
+},
+{
+"company_number": "00897216",
+"sector": "construction"
+},
+{
+"company_number": "17372545",
+"sector": "tech"
+},
+{
+"company_number": "16925970",
+"sector": "professional"
+},
+{
+"company_number": "09906733",
+"sector": "professional"
+},
+{
+"company_number": "16606129",
+"sector": "tech"
+},
+{
+"company_number": "11650689",
+"sector": "construction"
+},
+{
+"company_number": "16374659",
+"sector": "construction"
+},
+{
+"company_number": "08022000",
+"sector": "professional"
+},
+{
+"company_number": "12166534",
+"sector": "construction"
+},
+{
+"company_number": "16964371",
+"sector": "construction"
+},
+{
+"company_number": "15824764",
+"sector": "construction"
+},
+{
+"company_number": "15685642",
+"sector": "tech"
+},
+{
+"company_number": "SC894339",
+"sector": "construction"
+},
+{
+"company_number": "07128682",
+"sector": "construction"
+},
+{
+"company_number": "10161198",
+"sector": "info_comm"
+},
+{
+"company_number": "06130306",
+"sector": "construction"
+},
+{
+"company_number": "08629340",
+"sector": "professional"
+},
+{
+"company_number": "06991985",
+"sector": "construction"
+},
+{
+"company_number": "12645842",
+"sector": "tech"
+},
+{
+"company_number": "SC622171",
+"sector": "info_comm"
+},
+{
+"company_number": "05232879",
+"sector": "professional"
+},
+{
+"company_number": "13481981",
+"sector": "professional"
+},
+{
+"company_number": "16899975",
+"sector": "professional"
+},
+{
+"company_number": "17466035",
+"sector": "info_comm"
+},
+{
+"company_number": "10172548",
+"sector": "professional"
+},
+{
+"company_number": "03999918",
+"sector": "info_comm"
+},
+{
+"company_number": "16795419",
+"sector": "professional"
+},
+{
+"company_number": "13899310",
+"sector": "info_comm"
+},
+{
+"company_number": "11494454",
+"sector": "tech"
+},
+{
+"company_number": "12270303",
+"sector": "construction"
+},
+{
+"company_number": "14135348",
+"sector": "construction"
+},
+{
+"company_number": "07864629",
+"sector": "construction"
+},
+{
+"company_number": "12255515",
+"sector": "construction"
+},
+{
+"company_number": "17201798",
+"sector": "construction"
+},
+{
+"company_number": "13382727",
+"sector": "construction"
+},
+{
+"company_number": "10998453",
+"sector": "professional"
+},
+{
+"company_number": "17220685",
+"sector": "professional"
+},
+{
+"company_number": "08605269",
+"sector": "professional"
+},
+{
+"company_number": "12023035",
+"sector": "tech"
+},
+{
+"company_number": "07454784",
+"sector": "professional"
+},
+{
+"company_number": "15124926",
+"sector": "professional"
+},
+{
+"company_number": "12821290",
+"sector": "construction"
+},
+{
+"company_number": "08403289",
+"sector": "construction"
+},
+{
+"company_number": "12096822",
+"sector": "construction"
+},
+{
+"company_number": "12298509",
+"sector": "construction"
+},
+{
+"company_number": "08128578",
+"sector": "professional"
+},
+{
+"company_number": "04703718",
+"sector": "info_comm"
+},
+{
+"company_number": "15777418",
+"sector": "professional"
+},
+{
+"company_number": "NI740258",
+"sector": "construction"
+},
+{
+"company_number": "09135812",
+"sector": "tech"
+},
+{
+"company_number": "13092054",
+"sector": "construction"
+},
+{
+"company_number": "12676751",
+"sector": "professional"
+},
+{
+"company_number": "12088690",
+"sector": "professional"
+},
+{
+"company_number": "16595236",
+"sector": "professional"
+},
+{
+"company_number": "02853014",
+"sector": "tech"
+},
+{
+"company_number": "17255450",
+"sector": "construction"
+},
+{
+"company_number": "11403778",
+"sector": "professional"
+},
+{
+"company_number": "16972590",
+"sector": "tech"
+},
+{
+"company_number": "11596064",
+"sector": "professional"
+},
+{
+"company_number": "16638115",
+"sector": "construction"
+},
+{
+"company_number": "11989942",
+"sector": "professional"
+},
+{
+"company_number": "12144800",
+"sector": "professional"
+},
+{
+"company_number": "14048181",
+"sector": "professional"
+},
+{
+"company_number": "NI717980",
+"sector": "construction"
+},
+{
+"company_number": "16645073",
+"sector": "professional"
+},
+{
+"company_number": "SC643233",
+"sector": "tech"
+},
+{
+"company_number": "02226019",
+"sector": "professional"
+},
+{
+"company_number": "07568073",
+"sector": "info_comm"
+},
+{
+"company_number": "11900928",
+"sector": "tech"
+},
+{
+"company_number": "17346106",
+"sector": "construction"
+},
+{
+"company_number": "05439561",
+"sector": "professional"
+},
+{
+"company_number": "01916965",
+"sector": "professional"
+},
+{
+"company_number": "10394732",
+"sector": "professional"
+},
+{
+"company_number": "17478191",
+"sector": "construction"
+},
+{
+"company_number": "08482725",
+"sector": "professional"
+},
+{
+"company_number": "15899839",
+"sector": "info_comm"
+},
+{
+"company_number": "17054895",
+"sector": "professional"
+},
+{
+"company_number": "06784774",
+"sector": "professional"
+},
+{
+"company_number": "07976659",
+"sector": "construction"
+},
+{
+"company_number": "13537047",
+"sector": "professional"
+},
+{
+"company_number": "11964063",
+"sector": "construction"
+},
+{
+"company_number": "16709583",
+"sector": "professional"
+},
+{
+"company_number": "15936713",
+"sector": "professional"
+},
+{
+"company_number": "SC845963",
+"sector": "construction"
+},
+{
+"company_number": "16093585",
+"sector": "construction"
+},
+{
+"company_number": "16290927",
+"sector": "professional"
+},
+{
+"company_number": "10148240",
+"sector": "tech"
+},
+{
+"company_number": "16273197",
+"sector": "professional"
+},
+{
+"company_number": "10086693",
+"sector": "info_comm"
+},
+{
+"company_number": "16421726",
+"sector": "construction"
+},
+{
+"company_number": "16626794",
+"sector": "professional"
+},
+{
+"company_number": "17030196",
+"sector": "construction"
+},
+{
+"company_number": "04557324",
+"sector": "info_comm"
+},
+{
+"company_number": "NI671176",
+"sector": "construction"
+},
+{
+"company_number": "14607169",
+"sector": "construction"
+},
+{
+"company_number": "15476324",
+"sector": "tech"
+},
+{
+"company_number": "16347924",
+"sector": "professional"
+},
+{
+"company_number": "09762713",
+"sector": "professional"
+},
+{
+"company_number": "07346486",
+"sector": "info_comm"
+},
+{
+"company_number": "SC384913",
+"sector": "construction"
+},
+{
+"company_number": "SC859066",
+"sector": "professional"
+},
+{
+"company_number": "14388463",
+"sector": "info_comm"
+},
+{
+"company_number": "16632995",
+"sector": "professional"
+},
+{
+"company_number": "04859331",
+"sector": "construction"
+},
+{
+"company_number": "13832785",
+"sector": "professional"
+},
+{
+"company_number": "11694889",
+"sector": "professional"
+},
+{
+"company_number": "14937101",
+"sector": "professional"
+},
+{
+"company_number": "16376602",
+"sector": "professional"
+},
+{
+"company_number": "12470252",
+"sector": "professional"
+},
+{
+"company_number": "04197028",
+"sector": "tech"
+},
+{
+"company_number": "15043327",
+"sector": "professional"
+},
+{
+"company_number": "12276718",
+"sector": "professional"
+},
+{
+"company_number": "14419366",
+"sector": "construction"
+},
+{
+"company_number": "09665790",
+"sector": "info_comm"
+},
+{
+"company_number": "16995117",
+"sector": "tech"
+},
+{
+"company_number": "05471990",
+"sector": "construction"
+},
+{
+"company_number": "NI730503",
+"sector": "tech"
+},
+{
+"company_number": "SC578729",
+"sector": "construction"
+},
+{
+"company_number": "17519461",
+"sector": "construction"
+},
+{
+"company_number": "17071759",
+"sector": "info_comm"
+},
+{
+"company_number": "02117842",
+"sector": "info_comm"
+},
+{
+"company_number": "15337320",
+"sector": "info_comm"
+},
+{
+"company_number": "09891263",
+"sector": "construction"
+},
+{
+"company_number": "17302974",
+"sector": "construction"
+},
+{
+"company_number": "15712468",
+"sector": "info_comm"
+},
+{
+"company_number": "SC518052",
+"sector": "construction"
+},
+{
+"company_number": "07036012",
+"sector": "professional"
+},
+{
+"company_number": "06493618",
+"sector": "info_comm"
+},
+{
+"company_number": "15747248",
+"sector": "construction"
+},
+{
+"company_number": "14307313",
+"sector": "construction"
+},
+{
+"company_number": "09880375",
+"sector": "professional"
+},
+{
+"company_number": "16222406",
+"sector": "info_comm"
+},
+{
+"company_number": "11679369",
+"sector": "tech"
+},
+{
+"company_number": "17581381",
+"sector": "info_comm"
+},
+{
+"company_number": "16847059",
+"sector": "professional"
+},
+{
+"company_number": "07053800",
+"sector": "construction"
+},
+{
+"company_number": "04786911",
+"sector": "professional"
+},
+{
+"company_number": "14892076",
+"sector": "info_comm"
+},
+{
+"company_number": "06333592",
+"sector": "info_comm"
+},
+{
+"company_number": "07603368",
+"sector": "info_comm"
+},
+{
+"company_number": "13280565",
+"sector": "professional"
+},
+{
+"company_number": "16582237",
+"sector": "tech"
+},
+{
+"company_number": "12257513",
+"sector": "professional"
+},
+{
+"company_number": "15631971",
+"sector": "tech"
+},
+{
+"company_number": "15775316",
+"sector": "construction"
+},
+{
+"company_number": "10301459",
+"sector": "construction"
+},
+{
+"company_number": "14376276",
+"sector": "construction"
+},
+{
+"company_number": "05889541",
+"sector": "professional"
+},
+{
+"company_number": "16382472",
+"sector": "professional"
+},
+{
+"company_number": "17425819",
+"sector": "tech"
+},
+{
+"company_number": "12842983",
+"sector": "construction"
+},
+{
+"company_number": "16621760",
+"sector": "construction"
+},
+{
+"company_number": "17044123",
+"sector": "construction"
+},
+{
+"company_number": "16970815",
+"sector": "construction"
+},
+{
+"company_number": "14736141",
+"sector": "tech"
+},
+{
+"company_number": "17419899",
+"sector": "professional"
+},
+{
+"company_number": "16975987",
+"sector": "professional"
+},
+{
+"company_number": "16423872",
+"sector": "professional"
+},
+{
+"company_number": "08762422",
+"sector": "info_comm"
+},
+{
+"company_number": "17208861",
+"sector": "professional"
+},
+{
+"company_number": "14059818",
+"sector": "professional"
+},
+{
+"company_number": "07930093",
+"sector": "tech"
+},
+{
+"company_number": "15909384",
+"sector": "construction"
+},
+{
+"company_number": "15657617",
+"sector": "info_comm"
+},
+{
+"company_number": "03029896",
+"sector": "construction"
+},
+{
+"company_number": "15449520",
+"sector": "professional"
+},
+{
+"company_number": "15947102",
+"sector": "professional"
+},
+{
+"company_number": "09894175",
+"sector": "info_comm"
+},
+{
+"company_number": "16142664",
+"sector": "professional"
+},
+{
+"company_number": "05466350",
+"sector": "professional"
+},
+{
+"company_number": "10733908",
+"sector": "construction"
+},
+{
+"company_number": "06271147",
+"sector": "construction"
+},
+{
+"company_number": "NI635180",
+"sector": "tech"
+},
+{
+"company_number": "16330480",
+"sector": "tech"
+},
+{
+"company_number": "05838279",
+"sector": "construction"
+},
+{
+"company_number": "12395087",
+"sector": "professional"
+},
+{
+"company_number": "17360177",
+"sector": "info_comm"
+},
+{
+"company_number": "09908880",
+"sector": "info_comm"
+},
+{
+"company_number": "07264890",
+"sector": "tech"
+},
+{
+"company_number": "16436798",
+"sector": "construction"
+},
+{
+"company_number": "17279477",
+"sector": "professional"
+},
+{
+"company_number": "14147084",
+"sector": "info_comm"
+},
+{
+"company_number": "13176658",
+"sector": "construction"
+},
+{
+"company_number": "13561738",
+"sector": "construction"
+},
+{
+"company_number": "14487236",
+"sector": "tech"
+},
+{
+"company_number": "14106617",
+"sector": "tech"
+},
+{
+"company_number": "NI640082",
+"sector": "construction"
+},
+{
+"company_number": "09453031",
+"sector": "professional"
+},
+{
+"company_number": "10968558",
+"sector": "construction"
+},
+{
+"company_number": "SC767705",
+"sector": "info_comm"
+},
+{
+"company_number": "11649686",
+"sector": "professional"
+},
+{
+"company_number": "15964433",
+"sector": "construction"
+},
+{
+"company_number": "09830031",
+"sector": "info_comm"
+},
+{
+"company_number": "09152529",
+"sector": "construction"
+},
+{
+"company_number": "05299071",
+"sector": "info_comm"
+},
+{
+"company_number": "13285957",
+"sector": "tech"
+},
+{
+"company_number": "17624017",
+"sector": "construction"
+},
+{
+"company_number": "11318077",
+"sector": "info_comm"
+},
+{
+"company_number": "16944863",
+"sector": "professional"
+},
+{
+"company_number": "14385166",
+"sector": "professional"
+},
+{
+"company_number": "17099960",
+"sector": "tech"
+},
+{
+"company_number": "09376752",
+"sector": "tech"
+},
+{
+"company_number": "16957357",
+"sector": "construction"
+},
+{
+"company_number": "08953023",
+"sector": "info_comm"
+},
+{
+"company_number": "04815707",
+"sector": "professional"
+},
+{
+"company_number": "04985756",
+"sector": "professional"
+},
+{
+"company_number": "07810435",
+"sector": "professional"
+},
+{
+"company_number": "09566121",
+"sector": "tech"
+},
+{
+"company_number": "17584762",
+"sector": "professional"
+},
+{
+"company_number": "16505428",
+"sector": "construction"
+},
+{
+"company_number": "09482123",
+"sector": "info_comm"
+},
+{
+"company_number": "10819727",
+"sector": "professional"
+},
+{
+"company_number": "13054854",
+"sector": "info_comm"
+},
+{
+"company_number": "13986492",
+"sector": "construction"
+},
+{
+"company_number": "17359899",
+"sector": "construction"
+},
+{
+"company_number": "06182287",
+"sector": "construction"
+},
+{
+"company_number": "16594386",
+"sector": "professional"
+},
+{
+"company_number": "SC891282",
+"sector": "professional"
+},
+{
+"company_number": "07148756",
+"sector": "info_comm"
+},
+{
+"company_number": "00724215",
+"sector": "construction"
+},
+{
+"company_number": "08083948",
+"sector": "construction"
+},
+{
+"company_number": "00646336",
+"sector": "tech"
+},
+{
+"company_number": "SC509250",
+"sector": "construction"
+},
+{
+"company_number": "11455355",
+"sector": "info_comm"
+},
+{
+"company_number": "06030550",
+"sector": "construction"
+},
+{
+"company_number": "17030501",
+"sector": "professional"
+},
+{
+"company_number": "12549449",
+"sector": "professional"
+},
+{
+"company_number": "15702540",
+"sector": "professional"
+},
+{
+"company_number": "13774507",
+"sector": "construction"
+},
+{
+"company_number": "05276863",
+"sector": "construction"
+},
+{
+"company_number": "11948985",
+"sector": "construction"
+},
+{
+"company_number": "10382991",
+"sector": "info_comm"
+},
+{
+"company_number": "15669584",
+"sector": "professional"
+},
+{
+"company_number": "04098138",
+"sector": "professional"
+},
+{
+"company_number": "16479003",
+"sector": "professional"
+},
+{
+"company_number": "06534562",
+"sector": "construction"
+},
+{
+"company_number": "01688725",
+"sector": "professional"
+},
+{
+"company_number": "15118175",
+"sector": "professional"
+},
+{
+"company_number": "12315358",
+"sector": "info_comm"
+},
+{
+"company_number": "17185882",
+"sector": "info_comm"
+},
+{
+"company_number": "10067053",
+"sector": "construction"
+},
+{
+"company_number": "17240850",
+"sector": "construction"
+},
+{
+"company_number": "17327574",
+"sector": "tech"
+},
+{
+"company_number": "12530524",
+"sector": "professional"
+},
+{
+"company_number": "09175015",
+"sector": "info_comm"
+},
+{
+"company_number": "08083158",
+"sector": "info_comm"
+},
+{
+"company_number": "14778012",
+"sector": "construction"
+},
+{
+"company_number": "11378239",
+"sector": "construction"
+},
+{
+"company_number": "16092902",
+"sector": "professional"
+},
+{
+"company_number": "14164309",
+"sector": "construction"
+},
+{
+"company_number": "10967269",
+"sector": "info_comm"
+},
+{
+"company_number": "13612602",
+"sector": "info_comm"
+},
+{
+"company_number": "16689465",
+"sector": "construction"
+},
+{
+"company_number": "12277965",
+"sector": "construction"
+},
+{
+"company_number": "06176937",
+"sector": "info_comm"
+},
+{
+"company_number": "SC728630",
+"sector": "professional"
+},
+{
+"company_number": "16987785",
+"sector": "info_comm"
+},
+{
+"company_number": "04692887",
+"sector": "construction"
+},
+{
+"company_number": "13950466",
+"sector": "professional"
+},
+{
+"company_number": "16107012",
+"sector": "info_comm"
+},
+{
+"company_number": "17367403",
+"sector": "tech"
+},
+{
+"company_number": "17337171",
+"sector": "tech"
+},
+{
+"company_number": "09392162",
+"sector": "construction"
+},
+{
+"company_number": "17438813",
+"sector": "construction"
+},
+{
+"company_number": "10168834",
+"sector": "info_comm"
+},
+{
+"company_number": "06271613",
+"sector": "tech"
+},
+{
+"company_number": "NI073089",
+"sector": "construction"
+},
+{
+"company_number": "10738477",
+"sector": "construction"
+},
+{
+"company_number": "10679632",
+"sector": "professional"
+},
+{
+"company_number": "13613958",
+"sector": "info_comm"
+},
+{
+"company_number": "09389147",
+"sector": "professional"
+},
+{
+"company_number": "11544346",
+"sector": "professional"
+},
+{
+"company_number": "12848059",
+"sector": "professional"
+},
+{
+"company_number": "13913762",
+"sector": "professional"
+},
+{
+"company_number": "16340793",
+"sector": "construction"
+},
+{
+"company_number": "NI662400",
+"sector": "construction"
+},
+{
+"company_number": "14747278",
+"sector": "construction"
+},
+{
+"company_number": "11012453",
+"sector": "professional"
+},
+{
+"company_number": "13069122",
+"sector": "tech"
+},
+{
+"company_number": "17137407",
+"sector": "construction"
+},
+{
+"company_number": "09863289",
+"sector": "professional"
+},
+{
+"company_number": "10834966",
+"sector": "professional"
+},
+{
+"company_number": "SC394190",
+"sector": "construction"
+},
+{
+"company_number": "11941299",
+"sector": "construction"
+},
+{
+"company_number": "17069869",
+"sector": "professional"
+},
+{
+"company_number": "06303924",
+"sector": "info_comm"
+},
+{
+"company_number": "17592048",
+"sector": "professional"
+},
+{
+"company_number": "17417261",
+"sector": "professional"
+},
+{
+"company_number": "09123166",
+"sector": "construction"
+},
+{
+"company_number": "12425471",
+"sector": "construction"
+},
+{
+"company_number": "12019620",
+"sector": "professional"
+},
+{
+"company_number": "08638598",
+"sector": "construction"
+},
+{
+"company_number": "09597663",
+"sector": "professional"
+},
+{
+"company_number": "07987179",
+"sector": "construction"
+},
+{
+"company_number": "09025238",
+"sector": "construction"
+},
+{
+"company_number": "08939128",
+"sector": "professional"
+},
+{
+"company_number": "07982510",
+"sector": "professional"
+},
+{
+"company_number": "13608184",
+"sector": "professional"
+},
+{
+"company_number": "12558346",
+"sector": "info_comm"
+},
+{
+"company_number": "13943773",
+"sector": "construction"
+},
+{
+"company_number": "05966211",
+"sector": "info_comm"
+},
+{
+"company_number": "17381325",
+"sector": "tech"
+},
+{
+"company_number": "16229102",
+"sector": "construction"
+},
+{
+"company_number": "08467762",
+"sector": "professional"
+},
+{
+"company_number": "12398433",
+"sector": "info_comm"
+},
+{
+"company_number": "12495238",
+"sector": "construction"
+},
+{
+"company_number": "07718380",
+"sector": "construction"
+},
+{
+"company_number": "11379836",
+"sector": "professional"
+},
+{
+"company_number": "12309396",
+"sector": "info_comm"
+},
+{
+"company_number": "13678703",
+"sector": "professional"
+},
+{
+"company_number": "16520919",
+"sector": "tech"
+},
+{
+"company_number": "15479017",
+"sector": "construction"
+},
+{
+"company_number": "08861003",
+"sector": "info_comm"
+},
+{
+"company_number": "15138959",
+"sector": "construction"
+},
+{
+"company_number": "SC908042",
+"sector": "construction"
+},
+{
+"company_number": "15920711",
+"sector": "tech"
+},
+{
+"company_number": "12583246",
+"sector": "tech"
+},
+{
+"company_number": "11396912",
+"sector": "info_comm"
+},
+{
+"company_number": "06391183",
+"sector": "professional"
+},
+{
+"company_number": "03580830",
+"sector": "info_comm"
+},
+{
+"company_number": "17045720",
+"sector": "construction"
+},
+{
+"company_number": "16951396",
+"sector": "professional"
+},
+{
+"company_number": "07223422",
+"sector": "tech"
+},
+{
+"company_number": "08318470",
+"sector": "professional"
+},
+{
+"company_number": "16869758",
+"sector": "professional"
+},
+{
+"company_number": "10500385",
+"sector": "info_comm"
+},
+{
+"company_number": "11495399",
+"sector": "tech"
+},
+{
+"company_number": "11703923",
+"sector": "info_comm"
+},
+{
+"company_number": "16255772",
+"sector": "construction"
+},
+{
+"company_number": "13758493",
+"sector": "info_comm"
+},
+{
+"company_number": "16850198",
+"sector": "professional"
+},
+{
+"company_number": "09130461",
+"sector": "info_comm"
+},
+{
+"company_number": "05147098",
+"sector": "construction"
+},
+{
+"company_number": "10822682",
+"sector": "construction"
+},
+{
+"company_number": "16263105",
+"sector": "professional"
+},
+{
+"company_number": "SC209973",
+"sector": "construction"
+},
+{
+"company_number": "16372074",
+"sector": "professional"
+},
+{
+"company_number": "16484101",
+"sector": "tech"
+},
+{
+"company_number": "16388730",
+"sector": "professional"
+},
+{
+"company_number": "16761625",
+"sector": "professional"
+},
+{
+"company_number": "10039817",
+"sector": "professional"
+},
+{
+"company_number": "10300253",
+"sector": "professional"
+},
+{
+"company_number": "04783904",
+"sector": "tech"
+},
+{
+"company_number": "01795766",
+"sector": "construction"
+},
+{
+"company_number": "10458030",
+"sector": "professional"
+},
+{
+"company_number": "11422497",
+"sector": "info_comm"
+},
+{
+"company_number": "NI006726",
+"sector": "professional"
+},
+{
+"company_number": "14240084",
+"sector": "professional"
+},
+{
+"company_number": "10389061",
+"sector": "construction"
+},
+{
+"company_number": "11931822",
+"sector": "info_comm"
+},
+{
+"company_number": "17452293",
+"sector": "info_comm"
+},
+{
+"company_number": "06730194",
+"sector": "professional"
+},
+{
+"company_number": "09857732",
+"sector": "professional"
+},
+{
+"company_number": "04515613",
+"sector": "professional"
+},
+{
+"company_number": "15270030",
+"sector": "professional"
+},
+{
+"company_number": "12195362",
+"sector": "construction"
+},
+{
+"company_number": "08863117",
+"sector": "professional"
+},
+{
+"company_number": "11804973",
+"sector": "construction"
+},
+{
+"company_number": "09252136",
+"sector": "info_comm"
+},
+{
+"company_number": "01391602",
+"sector": "professional"
+},
+{
+"company_number": "14589286",
+"sector": "professional"
+},
+{
+"company_number": "17133756",
+"sector": "tech"
+},
+{
+"company_number": "08787895",
+"sector": "construction"
+},
+{
+"company_number": "05846874",
+"sector": "info_comm"
+},
+{
+"company_number": "16701816",
+"sector": "info_comm"
+},
+{
+"company_number": "15961944",
+"sector": "professional"
+},
+{
+"company_number": "09022241",
+"sector": "info_comm"
+},
+{
+"company_number": "17198603",
+"sector": "professional"
+},
+{
+"company_number": "07315823",
+"sector": "professional"
+},
+{
+"company_number": "13136387",
+"sector": "professional"
+},
+{
+"company_number": "17100267",
+"sector": "professional"
+},
+{
+"company_number": "SC891198",
+"sector": "professional"
+},
+{
+"company_number": "15364428",
+"sector": "info_comm"
+},
+{
+"company_number": "SC052080",
+"sector": "construction"
+},
+{
+"company_number": "14025897",
+"sector": "construction"
+},
+{
+"company_number": "05669523",
+"sector": "info_comm"
+},
+{
+"company_number": "11849609",
+"sector": "construction"
+},
+{
+"company_number": "11523902",
+"sector": "professional"
+},
+{
+"company_number": "NI659257",
+"sector": "construction"
+},
+{
+"company_number": "16744424",
+"sector": "info_comm"
+},
+{
+"company_number": "08564675",
+"sector": "construction"
+},
+{
+"company_number": "15711954",
+"sector": "construction"
+},
+{
+"company_number": "14135026",
+"sector": "professional"
+},
+{
+"company_number": "13534947",
+"sector": "professional"
+},
+{
+"company_number": "14942058",
+"sector": "professional"
+},
+{
+"company_number": "16637199",
+"sector": "construction"
+},
+{
+"company_number": "17391683",
+"sector": "tech"
+},
+{
+"company_number": "11291389",
+"sector": "construction"
+},
+{
+"company_number": "17271760",
+"sector": "professional"
+},
+{
+"company_number": "03624923",
+"sector": "professional"
+},
+{
+"company_number": "13500179",
+"sector": "tech"
+},
+{
+"company_number": "05377372",
+"sector": "professional"
+},
+{
+"company_number": "17014740",
+"sector": "professional"
+},
+{
+"company_number": "07508839",
+"sector": "tech"
+},
+{
+"company_number": "SC889867",
+"sector": "professional"
+},
+{
+"company_number": "10693835",
+"sector": "construction"
+},
+{
+"company_number": "09519147",
+"sector": "info_comm"
+},
+{
+"company_number": "SC640487",
+"sector": "construction"
+},
+{
+"company_number": "16499681",
+"sector": "professional"
+},
+{
+"company_number": "13543126",
+"sector": "professional"
+},
+{
+"company_number": "11573867",
+"sector": "professional"
+},
+{
+"company_number": "05409912",
+"sector": "professional"
+},
+{
+"company_number": "17079111",
+"sector": "construction"
+},
+{
+"company_number": "14844266",
+"sector": "professional"
+},
+{
+"company_number": "09124089",
+"sector": "construction"
+},
+{
+"company_number": "17033617",
+"sector": "tech"
+},
+{
+"company_number": "12143176",
+"sector": "professional"
+},
+{
+"company_number": "12898262",
+"sector": "construction"
+},
+{
+"company_number": "12821412",
+"sector": "info_comm"
+},
+{
+"company_number": "03748707",
+"sector": "construction"
+},
+{
+"company_number": "16401350",
+"sector": "construction"
+},
+{
+"company_number": "02213830",
+"sector": "info_comm"
+},
+{
+"company_number": "17062500",
+"sector": "construction"
+},
+{
+"company_number": "05132074",
+"sector": "professional"
+},
+{
+"company_number": "16081634",
+"sector": "construction"
+},
+{
+"company_number": "07990082",
+"sector": "construction"
+},
+{
+"company_number": "10060032",
+"sector": "info_comm"
+},
+{
+"company_number": "13630160",
+"sector": "professional"
+},
+{
+"company_number": "SC551878",
+"sector": "info_comm"
+},
+{
+"company_number": "17488145",
+"sector": "construction"
+},
+{
+"company_number": "17131364",
+"sector": "construction"
+},
+{
+"company_number": "14163060",
+"sector": "construction"
+},
+{
+"company_number": "06191049",
+"sector": "professional"
+},
+{
+"company_number": "08382571",
+"sector": "construction"
+},
+{
+"company_number": "04949746",
+"sector": "tech"
+},
+{
+"company_number": "17237124",
+"sector": "professional"
+},
+{
+"company_number": "09253846",
+"sector": "info_comm"
+},
+{
+"company_number": "07235062",
+"sector": "professional"
+},
+{
+"company_number": "16336995",
+"sector": "tech"
+},
+{
+"company_number": "03364024",
+"sector": "tech"
+},
+{
+"company_number": "10295520",
+"sector": "professional"
+},
+{
+"company_number": "16276803",
+"sector": "info_comm"
+},
+{
+"company_number": "SC452452",
+"sector": "professional"
+},
+{
+"company_number": "01033431",
+"sector": "professional"
+},
+{
+"company_number": "02694909",
+"sector": "professional"
+},
+{
+"company_number": "17224748",
+"sector": "construction"
+},
+{
+"company_number": "09636551",
+"sector": "construction"
+},
+{
+"company_number": "17225373",
+"sector": "tech"
+},
+{
+"company_number": "14937749",
+"sector": "construction"
+},
+{
+"company_number": "SC878588",
+"sector": "construction"
+},
+{
+"company_number": "10679154",
+"sector": "info_comm"
+},
+{
+"company_number": "11500434",
+"sector": "info_comm"
+},
+{
+"company_number": "16554464",
+"sector": "info_comm"
+},
+{
+"company_number": "10610149",
+"sector": "construction"
+},
+{
+"company_number": "15830969",
+"sector": "info_comm"
+},
+{
+"company_number": "13524758",
+"sector": "construction"
+},
+{
+"company_number": "09640990",
+"sector": "construction"
+},
+{
+"company_number": "17196789",
+"sector": "info_comm"
+},
+{
+"company_number": "17079389",
+"sector": "info_comm"
+},
+{
+"company_number": "16621560",
+"sector": "tech"
+},
+{
+"company_number": "16554133",
+"sector": "info_comm"
+},
+{
+"company_number": "10815650",
+"sector": "professional"
+},
+{
+"company_number": "14468364",
+"sector": "professional"
+},
+{
+"company_number": "SC444823",
+"sector": "professional"
+},
+{
+"company_number": "15696750",
+"sector": "construction"
+},
+{
+"company_number": "16884672",
+"sector": "info_comm"
+},
+{
+"company_number": "13318139",
+"sector": "construction"
+},
+{
+"company_number": "10667816",
+"sector": "professional"
+},
+{
+"company_number": "15561306",
+"sector": "professional"
+},
+{
+"company_number": "14190059",
+"sector": "professional"
+},
+{
+"company_number": "16595822",
+"sector": "professional"
+},
+{
+"company_number": "17013021",
+"sector": "info_comm"
+},
+{
+"company_number": "12983220",
+"sector": "tech"
+},
+{
+"company_number": "17457602",
+"sector": "tech"
+},
+{
+"company_number": "17192025",
+"sector": "info_comm"
+},
+{
+"company_number": "05777980",
+"sector": "construction"
+},
+{
+"company_number": "07566495",
+"sector": "info_comm"
+},
+{
+"company_number": "06823162",
+"sector": "tech"
+},
+{
+"company_number": "14295547",
+"sector": "professional"
+},
+{
+"company_number": "04767110",
+"sector": "professional"
+},
+{
+"company_number": "08472774",
+"sector": "professional"
+},
+{
+"company_number": "03980138",
+"sector": "professional"
+},
+{
+"company_number": "09882791",
+"sector": "construction"
+},
+{
+"company_number": "14713258",
+"sector": "construction"
+},
+{
+"company_number": "12845210",
+"sector": "info_comm"
+},
+{
+"company_number": "12338455",
+"sector": "professional"
+},
+{
+"company_number": "11241329",
+"sector": "professional"
+},
+{
+"company_number": "09538421",
+"sector": "construction"
+},
+{
+"company_number": "13939330",
+"sector": "tech"
+},
+{
+"company_number": "15923732",
+"sector": "construction"
+},
+{
+"company_number": "16917386",
+"sector": "professional"
+},
+{
+"company_number": "11826271",
+"sector": "construction"
+},
+{
+"company_number": "11400977",
+"sector": "construction"
+},
+{
+"company_number": "14519429",
+"sector": "info_comm"
+},
+{
+"company_number": "16044891",
+"sector": "construction"
+},
+{
+"company_number": "14236323",
+"sector": "construction"
+},
+{
+"company_number": "17293978",
+"sector": "info_comm"
+},
+{
+"company_number": "NI623506",
+"sector": "construction"
+},
+{
+"company_number": "15705298",
+"sector": "professional"
+},
+{
+"company_number": "06729977",
+"sector": "professional"
+},
+{
+"company_number": "12558491",
+"sector": "construction"
+},
+{
+"company_number": "14066270",
+"sector": "professional"
+},
+{
+"company_number": "17104316",
+"sector": "professional"
+},
+{
+"company_number": "10866013",
+"sector": "construction"
+},
+{
+"company_number": "13231435",
+"sector": "professional"
+},
+{
+"company_number": "15327257",
+"sector": "construction"
+},
+{
+"company_number": "17473869",
+"sector": "construction"
+},
+{
+"company_number": "10507254",
+"sector": "construction"
+},
+{
+"company_number": "13377093",
+"sector": "professional"
+},
+{
+"company_number": "08850852",
+"sector": "professional"
+},
+{
+"company_number": "06240919",
+"sector": "info_comm"
+},
+{
+"company_number": "SC824415",
+"sector": "tech"
+},
+{
+"company_number": "13391651",
+"sector": "professional"
+},
+{
+"company_number": "11576105",
+"sector": "professional"
+},
+{
+"company_number": "SC699516",
+"sector": "construction"
+},
+{
+"company_number": "09752355",
+"sector": "professional"
+},
+{
+"company_number": "12596734",
+"sector": "construction"
+},
+{
+"company_number": "02851886",
+"sector": "professional"
+},
+{
+"company_number": "10397807",
+"sector": "professional"
+},
+{
+"company_number": "09991747",
+"sector": "professional"
+},
+{
+"company_number": "17245846",
+"sector": "professional"
+},
+{
+"company_number": "SC729062",
+"sector": "construction"
+},
+{
+"company_number": "06552891",
+"sector": "professional"
+},
+{
+"company_number": "02070662",
+"sector": "construction"
+},
+{
+"company_number": "16229740",
+"sector": "info_comm"
+},
+{
+"company_number": "15831054",
+"sector": "construction"
+},
+{
+"company_number": "08699350",
+"sector": "professional"
+},
+{
+"company_number": "SC896179",
+"sector": "info_comm"
+},
+{
+"company_number": "14215974",
+"sector": "construction"
+},
+{
+"company_number": "15476015",
+"sector": "construction"
+},
+{
+"company_number": "07244808",
+"sector": "professional"
+},
+{
+"company_number": "07702976",
+"sector": "construction"
+},
+{
+"company_number": "15682371",
+"sector": "info_comm"
+},
+{
+"company_number": "14750065",
+"sector": "construction"
+},
+{
+"company_number": "07835960",
+"sector": "professional"
+},
+{
+"company_number": "08232626",
+"sector": "professional"
+},
+{
+"company_number": "14922421",
+"sector": "professional"
+},
+{
+"company_number": "11288366",
+"sector": "professional"
+},
+{
+"company_number": "13130114",
+"sector": "professional"
+},
+{
+"company_number": "09332585",
+"sector": "construction"
+},
+{
+"company_number": "05255461",
+"sector": "construction"
+},
+{
+"company_number": "SC471188",
+"sector": "construction"
+},
+{
+"company_number": "12514729",
+"sector": "info_comm"
+},
+{
+"company_number": "08082672",
+"sector": "tech"
+},
+{
+"company_number": "11311674",
+"sector": "info_comm"
+},
+{
+"company_number": "12713935",
+"sector": "construction"
+},
+{
+"company_number": "12316687",
+"sector": "construction"
+},
+{
+"company_number": "01394141",
+"sector": "professional"
+},
+{
+"company_number": "13039310",
+"sector": "professional"
+},
+{
+"company_number": "16488408",
+"sector": "construction"
+},
+{
+"company_number": "13498331",
+"sector": "professional"
+},
+{
+"company_number": "16539305",
+"sector": "info_comm"
+},
+{
+"company_number": "16083032",
+"sector": "professional"
+},
+{
+"company_number": "NI745808",
+"sector": "info_comm"
+},
+{
+"company_number": "17608993",
+"sector": "construction"
+},
+{
+"company_number": "05728935",
+"sector": "construction"
+},
+{
+"company_number": "10617383",
+"sector": "tech"
+},
+{
+"company_number": "07678935",
+"sector": "info_comm"
+},
+{
+"company_number": "13540627",
+"sector": "info_comm"
+},
+{
+"company_number": "09286074",
+"sector": "info_comm"
+},
+{
+"company_number": "03216033",
+"sector": "info_comm"
+},
+{
+"company_number": "15421159",
+"sector": "construction"
+},
+{
+"company_number": "17128086",
+"sector": "professional"
+},
+{
+"company_number": "17226830",
+"sector": "info_comm"
+},
+{
+"company_number": "14506185",
+"sector": "professional"
+},
+{
+"company_number": "17067764",
+"sector": "professional"
+},
+{
+"company_number": "14364843",
+"sector": "professional"
+},
+{
+"company_number": "11287736",
+"sector": "professional"
+},
+{
+"company_number": "13680374",
+"sector": "professional"
+},
+{
+"company_number": "17031805",
+"sector": "professional"
+},
+{
+"company_number": "08468485",
+"sector": "professional"
+},
+{
+"company_number": "17326609",
+"sector": "info_comm"
+},
+{
+"company_number": "16999102",
+"sector": "construction"
+},
+{
+"company_number": "08724617",
+"sector": "construction"
+},
+{
+"company_number": "17349001",
+"sector": "tech"
+},
+{
+"company_number": "10532566",
+"sector": "info_comm"
+},
+{
+"company_number": "10510322",
+"sector": "info_comm"
+},
+{
+"company_number": "13133147",
+"sector": "info_comm"
+},
+{
+"company_number": "09595247",
+"sector": "professional"
+},
+{
+"company_number": "12913958",
+"sector": "professional"
+},
+{
+"company_number": "12215314",
+"sector": "professional"
+},
+{
+"company_number": "14603656",
+"sector": "construction"
+},
+{
+"company_number": "16552591",
+"sector": "construction"
+},
+{
+"company_number": "17604144",
+"sector": "info_comm"
+},
+{
+"company_number": "15993744",
+"sector": "tech"
+},
+{
+"company_number": "10297543",
+"sector": "info_comm"
+},
+{
+"company_number": "17048275",
+"sector": "construction"
+},
+{
+"company_number": "14572740",
+"sector": "info_comm"
+},
+{
+"company_number": "16686060",
+"sector": "construction"
+},
+{
+"company_number": "08955931",
+"sector": "info_comm"
+},
+{
+"company_number": "14542617",
+"sector": "tech"
+},
+{
+"company_number": "08455083",
+"sector": "info_comm"
+},
+{
+"company_number": "17249799",
+"sector": "tech"
+},
+{
+"company_number": "11504604",
+"sector": "professional"
+},
+{
+"company_number": "17108235",
+"sector": "construction"
+},
+{
+"company_number": "15091207",
+"sector": "professional"
+},
+{
+"company_number": "11788358",
+"sector": "professional"
+},
+{
+"company_number": "13077904",
+"sector": "professional"
+},
+{
+"company_number": "17025907",
+"sector": "professional"
+},
+{
+"company_number": "09875906",
+"sector": "construction"
+},
+{
+"company_number": "07051079",
+"sector": "professional"
+},
+{
+"company_number": "03502256",
+"sector": "professional"
+},
+{
+"company_number": "14571318",
+"sector": "info_comm"
+},
+{
+"company_number": "02345359",
+"sector": "professional"
+},
+{
+"company_number": "02213973",
+"sector": "professional"
+},
+{
+"company_number": "NI625544",
+"sector": "info_comm"
+},
+{
+"company_number": "12311127",
+"sector": "info_comm"
+},
+{
+"company_number": "SC431148",
+"sector": "professional"
+},
+{
+"company_number": "NI608592",
+"sector": "tech"
+},
+{
+"company_number": "14741690",
+"sector": "tech"
+},
+{
+"company_number": "16183518",
+"sector": "professional"
+},
+{
+"company_number": "16951134",
+"sector": "professional"
+},
+{
+"company_number": "17187040",
+"sector": "construction"
+},
+{
+"company_number": "17354938",
+"sector": "tech"
+},
+{
+"company_number": "06210780",
+"sector": "info_comm"
+},
+{
+"company_number": "16184880",
+"sector": "construction"
+},
+{
+"company_number": "13689485",
+"sector": "professional"
+},
+{
+"company_number": "11554804",
+"sector": "info_comm"
+},
+{
+"company_number": "15760939",
+"sector": "info_comm"
+},
+{
+"company_number": "10624530",
+"sector": "professional"
+},
+{
+"company_number": "09159234",
+"sector": "info_comm"
+},
+{
+"company_number": "SC847308",
+"sector": "professional"
+},
+{
+"company_number": "14196581",
+"sector": "construction"
+},
+{
+"company_number": "13176759",
+"sector": "construction"
+},
+{
+"company_number": "14049471",
+"sector": "construction"
+},
+{
+"company_number": "16423162",
+"sector": "info_comm"
+},
+{
+"company_number": "07952651",
+"sector": "tech"
+},
+{
+"company_number": "10533213",
+"sector": "professional"
+},
+{
+"company_number": "16580655",
+"sector": "info_comm"
+},
+{
+"company_number": "17096898",
+"sector": "professional"
+},
+{
+"company_number": "SC674521",
+"sector": "info_comm"
+},
+{
+"company_number": "17074656",
+"sector": "tech"
+},
+{
+"company_number": "07194782",
+"sector": "tech"
+},
+{
+"company_number": "16152445",
+"sector": "construction"
+},
+{
+"company_number": "12376578",
+"sector": "professional"
+},
+{
+"company_number": "00983605",
+"sector": "professional"
+},
+{
+"company_number": "17255676",
+"sector": "professional"
+},
+{
+"company_number": "SC883922",
+"sector": "professional"
+},
+{
+"company_number": "14970037",
+"sector": "professional"
+},
+{
+"company_number": "12679493",
+"sector": "professional"
+},
+{
+"company_number": "16214681",
+"sector": "construction"
+},
+{
+"company_number": "16982998",
+"sector": "professional"
+},
+{
+"company_number": "10798393",
+"sector": "professional"
+},
+{
+"company_number": "17179178",
+"sector": "construction"
+},
+{
+"company_number": "17298776",
+"sector": "professional"
+},
+{
+"company_number": "06762366",
+"sector": "construction"
+},
+{
+"company_number": "09924500",
+"sector": "professional"
+},
+{
+"company_number": "08044984",
+"sector": "professional"
+},
+{
+"company_number": "12327232",
+"sector": "info_comm"
+},
+{
+"company_number": "10062324",
+"sector": "construction"
+},
+{
+"company_number": "15041937",
+"sector": "construction"
+},
+{
+"company_number": "15042777",
+"sector": "info_comm"
+},
+{
+"company_number": "04488671",
+"sector": "construction"
+},
+{
+"company_number": "05252726",
+"sector": "professional"
+},
+{
+"company_number": "05635808",
+"sector": "professional"
+},
+{
+"company_number": "12125989",
+"sector": "construction"
+},
+{
+"company_number": "14828352",
+"sector": "info_comm"
+},
+{
+"company_number": "17416865",
+"sector": "info_comm"
+},
+{
+"company_number": "02399598",
+"sector": "professional"
+},
+{
+"company_number": "06620820",
+"sector": "info_comm"
+},
+{
+"company_number": "13412506",
+"sector": "professional"
+},
+{
+"company_number": "15498786",
+"sector": "info_comm"
+},
+{
+"company_number": "15245938",
+"sector": "professional"
+},
+{
+"company_number": "07832759",
+"sector": "info_comm"
+},
+{
+"company_number": "08016262",
+"sector": "professional"
+},
+{
+"company_number": "11315738",
+"sector": "professional"
+},
+{
+"company_number": "14850730",
+"sector": "construction"
+},
+{
+"company_number": "16677770",
+"sector": "tech"
+},
+{
+"company_number": "13982454",
+"sector": "tech"
+},
+{
+"company_number": "SC510943",
+"sector": "professional"
+},
+{
+"company_number": "16142815",
+"sector": "professional"
+},
+{
+"company_number": "09426682",
+"sector": "info_comm"
+},
+{
+"company_number": "04643420",
+"sector": "professional"
+},
+{
+"company_number": "03091440",
+"sector": "construction"
+},
+{
+"company_number": "14035233",
+"sector": "professional"
+},
+{
+"company_number": "02293993",
+"sector": "construction"
+},
+{
+"company_number": "SC309913",
+"sector": "construction"
+},
+{
+"company_number": "13118311",
+"sector": "professional"
+},
+{
+"company_number": "SC562926",
+"sector": "construction"
+},
+{
+"company_number": "13858497",
+"sector": "professional"
+},
+{
+"company_number": "15862350",
+"sector": "construction"
+},
+{
+"company_number": "09166075",
+"sector": "construction"
+},
+{
+"company_number": "17029125",
+"sector": "construction"
+},
+{
+"company_number": "11259697",
+"sector": "professional"
+},
+{
+"company_number": "13352197",
+"sector": "professional"
+},
+{
+"company_number": "12230044",
+"sector": "construction"
+},
+{
+"company_number": "14949737",
+"sector": "professional"
+},
+{
+"company_number": "09872185",
+"sector": "professional"
+},
+{
+"company_number": "13424476",
+"sector": "construction"
+},
+{
+"company_number": "13478999",
+"sector": "tech"
+},
+{
+"company_number": "02024942",
+"sector": "construction"
+},
+{
+"company_number": "09514809",
+"sector": "construction"
+},
+{
+"company_number": "04504356",
+"sector": "professional"
+},
+{
+"company_number": "09779717",
+"sector": "info_comm"
+},
+{
+"company_number": "00800869",
+"sector": "professional"
+},
+{
+"company_number": "16930567",
+"sector": "info_comm"
+},
+{
+"company_number": "09784750",
+"sector": "info_comm"
+},
+{
+"company_number": "15444550",
+"sector": "info_comm"
+},
+{
+"company_number": "12161416",
+"sector": "construction"
+},
+{
+"company_number": "12355837",
+"sector": "info_comm"
+},
+{
+"company_number": "10637614",
+"sector": "construction"
+},
+{
+"company_number": "08400563",
+"sector": "construction"
+},
+{
+"company_number": "03918717",
+"sector": "professional"
+},
+{
+"company_number": "07867269",
+"sector": "construction"
+},
+{
+"company_number": "15231248",
+"sector": "construction"
+},
+{
+"company_number": "05891444",
+"sector": "tech"
+},
+{
+"company_number": "08915728",
+"sector": "tech"
+},
+{
+"company_number": "10677510",
+"sector": "construction"
+},
+{
+"company_number": "13992616",
+"sector": "construction"
+},
+{
+"company_number": "03200045",
+"sector": "construction"
+},
+{
+"company_number": "11180776",
+"sector": "construction"
+},
+{
+"company_number": "08709777",
+"sector": "construction"
+},
+{
+"company_number": "17426880",
+"sector": "tech"
+},
+{
+"company_number": "17298292",
+"sector": "tech"
+},
+{
+"company_number": "16950278",
+"sector": "construction"
+},
+{
+"company_number": "17575158",
+"sector": "professional"
+},
+{
+"company_number": "06420841",
+"sector": "info_comm"
+},
+{
+"company_number": "17606475",
+"sector": "tech"
+},
+{
+"company_number": "05498680",
+"sector": "info_comm"
+},
+{
+"company_number": "SC294818",
+"sector": "construction"
+},
+{
+"company_number": "04833090",
+"sector": "professional"
+},
+{
+"company_number": "15344160",
+"sector": "professional"
+},
+{
+"company_number": "11881522",
+"sector": "professional"
+},
+{
+"company_number": "NI732702",
+"sector": "construction"
+},
+{
+"company_number": "10828473",
+"sector": "tech"
+},
+{
+"company_number": "10558677",
+"sector": "tech"
+},
+{
+"company_number": "07963319",
+"sector": "info_comm"
+},
+{
+"company_number": "15705240",
+"sector": "tech"
+},
+{
+"company_number": "17505788",
+"sector": "tech"
+},
+{
+"company_number": "03702105",
+"sector": "professional"
+},
+{
+"company_number": "16249944",
+"sector": "professional"
+},
+{
+"company_number": "15844234",
+"sector": "professional"
+},
+{
+"company_number": "NI693362",
+"sector": "professional"
+},
+{
+"company_number": "16475574",
+"sector": "info_comm"
+},
+{
+"company_number": "14511440",
+"sector": "construction"
+},
+{
+"company_number": "10829620",
+"sector": "construction"
+},
+{
+"company_number": "16880185",
+"sector": "tech"
+},
+{
+"company_number": "13485555",
+"sector": "professional"
+},
+{
+"company_number": "15973260",
+"sector": "professional"
+},
+{
+"company_number": "15679592",
+"sector": "construction"
+},
+{
+"company_number": "11364416",
+"sector": "construction"
+},
+{
+"company_number": "11974009",
+"sector": "construction"
+},
+{
+"company_number": "14720970",
+"sector": "professional"
+},
+{
+"company_number": "14054450",
+"sector": "construction"
+},
+{
+"company_number": "15993686",
+"sector": "professional"
+},
+{
+"company_number": "SC892450",
+"sector": "info_comm"
+},
+{
+"company_number": "17360045",
+"sector": "tech"
+},
+{
+"company_number": "11537784",
+"sector": "professional"
+},
+{
+"company_number": "15369505",
+"sector": "construction"
+},
+{
+"company_number": "17250572",
+"sector": "tech"
+},
+{
+"company_number": "SC706113",
+"sector": "professional"
+},
+{
+"company_number": "17486592",
+"sector": "info_comm"
+},
+{
+"company_number": "16507537",
+"sector": "tech"
+},
+{
+"company_number": "16559390",
+"sector": "professional"
+},
+{
+"company_number": "14888619",
+"sector": "tech"
+},
+{
+"company_number": "05676608",
+"sector": "professional"
+},
+{
+"company_number": "17325414",
+"sector": "info_comm"
+},
+{
+"company_number": "14075756",
+"sector": "construction"
+},
+{
+"company_number": "00762537",
+"sector": "professional"
+},
+{
+"company_number": "17528124",
+"sector": "professional"
+},
+{
+"company_number": "09086739",
+"sector": "professional"
+},
+{
+"company_number": "12070417",
+"sector": "construction"
+},
+{
+"company_number": "12253565",
+"sector": "professional"
+},
+{
+"company_number": "07124455",
+"sector": "info_comm"
+},
+{
+"company_number": "17402883",
+"sector": "tech"
+},
+{
+"company_number": "14062098",
+"sector": "construction"
+},
+{
+"company_number": "13942200",
+"sector": "info_comm"
+},
+{
+"company_number": "07389232",
+"sector": "professional"
+},
+{
+"company_number": "09441309",
+"sector": "info_comm"
+},
+{
+"company_number": "17007704",
+"sector": "info_comm"
+},
+{
+"company_number": "16295643",
+"sector": "tech"
+},
+{
+"company_number": "NI654209",
+"sector": "professional"
+},
+{
+"company_number": "15624594",
+"sector": "professional"
+},
+{
+"company_number": "16818078",
+"sector": "info_comm"
+},
+{
+"company_number": "14176606",
+"sector": "info_comm"
+},
+{
+"company_number": "04545780",
+"sector": "professional"
+},
+{
+"company_number": "12324325",
+"sector": "professional"
+},
+{
+"company_number": "14273623",
+"sector": "info_comm"
+},
+{
+"company_number": "05327368",
+"sector": "tech"
+},
+{
+"company_number": "15436109",
+"sector": "construction"
+},
+{
+"company_number": "16807454",
+"sector": "construction"
+},
+{
+"company_number": "10244172",
+"sector": "tech"
+},
+{
+"company_number": "NI628481",
+"sector": "tech"
+},
+{
+"company_number": "16114200",
+"sector": "info_comm"
+},
+{
+"company_number": "06446585",
+"sector": "professional"
+},
+{
+"company_number": "07347226",
+"sector": "construction"
+},
+{
+"company_number": "04738216",
+"sector": "construction"
+},
+{
+"company_number": "NI717551",
+"sector": "info_comm"
+},
+{
+"company_number": "14560763",
+"sector": "professional"
+},
+{
+"company_number": "13858934",
+"sector": "professional"
+},
+{
+"company_number": "15581910",
+"sector": "professional"
+},
+{
+"company_number": "12420242",
+"sector": "professional"
+},
+{
+"company_number": "10595065",
+"sector": "professional"
+},
+{
+"company_number": "14302200",
+"sector": "construction"
+},
+{
+"company_number": "17312769",
+"sector": "construction"
+},
+{
+"company_number": "15519015",
+"sector": "professional"
+},
+{
+"company_number": "15678009",
+"sector": "tech"
+},
+{
+"company_number": "16330355",
+"sector": "professional"
+},
+{
+"company_number": "15777994",
+"sector": "construction"
+},
+{
+"company_number": "12858665",
+"sector": "construction"
+},
+{
+"company_number": "09135158",
+"sector": "info_comm"
+},
+{
+"company_number": "13746301",
+"sector": "professional"
+},
+{
+"company_number": "06419047",
+"sector": "info_comm"
+},
+{
+"company_number": "10507742",
+"sector": "professional"
+},
+{
+"company_number": "15432491",
+"sector": "construction"
+},
+{
+"company_number": "06051119",
+"sector": "construction"
+},
+{
+"company_number": "02220028",
+"sector": "professional"
+},
+{
+"company_number": "07984858",
+"sector": "professional"
+},
+{
+"company_number": "17093591",
+"sector": "professional"
+},
+{
+"company_number": "04617375",
+"sector": "construction"
+},
+{
+"company_number": "13218099",
+"sector": "construction"
+},
+{
+"company_number": "11727186",
+"sector": "construction"
+},
+{
+"company_number": "12190821",
+"sector": "info_comm"
+},
+{
+"company_number": "12795444",
+"sector": "construction"
+},
+{
+"company_number": "12567871",
+"sector": "tech"
+},
+{
+"company_number": "04806983",
+"sector": "info_comm"
+},
+{
+"company_number": "09379644",
+"sector": "professional"
+},
+{
+"company_number": "03181144",
+"sector": "professional"
+},
+{
+"company_number": "14030837",
+"sector": "professional"
+},
+{
+"company_number": "11407180",
+"sector": "tech"
+},
+{
+"company_number": "16360762",
+"sector": "tech"
+},
+{
+"company_number": "17118649",
+"sector": "professional"
+},
+{
+"company_number": "15080723",
+"sector": "tech"
+},
+{
+"company_number": "17360417",
+"sector": "tech"
+},
+{
+"company_number": "09167223",
+"sector": "construction"
+},
+{
+"company_number": "10921774",
+"sector": "professional"
+},
+{
+"company_number": "15598833",
+"sector": "professional"
+},
+{
+"company_number": "16723204",
+"sector": "construction"
+},
+{
+"company_number": "11057289",
+"sector": "construction"
+},
+{
+"company_number": "06954667",
+"sector": "professional"
+},
+{
+"company_number": "09772344",
+"sector": "professional"
+},
+{
+"company_number": "03090817",
+"sector": "professional"
+},
+{
+"company_number": "17051783",
+"sector": "tech"
+},
+{
+"company_number": "13612036",
+"sector": "tech"
+},
+{
+"company_number": "13887544",
+"sector": "construction"
+},
+{
+"company_number": "16808021",
+"sector": "professional"
+},
+{
+"company_number": "16640509",
+"sector": "info_comm"
+},
+{
+"company_number": "17215759",
+"sector": "construction"
+},
+{
+"company_number": "15479433",
+"sector": "professional"
+},
+{
+"company_number": "SC886918",
+"sector": "professional"
+},
+{
+"company_number": "11391399",
+"sector": "tech"
+},
+{
+"company_number": "11062277",
+"sector": "tech"
+},
+{
+"company_number": "08186009",
+"sector": "professional"
+},
+{
+"company_number": "10723244",
+"sector": "construction"
+},
+{
+"company_number": "05864864",
+"sector": "info_comm"
+},
+{
+"company_number": "10999989",
+"sector": "professional"
+},
+{
+"company_number": "13366648",
+"sector": "professional"
+},
+{
+"company_number": "SC457158",
+"sector": "info_comm"
+},
+{
+"company_number": "00658108",
+"sector": "construction"
+},
+{
+"company_number": "09754946",
+"sector": "professional"
+},
+{
+"company_number": "16460715",
+"sector": "info_comm"
+},
+{
+"company_number": "16349063",
+"sector": "construction"
+},
+{
+"company_number": "15576874",
+"sector": "construction"
+},
+{
+"company_number": "13511397",
+"sector": "construction"
+},
+{
+"company_number": "05690512",
+"sector": "construction"
+},
+{
+"company_number": "17287580",
+"sector": "professional"
+},
+{
+"company_number": "09374060",
+"sector": "info_comm"
+},
+{
+"company_number": "09511719",
+"sector": "construction"
+},
+{
+"company_number": "15984777",
+"sector": "info_comm"
+},
+{
+"company_number": "SC234280",
+"sector": "construction"
+},
+{
+"company_number": "11502346",
+"sector": "professional"
+},
+{
+"company_number": "10770597",
+"sector": "info_comm"
+},
+{
+"company_number": "08216874",
+"sector": "professional"
+},
+{
+"company_number": "08330155",
+"sector": "professional"
+},
+{
+"company_number": "14619693",
+"sector": "construction"
+},
+{
+"company_number": "14028156",
+"sector": "tech"
+},
+{
+"company_number": "13616042",
+"sector": "tech"
+},
+{
+"company_number": "09292641",
+"sector": "professional"
+},
+{
+"company_number": "07010146",
+"sector": "info_comm"
+},
+{
+"company_number": "12861549",
+"sector": "professional"
+},
+{
+"company_number": "14625681",
+"sector": "construction"
+},
+{
+"company_number": "09173073",
+"sector": "info_comm"
+},
+{
+"company_number": "10705012",
+"sector": "info_comm"
+},
+{
+"company_number": "16972322",
+"sector": "info_comm"
+},
+{
+"company_number": "15459200",
+"sector": "professional"
+},
+{
+"company_number": "13623362",
+"sector": "info_comm"
+},
+{
+"company_number": "14512347",
+"sector": "construction"
+},
+{
+"company_number": "06013583",
+"sector": "tech"
+},
+{
+"company_number": "10190002",
+"sector": "professional"
+},
+{
+"company_number": "14224216",
+"sector": "construction"
+},
+{
+"company_number": "SC876917",
+"sector": "construction"
+},
+{
+"company_number": "17046628",
+"sector": "construction"
+},
+{
+"company_number": "15358296",
+"sector": "tech"
+},
+{
+"company_number": "17456310",
+"sector": "professional"
+},
+{
+"company_number": "17003797",
+"sector": "info_comm"
+},
+{
+"company_number": "14696351",
+"sector": "construction"
+},
+{
+"company_number": "13139908",
+"sector": "professional"
+},
+{
+"company_number": "07594275",
+"sector": "construction"
+},
+{
+"company_number": "15493498",
+"sector": "professional"
+},
+{
+"company_number": "17387900",
+"sector": "tech"
+},
+{
+"company_number": "12302196",
+"sector": "professional"
+},
+{
+"company_number": "10007255",
+"sector": "info_comm"
+},
+{
+"company_number": "12200224",
+"sector": "construction"
+},
+{
+"company_number": "09713464",
+"sector": "info_comm"
+},
+{
+"company_number": "13151164",
+"sector": "tech"
+},
+{
+"company_number": "NI708651",
+"sector": "construction"
+},
+{
+"company_number": "13929955",
+"sector": "construction"
+},
+{
+"company_number": "17582708",
+"sector": "info_comm"
+},
+{
+"company_number": "07864164",
+"sector": "info_comm"
+},
+{
+"company_number": "15549779",
+"sector": "tech"
+},
+{
+"company_number": "17442977",
+"sector": "professional"
+},
+{
+"company_number": "14306114",
+"sector": "tech"
+},
+{
+"company_number": "NI057315",
+"sector": "construction"
+},
+{
+"company_number": "16699101",
+"sector": "info_comm"
+},
+{
+"company_number": "14319582",
+"sector": "tech"
+},
+{
+"company_number": "09367824",
+"sector": "tech"
+},
+{
+"company_number": "08469009",
+"sector": "professional"
+},
+{
+"company_number": "10969199",
+"sector": "professional"
+},
+{
+"company_number": "16953620",
+"sector": "tech"
+},
+{
+"company_number": "08619801",
+"sector": "construction"
+},
+{
+"company_number": "12797511",
+"sector": "construction"
+},
+{
+"company_number": "13112688",
+"sector": "professional"
+},
+{
+"company_number": "05379995",
+"sector": "construction"
+},
+{
+"company_number": "13985693",
+"sector": "info_comm"
+},
+{
+"company_number": "10991523",
+"sector": "construction"
+},
+{
+"company_number": "12810283",
+"sector": "construction"
+},
+{
+"company_number": "02976467",
+"sector": "info_comm"
+},
+{
+"company_number": "SC775015",
+"sector": "professional"
+},
+{
+"company_number": "15754718",
+"sector": "construction"
+},
+{
+"company_number": "SC624767",
+"sector": "professional"
+},
+{
+"company_number": "16776814",
+"sector": "construction"
+},
+{
+"company_number": "SC498566",
+"sector": "construction"
+},
+{
+"company_number": "09198180",
+"sector": "professional"
+},
+{
+"company_number": "14849113",
+"sector": "info_comm"
+},
+{
+"company_number": "12828048",
+"sector": "professional"
+},
+{
+"company_number": "02840972",
+"sector": "professional"
+},
+{
+"company_number": "17621429",
+"sector": "tech"
+},
+{
+"company_number": "14132652",
+"sector": "tech"
+},
+{
+"company_number": "08509541",
+"sector": "construction"
+},
+{
+"company_number": "13366214",
+"sector": "construction"
+},
+{
+"company_number": "16207647",
+"sector": "professional"
+},
+{
+"company_number": "15017788",
+"sector": "professional"
+},
+{
+"company_number": "11395258",
+"sector": "construction"
+},
+{
+"company_number": "06086146",
+"sector": "professional"
+},
+{
+"company_number": "06165352",
+"sector": "construction"
+},
+{
+"company_number": "11446758",
+"sector": "construction"
+},
+{
+"company_number": "05466464",
+"sector": "construction"
+},
+{
+"company_number": "16372660",
+"sector": "professional"
+},
+{
+"company_number": "11783185",
+"sector": "info_comm"
+},
+{
+"company_number": "14458835",
+"sector": "info_comm"
+},
+{
+"company_number": "NI678642",
+"sector": "construction"
+},
+{
+"company_number": "15251071",
+"sector": "info_comm"
+},
+{
+"company_number": "11630495",
+"sector": "professional"
+},
+{
+"company_number": "04621732",
+"sector": "professional"
+},
+{
+"company_number": "08607471",
+"sector": "professional"
+},
+{
+"company_number": "15941934",
+"sector": "info_comm"
+},
+{
+"company_number": "08656772",
+"sector": "professional"
+},
+{
+"company_number": "16843742",
+"sector": "professional"
+},
+{
+"company_number": "12712018",
+"sector": "construction"
+},
+{
+"company_number": "08497203",
+"sector": "info_comm"
+},
+{
+"company_number": "13242142",
+"sector": "info_comm"
+},
+{
+"company_number": "16417280",
+"sector": "tech"
+},
+{
+"company_number": "11868353",
+"sector": "construction"
+},
+{
+"company_number": "03305414",
+"sector": "construction"
+},
+{
+"company_number": "12200681",
+"sector": "professional"
+},
+{
+"company_number": "13165157",
+"sector": "professional"
+},
+{
+"company_number": "07072862",
+"sector": "professional"
+},
+{
+"company_number": "16170222",
+"sector": "professional"
+},
+{
+"company_number": "SC604215",
+"sector": "construction"
+},
+{
+"company_number": "12543903",
+"sector": "professional"
+},
+{
+"company_number": "14775252",
+"sector": "professional"
+},
+{
+"company_number": "14681388",
+"sector": "professional"
+},
+{
+"company_number": "00690635",
+"sector": "professional"
+},
+{
+"company_number": "10439582",
+"sector": "construction"
+},
+{
+"company_number": "15461757",
+"sector": "info_comm"
+},
+{
+"company_number": "02740593",
+"sector": "professional"
+},
+{
+"company_number": "14335247",
+"sector": "professional"
+},
+{
+"company_number": "17531476",
+"sector": "construction"
+},
+{
+"company_number": "08965513",
+"sector": "construction"
+},
+{
+"company_number": "14298626",
+"sector": "professional"
+},
+{
+"company_number": "10647797",
+"sector": "construction"
+},
+{
+"company_number": "10599604",
+"sector": "professional"
+},
+{
+"company_number": "SC262322",
+"sector": "construction"
+},
+{
+"company_number": "SC830589",
+"sector": "info_comm"
+},
+{
+"company_number": "07624734",
+"sector": "construction"
+},
+{
+"company_number": "09599688",
+"sector": "info_comm"
+},
+{
+"company_number": "07718737",
+"sector": "construction"
+},
+{
+"company_number": "SC182106",
+"sector": "construction"
+},
+{
+"company_number": "13876334",
+"sector": "info_comm"
+},
+{
+"company_number": "SC799420",
+"sector": "construction"
+},
+{
+"company_number": "11724204",
+"sector": "tech"
+},
+{
+"company_number": "09001918",
+"sector": "professional"
+},
+{
+"company_number": "04326265",
+"sector": "professional"
+},
+{
+"company_number": "02462038",
+"sector": "professional"
+},
+{
+"company_number": "10152329",
+"sector": "professional"
+},
+{
+"company_number": "SC771632",
+"sector": "construction"
+},
+{
+"company_number": "11461392",
+"sector": "construction"
+},
+{
+"company_number": "16865412",
+"sector": "construction"
+},
+{
+"company_number": "13820971",
+"sector": "construction"
+},
+{
+"company_number": "09289140",
+"sector": "construction"
+},
+{
+"company_number": "16842948",
+"sector": "professional"
+},
+{
+"company_number": "14007999",
+"sector": "info_comm"
+},
+{
+"company_number": "10230641",
+"sector": "construction"
+},
+{
+"company_number": "12461059",
+"sector": "professional"
+},
+{
+"company_number": "16006323",
+"sector": "construction"
+},
+{
+"company_number": "17139252",
+"sector": "construction"
+},
+{
+"company_number": "17173259",
+"sector": "professional"
+},
+{
+"company_number": "17370531",
+"sector": "professional"
+},
+{
+"company_number": "16510150",
+"sector": "professional"
+},
+{
+"company_number": "11824809",
+"sector": "professional"
+},
+{
+"company_number": "13874690",
+"sector": "professional"
+},
+{
+"company_number": "11942212",
+"sector": "tech"
+},
+{
+"company_number": "17357898",
+"sector": "tech"
+},
+{
+"company_number": "15203118",
+"sector": "professional"
+},
+{
+"company_number": "09338011",
+"sector": "info_comm"
+},
+{
+"company_number": "03857587",
+"sector": "professional"
+},
+{
+"company_number": "03553810",
+"sector": "construction"
+},
+{
+"company_number": "14028404",
+"sector": "professional"
+},
+{
+"company_number": "14985362",
+"sector": "professional"
+},
+{
+"company_number": "13800856",
+"sector": "professional"
+},
+{
+"company_number": "SC225110",
+"sector": "professional"
+},
+{
+"company_number": "02347108",
+"sector": "construction"
+},
+{
+"company_number": "17593934",
+"sector": "professional"
+},
+{
+"company_number": "09442879",
+"sector": "professional"
+},
+{
+"company_number": "11589603",
+"sector": "construction"
+},
+{
+"company_number": "11793139",
+"sector": "construction"
+},
+{
+"company_number": "09894397",
+"sector": "construction"
+},
+{
+"company_number": "11298937",
+"sector": "construction"
+},
+{
+"company_number": "03096547",
+"sector": "professional"
+},
+{
+"company_number": "12253298",
+"sector": "construction"
+},
+{
+"company_number": "06375522",
+"sector": "info_comm"
+},
+{
+"company_number": "16319272",
+"sector": "professional"
+},
+{
+"company_number": "17416982",
+"sector": "construction"
+},
+{
+"company_number": "12958353",
+"sector": "construction"
+},
+{
+"company_number": "08785173",
+"sector": "info_comm"
+},
+{
+"company_number": "10708245",
+"sector": "info_comm"
+},
+{
+"company_number": "14080520",
+"sector": "info_comm"
+},
+{
+"company_number": "10268347",
+"sector": "construction"
+},
+{
+"company_number": "12182810",
+"sector": "construction"
+},
+{
+"company_number": "01878678",
+"sector": "professional"
+},
+{
+"company_number": "05350957",
+"sector": "construction"
+},
+{
+"company_number": "15833361",
+"sector": "info_comm"
+},
+{
+"company_number": "16193626",
+"sector": "professional"
+},
+{
+"company_number": "13531027",
+"sector": "professional"
+},
+{
+"company_number": "16852902",
+"sector": "tech"
+},
+{
+"company_number": "03370140",
+"sector": "professional"
+},
+{
+"company_number": "06614686",
+"sector": "construction"
+},
+{
+"company_number": "03499578",
+"sector": "professional"
+},
+{
+"company_number": "14722636",
+"sector": "info_comm"
+},
+{
+"company_number": "NI668926",
+"sector": "professional"
+},
+{
+"company_number": "17281524",
+"sector": "professional"
+},
+{
+"company_number": "06840885",
+"sector": "professional"
+},
+{
+"company_number": "SC734248",
+"sector": "construction"
+},
+{
+"company_number": "13369355",
+"sector": "construction"
+},
+{
+"company_number": "04285335",
+"sector": "info_comm"
+},
+{
+"company_number": "13287225",
+"sector": "professional"
+},
+{
+"company_number": "15755824",
+"sector": "professional"
+},
+{
+"company_number": "09198932",
+"sector": "professional"
+},
+{
+"company_number": "06586712",
+"sector": "construction"
+},
+{
+"company_number": "15552564",
+"sector": "professional"
+},
+{
+"company_number": "16837956",
+"sector": "info_comm"
+},
+{
+"company_number": "14193415",
+"sector": "info_comm"
+},
+{
+"company_number": "09949683",
+"sector": "professional"
+},
+{
+"company_number": "13927722",
+"sector": "info_comm"
+},
+{
+"company_number": "14199724",
+"sector": "tech"
+},
+{
+"company_number": "16960333",
+"sector": "construction"
+},
+{
+"company_number": "05980605",
+"sector": "info_comm"
+},
+{
+"company_number": "12473514",
+"sector": "construction"
+},
+{
+"company_number": "17475168",
+"sector": "construction"
+},
+{
+"company_number": "10682783",
+"sector": "professional"
+},
+{
+"company_number": "08072655",
+"sector": "tech"
+},
+{
+"company_number": "13347677",
+"sector": "construction"
+},
+{
+"company_number": "01948091",
+"sector": "construction"
+},
+{
+"company_number": "14131433",
+"sector": "construction"
+},
+{
+"company_number": "06866791",
+"sector": "info_comm"
+},
+{
+"company_number": "14648202",
+"sector": "professional"
+},
+{
+"company_number": "14775354",
+"sector": "info_comm"
+},
+{
+"company_number": "09154098",
+"sector": "info_comm"
+},
+{
+"company_number": "12675601",
+"sector": "info_comm"
+},
+{
+"company_number": "03546329",
+"sector": "info_comm"
+},
+{
+"company_number": "16225687",
+"sector": "tech"
+},
+{
+"company_number": "16501564",
+"sector": "info_comm"
+},
+{
+"company_number": "10184963",
+"sector": "construction"
+},
+{
+"company_number": "17050529",
+"sector": "tech"
+},
+{
+"company_number": "09784075",
+"sector": "construction"
+},
+{
+"company_number": "13093002",
+"sector": "professional"
+},
+{
+"company_number": "17050618",
+"sector": "info_comm"
+},
+{
+"company_number": "SC871766",
+"sector": "professional"
+},
+{
+"company_number": "SC869087",
+"sector": "info_comm"
+},
+{
+"company_number": "14968503",
+"sector": "construction"
+},
+{
+"company_number": "15387719",
+"sector": "tech"
+},
+{
+"company_number": "NI710125",
+"sector": "professional"
+},
+{
+"company_number": "16414291",
+"sector": "info_comm"
+},
+{
+"company_number": "11385105",
+"sector": "tech"
+},
+{
+"company_number": "13493439",
+"sector": "info_comm"
+},
+{
+"company_number": "14760268",
+"sector": "construction"
+},
+{
+"company_number": "11402497",
+"sector": "construction"
+},
+{
+"company_number": "10357489",
+"sector": "professional"
+},
+{
+"company_number": "14099434",
+"sector": "construction"
+},
+{
+"company_number": "09438944",
+"sector": "professional"
+},
+{
+"company_number": "13214634",
+"sector": "construction"
+},
+{
+"company_number": "11610959",
+"sector": "construction"
+},
+{
+"company_number": "08531499",
+"sector": "professional"
+},
+{
+"company_number": "16100841",
+"sector": "tech"
+},
+{
+"company_number": "16314630",
+"sector": "construction"
+},
+{
+"company_number": "14270028",
+"sector": "construction"
+},
+{
+"company_number": "08077806",
+"sector": "info_comm"
+},
+{
+"company_number": "13576836",
+"sector": "professional"
+},
+{
+"company_number": "16458691",
+"sector": "professional"
+},
+{
+"company_number": "15819421",
+"sector": "construction"
+},
+{
+"company_number": "16050085",
+"sector": "tech"
+},
+{
+"company_number": "06827426",
+"sector": "professional"
+},
+{
+"company_number": "01909111",
+"sector": "tech"
+},
+{
+"company_number": "12030882",
+"sector": "professional"
+},
+{
+"company_number": "SC898597",
+"sector": "tech"
+},
+{
+"company_number": "16902459",
+"sector": "professional"
+},
+{
+"company_number": "14646925",
+"sector": "professional"
+},
+{
+"company_number": "04922487",
+"sector": "professional"
+},
+{
+"company_number": "16401164",
+"sector": "info_comm"
+},
+{
+"company_number": "15907877",
+"sector": "construction"
+},
+{
+"company_number": "17456603",
+"sector": "info_comm"
+},
+{
+"company_number": "07771572",
+"sector": "professional"
+},
+{
+"company_number": "08135588",
+"sector": "tech"
+},
+{
+"company_number": "10807134",
+"sector": "tech"
+},
+{
+"company_number": "17515099",
+"sector": "professional"
+},
+{
+"company_number": "SC340476",
+"sector": "construction"
+},
+{
+"company_number": "06034475",
+"sector": "tech"
+},
+{
+"company_number": "10252396",
+"sector": "professional"
+},
+{
+"company_number": "17128749",
+"sector": "info_comm"
+},
+{
+"company_number": "07303102",
+"sector": "construction"
+},
+{
+"company_number": "07869393",
+"sector": "info_comm"
+},
+{
+"company_number": "08625761",
+"sector": "construction"
+},
+{
+"company_number": "03605068",
+"sector": "professional"
+},
+{
+"company_number": "17052156",
+"sector": "construction"
+},
+{
+"company_number": "07881997",
+"sector": "professional"
+},
+{
+"company_number": "09195335",
+"sector": "construction"
+},
+{
+"company_number": "SC442130",
+"sector": "construction"
+},
+{
+"company_number": "13565982",
+"sector": "professional"
+},
+{
+"company_number": "11605779",
+"sector": "construction"
+},
+{
+"company_number": "05201510",
+"sector": "construction"
+},
+{
+"company_number": "15386978",
+"sector": "professional"
+},
+{
+"company_number": "07918657",
+"sector": "professional"
+},
+{
+"company_number": "08393312",
+"sector": "construction"
+},
+{
+"company_number": "10913719",
+"sector": "professional"
+},
+{
+"company_number": "NI697080",
+"sector": "tech"
+},
+{
+"company_number": "14982935",
+"sector": "professional"
+},
+{
+"company_number": "17048134",
+"sector": "info_comm"
+},
+{
+"company_number": "12366198",
+"sector": "professional"
+},
+{
+"company_number": "16973159",
+"sector": "professional"
+},
+{
+"company_number": "08041454",
+"sector": "info_comm"
+},
+{
+"company_number": "03326045",
+"sector": "construction"
+},
+{
+"company_number": "15423689",
+"sector": "construction"
+},
+{
+"company_number": "11253862",
+"sector": "construction"
+},
+{
+"company_number": "14941998",
+"sector": "construction"
+},
+{
+"company_number": "05654797",
+"sector": "professional"
+},
+{
+"company_number": "12231018",
+"sector": "info_comm"
+},
+{
+"company_number": "11827665",
+"sector": "professional"
+},
+{
+"company_number": "15951782",
+"sector": "construction"
+},
+{
+"company_number": "17110105",
+"sector": "professional"
+},
+{
+"company_number": "07292501",
+"sector": "info_comm"
+},
+{
+"company_number": "15441440",
+"sector": "construction"
+},
+{
+"company_number": "05457275",
+"sector": "construction"
+},
+{
+"company_number": "16356249",
+"sector": "professional"
+},
+{
+"company_number": "15841790",
+"sector": "professional"
+},
+{
+"company_number": "17503977",
+"sector": "professional"
+},
+{
+"company_number": "10951205",
+"sector": "professional"
+},
+{
+"company_number": "17509053",
+"sector": "tech"
+},
+{
+"company_number": "10787305",
+"sector": "tech"
+}
+]
+}
