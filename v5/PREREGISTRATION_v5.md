@@ -103,3 +103,22 @@ test companies. Everything above is reported, whatever the outcome.
 
    Code: `v5/train.py`, `v5/export_site.py`, `v5/ship_site.py` on branch `reader-fixes-v5`, run only on made-up companies
    (`tests/test_v5_dryrun.py`, which also forces the Bank Rate version through export and the browser engine).
+4. **16 December 2026, during collection, before any v5 model is fitted or any v5 test company is scored.** The v5 tech
+   sample has only 28 failures in 11,181 filings (most new-to-Runway tech companies that failed had already been sampled by
+   earlier versions), so the tech test set will hold about 5 failures: too few for the bar to be met or failed on evidence.
+   Three changes, made before any result is known:
+   - **A fresh tech test set.** Tech companies (same SIC codes) incorporated 2020 to 2022, a range no version of Runway
+     ever sampled, drawn at random (seed 5): up to 2,000 with insolvent status, 1,000 dissolved and 1,500 active. Same
+     observation rule and label as the main sample. Every one is a test company and never trained on. Collected first
+     (`v5/collect.py`, `tech_young`); collection then stops until the early tech result exists, then finishes the other sectors.
+   - **The tech result comes first, from its own fit.** As soon as the fresh tech set is collected, v5 is fitted once on all
+     training rows collected by then (every training company in every sector, re-read as in amendments 1 and 2; the test
+     companies, the fresh tech set included, never used), with the registered settings and both versions of amendment 3,
+     and scored once on the fresh tech set against the v4 baseline refit on the same rows (`v5/train.py`, `V5_EARLY_TECH`).
+     The bar and the version rule are unchanged: AUC low end above 0.60 and AUC not lower than the v4 baseline; if both
+     versions pass, the one without Bank Rate. If it passes, that fit is the model used for tech on the site. Also reported:
+     the v4 model as on the website, scored on the same companies.
+   - **A sector that fails keeps v4.** Any sector that does not pass (tech on the fresh set, the others in the final run)
+     keeps its current v4 rating instead of losing it, and the site says which model rates it. The final v5 run, after
+     collection finishes, is as registered for the other sectors; the fresh tech set is not scored again.
+
