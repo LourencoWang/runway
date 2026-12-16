@@ -462,7 +462,7 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash{displa
           <li>It only sees what's been filed. Accounts are often a year old by the time they're public, and it can't see money raised since.</li>
           <li>If it's your company and it's High, check the figures and talk to your accountant early.</li>
         </ul></details></div></section>
-      <section class="pn " id="bsP"><div class="ph"><h2>Balance sheet</h2><span class="pm" id="bsMeta"></span></div><div class="pb"><div class="scroll" tabindex="0"><table class="bst"><thead><tr><th>Line</th><th class="n">£</th></tr></thead><tbody id="bsTbl"></tbody></table></div><p class="note" id="bsCheck"></p></div></section>
+      <section class="pn " id="bsP"><div class="ph"><h2>Balance sheet</h2><span class="pm" id="bsMeta"></span></div><div class="pb"><div class="scroll" tabindex="0"><table class="bst"><thead><tr><th>Line</th><th class="n">£</th></tr></thead><tbody id="bsTbl"></tbody></table></div><p class="note" id="bsCheck"></p><p class="note" id="bsReport" hidden></p></div></section>
     </div>
     <div class="g3">
       <section class="pn " id="nums"><div class="ph"><h2>Ratios against typical companies</h2><span class="pm" id="ratMeta"></span></div><div class="pb"><div class="scroll" tabindex="0"><table id="ratios"><thead><tr><th>Measure</th><th class="n">This company</th><th class="n">Typical</th><th class="n">Riskiest quarter</th></tr></thead><tbody></tbody></table></div><p class="note">This table describes the company; it isn't the model's working. Related ratios overlap, so the model gives a few of them unexpected weights. For example, it gives a higher current ratio slightly more risk, even though a ratio below 1 is flagged here.</p><p class="note" id="typNote"></p></div></section>
@@ -658,6 +658,16 @@ function drawDash(i, r) {
     if (ta > 0 && eq !== null && cs !== null) { const implied = ta - cs - (n(i.credLong) || 0) - (n(i.provisions) || 0), ok = Math.abs(implied - eq) <= Math.max(1000, ta * 0.02);
       $("bsCheck").innerHTML = ok ? `<span style="color:var(--calm)">&#10003;</span> Assets less liabilities, ${money(implied)}, equals shareholders' funds, ${money(eq)}, within 2%.` : `<span style="color:var(--brick)">&#10007;</span> Assets less liabilities is ${money(implied)} but shareholders' funds is ${money(eq)}, so no score is shown.`; }
     else $("bsCheck").textContent = "Not enough figures to check that the balance sheet adds up."; }
+  // A way to report a figure Runway read wrongly (only for figures from Companies House): a prefilled public GitHub issue
+  // listing what was read, or a LinkedIn message. Nothing is sent until the visitor submits it themselves.
+  if (SRC.kind === "company" && SRC.number) {
+    const fig = bs.filter(([, v]) => n(v) !== null).map(([a, v]) => `- ${a}: ${money(n(v))}`).join("\n");
+    const body = `Company: ${SRC.number} (${SRC.name || ""})\nAccounts made up to: ${i.madeUp ? fmtDate(i.madeUp) : "unknown"}\n\nFigures Runway read:\n${fig}\n\nWhich figure is wrong, and what do the accounts say?\n\n\n(This report is public. Please don't include personal details.)`;
+    const gh = "https://github.com/LourencoWang/runway/issues/new?title=" + encodeURIComponent(`Figure read wrongly: ${SRC.number}`) + "&body=" + encodeURIComponent(body);
+    const ch = `https://find-and-update.company-information.service.gov.uk/company/${encodeURIComponent(SRC.number)}/filing-history`;
+    $("bsReport").innerHTML = `Figures look wrong? Compare them with <a href="${ch}" target="_blank" rel="noopener">the accounts at Companies House</a>. You can correct any figure in the form and the score updates straight away. To tell us, so the reader can be fixed: <a href="${gh}" target="_blank" rel="noopener">report it on GitHub</a> (public, needs a free account) or <a href="https://www.linkedin.com/in/lourencowang" target="_blank" rel="noopener">send a message on LinkedIn</a>.`;
+    $("bsReport").hidden = false;
+  } else $("bsReport").hidden = true;
   const dl = raw.days_late;
   const fil = [["Directors leaving", i.tm01, "tm01_24m"], ["Registered office changes", i.ad01, "ad01_24m"], ["New share issues", i.sh01, null], ["New charges", i.mr01, "mr01_24m"],
     ["Late confirmation statements", i.confLate, "conf_late_24m"], ["Strike-off warnings", i.gaz1, "gaz1_24m"], ["Auditor changes", i.aud, "aud_24m"],
@@ -916,7 +926,7 @@ function checks(i) {
   if (i.equity !== "" && i.credShort !== "" && ta > 0) { const implied = ta - (+i.credShort || 0) - (+i.credLong || 0) - (+i.provisions || 0); if (Math.abs(implied - i.equity) > Math.max(1000, Math.abs(ta) * .02)) m.push(`Assets minus liabilities comes to £${Math.round(implied).toLocaleString("en-GB")}, but shareholders' funds says £${Math.round(i.equity).toLocaleString("en-GB")}. Worth checking the balance sheet balances.`); }
   if (i.madeUp && i.filed && i.filed < i.madeUp) m.push("The filing date is before the balance sheet date.");
   const X1 = SRC.kind === "company" && !SRC.edited ? EXTRA : null;
-  if (X1 && X1.periodMonths && (X1.periodMonths > 13 || X1.periodMonths < 11)) m.push(`These accounts cover about ${Math.round(X1.periodMonths)} months, not 12, so changes on the year (such as the cash trend) cover a different length of time.`);
+  if (X1 && X1.periodMonths && (X1.periodMonths > 13 || X1.periodMonths < 11)) m.push(`These accounts cover about ${Math.round(X1.periodMonths)} months, not 12. The cash run-out estimate uses the real length; the score itself treats the change in cash as a year's change, as the model was trained.`);
   if (X1 && X1.group) m.push("These accounts include group (consolidated) figures. Runway reads the figures that carry no group or company label, which may be the group's: check the balance sheet against the filed accounts.");
   const half = [["madeUp", "balance sheet date"], ["filed", "filing date"], ["incorporated", "incorporation date"]].filter(([id]) => $(id).validity && $(id).validity.badInput).map(([, l]) => l);
   if (half.length) m.push(`The ${half.join(" and ")} ${half.length > 1 ? "aren't" : "isn't"} complete, so ${half.length > 1 ? "they're" : "it's"} being ignored. Fill in the day, month and year.`);
@@ -979,11 +989,12 @@ function inputsFrom(f, bs) {
   return o;
 }
 let TREND = null;
+const periodWords = pm => Math.abs(pm - 12) <= 1 ? "year" : `${Math.round(pm)} months`;   // "the year to ..." or "the 6 months to ..."
 function cashWhy(i, r) {
   // Two year-end balances can't separate operating burn from one-off spending, loan repayments or new funding, so say what the figure is
   const rw = r.runway; if (rw.state !== "burn" || !i.madeUp) return "";
-  const fall = Math.round(rw.burn * 12), out = addMonths(i.madeUp, Math.max(0, Math.round(rw.months)));
-  let t = `Cash at bank fell by £${fall.toLocaleString("en-GB")} in the year to ${fmtDate(i.madeUp)}. If it kept falling at that pace, it would run out around ${fmtDate(out).replace(/^\d+ /, "")}.`;
+  const pm = rw.periodMonths || 12, fall = Math.round(rw.burn * pm), out = addMonths(i.madeUp, Math.max(0, Math.round(rw.months)));
+  let t = `Cash at bank fell by £${fall.toLocaleString("en-GB")} in the ${periodWords(pm)} to ${fmtDate(i.madeUp)}. If it kept falling at that pace, it would run out around ${fmtDate(out).replace(/^\d+ /, "")}.`;
   if (out && out < todayISO()) t += " That date has already passed, so newer financial information is needed to know its cash position now.";
   return t + " Treat this as a rough guide: the fall can include one-off spending or loan repayments, and new funding can hide the real burn.";
 }
@@ -1000,6 +1011,7 @@ function withV4(i, X) {
     const fd = i.filed ? new Date(i.filed + "T00:00:00Z") : null;
     o.sh01Dates = X.sh01Dates; o.raised = X.raised;
     const pe = E.people(X.people, fd); o.nDirectors = pe.n_directors; o.vdLender = pe.vd_lender;
+    if (X.periodMonths) o.periodMonths = X.periodMonths;   // the accounts' length, for the cash run-out estimate only
     const g = E.grants(iukFor(X.number, X.name), X.number, X.name, fd); o.iukGrant = g.iuk_grant; o.iukTotal = g.iuk_total;
     if (X.prevNone && (i.prevDaysLate === "" || i.prevDaysLate === 0) && X.filed === i.filed) o.prevDaysLate = "";
   }
@@ -1132,7 +1144,7 @@ function render() {
   const imb = imbalance(i);
   if (pp.note) $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(pp.note)}</p>`);
   if (imb) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">Caution: the balance sheet doesn't quite add up (assets minus liabilities is £${Math.round(imb.implied).toLocaleString("en-GB")}, shareholders' funds £${Math.round(imb.equity).toLocaleString("en-GB")}), so treat this rating with care.</p>`);
-  if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { zeroCash: "There was no cash at bank at the year-end. There's no earlier cash figure showing it fell, so Runway can't tell whether the company has been burning cash.", noCash: "There was no cash at bank at the year-end.", burn: `If cash kept falling at the pace of the year to ${fmtDate(i.madeUp)}, it would last about ${(rw.months || 0) < 12 ? (rw.months || 0).toFixed(1) : Math.round(rw.months)} months from that date. This is a rough guide from two year-end balances, not a measured burn rate.${(() => { const owe = Number(i.credShort), c = Number(i.cash); return owe > 0 && c > 0 && owe > 2 * c ? ` It ignores debts: £${money(owe)} was due within a year, ${owe / c >= 10 ? Math.round(owe / c) : (owe / c).toFixed(1)} times the cash at bank, so the cash would run out much sooner if those had to be paid from it.` : ""; })()}`, flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
+  if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { zeroCash: "There was no cash at bank at the year-end. There's no earlier cash figure showing it fell, so Runway can't tell whether the company has been burning cash.", noCash: "There was no cash at bank at the year-end.", burn: `If cash kept falling at the pace of the ${periodWords(rw.periodMonths || 12)} to ${fmtDate(i.madeUp)}, it would last about ${(rw.months || 0) < 12 ? (rw.months || 0).toFixed(1) : Math.round(rw.months)} months from that date. This is a rough guide from two year-end balances, not a measured burn rate.${(() => { const owe = Number(i.credShort), c = Number(i.cash); return owe > 0 && c > 0 && owe > 2 * c ? ` It ignores debts: £${money(owe)} was due within a year, ${owe / c >= 10 ? Math.round(owe / c) : (owe / c).toFixed(1)} times the cash at bank, so the cash would run out much sooner if those had to be paid from it.` : ""; })()}`, flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
   $("ratios").tBodies[0].innerHTML = SHOWN.map(x => { const t = r.S.risk_quarter[x]; const v = r.raw[x]; const bad = t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); return `<tr class="${bad ? "flag" : ""}"><td>${NAMES[x]}</td><td class="n">${fmtF(x, v)}</td><td class="n">${fmtF(x, TYP(r.sector)[x])}</td><td class="n">${t ? t.dir + " " + fmtF(x, t.value) : ""}</td></tr>`; }).join("");
   $("miniBand").textContent = r.band; $("miniBand").style.color = tone(r.band); $("miniScore").textContent = r.band === "High" ? "top 10%" : r.band === "Medium" ? "top 30%" : "bottom 70%"; $("mini").setAttribute("aria-label", `Back to the result: ${r.band} risk, score ${r.risk.toFixed(2)}`);
   drawStrip(); drawDash(pp.i, r); save();

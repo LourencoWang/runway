@@ -190,15 +190,19 @@ const RunwayEngine = (MODEL, LEVERS) => {
 
     // Rule warnings (outside the model)
     const cash = num(i.cash), prior = num(i.cashPrior);
+    // Monthly burn over the accounts' own length (first accounts or a changed year-end can be 6 or 18 months), else 12.
+    // Display and rule warnings only: the model's own input, cash_left_m in features(), stays on 12 months as in training.
+    const per = num(i.periodMonths), pm = per >= 3 && per <= 24 ? per : 12;
     let runway = { band: null, months: null, burn: null, state: null };
     // zero cash only counts as a runway problem when there's evidence of burn (cash fell from a positive figure)
     if (!Number.isNaN(cash) && cash <= 0) runway = !Number.isNaN(prior) && prior > cash && prior > 0
-      ? { band: "High", months: 0, burn: (prior - cash) / 12, state: "noCash" } : { band: null, months: null, burn: null, state: "zeroCash" };
+      ? { band: "High", months: 0, burn: (prior - cash) / pm, state: "noCash" } : { band: null, months: null, burn: null, state: "zeroCash" };
     else if (!Number.isNaN(cash) && !Number.isNaN(prior)) {
-      const burn = (prior - cash) / 12;
+      const burn = (prior - cash) / pm;
       if (burn > 0) runway = { burn, months: cash / burn, band: cash / burn < 6 ? "High" : cash / burn <= 12 ? "Medium" : "Low", state: "burn" };
       else runway = { burn, months: null, band: "Low", state: burn === 0 ? "flat" : "rose" };
     }
+    runway.periodMonths = pm;
     const rules = [];
     if (runway.band === "High" || runway.band === "Medium") rules.push("R01");
     if (i.goingConcern === "yes") rules.push("R02");
