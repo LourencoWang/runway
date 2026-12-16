@@ -1,0 +1,40 @@
+# Rebuilds assets/data/benchmarks.js, the check page's "typical" figures for each sector, from ordinary companies' accounts
+# (Runway's accounts archive) instead of the model's failure-heavy training sample. Monthly, and when the script changes.
+# Free data only, no Companies House API requests. See v5/population_benchmarks.py.
+name: population-benchmarks
+on:
+  schedule:
+    - cron: "23 6 10 * *"
+  push:
+    branches: [main]
+    paths: [v5/population_benchmarks.py]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: population-benchmarks
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install numpy pandas lxml requests scikit-learn
+      - name: Which sector each company is in
+        run: |
+          mkdir -p work/archive; m=$(date -u +%Y-%m)
+          if gh release download reference-data -p "sector-map-$m.tsv.gz" -D work; then mv "work/sector-map-$m.tsv.gz" work/sector_map.tsv.gz
+          else python v5/sector_map.py work && cp work/sector_map.tsv.gz "work/sector-map-$m.tsv.gz" && gh release upload reference-data "work/sector-map-$m.tsv.gz" --clobber; fi
+      - name: Accounts filed in the last few months (up to 120 archived days)
+        run: |
+          for n in $(gh api "repos/$GITHUB_REPOSITORY/releases/tags/accounts-archive" --jq '.assets[].name' | grep '^accounts-' | sort | tail -120); do
+            gh release download accounts-archive -p "$n" -D work/archive; done
+      - run: python v5/population_benchmarks.py work assets/data/benchmarks.js
+      - name: Save
+        run: |
+          git config user.name "runway-data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/data/benchmarks.js && git commit -q -m "Typical figures by sector: rebuilt from ordinary companies' accounts" || exit 0
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 10; done; exit 1
