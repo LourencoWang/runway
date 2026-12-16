@@ -491,6 +491,7 @@ async function logRequest(request, res, env) {
   const url = new URL(request.url), path = url.pathname;
   if (path !== "/lookup" && path !== "/search") return;
   if (!ALLOWED_ORIGINS.includes(request.headers.get("Origin") || "")) return;   // only real visits from the site
+  if (url.searchParams.get("job") === "prospective") return;   // the daily prospective log's checks (prospective/), not visitors
   let body = {};
   try { body = await res.json(); } catch (e) {}
   const isLookup = path === "/lookup";
