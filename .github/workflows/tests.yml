@@ -20,7 +20,7 @@ jobs:
         with: { node-version: "22" }
       - run: pip install lxml playwright && python -m playwright install --with-deps chromium
       - name: Browser engine matches Python on 400 companies
-        run: cd model && node parity.js
+        run: cd model && node parity.js && node parity_tech.js
       - name: Split grants files match the single file
         run: node tests/test_iuk_shards.mjs
       - name: Accounts readers (Python and worker)
