@@ -184,7 +184,7 @@ def early_tech():
     print("RUNWAY_V5_EARLY_TECH_DONE", flush=True)
 
 if EARLY:
-    early_tech()
+    if not globals().get("V5_NO_FIT"): early_tech()     # V5_NO_FIT: rebuild the rows only, for v5/export_tech.py (the tested model is reused)
 else:
     # 1. fit on filings up to 2022, check on 2023 (informational: nothing is chosen on it, the settings were fixed in advance)
     if min(fit_rows["label"].sum(), val_rows["label"].sum(), te["label"].sum()) < 2:

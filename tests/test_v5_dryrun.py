@@ -200,6 +200,21 @@ exec(open(f"{REPO}/v4/runway_v4.py").read(), g4); exec(open(f"{REPO}/v5/train.py
 E4 = json.load(open(f"{ROOT}/results_v5_tech_young.json"))
 check(set(g4["final"]["sector"]) == {"tech"} and set(E4["early_rows"]["train_by_sector"]) == {"tech"}, "amendment 5: early run trains on tech rows only")
 check(E4["early_rows"]["fresh_tech_companies"] == er["fresh_tech_companies"], "amendment 5: same fresh tech set scored")
+# ---- export the tested tech model for the website (v5/export_tech.py): rows rebuilt, nothing refit
+M4 = pickle.load(open(f"{ROOT}/model_v5_tech.pkl", "rb"))
+if M4["passed"] and M4["variant"] == "without_bank_rate":
+    g6 = {"STAGE": "export", "__name__": "v5dry", "V5_EARLY_TECH": True, "V5_NO_FIT": True, "V5_SECTORS": ["tech_young", "tech"], "V4_SECTORS": ["tech"]}
+    mt = os.path.getmtime(f"{ROOT}/model_v5_tech.pkl")
+    exec(open(f"{REPO}/v4/runway_v4.py").read(), g6); exec(open(f"{REPO}/v5/train.py").read(), g6)
+    check(os.path.getmtime(f"{ROOT}/model_v5_tech.pkl") == mt, "export run does not refit the tested model")
+    exec(open(f"{REPO}/v5/export_tech.py").read(), g6)
+    ST = json.load(open(f"{ROOT}/site_v5_tech.json")); SL = json.load(open(f"{ROOT}/results_v5_tech_site.json"))
+    check(ST["ship_sectors"] == ["tech"] and list(ST["sectors"]) == ["tech"] and ST["features"] == M4["cols"] and len(ST["ensembles"]) == 3, "tech export: one sector, the tested model's inputs, three tree sets")
+    check(ST["sectors"]["tech"]["test"]["auc"] == E4["early_tech"]["auc_v5"], "tech export: shows the early tech result")
+    check(SL["auc_v5"] == E4["early_tech"]["auc_v5"] and len(SL["auc_v4_as_on_site"]) == 3, "v4 as on the site scored on the same fresh tech companies")
+    o6 = json.loads(subprocess.run(["node", f"{ROOT}/par.js", f"{REPO}/model/engine.js", f"{ROOT}/site_v5_tech.json", f"{ROOT}/parity_v5_tech.jsonl"], capture_output=True, text=True, check=True).stdout)
+    check(o6["n"] > 20 and o6["wp"] < 1e-9 and o6["wc"] < 1e-6, f"tech export: browser engine matches Python on {o6['n']} fresh tech rows ({o6['wp']:.1e}, {o6['wc']:.1e})")
+else: print("note: made-up data did not pass the early tech rule, so the export step is not exercised this run", flush=True)
 g5 = {"STAGE": "export", "__name__": "v5dry", "V4_SECTORS": ["tech"]}
 exec(open(f"{REPO}/v4/runway_v4.py").read(), g5)
 try: exec(open(f"{REPO}/v5/train.py").read(), g5); check(False, "the final run refuses a tech-only setting")
