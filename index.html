@@ -11,10 +11,10 @@
 <meta property="og:url" content="https://runwaycheck.co.uk/">
 <meta property="og:title" content="Runway: free UK company insolvency risk check">
 <meta property="og:description" content="Is a UK company about to go bust? Type its name or number for a free score of its insolvency risk over the next year, from its filed accounts. No sign-up.">
-<meta property="og:image" content="https://runwaycheck.co.uk/assets/og.png?v=3">
+<meta property="og:image" content="https://runwaycheck.co.uk/assets/og.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Runway: how much runway does your startup have? Tested on 2,021 UK companies, AUC 0.73.">
+<meta property="og:image:alt" content="Runway: how much runway does your startup have? Tech model tested on 1,097 UK tech companies it had never seen, AUC 0.83.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%3Crect%20width=%2248%22%20height=%2248%22%20rx=%2212%22%20fill=%22%23000%22/%3E%3Cpath%20d=%27M37.59%2017.66%20A15%2015%200%201%201%2030.34%2010.41%27%20stroke=%27%23f5f5f2%27%20stroke-width=%278%27%20fill=%27none%27/%3E%3Ccircle%20cx=%2734.61%27%20cy=%2713.39%27%20r=%274.8%27%20fill=%27%234169e1%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -346,8 +346,8 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
 <div class="wrap homestats"><div class="stats">
     <p>1 in 3<span>companies that failed within a year were rated High risk beforehand, against 1 in 10 that survived</span></p>
     <p>5.7 months<span>typical warning before a High-rated company failed</span></p>
-    <p>0.73<span>Shown a company that failed and one that survived, it ranks the failed one as riskier 73% of the time <small class="mono">AUC</small></span></p>
-  <p class="statnote">Figures for tech companies, from the first test of the tech model. Information and communication, construction and professional services are also covered, and each check shows the accuracy for that company's sector.</p></div></div>
+    <p>0.83<span>Shown a tech company that failed and one that survived, version 5 ranks the failed one as riskier 83% of the time <small class="mono">AUC</small></span></p>
+  <p class="statnote">Figures for tech companies. 0.83 is version 5, tested once on 1,097 young tech companies it had never seen (95% range 0.79 to 0.86); the other two come from the first test of the tech model. Information and communication, construction and professional services are also covered, and each check shows the accuracy for that company's sector.</p></div></div>
 <section class="explain" id="how">
   <div class="wrap sec">
     <div class="intro">
@@ -392,9 +392,9 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
 <section class="find" id="findings">
   <div class="wrap sec">
     <h2>How it was <em>tested</em></h2>
-    <p class="lede">Runway learned from companies whose accounts were filed up to 2023, then was tested once on newer companies from 2024 and 2025. The testing rules were published on GitHub before each test was run, so the results couldn't be adjusted afterwards. The three figures below are for tech companies, from the first test of the tech model.</p>
+    <p class="lede">Runway learned from companies whose accounts were filed up to 2023, then was tested once on newer companies from 2024 and 2025. The testing rules were published on GitHub before each test was run, so the results couldn't be adjusted afterwards. The three figures below are for tech companies: the first from version 5, which scores tech companies now, the other two from the first test of the tech model.</p>
     <div class="grid3">
-      <div class="fcard"><b>0.73</b><div class="ci">95% CI 0.70 to 0.76</div><h3>Accurate on companies it had never seen</h3><p>Shown one company that failed and one that didn't, it rated the failed one riskier 73% of the time. Guessing would get 50%.</p></div>
+      <div class="fcard"><b>0.83</b><div class="ci">95% CI 0.79 to 0.86</div><h3>Accurate on companies it had never seen</h3><p>Version 5, on 1,097 young tech companies no version had seen: shown one that failed and one that didn't, it rated the failed one riskier 83% of the time. Guessing would get 50%. The version it replaced scored 0.78 on the same companies.</p></div>
       <div class="fcard"><b>+0.08</b><div class="ci">95% CI +0.04 to +0.12</div><h3>Better than the textbook model</h3><p>A well-known model trained on Polish companies scored 0.66 on the same UK companies. Runway ranked failures more accurately than that model on the same UK test companies.</p></div>
       <div class="fcard"><b>0.78</b><div class="ci">95% CI 0.74 to 0.82</div><h3>Even better over two years</h3><p>Looking two years ahead instead of one, it scored 0.78.</p></div>
     </div>
@@ -406,7 +406,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
         <tr><td>Professional services</td><td class="n">746</td><td class="n">0.70</td><td class="n">0.66 to 0.73</td><td>Yes</td></tr>
         <tr><td>Construction</td><td class="n">958</td><td class="n">0.66</td><td class="n">0.63 to 0.70</td><td>Yes</td></tr>
         <tr><td>Wholesale and retail</td><td class="n">973</td><td class="n">0.60</td><td class="n">0.56 to 0.63</td><td>No: below the bar</td></tr>
-        <tr><td>Tech</td><td class="n">2,081</td><td class="n">0.77</td><td class="n">0.74 to 0.79</td><td>Yes. This test set had been used before, so 0.73 above is the safer guide</td></tr>
+        <tr><td>Tech</td><td class="n">2,081</td><td class="n">0.77</td><td class="n">0.74 to 0.79</td><td>Yes, until 17 December 2026; tech now uses version 5 (0.83 on a fresh test, above)</td></tr>
       </tbody></table></div>
       <p class="note">The four new sectors together: AUC 0.67 (0.65 to 0.68), only slightly ahead of a simple logistic regression on the same data (0.66; the range of the gain includes zero). Looking two years ahead, the new sectors scored 0.79 (0.77 to 0.81), a secondary result. Real estate was dropped before any data was collected, so it isn't rated. Full results are in <a href="https://github.com/LourencoWang/runway/tree/main/v4">v4 on GitHub</a>, and the <a href="/accuracy.html">accuracy page</a> explains how to read them and where the model falls short.</p>
     </div>
@@ -423,12 +423,13 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
 <div class="solo" style="max-width:none">
       <div>
         <h3 class="t">How it got here</h3>
-        <p class="s">Four versions, each tested on companies it had never seen. Each AUC comes from a different test set, so read the rows as separate checks, not a trend.</p>
+        <p class="s">Five versions, each tested on companies it had never seen. Each AUC comes from a different test set, so read the rows as separate checks, not a trend.</p>
         <div class="scroll" tabindex="0"><table><thead><tr><th>Version</th><th>Trained on</th><th class="n">Tested on</th><th class="n">AUC</th></tr></thead><tbody>
           <tr><td>v1</td><td>8,402 Polish companies, balance sheet only</td><td class="n">20 UK startups</td><td class="n">0.57</td></tr>
           <tr><td>v2</td><td>178 UK companies, plus filing signals</td><td class="n">584</td><td class="n">0.68</td></tr>
           <tr><td>v2.1</td><td>6,167 UK tech companies, one-year horizon</td><td class="n">2,021</td><td class="n">0.73</td></tr>
-          <tr class="flag"><td>v4</td><td>13,191 UK companies in five sectors, plus funding, directors, lenders, grants and interest rates</td><td class="n">3,497 in four new sectors</td><td class="n">0.67</td></tr>
+          <tr><td>v4</td><td>13,191 UK companies in five sectors, plus funding, directors, lenders, grants and interest rates</td><td class="n">3,497 in four new sectors</td><td class="n">0.67</td></tr>
+          <tr class="flag"><td>v5 (tech)</td><td>10,734 sets of UK tech accounts read more carefully, plus trends, staff, tax, going-concern warnings, filing habits and winding-up petitions</td><td class="n">1,097 young tech companies</td><td class="n">0.83</td></tr>
         </tbody></table></div>
         <h3 class="t" style="margin-top:26px;font-size:24px">Like for like</h3>
         <p class="s">On the same 2,021 test companies, the Polish-trained model scored 0.66 and v2.1 scored 0.73, a difference of +0.08 (95% CI +0.04 to +0.12).</p>
