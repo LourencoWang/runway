@@ -166,6 +166,16 @@ def _throttle():
         while _calls and now - _calls[0] > 300: _calls.pop(0)
         if len(_calls) >= 580: time.sleep(300 - (now - _calls[0]) + 1)
         _calls.append(time.time())
+def _key_ok():
+    """True if the key still works on a plain company lookup (a large, long-standing company)."""
+    for attempt in range(3):
+        _throttle(); stats["calls"] += 1
+        try: r = requests.get(API + "/company/00445790", auth=(API_KEY, ""), timeout=60)
+        except requests.RequestException: time.sleep(30); continue
+        if r.status_code == 200: return True
+        if r.status_code in (401, 403): return False
+        time.sleep(60 * (attempt + 1))
+    return False
 def api_get(url, params=None, accept=None, raw=False):
     full = url if url.startswith("http") else API + url
     key = full + "?" + json.dumps(params or {}, sort_keys=True) + str(accept)
@@ -192,7 +202,14 @@ def api_get(url, params=None, accept=None, raw=False):
             last = type(e).__name__; time.sleep(min(300, 10 * attempt)); continue
         if r.status_code == 200: out = r.content if raw else r.json(); break
         if r.status_code in (404, 410, 416): out = b"" if raw else {"__404__": True}; break
-        if r.status_code in (401, 403): raise RuntimeError(f"API key rejected (HTTP {r.status_code}).")
+        if r.status_code in (401, 403):
+            # One refused file (often an accounts document Companies House won't serve) is not a refused key:
+            # check the key on a plain company lookup; if that works, treat just this file as unavailable, like a 404.
+            if not _key_ok(): raise RuntimeError(f"API key rejected (HTTP {r.status_code}).")
+            stats["forbidden"] = stats.get("forbidden", 0) + 1
+            if stats["forbidden"] <= 20 or stats["forbidden"] % 100 == 0:
+                print(f"[Companies House refused one file (HTTP {r.status_code}); key still works, skipping it: {full.split('?')[0]}]", flush=True)
+            out = b"" if raw else {"__404__": True}; break
         if r.status_code == 400 and attempt >= 3: raise RuntimeError(f"Companies House rejected the request (HTTP 400) for {full}")
         stats["errors"] += 1; last = f"HTTP {r.status_code}"
         if stats["errors"] % 50 == 1: print(f"[Companies House busy: {last}, waiting; {stats['errors']} retries so far]", flush=True)
