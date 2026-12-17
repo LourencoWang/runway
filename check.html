@@ -1313,7 +1313,7 @@ async function runDemo() {
   $("cn").value = DEMO.number;
   await lookupCompany();
   if (SRC.kind !== "company" || SRC.number !== DEMO.number) return;
-  $("cnMsg").innerHTML = `This is <a href="https://find-and-update.company-information.service.gov.uk/company/06759752" target="_blank" rel="noopener">Feed It Back Limited</a> as Runway sees it: the accounts it filed on 27 Aug 2024, from the test set the model never trained on. It entered administration on 17 Jul 2025, 10.6 months later. Type your own company number above to check another.`;
+  $("cnMsg").innerHTML = `This is <a href="https://find-and-update.company-information.service.gov.uk/company/06759752" target="_blank" rel="noopener">Feed It Back Limited</a> as Runway sees it: the accounts it filed on 27 Aug 2024, later than any accounts the model learned from (those were filed up to 2023). It entered administration on 17 Jul 2025, 10.6 months later. Type your own company number above to check another.`;
   window.scrollTo({ top: 0 });
 }
 document.querySelectorAll("[data-demo]").forEach(b => b.addEventListener("click", runDemo));
