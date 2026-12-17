@@ -9,7 +9,8 @@ V5 = {"read": True, "delay_days": 181, "delay_prev": 200, "delay_trend": -19, "p
 def body(num, v5):
     f = {"madeUp": "2025-12-31", "filed": "2026-06-30", "incorporated": "2016-03-01", "kind": "small", "prevDaysLate": 0, "tm01": 0, "mr01": 0,
          "sh01": 1, "confLate": 0, "ad01": 0, "gaz1": 0, "aud": 0, "dsWithdrawn": 0, "daysLate": 0}
-    if v5: f["v5"] = V5
+    if v5 == "noread": f["v5"] = {k: V5[k] for k in ("delay_days", "delay_prev", "delay_trend", "period_m", "n_prev_accts", "kind_down", "aa01_24m")}
+    elif v5: f["v5"] = V5
     return {"company": {"name": f"COMPANY {num} LIMITED", "number": num, "status": "active", "sics": ["62012"], "sh01Dates": []}, "filing": f,
             "balanceSheet": {"fixed": 1000, "current": 50000, "stocks": None, "debtors": 10000, "cash": 40000, "credShort": 30000, "credLong": 5000,
                              "provisions": None, "equity": 16000, "reserve": -9000, "cashPrior": 60000},
@@ -28,13 +29,24 @@ bad = []
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/lookup?**", lambda r: r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"},
-             body=json.dumps(body(r.request.url.split("company=")[1].split("&")[0], r.request.url.split("company=")[1].startswith("1")))))
+             body=json.dumps(body(r.request.url.split("company=")[1].split("&")[0], {"1": True, "4": "noread"}.get(r.request.url.split("company=")[1][0], False)))))
     pg.goto("http://127.0.0.1:8124/check.html"); pg.wait_for_timeout(600)
-    for num, want, words in (("10000001", want5, "young tech companies it had never seen"), ("20000002", want4, "Scored by version 4")):
+    for num, want, words in (("10000001", want5, "young tech companies it had never seen"), ("20000002", want4, "Scored by version 4"),
+                             ("40000004", want4, "Scored by version 4")):   # filing facts only, accounts not read electronically
         pg.fill("#cn", num); pg.click("#cnGo"); pg.wait_for_function("!document.querySelector('#cnGo').disabled"); pg.wait_for_timeout(1500)
         got, txt = pg.inner_text("#bigScore"), pg.inner_text("#score")
         print(num, "score", got, "expected", want, "| wording found:", words in txt)
         if got != want or words not in txt: bad.append(num)
+    # a session saved before v5 (no filing.v5) is looked up again on the next visit, so a tech company gets the v5 score
+    pg.unroute("**/lookup?**"); mode = {"v5": False}
+    pg.route("**/lookup?**", lambda r: r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"},
+             body=json.dumps(body("30000003", mode["v5"]))))
+    pg.fill("#cn", "30000003"); pg.click("#cnGo"); pg.wait_for_function("!document.querySelector('#cnGo').disabled"); pg.wait_for_timeout(1200)
+    old = "Scored by version 4" in pg.inner_text("#score")
+    mode["v5"] = True; pg.goto("http://127.0.0.1:8124/check.html"); pg.wait_for_timeout(2500)
+    got, txt = pg.inner_text("#bigScore"), pg.inner_text("#score")
+    print("saved session: old visit on version 4:", old, "| next visit score", got, "expected", want5, "| v5 wording:", "young tech companies it had never seen" in txt)
+    if not old or got != want5 or "young tech companies it had never seen" not in txt: bad.append("restore")
     b.close()
 srv.shutdown()
 if errs: bad.append(errs)

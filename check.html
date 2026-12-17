@@ -549,9 +549,10 @@ const E4 = RunwayEngine(MODEL, LEVERS);
 // v5 scores tech companies (it passed the early tech result, v5 amendments 4 and 5); every other sector keeps v4
 const E5 = typeof MODEL_TECH !== "undefined" ? RunwayEngine(MODEL_TECH, LEVERS) : null;
 const MS = s => (E5 && s === "tech" ? MODEL_TECH : MODEL).sectors[s];   // the figures of the model that scores this sector
-// v5 needs the facts behind its new inputs (filing.v5 from the lookup); without them (typed-in figures, an older saved lookup)
-// a tech company is scored by v4 instead, because v5 never learned what those inputs being absent means
-const E = { ...E4, score: i => { const v5 = !!(E5 && i.sector === "tech" && i.v5), r = (v5 ? E5 : E4).score(i); if (r) r.model = v5 ? 5 : 4; return r; } };
+// v5 needs the facts behind its new inputs, read from the accounts' electronic filing (filing.v5 with read: true); without them
+// (typed-in figures, accounts filed on paper or as a PDF, an older saved lookup) a tech company is scored by v4 instead, because
+// v5 never learned what those inputs being absent means: with them blanked it rates companies riskier (v5/missing_facts_check.js)
+const E = { ...E4, score: i => { const v5 = !!(E5 && i.sector === "tech" && i.v5 && i.v5.read), r = (v5 ? E5 : E4).score(i); if (r) r.model = v5 ? 5 : 4; return r; } };
 
 
 // ---- financial health (balance sheet only, plain rules) and evidence quality (what the result rests on)
@@ -1154,7 +1155,7 @@ function render() {
   // accounts' figures can't show who is owed, so say it in words beside the score
   const ownNote = +pp.i.equity < 0 ? " If most of what it owes is to its own investors or parent company (shareholder loans, convertible notes), those debts are rarely called in, so the real risk may be lower than this score suggests. The notes to the accounts usually say who the money is owed to; Runway can't tell from the figures." : "";
   const sevNote = r.severe && r.band !== "High" ? `<p class="sevnote">The model ranks it ${r.band.toLowerCase()}, but the accounts also show serious warning signs, checked separately from the score. See What's driving it.</p>` : "";
-  $("score").innerHTML = `<b>${esc(bandEvidence(r.band, r.sector, r.model))}</b>${sevNote}<small>${esc(survivorLine(r.band, r.sector, r.model))} Score ${r.risk.toFixed(2)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${ownNote}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector, r.model)}${r.sector === "tech" && E5 && r.model === 4 ? " Scored by version 4: the newer tech model needs details only a full lookup reads." : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small>`;
+  $("score").innerHTML = `<b>${esc(bandEvidence(r.band, r.sector, r.model))}</b>${sevNote}<small>${esc(survivorLine(r.band, r.sector, r.model))} Score ${r.risk.toFixed(2)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${ownNote}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector, r.model)}${r.sector === "tech" && E5 && r.model === 4 ? " Scored by version 4: the newer tech model needs details read from the electronic accounts at Companies House, and these weren't available." : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small>`;
   $("duty").hidden = !r.severe;
   if (TREND && TREND.length) {
     const pts = [...TREND, { madeUp: i.madeUp, risk: r.risk, band: r.band, now: true }];
@@ -1376,7 +1377,7 @@ $("copyLink").addEventListener("click", async () => {
 $("printBtn").addEventListener("click", () => window.print());
 addEventListener("beforeprint", () => {
   const ht = document.querySelector(".howto"); ht.dataset.was = ht.open; ht.open = true;
-  $("printhead").textContent = `Runway report, made ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} at ${location.origin}${location.pathname}. Model v4. Not financial advice.`;
+  $("printhead").textContent = `Runway report, made ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} at ${location.origin}${location.pathname}. Model v5 for tech companies, v4 for other sectors. Not financial advice.`;
 });
 addEventListener("afterprint", () => { const ht = document.querySelector(".howto"); ht.open = ht.dataset.was === "true"; });
 
@@ -1493,7 +1494,9 @@ $("batchCsv").addEventListener("click", () => {
 
 let savedSrc = null; try { savedSrc = JSON.parse(localStorage.getItem(SRCKEY) || "null"); } catch (e) {}
 const SHARED0 = (new URLSearchParams(location.search).get("company") || "").toUpperCase().replace(/\s/g, "");
-if (saved && MONEY.some(id => saved[id]) && !(SHARED0 && LOOKUP_URL && SHARED0.replace(/^0+/, "") !== DEMO.number.replace(/^0+/, ""))) { SRC = savedSrc || { kind: "own" }; try { EXTRA = JSON.parse(localStorage.getItem(EXKEY) || "null"); } catch (e) {} if (EXTRA) loadIUK(EXTRA.number, EXTRA.name).then(() => render()); showSrc(); load(saved); if (SRC.kind === "example") { const b = [...document.querySelectorAll("[data-p]")].find(o => o.textContent.replace(/^A /, "a ") === SRC.label); if (b) b.setAttribute("aria-pressed", "true"); } }
+if (saved && MONEY.some(id => saved[id]) && !(SHARED0 && LOOKUP_URL && SHARED0.replace(/^0+/, "") !== DEMO.number.replace(/^0+/, ""))) { SRC = savedSrc || { kind: "own" }; try { EXTRA = JSON.parse(localStorage.getItem(EXKEY) || "null"); } catch (e) {} if (EXTRA) loadIUK(EXTRA.number, EXTRA.name).then(() => render()); showSrc(); load(saved); if (SRC.kind === "example") { const b = [...document.querySelectorAll("[data-p]")].find(o => o.textContent.replace(/^A /, "a ") === SRC.label); if (b) b.setAttribute("aria-pressed", "true"); }
+  // a company saved before 17 Dec 2026 lacks the facts v5 needs (filing.v5): look it up again so a tech company gets the v5 score
+  if (SRC.kind === "company" && SRC.number && EXTRA && !EXTRA.v5 && LOOKUP_URL && !SHARED0) { $("cn").value = SRC.number; lookupCompany(); } }
 else { setSrc({ kind: "example", label: "a cash-strapped payments startup" }); load(PRESETS.burn); document.querySelector('[data-p="burn"]').setAttribute("aria-pressed", "true"); }
 // side menu: one section lit at a time. A reading line sits a third of the way down the screen; in a row of
 // panels side by side, the row is shared out between its panels in menu order, so each lights in turn as you scroll.
