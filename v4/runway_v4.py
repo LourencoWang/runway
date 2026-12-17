@@ -103,7 +103,8 @@ if IN_KAGGLE:   # carry on from an earlier Kaggle run whose output was added to 
     for prev in sorted(glob.glob("/kaggle/input/**/runway_v4" + ("_smoke" if SMOKE else ""), recursive=True)):
         for f in glob.glob(prev + "/*"):
             dst = f"{ROOT}/{os.path.basename(f)}"
-            if not os.path.exists(dst) or os.path.getsize(f) > os.path.getsize(dst): shutil.copy(f, dst)
+            if os.path.isdir(f): shutil.copytree(f, dst, dirs_exist_ok=True)      # e.g. v5/ (Gazette files) from an earlier run
+            elif not os.path.exists(dst) or os.path.getsize(f) > os.path.getsize(dst): shutil.copy(f, dst)
 
 def log(m): print(f"[{(time.time() - T0) / 60:6.1f} min | live {stats['calls']:,} cached {stats['cached']:,}] {m}", flush=True)
 def jsonl(path):
