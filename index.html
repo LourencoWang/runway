@@ -63,6 +63,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px
 .stats p{margin:0;font:300 clamp(38px,5vw,60px)/1 Manrope,sans-serif;letter-spacing:-.045em}
 .stats span{display:block;font:400 15px/1.4 Manrope,sans-serif;letter-spacing:0;color:var(--soft);margin-top:10px}
 .stats small{display:block;font-size:12.5px;margin-top:4px}
+.stats .unit{font:400 .4em/1 Manrope,sans-serif;letter-spacing:.02em;color:var(--soft);margin-left:.3em;vertical-align:.15em}
 </style><style>
 .tool{padding:clamp(48px,7vw,96px) 0;border-top:1px solid var(--line)}
 .sec h2{font-size:clamp(34px,4.6vw,56px);max-width:18ch}
@@ -346,7 +347,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
 <div class="wrap homestats"><div class="stats">
     <p>1 in 3<span>companies that failed within a year were rated High risk beforehand, against 1 in 10 that survived</span></p>
     <p>5.7 months<span>typical warning before a High-rated company failed</span></p>
-    <p>0.83<span>Shown a tech company that failed and one that survived, version 5 ranks the failed one as riskier 83% of the time <small class="mono">AUC</small></span></p>
+    <p>0.83<b class="unit">AUC</b><span>Shown a tech company that failed and one that survived, version 5 ranks the failed one as riskier 83% of the time</span></p>
   <p class="statnote">Figures for tech companies. 0.83 is version 5, tested once on 1,097 young tech companies it had never seen (95% range 0.79 to 0.86); the other two come from the first test of the tech model. Information and communication, construction and professional services are also covered, and each check shows the accuracy for that company's sector.</p></div></div>
 <section class="explain" id="how">
   <div class="wrap sec">
