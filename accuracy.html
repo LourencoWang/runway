@@ -49,11 +49,12 @@ footer .links a{display:inline-block;padding:6px 0}
 <p class="crumb"><a href="/">Runway</a> / Accuracy</p>
 <h1>How accurate is <em>Runway?</em></h1>
 <p class="lede">What the score gets right, where it falls short, and how it was tested.</p>
-<p class="upd">Last updated 16 December 2026, for the model on the site now (version 4)</p>
+<p class="upd">Last updated 17 December 2026: tech companies are scored by version 5, other sectors by version 4</p>
 <div class="short">
 <h2>In short</h2>
 <ul>
 <li>Shown one company that failed and one that didn't, Runway ranks the failing one as riskier about 7 times in 10. Guessing would get 5 in 10.</li>
+<li>Tech companies are now scored by version 5. On 1,097 young tech companies it had never seen, it ranked the failing one as riskier about 8 times in 10, ahead of the version it replaced.</li>
 <li>It is most accurate for tech companies and least accurate for construction.</li>
 <li>The score is a ranking against other companies, not a percentage chance of failing.</li>
 <li>Every figure here comes from companies the model had never seen, tested once, with the method written down before the results.</li>
@@ -63,7 +64,17 @@ footer .links a{display:inline-block;padding:6px 0}
 <h2>What Runway is for</h2>
 <p>An early look at whether a UK company's public filings share warning signs with companies that later became insolvent. It suits founders checking their own company, and advisers or suppliers who want a second opinion.</p>
 <p>It isn't a credit decision on its own. It can't see anything a company hasn't filed yet, such as new funding, a parent company's support or the last few months of trading.</p>
-<h2>How it was tested</h2>
+<h2>Tech companies: version 5</h2>
+<p>Since 17 December 2026, tech companies are scored by version 5. It reads the accounts more carefully (fixes found in the hand check below) and adds new inputs: year-on-year trends, staff numbers, tax owed, going-concern warnings in the accounts, filing habits and winding-up petitions. It has no interest-rate input.</p>
+<p>It was tested once on a fresh group: 1,097 tech companies set up between 2020 and 2022 that no version of Runway had ever seen: 2,119 sets of accounts, 105 of them followed by insolvency within a year. The test, the bar it had to clear and the rule for what goes live were <a href="https://github.com/LourencoWang/runway/blob/main/v5/PREREGISTRATION_v5.md">published on GitHub</a> before the result was known.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Model, on the same 1,097 companies</th><th class="n">AUC</th><th class="n">95% range</th></tr></thead><tbody>
+<tr><td>Version 5 (now on the site)</td><td class="n">0.83</td><td class="n">0.79 to 0.86</td></tr>
+<tr><td>Version 4, as it was on the site</td><td class="n">0.78</td><td class="n">0.74 to 0.82</td></tr>
+<tr><td>Version 4, retrained on the same companies as version 5</td><td class="n">0.81</td><td class="n">0.77 to 0.84</td></tr>
+</tbody></table></div>
+<p>Against the version it replaced, version 5 is ahead by 0.04 (95% range 0.01 to 0.07). Against version 4 retrained on exactly the same companies, the lead is 0.02 and not certain (range &minus;0.01 to 0.05): part of the gain comes from the newer training data, and part from the new inputs. Among the 10% of these companies each model rated riskiest, version 5 found 47% of the ones that failed, against 31% for the version it replaced.</p>
+<p>The test group is young companies only, so results for older tech companies may differ. Version 5 for tech was trained on tech companies only so the result could come early. The other sectors move to version 5 only after their own test, with the same bar; any sector that fails it keeps version 4.</p>
+<h2>How version 4 was tested</h2>
 <p>The model learned from accounts filed from 2012 to 2022 by 10,479 companies. Accounts filed in 2023 (2,712 companies) were used to choose between six kinds of model. The final test used accounts filed from January 2024 to November 2025 by 5,578 companies, and it was run once.</p>
 <p>The plan, including the bar each sector had to clear, was <a href="https://github.com/LourencoWang/runway/blob/main/v4/PREREGISTRATION_v4.md">published on GitHub</a> before the test was run, so the results couldn't be tuned after the fact.</p>
 <h2>Results by sector</h2>
@@ -75,7 +86,7 @@ footer .links a{display:inline-block;padding:6px 0}
 <tr><td>Construction</td><td class="n">958</td><td class="n">0.66</td><td class="n">0.63 to 0.70</td><td class="n">18%</td></tr>
 <tr><td>Wholesale and retail (not rated)</td><td class="n">973</td><td class="n">0.60</td><td class="n">0.56 to 0.63</td><td class="n">12%</td></tr>
 </tbody></table></div>
-<p class="note">Failures caught: the share of companies that failed within a year that land in the riskiest group, when that group holds 1 in 10 of the companies that survived. Tech's test companies had been used to check earlier versions, so the separate tech-only test (AUC 0.73, range 0.70 to 0.76) is the safer guide. Wholesale and retail didn't clear the bar set in advance, so the site doesn't rate it. Looking two years ahead instead of one, the newer sectors scored 0.79 together.</p>
+<p class="note">This table is for version 4, which still scores every sector except tech. Failures caught: the share of companies that failed within a year that land in the riskiest group, when that group holds 1 in 10 of the companies that survived. Tech's test companies had been used to check earlier versions, so the separate tech-only test (AUC 0.73, range 0.70 to 0.76) is the safer guide. Wholesale and retail didn't clear the bar set in advance, so the site doesn't rate it. Looking two years ahead instead of one, the newer sectors scored 0.79 together.</p>
 <h2>How to read the score</h2>
 <p>The score runs from 0 to 1 and compares a company with others in its sector. The bands are cut at each sector's 70th and 90th percentiles of the companies Runway learned from, a sample rich in failures, so in practice fewer than 10% of companies that survive land in High.</p>
 <p>What each band has meant, in the test on companies Runway had never seen: how often companies in the band failed compared with a typical company in the sector (with a 95% interval), and the share of surviving companies that landed in the band. These are descriptive figures from a test set already used once.</p>
@@ -86,20 +97,20 @@ footer .links a{display:inline-block;padding:6px 0}
 <h2>Are the figures read correctly?</h2>
 <p>Runway reads each company's balance sheet straight from the accounts filed at Companies House. To check that reading, 22 companies in the rated sectors were picked at random in December 2026 and every figure Runway showed was compared by hand with the filed accounts: 145 figures in all.</p>
 <div class="scroll" tabindex="0"><table><thead><tr><th>Result</th><th class="n">Figures</th><th class="n">Share</th></tr></thead><tbody><tr><td>Same as the filed accounts</td><td class="n">140</td><td class="n">96.6%</td></tr><tr><td>Different</td><td class="n">2</td><td class="n">1.4%</td></tr><tr><td>In the accounts but not shown by Runway</td><td class="n">3</td><td class="n">2.1%</td></tr></tbody></table></div>
-<p>The two differences: one company's loss was filed without its minus sign, so Runway showed it as a profit reserve, and one company's accruals were counted inside creditors due after a year. In both, the totals and net assets were right. The three figures not shown were debtors (two companies) and one reserve. Both are fixed and will go live with version 5, because the model must be trained on accounts read the same way. The check also found that companies filing dormant accounts were being scored; they are now marked as not rated. The <a href="https://github.com/LourencoWang/runway/blob/main/results/figures_check.md">full check is on GitHub</a>.</p>
+<p>The two differences: one company's loss was filed without its minus sign, so Runway showed it as a profit reserve, and one company's accruals were counted inside creditors due after a year. In both, the totals and net assets were right. The three figures not shown were debtors (two companies) and one reserve. Both are fixed: since 17 December 2026 every company's accounts are read the corrected way, the same way version 5 was trained. The check also found that companies filing dormant accounts were being scored; they are now marked as not rated. The <a href="https://github.com/LourencoWang/runway/blob/main/results/figures_check.md">full check is on GitHub</a>.</p>
 <h2>Known limits</h2>
 <ul>
 <li><strong>Digital accounts only.</strong> Accounts filed as scanned paper can't be read automatically, so their figures have to be typed in.</li>
 <li><strong>Old information.</strong> Companies have up to nine months after their year-end to file, so the newest accounts can already be over a year old.</li>
 <li><strong>What counts as healthy.</strong> The surviving companies are ones still trading today. Companies that closed quietly, without insolvency, weren't included, and some companies counted as healthy failed a little over a year later.</li>
-<li><strong>The economy.</strong> One input is the Bank of England's interest rate when the accounts were filed. It partly tracks the year rather than the company, so the next version is tested both with and without it, and the results will say which one went live and why.</li>
-<li><strong>Some signals point the unexpected way.</strong> In the version on the site, older companies score as riskier than younger ones (on 400 test companies, the average score rises from 0.37 at 4 years old to 0.49 at 15), and a higher current ratio adds a little risk. This most likely comes from how the training companies were picked rather than from real life, and the next version's sample is designed to fix it. Result pages say when age is pushing a score up.</li>
+<li><strong>The economy.</strong> Version 4, still used outside tech, has the Bank of England's interest rate when the accounts were filed as an input; it partly tracks the year rather than the company. Version 5 was tested with and without it, and the version without it went live for tech.</li>
+<li><strong>Some signals point the unexpected way.</strong> In version 4, still used outside tech, older companies score as riskier than younger ones (on 400 test companies, the average score rises from 0.37 at 4 years old to 0.49 at 15), and a higher current ratio adds a little risk. This most likely comes from how the training companies were picked rather than from real life, and the next version's sample is designed to fix it. Result pages say when age is pushing a score up.</li>
 <li><strong>Director dates.</strong> Some director changes reach Companies House after the date they take effect, which could let the model see slightly ahead. Taking every director input out changed the accuracy by less than 0.005, so it isn't flattering the results.</li>
 <li><strong>Small companies.</strong> Many small companies file only a short balance sheet, with no profit, turnover or staff figures, so the score leans on fewer facts for them.</li>
 </ul>
 <h2>What's next</h2>
 <p>Since 16 December 2026, Runway also writes down, every day, the scores it gives a fixed group of 2,000 companies and a sample of companies that have just filed accounts, sealed with a timestamp so they can't be changed later. In a year, those scores will be checked against what actually happened: a test that can only be done going forward. The record is <a href="https://github.com/LourencoWang/runway/tree/main/prospective">on GitHub</a>.</p>
-<p>Version 5 is being built now. It adds companies of every status, including ones that closed without insolvency, and new inputs such as staff numbers, tax owed and year-on-year trends. Early checks on 2023 accounts are encouraging, but the figures on this page will only change after version 5 passes its own test on companies it has never seen, with the bar again set in advance.</p>
+<p>Version 5 for the other sectors is being finished: their companies are being re-read with the corrected reader, then each sector gets its own one-time test with the bar set in advance. Until a sector passes, it keeps version 4.</p>
 <h2>All the details</h2>
 <p>Every number on this page is copied from the <a href="https://github.com/LourencoWang/runway/blob/main/results/RESULTS.md">full results on GitHub</a>, alongside the code and the plan for each version.</p>
 </div>

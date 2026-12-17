@@ -13,6 +13,9 @@ os.makedirs(f"{HERE}/log", exist_ok=True)
 out = f"{HERE}/log/{T['date']}.jsonl"; k = 2
 while os.path.exists(out): out = f"{HERE}/log/{T['date']}-{k}.jsonl"; k += 1
 model_bytes = urllib.request.urlopen(urllib.request.Request(f"{SITE}/model/model.json", headers={"User-Agent": "runway-prospective-log"}), timeout=60).read()
+try:   # since 17 Dec 2026 tech companies are scored by v5 (model/model_tech.json); other sectors by v4 (model/model.json)
+    model_bytes += urllib.request.urlopen(urllib.request.Request(f"{SITE}/model/model_tech.json", headers={"User-Agent": "runway-prospective-log"}), timeout=60).read()
+except Exception: pass
 MODEL_SHA = hashlib.sha256(model_bytes).hexdigest()
 COMMIT = os.environ.get("GITHUB_SHA", "")
 
@@ -27,7 +30,7 @@ with sync_playwright() as p:
         pg.route("**/lookup?**", lambda r: r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"},
                  body=json.dumps({**fake, "company": {**fake["company"], "number": r.request.url.split("company=")[1].split("&")[0]}})))
     pg.goto(f"{SITE}/check.html", wait_until="networkidle"); pg.wait_for_timeout(1000)
-    version = pg.evaluate("MODEL.version")
+    version = pg.evaluate("MODEL.version + (typeof MODEL_TECH !== 'undefined' ? '+tech' + MODEL_TECH.version : '')")
     for c0 in range(0, len(todo), 20):
         chunk = todo[c0:c0 + 20]; by = {t["company_number"]: t for t in chunk}
         pg.fill("#batchIn", " ".join(by)); pg.click("#batchGo")

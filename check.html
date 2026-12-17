@@ -536,24 +536,29 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash{displa
       <div><b>Get in touch</b><p><a href="https://www.linkedin.com/in/lourencowang">Message me on LinkedIn</a></p></div>
       <nav class="flinks" aria-label="About Runway"><a href="/warning-signs.html">Warning signs</a><a href="/faq.html">FAQ</a><a href="/accuracy.html">Accuracy</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://github.com/LourencoWang/runway">Code on GitHub</a></nav>
     </div>
-    <div class="base"><span>Runway is not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Model v4, updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
+    <div class="base"><span>Runway is not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Model v5 for tech companies, v4 for other sectors, updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
   </div>
 </footer>
 <script src="model/site_model.js"></script>
+<script src="model/site_model_tech.js"></script>
 <script src="model/engine.js"></script>
 <script src="assets/data/benchmarks.js"></script>
 <script>
 {
-const E = RunwayEngine(MODEL, LEVERS);
+const E4 = RunwayEngine(MODEL, LEVERS);
+// v5 scores tech companies (it passed the early tech result, v5 amendments 4 and 5); every other sector keeps v4
+const E5 = typeof MODEL_TECH !== "undefined" ? RunwayEngine(MODEL_TECH, LEVERS) : null;
+const MS = s => (E5 && s === "tech" ? MODEL_TECH : MODEL).sectors[s];   // the figures of the model that scores this sector
+const E = { ...E4, score: i => (E5 && i.sector === "tech" ? E5 : E4).score(i) };
 
 
 // ---- financial health (balance sheet only, plain rules) and evidence quality (what the result rests on)
-const SX = i => MODEL.sectors[i.sector] || MODEL.sectors.tech;   // the company's sector's training figures
+const SX = i => MS(i.sector) || MS("tech");   // the company's sector's training figures
 // "Typical" figures shown on the page: the middle values of ordinary companies' latest accounts (assets/data/benchmarks.js,
 // built from the accounts archive) where there are enough, otherwise the training sample's. Display only: never used in the score.
 const POP = typeof BENCH !== "undefined" && BENCH && BENCH.sectors ? BENCH : null;
 const popOf = sec => POP && POP.sectors[MODEL.sectors[sec] ? sec : "tech"];
-const TYP = sec => { const p = popOf(sec); return { ...(MODEL.sectors[sec] || MODEL.sectors.tech).median, ...(p ? Object.fromEntries(Object.entries(p.median).filter(([, v]) => v !== null)) : {}) }; };
+const TYP = sec => { const p = popOf(sec); return { ...(MS(sec) || MS("tech")).median, ...(p ? Object.fromEntries(Object.entries(p.median).filter(([, v]) => v !== null)) : {}) }; };
 function drawHealth(i) {
   const n = v => (v === "" || v === null || v === undefined || Number.isNaN(+v)) ? null : +v;
   const cur = n(i.current), cl = n(i.credShort), eq = n(i.equity), cash = n(i.cash), cp = n(i.cashPrior);
@@ -651,7 +656,7 @@ function drawDash(i, r) {
     ["Creditors due within a year", i.credShort], ["Creditors due after a year", i.credLong], ["Provisions", i.provisions], ["Net assets", i.equity], ["Profit and loss reserve", i.reserve], ["Cash at previous year-end", i.cashPrior]];
   $("bsTbl").innerHTML = bs.map(([a, v, sub]) => { const x = n(v); return `<tr><td${sub ? ' class="sub"' : ""}>${a}</td><td class="n${x !== null && x < 0 ? " neg" : ""}">${x === null ? '<span style="color:var(--soft)">n/a</span>' : money(x)}</td></tr>`; }).join("");
   $("bsMeta").textContent = i.madeUp ? fmtDate(i.madeUp) : "";
-  { const st = MODEL.sectors[i.sector] || MODEL.sectors.tech, sn = SECTOR_NAMES[MODEL.sectors[i.sector] ? i.sector : "tech"];
+  { const st = MS(i.sector) || MS("tech"), sn = SECTOR_NAMES[MODEL.sectors[i.sector] ? i.sector : "tech"];
     const pop = popOf(i.sector), train = st && st.n_train ? `the ${st.n_train.toLocaleString("en-GB")} ${sn} companies Runway was trained on (accounts filed 2012 to 2023), ${Math.round(100 * st.failed_train / st.n_train)}% of which became insolvent within a year: a sample rich in failures, not every company on the register` : "";
     $("typNote").textContent = pop ? `Typical balance-sheet figures are the middle value among ${pop.companies.toLocaleString("en-GB")} active ${sn} companies' latest accounts filed at Companies House between ${fmtDate(POP.archive_days[0])} and ${fmtDate(POP.archive_days[1])}.${train ? ` Riskiest quarter, and typical filing figures, come from ${train}.` : ""}`
       : train ? `Typical and riskiest quarter come from ${train}.` : ""; }
@@ -795,7 +800,7 @@ function drawAlerts() {
   const X = SRC.kind === "company" ? EXTRA : null, items = X ? publicRecord(X) : [];
   if (!X || !items || !items.length) {
     box.hidden = true;
-    if (X && items === null && !GZ_TRIED.has(X)) { GZ_TRIED.add(X); loadGazette(X.number, X.name).then(() => { if (EXTRA === X && publicRecord(X) !== null) { drawAlerts(); if (MODEL.ensembles) render(); } }); }
+    if (X && items === null && !GZ_TRIED.has(X)) { GZ_TRIED.add(X); loadGazette(X.number, X.name).then(() => { if (EXTRA === X && publicRecord(X) !== null) { drawAlerts(); if (E5) render(); } }); }
     return;
   }
   const sev = items.some(o => o.level === "severe");
@@ -823,11 +828,13 @@ function petitionsFor(X, filed) {
   const f = new Date(filed + "T00:00:00Z"), lo = new Date(+f - 731 * 864e5);
   return (GZ_DATA.get(id)[iukKey(X.number)] || []).filter(([code, date]) => code === "2450" && new Date(date + "T00:00:00Z") >= lo && new Date(date + "T00:00:00Z") < f).length;
 }
-const AUC = s => { const t = MODEL.sectors[s] && MODEL.sectors[s].test; return t ? t.auc : null; };
+const AUC = s => { const t = MS(s) && MS(s).test; return t ? t.auc : null; };
 function accuracyLine(s) {
   const a = AUC(s); if (!a) return "";
+  if (s === "tech" && E5) { const t = MODEL_TECH.sectors.tech.test, e = MODEL_TECH.early_tech;
+    return `Accuracy for tech companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${t.n.toLocaleString("en-GB")} young tech companies it had never seen, set up 2020 to 2022. The previous model scored ${MODEL_TECH.v4_as_on_site ? MODEL_TECH.v4_as_on_site[0].toFixed(2) : e.auc_v4_baseline[0].toFixed(2)} on the same companies.`; }
   if (s === "tech") return "Accuracy for tech companies: AUC 0.73 on 2,021 it had never seen (first-look test of the previous model). This model scored 0.77 on the same companies, a test set that had been used before.";
-  return `Accuracy for ${SECTOR_NAMES[s]} companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${MODEL.sectors[s].test.n.toLocaleString("en-GB")} it had never seen.`;
+  return `Accuracy for ${SECTOR_NAMES[s]} companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${MS(s).test.n.toLocaleString("en-GB")} it had never seen.`;
 }
 function notCovered(s) {
   if (s === "wholesale_retail") { const a = AUC(s); return `Runway doesn't rate wholesale and retail companies. It was tested on ${MODEL.sectors[s].test.n.toLocaleString("en-GB")} of them and scored AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}), below the bar set before the test: the low end of the range had to be above 0.60.`; }
@@ -1180,7 +1187,7 @@ function drawStrip() {
   const box = $("strip"), s = box.querySelector("svg"), W = box.clientWidth;
   if (!W) return;
   const L = 10, R = W - 10, cy = 27, H0 = 15, vx = R + (R - L) * 0.55, narrow = W < 420;
-  const S0 = last ? last.S : MODEL.sectors.tech, mc = S0.medium, hc = S0.high;
+  const S0 = last ? last.S : MS("tech"), mc = S0.medium, hc = S0.high;
   const X = t => L + (R - L) * (1 - 1 / (1 + t * 2.2)) / (1 - 1 / 3.2);
   const half = x => H0 * (vx - x) / (vx - L);
   const f = n => n.toFixed(1);

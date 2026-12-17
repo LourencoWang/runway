@@ -2,6 +2,37 @@
 
 All figures are copied from the notebook outputs. AUC intervals are 95% stratified bootstrap intervals (2,000 resamples, seed 42); differences use a paired bootstrap on the same companies. A difference is called significant only if its interval excludes zero.
 
+## v5, early tech result (pre-registered in `v5/PREREGISTRATION_v5.md`, amendments 4 and 5; run 17 December 2026)
+
+Fit once on tech training rows (v5's tech training companies and v4's tech training and validation rows, all re-read with
+the fixed reader), then scored once on the fresh tech set: tech companies incorporated 2020 to 2022 that were never sampled
+before. Kaggle notebook versions 15 (re-read), 17 (fit and test) and 18 (export, no refit); code on branch
+`reader-fixes-v5` at `5ee9211`.
+
+| | Rows | Companies | Failed within 12 months |
+|---|---|---|---|
+| Training (tech, filed to 2023) | 10,734 | 8,822 | 652 |
+| Fresh tech test set | 2,119 | 1,097 | 105 |
+
+| Model, on the fresh tech set | AUC | 95% range (companies resampled) |
+|---|---|---|
+| **v5 without Bank Rate (shipped)** | **0.8265** | 0.7918 to 0.8588 |
+| v5 with Bank Rate | 0.8157 | 0.7801 to 0.8490 |
+| v4 refit on the same rows, with Bank Rate (the registered baseline) | 0.8082 | 0.7707 to 0.8428 |
+| v4 refit on the same rows, without Bank Rate | 0.8166 | 0.7801 to 0.8497 |
+| v4 exactly as on the website before 17 December (`model/model.json`) | 0.7837 | 0.7429 to 0.8231 |
+
+Differences: v5 minus v4 baseline +0.0183 (&minus;0.0131 to +0.0506); v5 with Bank Rate minus v4 baseline +0.0075
+(&minus;0.0235 to +0.0392); v5 minus v4 refit without Bank Rate +0.0099 (&minus;0.0201 to +0.0391); v5 minus v4 as on the
+website +0.0428 (+0.0100 to +0.0746).
+
+Share of failures among the 10% of rows each model rates riskiest: v5 46.7%, v5 with Bank Rate 43.8%, v4 baseline 36.2%,
+v4 as on the website 31.4%.
+
+Rule: both versions passed (low end above 0.60 and AUC at least the v4 baseline's), so the version without Bank Rate
+shipped for tech. Other sectors keep v4 until the final run. Tech cut-offs (70th and 90th percentiles of the training
+rows' scores) come from the shipped model.
+
 ## v4 (pre-registered in `v4/PREREGISTRATION_v4.md` with amendments 1 to 5, trained and tested 9 December 2026)
 
 Five sectors in one model, with sector as an input. Full output: `results/results_v4.json`.
