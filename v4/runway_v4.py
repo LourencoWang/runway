@@ -124,7 +124,11 @@ _db = sqlite3.connect(DB_LOCAL, check_same_thread=False, timeout=60)
 _db.execute("CREATE TABLE IF NOT EXISTS c (k TEXT PRIMARY KEY, v BLOB)"); _db.commit()
 _dbl = threading.Lock(); _last_sync = [time.time()]
 def sync(force=False):
-    if DB_LOCAL == DB_ROOT: return
+    if DB_LOCAL == DB_ROOT:                                   # Kaggle: the cache lives in the output folder; commit so it is kept
+        if force or time.time() - _last_sync[0] > 600:
+            with _dbl: _db.commit()
+            _last_sync[0] = time.time()
+        return
     if force or time.time() - _last_sync[0] > 600:
         with _dbl:
             _db.commit()
