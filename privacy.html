@@ -68,10 +68,14 @@ footer .links a{display:inline-block;padding:6px 0}
 <ul>
 <li><code>runway-v21-inputs</code>: the figures in the form, so they are still there when you come back.</li>
 <li><code>runway-v21-source</code>: where those figures came from (a lookup, an example, or you).</li>
+<li><code>runway-v4-extra</code>: the extra public facts a lookup found about that company (such as share issues, directors and charges), so its score stays the same when you come back.</li>
 <li><code>runway-watchlist</code>: only if you save a watchlist in the portfolio check. The company numbers, plus what each company looked like at its last check (name, status, accounts dates, band, score and any public record notices), so RunwayCheck can show what changed. Remove it with Stop watching.</li>
+<li><code>runway-groups</code>: only on My companies, the names of groups you made that don't have a company in them yet.</li>
+<li><code>runway-watchlist-offered</code>: only on My companies, whether you already answered the offer to move this browser's watchlist into your account.</li>
+<li><code>runway-mycos-live-v1</code> (kept only until you close the tab): only on My companies, the latest public facts about your saved companies, so the page doesn't look them all up again each time you open it.</li>
 <li>Items whose names start with <code>sb-</code>: only if you sign in. They keep you signed in between visits, and are sent only to Supabase, RunwayCheck's database and sign-in provider, to show it that it's you. Signing out removes them.</li>
 </ul>
-<p>The first three never leave your device. Clearing your browser data deletes them all and signs you out. If you block storage for this site, checks still work; the form just won't remember your figures, and you won't be able to stay signed in.</p>
+<p>All of these except the <code>sb-</code> items never leave your device. Clearing your browser data deletes them all and signs you out. If you block storage for this site, checks still work; the form just won't remember your figures, and you won't be able to stay signed in.</p>
 <p>RunwayCheck sets no cookies. If you choose Continue with Google, Google uses its own cookies on its own sign-in page, under Google's privacy policy.</p>
 
 <h2>What is logged when you look a company up</h2>
@@ -84,7 +88,7 @@ footer .links a{display:inline-block;padding:6px 0}
 <tr><th>Anonymous visitor code</th><td>A scrambled code made from your IP address, your browser and today's date, using a secret key. It lets RunwayCheck count unique visitors per day. It changes every day, can't be turned back into your IP address, and can't link your visits across days.</td></tr>
 </table>
 <p><strong>Not stored:</strong> your IP address, the figures you type, the risk score you see (it is worked out in your browser), your name or email. The log is not linked to your account, even when you are signed in.</p>
-<p><strong>Finding a company from its website or LinkedIn page.</strong> If you paste a website address, the lookup service visits that website once to find the company number on it, and logs the request like any other lookup. The website sees a visit from RunwayCheck's lookup service, not from you. If you paste a LinkedIn address, RunwayCheck never opens LinkedIn: it takes the company name from the address, searches Companies House for it, and logs that like a name search.</p>
+<p><strong>Finding a company from its website or LinkedIn page.</strong> If you paste a website address, the lookup service visits that website's home page and, if the number isn't there, up to four of its usual pages (contact, about, privacy and terms) to find the company number, and logs the request like any other lookup. The website sees a visit from RunwayCheck's lookup service, not from you. If you paste a LinkedIn address, RunwayCheck never opens LinkedIn: it takes the company name from the address, searches Companies House for it, and logs that like a name search.</p>
 <p>The Check a job offer page uses the same lookups, logged in the same way. The status page only checks that RunwayCheck's services are working and records nothing about you.</p>
 
 <h2>If you make an account</h2>

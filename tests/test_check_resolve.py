@@ -17,6 +17,7 @@ SEEN = []
 def route(r):
     u = r.request.url; SEEN.append(u)
     if "/resolve?" in u:
+        if "url=E.ON" in u: return r.fulfill(status=200, content_type="application/json", headers=H, body=json.dumps({"error": "RunwayCheck couldn't open that website."}))
         if "nowhere.example" in u: return r.fulfill(status=200, content_type="application/json", headers=H, body=json.dumps({"error": "That website doesn't show a UK company number."}))
         if "linkedin" in u:
             b = {"from": "linkedin", "query": "example builders", "choices": [{"number": "41000002", "name": "EXAMPLE BUILDERS LIMITED", "status": "active", "created": "2015-05-12", "address": ""}]}
@@ -46,6 +47,7 @@ with sync_playwright() as p:
     check(any("/resolve?url=https%3A%2F%2Fbuilders.example.co.uk%2Fabout" in u for u in SEEN), "the link is sent to the lookup service")
     check(any("/lookup?company=41000001" in u for u in SEEN) and pg.input_value("#cn") == "41000001", "the company behind the website is looked up")
     check("risk" in pg.text_content("#score"), "and scored")
+    check("Found from the website you pasted (the number was on builders.example.co.uk)" in pg.inner_text("#cnMsg") and "Check this is the company you meant" in pg.inner_text("#cnMsg"), "the result says which website the number came from and asks to check it")
     # a LinkedIn company page: the name matches are listed to pick from
     SEEN.clear(); pg.fill("#cn", "linkedin.com/company/example-builders"); pg.click("#cnGo"); pg.wait_for_timeout(1500)
     check(any("/search?q=example%20builders" in u or "/search?q=example+builders" in u for u in SEEN), "a LinkedIn page searches the company's name")
@@ -54,6 +56,10 @@ with sync_playwright() as p:
     SEEN.clear(); pg.fill("#cn", "www.nowhere.example"); pg.click("#cnGo"); pg.wait_for_timeout(1200)
     check("doesn't show a UK company number" in pg.inner_text("#cnMsg") and not any("/lookup?" in u for u in SEEN), "a link with no company says so")
     check(not pg.is_disabled("#cnGo"), "the Look up button works again afterwards")
+    # a company name with a dot in it ("E.ON") that isn't a website: falls back to a name search instead of an error
+    SEEN.clear(); pg.fill("#cn", "E.ON"); pg.click("#cnGo"); pg.wait_for_timeout(1500)
+    check(any("/resolve?" in u for u in SEEN) and any("/search?q=E.ON" in u for u in SEEN), "a dotted name that isn't a website is searched by name")
+    check("couldn't open that website" not in pg.inner_text("#cnMsg"), "and no website error is shown")
     # a plain company number still goes straight to the lookup
     SEEN.clear(); pg.fill("#cn", "41000003"); pg.click("#cnGo"); pg.wait_for_timeout(1500)
     check(not any("/resolve?" in u for u in SEEN) and any("/lookup?company=41000003" in u for u in SEEN), "a company number is looked up as before")

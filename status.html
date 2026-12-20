@@ -105,7 +105,7 @@ const SOURCES = [
       const days = (rel.assets || []).map(a => (a.name.match(/accounts-(\d{4}-\d{2}-\d{2})/) || [])[1]).filter(Boolean).sort();
       if (!days.length) throw new Error("none");
       const newest = days[days.length - 1];
-      return { state: ageDays(newest) <= 7 ? "ok" : "behind", when: `${fmtDate(newest)} (${ago(newest)})`, detail: `Newest day of filings saved. ${days.length} days kept.` };
+      return { state: ageDays(newest) <= 7 ? "ok" : "behind", when: `${fmtDate(newest)} (${ago(newest)})`, detail: `Newest day of filings saved. ${days.length} ${days.length === 1 ? "day" : "days"} kept.` };
     } },
   { id: "bench", name: "Typical figures by sector", how: "The \"typical\" figures shown next to a company's ratios, rebuilt each month from ordinary companies' accounts. Display only: they never change a score.",
     check: async () => {

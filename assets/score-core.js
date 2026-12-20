@@ -237,6 +237,7 @@ const bandLabel = o => o.state === "scored" ? `${o.band === "High" ? "Higher" : 
 const WHY = {
   dormant: "No score: dormant accounts, so there is nothing to rate",
   noBalanceSheet: "No readable balance sheet (accounts filed as a PDF or on paper)",
+  noAccounts: "No accounts filed yet",
   missing: "No score: some of the balance sheet couldn't be read from the accounts",
   blocked: first => "No score: the figures read from the accounts don't add up. " + first,
   currency: cur => `No score: the accounts are in ${cur}, not pounds`,
@@ -347,7 +348,7 @@ function create(models, opts) {
       const r = rr.r; out.band = r.band; out.score = r.risk; out.score_text = fmtRisk(r.risk, r.S); out.model = r.model;
       out.main_worry = r.cards.length ? (r.cards.find(k => k.kind === "rule") || r.cards[0]).label : "Nothing stands out";
     } else out.why_not_rated = rr.state === "uncovered" ? notRatedShort(i.sector) : rr.state === "dormant" ? WHY.dormant
-      : rr.state === "waiting" ? (bs ? WHY.missing : WHY.noBalanceSheet)
+      : rr.state === "waiting" ? (bs ? WHY.missing : !f ? WHY.noAccounts : WHY.noBalanceSheet)
       : XD_currency(X) && rr.blockers.length === 1 ? WHY.currency(X.currency) : WHY.blocked(rr.blockers[0]);
     const pr = publicRecord(X, store.GZ_DATA, T);
     out.gazette = pr === null ? null : pr.map(p => ({ date: p.date, type: p.head, severity: p.level }));

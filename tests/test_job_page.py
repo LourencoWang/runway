@@ -35,6 +35,8 @@ def api(route):
                  {"number": "22222267", "name": "ACME LIMITED", "status": "dissolved", "created": "2001-01-01", "address": ""}]
         return route.fulfill(status=200, content_type="application/json", headers=H, body=json.dumps({"items": items, "more": False}))
     if "/resolve?" in u:
+        if "url=E.ON" in u:   # a name with a dot that isn't a website
+            return route.fulfill(status=200, content_type="application/json", headers=H, body=json.dumps({"error": "RunwayCheck couldn't open that website."}))
         if "old.example.com" in u:   # a lookup service that doesn't have /resolve yet
             return route.fulfill(status=404, content_type="application/json", headers=H, body='{"error":"Not found"}')
         if "linkedin" in u:
@@ -44,7 +46,8 @@ def api(route):
     route.fulfill(status=404, headers=H, body="{}")
 
 def gazette(route):   # the shard for numbers ending 67: a winding-up petition for 12345667
-    route.fulfill(status=200, content_type="application/json", body=json.dumps({"12345667": [["2450", iso(TODAY - dt.timedelta(days=40)), "9999001"]]}))
+    route.fulfill(status=200, content_type="application/json", body=json.dumps({"12345667": [["2450", iso(TODAY - dt.timedelta(days=40)), "9999001"]],
+        "22345667": [["2450", iso(TODAY - dt.timedelta(days=60)), "9999002"], ["2461", iso(TODAY - dt.timedelta(days=30)), "9999003"]]}))
 
 def free_port():
     s = socket.socket(); s.bind(("127.0.0.1", 0)); p = s.getsockname()[1]; s.close(); return p
@@ -107,13 +110,21 @@ with sync_playwright() as p:
     pg.wait_for_function("location.search.includes('33333367')", timeout=10000)
     check(any("/resolve?url=" + "https%3A%2F%2Facme.example.co.uk%2Fcareers" in u for u in SEEN[n0:]), "a website link goes to /resolve")
     check(pg.is_visible("#result") and "EXAMPLE APPS LIMITED" in pg.inner_text("#coName"), "the company behind the website is shown")
+    pg.wait_for_timeout(300)
+    check("Found from the website you pasted (the number was on acme.example.co.uk)" in pg.inner_text("#msg"), "it says which website the number came from and asks to check it")
     # 4. A LinkedIn link: the page asks which one
     pg.fill("#q", "https://www.linkedin.com/company/acme-tools/"); pg.press("#q", "Enter"); pg.wait_for_selector(".pick")
     check("From the LinkedIn address" in pg.inner_text("#msg") and pg.locator(".pick").count() == 1, "LinkedIn link gives a 'Which one?' list")
     check(not any("linkedin.com" in u and "/resolve" not in u for u in SEEN), "LinkedIn itself is never requested by the page")
-    pg.fill("#q", "old.example.com"); pg.press("#q", "Enter"); pg.wait_for_timeout(600)
+    n0 = len(SEEN); pg.fill("#q", "E.ON"); pg.press("#q", "Enter"); pg.wait_for_selector(".pick")
+    check(any("/search?q=E.ON" in u for u in SEEN[n0:]) and "couldn't open that website" not in pg.inner_text("#msg"), "a dotted name that isn't a website ('E.ON') falls back to a name search")
+    pg.fill("#q", "https://old.example.com"); pg.press("#q", "Enter"); pg.wait_for_timeout(600)
     check("isn't available yet" in pg.inner_text("#msg"), "before the service has /resolve: a plain message, not 'Not found'")
     check(pg.evaluate("[RunwayResolve.looksLikeUrl('Acme Ltd'), RunwayResolve.looksLikeUrl('06759752'), RunwayResolve.looksLikeUrl('acme.io'), RunwayResolve.looksLikeUrl('www.acme.co.uk/jobs')]") == [False, False, True, True], "RunwayResolve tells links from names and numbers")
+    # a winding-up petition that was later dismissed is for information, not "Serious" (as on the check page)
+    pg.fill("#q", "22345667"); pg.click("#go"); pg.wait_for_selector("#result:not([hidden])"); pg.wait_for_timeout(500)
+    t = pg.inner_text("#result")
+    check("later dismissed" in t and "Serious" not in t, "a dismissed petition is shown as later dismissed, not Serious")
     # 5. Unknown number
     pg.fill("#q", "00000404"); pg.click("#go"); pg.wait_for_timeout(800)
     check("No company with that number" in pg.inner_text("#msg") and pg.is_hidden("#result"), "an unknown number says so")

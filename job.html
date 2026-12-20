@@ -203,7 +203,7 @@ function facts(d, score, notices) {
     out.push({ h: "RunwayCheck's rating", p: `<span class="band ${esc(score.band)}">${esc(word)}</span> for its sector${score.made_up ? `, from its accounts made up to ${esc(fmtDate(score.made_up))}` : ""}.`
       + `<br><span class="small">This ranks it against similar companies from what it has filed. It is not a forecast: most companies rated Higher risk don't fail, and some rated Low do. <a href="${full}">See how the rating was worked out</a>.</span>` });
   } else if (score && score.rated === false) {
-    out.push({ h: "RunwayCheck's rating", t: tag("none", "Not rated"), p: `${esc(score.why_not_rated || "RunwayCheck can't rate this company.")} The facts below still apply. <a href="${full}">See the full result</a>.` });
+    out.push({ h: "RunwayCheck's rating", t: tag("none", "Not rated"), p: `${esc((w => /[.!?]$/.test(w) ? w : w + ".")(score.why_not_rated || "RunwayCheck can't rate this company."))} The facts below still apply. <a href="${full}">See the full result</a>.` });
   } else {
     out.push({ h: "RunwayCheck's rating", p: `The rating isn't shown on this page right now. <a href="${full}">See the rating and the full result</a>.` });
   }
@@ -235,7 +235,8 @@ function facts(d, score, notices) {
   else out.push({ h: "Staff", t: tag("none", "Not reported"), p: "Its accounts don't say how many people it employs. Many small companies leave this out." });
   // directors
   const dirs = d.people && d.people.directors;
-  if (Array.isArray(dirs)) {
+  if (Array.isArray(dirs) && !dirs.length) out.push({ h: "Directors leaving", t: tag("none", "Not shown"), p: "Companies House lists no directors for it." });
+  else if (Array.isArray(dirs)) {
     const left = dirs.filter(x => x.off && daysSince(x.off) <= 365 && daysSince(x.off) >= 0).sort((a, b) => b.off.localeCompare(a.off));
     const inPost = dirs.filter(x => !x.off).length;
     out.push({ h: "Directors leaving", t: left.length ? tag("ask", "Worth asking about") : tag("ok", "None in the last year"),
@@ -246,7 +247,7 @@ function facts(d, score, notices) {
   // filings
   const fl = [];
   let late = false;
-  if (d.filing) { if (f.daysLate > 0) { late = true; fl.push(`Its last accounts were filed ${esc(plural(f.daysLate, "day"))} late.`); } else fl.push("Its last accounts were filed on time."); }
+  if (d.filing && typeof f.daysLate === "number") { if (f.daysLate > 0) { late = true; fl.push(`Its last accounts were filed ${esc(plural(f.daysLate, "day"))} late.`); } else fl.push("Its last accounts were filed on time."); }
   if (c.accountsOverdue) { late = true; fl.push(`Its next accounts are overdue${c.accountsDue ? ` (they were due by ${esc(fmtDate(c.accountsDue))})` : ""}.`); }
   else if (c.accountsDue) fl.push(`Its next accounts are due by ${esc(fmtDate(c.accountsDue))}.`);
   if ("confirmationOverdue" in c) {
@@ -256,7 +257,7 @@ function facts(d, score, notices) {
     if (f.confLate > 0) late = true;
     fl.push(f.confLate > 0 ? `${esc(plural(f.confLate, "confirmation statement was", "confirmation statements were"))} filed late in the two years before its last accounts.` : "No confirmation statements were filed late in the two years before its last accounts.");
   }
-  out.push({ h: "Keeping up with filings", t: late ? tag("ask", "Late") : tag("ok", "On time"), p: fl.join(" ") || "No filings found." });
+  out.push({ h: "Keeping up with filings", t: late ? tag("ask", "Late") : fl.length ? tag("ok", "On time") : tag("none", "Not shown"), p: fl.join(" ") || "Companies House shows no filings for it yet." });
   if (late) asks.push("Some filings were late. Is the finance side well staffed?");
   // Gazette and strike-off
   const so = c.strikeOff, soLive = (!c.status || c.status === "active") && so && so.proposed && !so.stopped && daysSince(so.proposed) < 365;
@@ -266,6 +267,7 @@ function facts(d, score, notices) {
     for (const n of notices) {
       const t = GZ_TEXT[n.code]; if (!t) continue;
       if (n.code === "2461" && notices.some(m => m.code === "2450" && m.date <= n.date)) { items.push({ level: "info", text: `${t[1]}, ${fmtDate(n.date)}`, n }); continue; }
+      if (n.code === "2450" && notices.some(m => m.code === "2461" && m.date >= n.date)) { items.push({ level: "info", text: `${t[1]}, ${fmtDate(n.date)} (later dismissed)`, n }); continue; }
       items.push({ level: n.byName && t[0] === "serious" ? "ask" : t[0], text: (n.byName ? "Possibly this company (matched on its name only): " + t[1].charAt(0).toLowerCase() + t[1].slice(1) : t[1]) + `, ${fmtDate(n.date)}`, n });
     }
     if (soLive) items.push({ level: "ask", text: so.voluntary ? `Its directors applied to close it, ${fmtDate(so.proposed)}` : `Companies House proposed striking it off (usually for missing filings), ${fmtDate(so.proposed)}` });
@@ -340,8 +342,14 @@ async function run(text) {
       say("Looking for the company behind that link...");
       const res = await RunwayResolve.fromText(q, LOOKUP_URL);
       if (seq !== SEQ) return;
-      if (res && res.number) return await lookup(res.number, seq);
+      if (res && res.number) {
+        await lookup(res.number, seq);
+        const page = RunwayResolve.foundOnText(res.found_on);
+        if (seq === SEQ && !$("result").hidden) say(esc(`Found from the website you pasted${page ? ` (the number was on ${page})` : ""}. Check this is the company you meant.`));
+        return;
+      }
       if (res && res.choices) return showPicks(res.choices, res.query, "From the LinkedIn address:");
+      if (!RunwayResolve.isExplicitUrl(q)) return await searchName(q.slice(0, 80), seq);   // a name with a dot in it ("E.ON"): search by name
       say(esc((res && res.error) || "That link didn't lead to a company. Search by the company's name instead.")); return;
     }
     if (isNumber(q)) return await lookup(q.replace(/\s/g, ""), seq);

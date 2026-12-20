@@ -1213,8 +1213,9 @@ async function lookupCompany() {
     const res = await RunwayResolve.fromText(q, LOOKUP_URL);
     if (seq !== LOOKUP_SEQ) return;
     PENDING = false; $("cnGo").disabled = false; document.body.classList.remove("busy");
-    if (res && res.number) { $("cn").value = res.number; return lookupCompany(); }
+    if (res && res.number) { FOUND_ON = { number: res.number, page: RunwayResolve.foundOnText(res.found_on) }; $("cn").value = res.number; return lookupCompany(); }
     if (res && res.choices) { $("cn").value = res.query; return searchName(res.query, seq); }
+    if (!RunwayResolve.isExplicitUrl(q)) return searchName(q, seq);   // a name with a dot in it ("E.ON", "Booking.com"): search for it by name
     return failed((res && res.error) || "That link didn't lead to a company. Search by the company's name instead.");
   }
   if (!/^([A-Za-z]{2}\d{6}|\d{1,8})$/.test(q.replace(/\s/g, ""))) return searchName(q, seq);
@@ -1263,6 +1264,8 @@ async function lookupCompany() {
     if (d.company.status && d.company.status !== "active") parts.push("The score describes its last accounts, not its current state.");
     if (SHARED_ON && SHARED_ON < todayISO() && String(d.company.number).replace(/^0+/, "") === SHARED0.replace(/^0+/, "")) parts.push(`This link was shared on ${fmtDate(SHARED_ON)}. RunwayCheck works the score out again whenever a link is opened, so it can differ from what was shown that day.`);
     SHARED_ON = null;
+    if (FOUND_ON && String(d.company.number).replace(/^0+/, "") === String(FOUND_ON.number).replace(/^0+/, "")) parts.push(`Found from the website you pasted${FOUND_ON.page ? ` (the number was on ${FOUND_ON.page})` : ""}. Check this is the company you meant.`);
+    FOUND_ON = null;
     if (!d.balanceSheet) parts.unshift("No score yet: the balance sheet couldn't be read automatically, so type the figures in from the accounts below.");
     // the routine part (where the figures came from, what to check) folds away, so on a phone the score comes into view first;
     // anything specific to this company (old accounts, its status, accounts that couldn't be read) stays in sight
@@ -1307,7 +1310,7 @@ if (LOOKUP_URL) {
   $("lookup").hidden = false; $("cnGo").addEventListener("click", () => { clearTimeout(acTimer); acSeq++; acClose(); lookupCompany(); });
   $("cn").addEventListener("input", () => {
     clearTimeout(acTimer); const q = $("cn").value.trim();
-    if (q.length < 3 || isNumber(q) || (window.RunwayResolve && RunwayResolve.looksLikeUrl(q))) { acSeq++; acClose(); return; }
+    if (q.length < 3 || isNumber(q) || (window.RunwayResolve && RunwayResolve.isExplicitUrl(q))) { acSeq++; acClose(); return; }
     acTimer = setTimeout(() => acFetch(q), 350);
   });
   $("cn").addEventListener("keydown", e => {
@@ -1471,6 +1474,7 @@ $("batchCsv").addEventListener("click", () => {
 });
 
 let savedSrc = null; try { savedSrc = JSON.parse(localStorage.getItem(SRCKEY) || "null"); } catch (e) {}
+let FOUND_ON = null;   // the company a pasted website led to, so the result can say where its number came from
 let SHARED_ON = /^\d{4}-\d{2}-\d{2}$/.test(new URLSearchParams(location.search).get("on") || "") ? new URLSearchParams(location.search).get("on") : null;   // a shared link's date
 const SHARED0 = (new URLSearchParams(location.search).get("company") || "").toUpperCase().replace(/\s/g, "");
 if (saved && MONEY.some(id => saved[id]) && !(SHARED0 && LOOKUP_URL && SHARED0.replace(/^0+/, "") !== DEMO.number.replace(/^0+/, ""))) { SRC = savedSrc || { kind: "own" }; try { EXTRA = JSON.parse(localStorage.getItem(EXKEY) || "null"); } catch (e) {} if (EXTRA) loadIUK(EXTRA.number, EXTRA.name).then(() => render()); showSrc(); load(saved); if (SRC.kind === "example") { const b = [...document.querySelectorAll("[data-p]")].find(o => o.textContent.replace(/^A /, "a ") === SRC.label); if (b) b.setAttribute("aria-pressed", "true"); }
