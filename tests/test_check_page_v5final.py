@@ -37,7 +37,7 @@ with sync_playwright() as p:
     pg.goto("http://127.0.0.1:8125/check.html"); pg.wait_for_timeout(600)
     def look(num):
         pg.fill("#cn", num); pg.click("#cnGo"); pg.wait_for_function("!document.querySelector('#cnGo').disabled"); pg.wait_for_timeout(1500)
-        return pg.inner_text("#bigScore"), pg.inner_text("#band"), pg.inner_text("#score"), pg.inner_text("#cnMsg")
+        return pg.inner_text("#bigScore"), pg.inner_text("#band"), pg.text_content("#score"), pg.inner_text("#cnMsg")
     for num, score, words in (("10000001", want["c5"], "retrained on the same data"), ("20000002", want["c4"], "Scored by version 4: the newer model"),
                               ("30000003", want["c4"], "Scored by version 4: the newer model"), ("40000004", want["w5"], "wholesale and retail companies: AUC 0.79")):
         got, band, txt, msg = look(num)
@@ -53,7 +53,7 @@ with sync_playwright() as p:
     pg.goto("http://127.0.0.1:8125/check.html"); pg.wait_for_timeout(600)
     opt = pg.inner_text("#sector option[value=wholesale_retail]")
     pg.select_option("#sector", "wholesale_retail"); pg.wait_for_timeout(500)
-    band, txt = pg.inner_text("#band"), pg.inner_text("#score")
+    band, txt = pg.inner_text("#band"), pg.text_content("#score")
     print("typed-in wholesale:", band, "| option:", opt, "| reason given:", "Not rated from these figures" in txt)
     if band != "Not rated" or "Not rated from these figures" not in txt or "lookup only" not in opt: bad.append("typed")
     b.close()

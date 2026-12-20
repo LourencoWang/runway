@@ -34,7 +34,7 @@ with sync_playwright() as p:
     for num, want, words in (("10000001", want5, "young tech companies"), ("20000002", want4, "Scored by version 4"),
                              ("40000004", want4, "Scored by version 4")):   # filing facts only, accounts not read electronically
         pg.fill("#cn", num); pg.click("#cnGo"); pg.wait_for_function("!document.querySelector('#cnGo').disabled"); pg.wait_for_timeout(1500)
-        got, txt = pg.inner_text("#bigScore"), pg.inner_text("#score")
+        got, txt = pg.inner_text("#bigScore"), pg.text_content("#score")
         print(num, "score", got, "expected", want, "| wording found:", words in txt)
         if got != want or words not in txt: bad.append(num)
     # a session saved before v5 (no filing.v5) is looked up again on the next visit, so a tech company gets the v5 score
@@ -42,9 +42,9 @@ with sync_playwright() as p:
     pg.route("**/lookup?**", lambda r: r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"},
              body=json.dumps(body("30000003", mode["v5"]))))
     pg.fill("#cn", "30000003"); pg.click("#cnGo"); pg.wait_for_function("!document.querySelector('#cnGo').disabled"); pg.wait_for_timeout(1200)
-    old = "Scored by version 4" in pg.inner_text("#score")
+    old = "Scored by version 4" in pg.text_content("#score")
     mode["v5"] = True; pg.goto("http://127.0.0.1:8124/check.html"); pg.wait_for_timeout(2500)
-    got, txt = pg.inner_text("#bigScore"), pg.inner_text("#score")
+    got, txt = pg.inner_text("#bigScore"), pg.text_content("#score")
     print("saved session: old visit on version 4:", old, "| next visit score", got, "expected", want5, "| v5 wording:", "young tech companies" in txt)
     if not old or got != want5 or "young tech companies" not in txt: bad.append("restore")
     b.close()

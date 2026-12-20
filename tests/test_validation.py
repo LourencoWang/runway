@@ -46,7 +46,7 @@ with sync_playwright() as p:
         if madeUp: pg.fill("#madeUp", madeUp)
         if filed: pg.fill("#filed", filed)
         pg.wait_for_timeout(150)
-        return pg.inner_text("#band"), pg.inner_text("#score"), pg.inner_text("#cards"), pg.is_visible("#duty")
+        return pg.inner_text("#band"), pg.text_content("#score"), pg.inner_text("#cards"), pg.is_visible("#duty")
 
     base = {"fixed": "10,000", "current": "20,000", "credShort": "5,000", "credLong": "0", "equity": "25,000"}
     # 1. cash above, equal to and below current assets
@@ -88,7 +88,7 @@ with sync_playwright() as p:
         for k, v in {"fixed": "200,000", "current": "300,000", "cash": "100,000", "credShort": "80,000", "credLong": "0", "equity": "420,000"}.items(): pg.fill("#" + k, v)
         pg.wait_for_timeout(120)
         st = (pg.input_value("#madeUp"), pg.input_value("#filed"), pg.evaluate("document.getElementById('madeUp').validity.badInput"),
-              pg.inner_text("#band"), pg.inner_text("#check"), pg.inner_text("#score"))
+              pg.inner_text("#band"), pg.inner_text("#check"), pg.text_content("#score"))
         if st[0] or st[1] or st[2] or "risk" not in st[3] or "before the balance sheet" in st[4] + st[5]: seq_ok = False; print("   sequence failed:", rep, st)
     check(seq_ok, "reversed dates, Clear, fresh figures (12 repeats): dates cleared, no date warning, rating shown")
     # 6c. a half-typed date is pointed out, not silently ignored
@@ -110,13 +110,13 @@ with sync_playwright() as p:
     # dates that can't be right
     band, score, *_ = enter(dict(base, cash="5,000"), madeUp="2024-12-31", filed="2025-04-01")
     pg.fill("#incorporated", "2026-01-01"); pg.wait_for_timeout(120)
-    check("Check the figures" in pg.inner_text("#band") and "incorporated after its balance sheet date" in pg.inner_text("#score"), "incorporated after the balance sheet date: no rating")
+    check("Check the figures" in pg.inner_text("#band") and "incorporated after its balance sheet date" in pg.text_content("#score"), "incorporated after the balance sheet date: no rating")
     band, score, *_ = enter(dict(base, cash="5,000"), madeUp="2030-12-31", filed="2031-04-01")
     check("Check the figures" in band and "in the future" in score, "future dates: no rating")
     # filing counts must be whole numbers
     pg.click('[data-p="seed"]') if pg.query_selector('[data-p="seed"]') else None
     pg.evaluate("document.getElementById('counts').open = true"); pg.fill("#tm01", "0.5"); pg.wait_for_timeout(120)
-    check("Check the figures" in pg.inner_text("#band") and "whole number" in pg.inner_text("#score"), "0.5 directors leaving: no rating")
+    check("Check the figures" in pg.inner_text("#band") and "whole number" in pg.text_content("#score"), "0.5 directors leaving: no rating")
     pg.fill("#tm01", "1"); pg.wait_for_timeout(120); check("risk" in pg.inner_text("#band"), "a whole number restores the rating")
     # 6e. the fourth review
     for typed in ["-5,000", "(5,000)"]:
@@ -161,7 +161,7 @@ with sync_playwright() as p:
         pg.click('[data-p="clear"]')
         for k, v in dict(one, **extra).items(): pg.fill("#" + k, v)
         pg.fill("#incorporated", "2024-12-01"); pg.fill("#madeUp", "2024-12-31"); pg.fill("#filed", "2025-04-01"); pg.wait_for_timeout(150)
-        return pg.inner_text("#score"), pg.inner_text("#cards")
+        return pg.text_content("#score"), pg.inner_text("#cards")
     s1, c1 = first({"cashPrior": "24,000"}); s0, c0 = first({})
     check("first accounts" in c1 and "bridge" not in c1.lower() and "Short cash runway" not in c1 and "months" not in c1.split("first accounts")[0], "30-day-old company: previous-year cash ignored, no runway advice")
     check(s1.split("Score ")[1][:4] == s0.split("Score ")[1][:4], f"30-day-old company scores the same with or without previous-year cash ({s1.split('Score ')[1][:4]} vs {s0.split('Score ')[1][:4]})")
@@ -170,7 +170,7 @@ with sync_playwright() as p:
         pg.click('[data-p="clear"]')
         pg.evaluate("v => { for (const [k, x] of Object.entries(v)) document.getElementById(k).value = x; document.getElementById('f').dispatchEvent(new Event('input', { bubbles: true })); }", vals)
         pg.wait_for_timeout(150)
-        return pg.inner_text("#score") + " " + pg.inner_text("#win"), pg.inner_text("#cards"), pg.inner_text("#hzn")
+        return pg.text_content("#score") + " " + pg.inner_text("#win"), pg.inner_text("#cards"), pg.inner_text("#hzn")
     bs = {"fixed": "20,000", "current": "400,000", "credShort": "150,000", "credLong": "0", "equity": "270,000", "cash": "200,000"}
     s, c, h = case(dict(bs, cashPrior="600,000", incorporated="2018-03-01", madeUp="2024-12-31", filed="2025-06-01"))
     check("in the year to 31 Dec 2024" in c and "run out around Jun 2025" in c and "newer financial information is needed" in c and "probably raised" not in c and "rough guide" in c, "cash estimate is dated, says when it runs out and that it is a rough guide")

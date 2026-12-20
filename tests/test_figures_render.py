@@ -58,7 +58,7 @@ with sync_playwright() as p:
                 fails.append(f"{n} {label}: page {page} vs accounts {filed}")
     # dormant accounts are shown but never scored
     pg.goto(PAGE + "?company=13730384"); pg.wait_for_function("!document.body.classList.contains('busy')", timeout=10000); pg.wait_for_timeout(300)
-    band, score = pg.inner_text("#band"), pg.inner_text("#score")
+    band, score = pg.inner_text("#band"), pg.text_content("#score")
     print("dormant:", band, "|", score[:60])
     if band != "Not rated" or "Dormant accounts" not in score: fails.append(f"dormant company was rated: {band}")
     print("errors:", errs)

@@ -54,7 +54,7 @@ with sync_playwright() as p:
 
     # 3, 5, 6. Feed It Back
     pg.fill("#cn", "06759752"); pg.click("#cnGo"); pg.wait_for_timeout(1500)
-    page = pg.inner_text("body")
+    pg.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)"); page = pg.inner_text("body")
     vis = pg.is_visible("#bigScore")
     print("3. result visible after a good lookup:", vis)
     if not vis: bad.append("result stays hidden after a good lookup")
@@ -71,7 +71,7 @@ with sync_playwright() as p:
 
     # 6b. young company keeps the tested figure
     pg.fill("#cn", "13000001"); pg.click("#cnGo"); pg.wait_for_timeout(1500)
-    page = pg.inner_text("body")
+    pg.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)"); page = pg.inner_text("body")
     print("6. young company:", "it had never seen" in page)
     if "it had never seen" not in page: bad.append("young tech company lost its accuracy line")
     print("errors:", errs)
