@@ -62,7 +62,7 @@ with sync_playwright() as p:
         axe(pg, f"check.html portfolio check {w}px")
         ctx.close()
         ctx = b.new_context(viewport={"width": w, "height": h}); ctx.add_init_script("window.RUNWAY_ACCOUNTS_PREVIEW = true"); pg = ctx.new_page()
-        ctx.route("**/*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=DOUBLE) if r.request.url.endswith("/assets/account.js") else route(r))
+        ctx.route("**/*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=DOUBLE) if r.request.url.split("?")[0].endswith("/assets/account.js") else route(r))
         ctx.add_init_script(SIGNED_IN)
         pg.goto("file://" + os.path.abspath("companies.html")); pg.wait_for_timeout(1500)
         if not pg.is_visible("#app"): print(f"FAIL companies.html {w}px: signed-in view not shown"); bad.append("companies signed in")

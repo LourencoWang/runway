@@ -58,7 +58,7 @@ with sync_playwright() as p:
         r.fulfill(status=200, content_type="application/json", body=json.dumps(CO[num]), headers=H)
     ctx.route("**/lookup?**", lookup)
     ctx.route("**/search?**", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(SEARCH), headers=H))
-    ctx.route("**/assets/account.js", lambda r: r.fulfill(status=200, content_type="application/javascript", body=DOUBLE))
+    ctx.route("**/assets/account.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=DOUBLE))
     ctx.route("https://jtorhkxtvifowpegpmya.supabase.co/**", lambda r: r.abort())
     ctx.route("https://cdn.jsdelivr.net/**", lambda r: r.abort())
     ctx.add_init_script(SLOW)
@@ -243,7 +243,7 @@ with sync_playwright() as p:
         num = r.request.url.split("company=")[1].split("&")[0]; seen3.append(num)
         r.fulfill(status=200, content_type="application/json", body=json.dumps(body(num, f"BIG {num} LIMITED")), headers=H)
     ctx3.route("**/lookup?**", lookup3)
-    ctx3.route("**/assets/account.js", lambda r: r.fulfill(status=200, content_type="application/javascript", body=DOUBLE))
+    ctx3.route("**/assets/account.js*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=DOUBLE))
     ctx3.route("https://jtorhkxtvifowpegpmya.supabase.co/**", lambda r: r.abort())
     ctx3.add_init_script(SLOW)
     import datetime

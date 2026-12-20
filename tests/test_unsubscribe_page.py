@@ -25,7 +25,7 @@ CALLS, FAIL = [], {"on": False}
 def route(r):
     u = r.request.url
     if u.startswith(f"http://127.0.0.1:{port}/"):
-        if u.endswith("/assets/account.js"): return r.fulfill(status=200, content_type="application/javascript", body="window.RunwayAccount = null;")
+        if u.split("?")[0].endswith("/assets/account.js"): return r.fulfill(status=200, content_type="application/javascript", body="window.RunwayAccount = null;")
         return r.continue_()
     if u.startswith("https://jtorhkxtvifowpegpmya.supabase.co/"):
         if r.request.method == "OPTIONS": return r.fulfill(status=204, headers=H)

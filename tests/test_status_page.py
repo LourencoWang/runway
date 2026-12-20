@@ -32,7 +32,7 @@ def setup(pg, service="up", github="ok", gz_age=0, bench_age=4, archive_age=1):
     b = TODAY - dt.timedelta(days=bench_age)
     pg.route("**/assets/data/benchmarks.js", lambda r: r.fulfill(status=200, content_type="text/javascript",
              body=f'const BENCH = {{"built":"{iso(b)}","archive_days":["2026-12-04","2026-12-15"],"sectors":{{}}}};'))
-    pg.route("**/assets/account.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body=""))
+    pg.route("**/assets/account.js*", lambda r: r.fulfill(status=200, content_type="text/javascript", body=""))
     pg.route(re.compile(r"https://(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)/.*"), lambda r: r.abort())
 
 def free_port():

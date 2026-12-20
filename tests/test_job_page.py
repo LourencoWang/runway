@@ -67,7 +67,7 @@ def new_page(b, w=1280, h=900, double=True, score=None):
     if score: pg.add_init_script(f"window.SCORE_DOUBLE = {json.dumps(score)};")
     pg.route("https://api.runwaycheck.co.uk/**", api)
     pg.route("**/assets/data/gazette/c67.json", gazette)
-    pg.route("**/assets/account.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body=""))
+    pg.route("**/assets/account.js*", lambda r: r.fulfill(status=200, content_type="text/javascript", body=""))
     pg.route("**/assets/score-core.js", (lambda r: r.fulfill(status=200, content_type="text/javascript", body=DOUBLE)) if double else (lambda r: r.fulfill(status=404, body="")))
     pg.route(re.compile(r"https://(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)/.*"), lambda r: r.abort())
     return pg
