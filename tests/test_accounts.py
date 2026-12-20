@@ -120,7 +120,7 @@ with sync_playwright() as p:
     pg.focus("#acctLink"); pg.keyboard.press("Enter"); pg.wait_for_timeout(300)
     dlg = pg.locator("#raDlg")
     check(dlg.is_visible() and pg.evaluate("document.getElementById('raDlg').matches(':modal')"), "Sign in opens a modal box")
-    check(pg.get_by_role("dialog", name="Sign in to Runway").count() == 1, "the box is a dialog named 'Sign in to Runway'")
+    check(pg.get_by_role("dialog", name="Sign in to RunwayCheck").count() == 1, "the box is a dialog named 'Sign in to RunwayCheck'")
     check(pg.evaluate("document.activeElement.textContent.trim()") == "Continue with Google", "focus starts on Continue with Google")
     inside = True
     for _ in range(9): pg.keyboard.press("Tab"); inside = inside and active_in_dialog(pg)

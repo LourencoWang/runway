@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/runway-wordmark.png" alt="Runway" width="480"></p>
+<p align="center"><img src="assets/runway-wordmark.png" alt="RunwayCheck" width="480"></p>
 
 <p align="center"><b>Spots UK companies heading for insolvency, from their public Companies House filings.</b><br>
 <a href="https://runwaycheck.co.uk/">Try it live</a> · <a href="https://runwaycheck.co.uk/accuracy.html">How accurate it is</a> · <a href="results/RESULTS.md">Full results</a></p>
@@ -9,7 +9,7 @@
 
 ## At a glance
 
-- **What it does.** Type a company name or number. Runway reads the company's latest accounts and filing record from Companies House and rates its risk of insolvency in the 12 months after those accounts: Low, Medium or High, the signals behind the rating, and practical next steps for each.
+- **What it does.** Type a company name or number. RunwayCheck reads the company's latest accounts and filing record from Companies House and rates its risk of insolvency in the 12 months after those accounts: Low, Medium or High, the signals behind the rating, and practical next steps for each.
 - **Where it works.** Tech, information and communication, construction, professional services, and wholesale and retail, for companies that file electronic (iXBRL) accounts. Every rated sector is scored by version 5 (tech since 17 December 2026, from its own early fit; the other four since 20 December 2026, from the final run). Version 4 scores a company when its filing lacks the electronic details version 5 needs; wholesale and retail is then not rated.
 - **How well it works.** Version 5 (tech): AUC 0.83 (95% range 0.79 to 0.86) on 1,097 tech companies set up 2020 to 2022 that no version had seen; there is no tested figure for older tech companies. Version 5 (final run, 5,378 test companies): construction 0.78 (0.76 to 0.81), wholesale and retail 0.79 (0.77 to 0.82), professional services 0.85 (0.82 to 0.87), information and communication 0.91 (0.87 to 0.94, only 33 failures). The choice of the version without Bank Rate was settled after these results (amendment 6 in `v5/PREREGISTRATION_v5.md`). Version 4: tested once on 5,578 companies it had never seen (accounts filed January 2024 to November 2025): AUC 0.77 for tech, 0.70 for information and communication, 0.70 for professional services and 0.66 for construction. Wholesale and retail scored 0.60 with version 4, below the bar set before the test, so version 4 doesn't rate it. The first test of the tech model, on 2,021 fresh companies, scored 0.73 (95% CI 0.70 to 0.76).
 - **Why the numbers can be trusted.** Every version's rules were committed to GitHub before its data was downloaded or any model was fitted. Each headline result comes from a test group the model hadn't learned from; where a group had been used before (version 4's tech row), the results say so.
@@ -23,7 +23,7 @@ Python (pandas, LightGBM, scikit-learn) for data and modelling, on Google Colab 
 
 Everything below can be checked in this repository.
 
-- **Reads the accounts correctly.** On 3,000 real filings, 99.1% of balance sheets read by Runway add up exactly (88.6%
+- **Reads the accounts correctly.** On 3,000 real filings, 99.1% of balance sheets read by RunwayCheck add up exactly (88.6%
   before the latest fixes). 72 real problem filings are kept as tests that both readers must pass.
   [Reader audit](results/reader_audit.md)
 - **Tested on companies it never saw.** Version 4's results by sector, and the first tech-only test, are in
@@ -41,7 +41,7 @@ Everything below can be checked in this repository.
 
 ## What it does
 
-1. **A risk band** (Low, Medium or High) for insolvency within 12 months, against the companies Runway learned from in the same sector: High is the riskiest 10%, Medium the next 20%.
+1. **A risk band** (Low, Medium or High) for insolvency within 12 months, against the companies RunwayCheck learned from in the same sector: High is the riskiest 10%, Medium the next 20%.
 2. **What's driving it**: per-input contributions (TreeSHAP), grouped into plain signals such as filing late, leadership changes or negative working capital.
 3. **Practical steps** for each signal, from a fixed, reviewable lever table.
 4. **Balance-sheet warnings** for negative equity, a going concern warning and a short cash runway, kept separate from the model.
@@ -66,7 +66,7 @@ AUC is the chance the model ranks a random failed company above a random survivo
 
 | Model | AUC | 95% CI |
 |---|---|---|
-| **Runway v2.1** (logistic regression, ratios and filing signals) | **0.731** | 0.700 to 0.762 |
+| **RunwayCheck v2.1** (logistic regression, ratios and filing signals) | **0.731** | 0.700 to 0.762 |
 | v1 model, trained on Polish companies | 0.655 | 0.618 to 0.692 |
 
 | Comparison | Difference | 95% CI | |
@@ -142,7 +142,7 @@ The current model's limits are on the [accuracy page](https://runwaycheck.co.uk/
 - **Sampling.** Every company currently in liquidation, administration or receivership was included, but only a sample of dissolved and active companies. AUC doesn't depend on how many failures there are, but the failures in the sample lean towards recent ones, whose cases are still open.
 - **Timestamps.** Git commit dates can be edited, so [`v2/TIMESTAMPS.md`](v2/TIMESTAMPS.md) lists GitHub's own server-side push times for each pre-registration.
 
-Runway is not financial advice.
+RunwayCheck is not financial advice.
 
 ## Sources and licences
 

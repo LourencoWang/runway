@@ -36,7 +36,7 @@ with sync_playwright() as p:
     pg.goto("http://127.0.0.1:8127/check.html?company=41000001&on=2026-12-01"); pg.wait_for_timeout(2500)
     vis = pg.inner_text("#score")
     check("warning signs" in vis and "How reliable" in vis and "times in 10" in vis, "plain sentence and reliability line in view")
-    check("Scored " in vis and "by Runway version 5" in vis and "accounts filed 20 Jul 2026" in vis, "date and version stamp in view")
+    check("Scored " in vis and "by RunwayCheck version 5" in vis and "accounts filed 20 Jul 2026" in vis, "date and version stamp in view")
     check("AUC" not in vis and "More about this score" in vis, "figures and caveats folded away")
     pg.click("#ov details.more summary"); pg.wait_for_timeout(200)
     check("AUC 0.78" in pg.inner_text("#score"), "the figures are there when opened")

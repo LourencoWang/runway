@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My companies | Runway</title>
+<title>My companies | RunwayCheck</title>
 <meta name="description" content="Keep a list of the companies you deal with and see their insolvency risk band, overdue accounts and Gazette notices in one place.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://runwaycheck.co.uk/companies.html">
@@ -107,8 +107,8 @@ footer .links a{display:inline-block;padding:6px 0}
 </style>
 </head>
 <body>
-<nav class="top" aria-label="Site"><div class="wrap"><a class="logo" href="/" aria-label="Runway home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="7.5" fill="none"/><circle cx="34.61" cy="13.39" r="4.4" fill="#4169e1"/></svg>runway</a>
-  <div class="navr"><a id="acctLink" class="acct" href="/account.html">Sign in</a><a class="pill hidem" href="/check.html">Check a company</a></div></div></nav>
+<nav class="top" aria-label="Site"><div class="wrap"><a class="logo" href="/" aria-label="RunwayCheck home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="7.5" fill="none"/><circle cx="34.61" cy="13.39" r="4.4" fill="#4169e1"/></svg>runwaycheck</a>
+  <div class="navr"><a id="acctLink" class="acct" href="/account.html">Sign in</a><a class="pill hidem" href="/check.html">Check<span class="pl"> a company</span></a></div></div></nav>
 <main id="main">
 <h1>My <em>companies</em></h1>
 <p class="lede">The companies you deal with, their risk band and what has changed. Scores are worked out again each time you open this page.</p>
@@ -116,7 +116,7 @@ footer .links a{display:inline-block;padding:6px 0}
 
 <section id="out" class="signedout" hidden aria-labelledby="outH">
   <h2 id="outH">Sign in to see your companies</h2>
-  <p>Keep a list of your clients, suppliers or a company offering you a job. Runway shows each one's risk band, overdue accounts and Gazette notices, and can email you when something changes.</p>
+  <p>Keep a list of your clients, suppliers or a company offering you a job. RunwayCheck shows each one's risk band, overdue accounts and Gazette notices, and can email you when something changes.</p>
   <p><button type="button" class="main" id="signIn">Sign in</button></p>
   <p class="note">No password: sign in with Google or an email link. Your list is private to your account.</p>
 </section>
@@ -161,7 +161,7 @@ footer .links a{display:inline-block;padding:6px 0}
   <p class="note">Bands rank warning signs in a company's public filings against companies that failed. They don't say whether a company will fail, and most companies rated Higher risk don't. Not financial advice.</p>
 </div>
 </main>
-<footer><div class="wrap"><span>Runway is not affiliated with Companies House or any credit reference agency.</span>
+<footer><div class="wrap"><span>RunwayCheck is not affiliated with Companies House or any credit reference agency.</span>
 <span class="links"><a href="/warning-signs.html">Warning signs</a><a href="/faq.html">FAQ</a><a href="/accuracy.html">Accuracy</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://www.linkedin.com/in/lourencowang">Contact</a></span></div></footer>
 <script src="model/site_model.js"></script>
 <script src="model/site_model_tech.js"></script>
@@ -418,7 +418,7 @@ $("addF").addEventListener("submit", async e => {
       $("addRes").innerHTML = `<div class="picks" role="group" aria-label="Matches">${d.items.slice(0, 20).map(it => `<button type="button" class="pick" data-n="${esc(it.number)}" data-name="${esc(it.name)}"><b>${esc(it.name)}</b><span>${esc(it.number)}${it.status && it.status !== "active" ? ", " + esc(String(it.status).replace(/-/g, " ")) : ""}${it.address ? ", " + esc(it.address) : ""}</span></button>`).join("")}</div>`;
       $("addRes").querySelector(".pick").focus();
     }
-  } catch (err) { say("Runway's lookup service didn't answer. Try again in a minute."); }
+  } catch (err) { say("RunwayCheck's lookup service didn't answer. Try again in a minute."); }
   finally { $("addGo").disabled = false; }
 });
 $("addRes").addEventListener("click", e => { const b = e.target.closest(".pick"); if (b) addOne(b.dataset.n, b.dataset.name); });
@@ -500,7 +500,7 @@ async function preview() {
   if (fresh.length > room) probs.push(`My companies holds up to 300 companies, so only the first ${room} new ones will be added.`);
   const dup = out.length - fresh.length;
   $("impOut").innerHTML = `<p class="note" id="impSum">${IMPORT.length ? `${IMPORT.length} ${IMPORT.length === 1 ? "company" : "companies"} ready to add.` : "Nothing new to add."}${dup ? ` ${dup} ${dup === 1 ? "is" : "are"} already in My companies.` : ""}</p>`
-    + (probs.length ? `<p class="note">Rows Runway couldn't read:</p><ul class="probs" id="impProbs">${probs.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : "")
+    + (probs.length ? `<p class="note">Rows RunwayCheck couldn't read:</p><ul class="probs" id="impProbs">${probs.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : "")
     + (IMPORT.length ? `<div class="scroll" tabindex="0" role="region" aria-label="Companies to add"><table><thead><tr><th>Number</th><th>Name</th><th>Group</th><th class="n">Owed</th></tr></thead><tbody>${IMPORT.slice(0, 300).map(o => `<tr><td class="num">${esc(o.company_number)}</td><td>${esc(o.name || "(found on adding)")}</td><td>${esc(o.grp)}</td><td class="n">${o.amount_owed === null ? "" : esc(pounds(o.amount_owed))}</td></tr>`).join("")}</tbody></table></div>
       <div class="btns"><button type="button" class="main" id="impGo">Add ${IMPORT.length} ${IMPORT.length === 1 ? "company" : "companies"}</button><button type="button" id="impCancel">Cancel</button></div>` : "");
   $("impSum").setAttribute("tabindex", "-1"); $("impSum").focus();

@@ -148,7 +148,7 @@ check(!W.newEvents().some(e => e.user_id === U2), "alerts off: no changes record
 check(W.newSent().length === 2 && emailTo(W, U1).length === 1 && emailTo(W, U3).length === 1 && emailTo(W, U2).length === 0, "one email per person with changes, none with alerts off");
 check(W.newEvents().every(e => e.emailed_at), "every change marked as emailed");
 const m1 = emailTo(W, U1)[0];
-check(m1.from === "Runway <no-reply@runwaycheck.co.uk>" && m1.subject === "Runway: changes at 3 of your companies", `from and subject (${m1.subject})`);
+check(m1.from === "RunwayCheck <no-reply@runwaycheck.co.uk>" && m1.subject === "RunwayCheck: changes at 3 of your companies", `from and subject (${m1.subject})`);
 check(/A director left on 10 Dec 2026/.test(m1.text) && /A new charge was registered on 14 Dec 2026/.test(m1.text) && /administration/.test(m1.text)
   && /accounts are now overdue/.test(m1.text) && /A petition to wind it up was advertised \(12 Dec 2026\)/.test(m1.text), "the email lists every change in plain words");
 check(m1.text.includes("https://runwaycheck.co.uk/check.html?company=70000012") && m1.html.includes('href="https://runwaycheck.co.uk/check.html?company=70000013"'), "each company links to its check page");
@@ -175,7 +175,7 @@ const nb = (await scoreLikePage(W.lookups["70000001"], "2026-12-18")).band;
 s = await W.go("2026-12-18");
 check(nb && nb !== "Low" && JSON.stringify(kinds(W.newEvents())) === JSON.stringify(["U1:70000001:band_change"]), `band change Low to ${nb} without new accounts: one alert, only for the person with alerts on`);
 const m3 = emailTo(W, U1)[0];
-check(!!m3 && new RegExp(`risk band changed from Low risk to ${nb === "High" ? "Higher" : nb} risk`).test(m3.text) && m3.subject === "Runway: a change at CASE 70000001 LIMITED",
+check(!!m3 && new RegExp(`risk band changed from Low risk to ${nb === "High" ? "Higher" : nb} risk`).test(m3.text) && m3.subject === "RunwayCheck: a change at CASE 70000001 LIMITED",
   "the email names the old and new band (\"Higher risk\")");
 s = await W.go("2026-12-18");
 check(W.newEvents().length === 0 && W.newSent().length === 0, "band change: rerun is idempotent");
@@ -193,7 +193,7 @@ s = await W.go("2026-12-20");   // Sunday
 check(W.newSent().length === 0, "no weekly summary on a Sunday");
 s = await W.go("2026-12-21");   // Monday
 const wk = W.newSent();
-check(wk.length === 1 && wk[0].to[0] === EMAIL[U1] && wk[0].subject === "Runway: your weekly summary", "Monday: weekly summary only to the person who switched it on");
+check(wk.length === 1 && wk[0].to[0] === EMAIL[U1] && wk[0].subject === "RunwayCheck: your weekly summary", "Monday: weekly summary only to the person who switched it on");
 check(/You have 3 saved companies/.test(wk[0].text) && /CASE 70000013 LIMITED \(70000013\): (Higher|Medium|Low) risk/.test(wk[0].text), "the summary lists every saved company and its band");
 const st = n => W.rows.find(r => r.user_id === U1 && r.company_number === n).last_state;
 const owed = b => [["70000001", 1000], ["70000012", 5432.1], ["70000013", 2500]].filter(([n]) => st(n).rated && st(n).band === b).reduce((a, [, v]) => a + v, 0);

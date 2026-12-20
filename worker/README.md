@@ -1,6 +1,6 @@
-# Runway company lookup (Cloudflare Worker)
+# RunwayCheck company lookup (Cloudflare Worker)
 
-Fills the Runway form from Companies House when a visitor types a company number. The Worker holds the API key, so it never reaches the browser.
+Fills the RunwayCheck form from Companies House when a visitor types a company number. The Worker holds the API key, so it never reaches the browser.
 
 - **Filing record** (dates, days late, director departures, charges, share allotments, late confirmation statements, office and auditor changes, strike-off warnings) comes from the company profile and filing history.
 - **Balance sheet** is read from the latest accounts when they were filed as tagged iXBRL, using the same rules as the v2.1 notebook. Paper accounts can't be read, so the form's manual fields stay the fallback.

@@ -40,7 +40,7 @@ jobs:
           if [ -s fail.txt ]; then
             body="The uptime check found a problem at $(date -u '+%Y-%m-%d %H:%M UTC'):$(printf '\n'; cat fail.txt)"
             if [ -n "$open" ]; then gh api "repos/$GITHUB_REPOSITORY/issues/$open/comments" -f body="$body" >/dev/null
-            else gh api "repos/$GITHUB_REPOSITORY/issues" -f title="Runway site or lookup service is down" -f body="$body" -f "labels[]=site-down" >/dev/null; fi
+            else gh api "repos/$GITHUB_REPOSITORY/issues" -f title="RunwayCheck site or lookup service is down" -f body="$body" -f "labels[]=site-down" >/dev/null; fi
             exit 1
           elif [ -n "$open" ]; then
             gh api "repos/$GITHUB_REPOSITORY/issues/$open/comments" -f body="Everything answers again ($(date -u '+%Y-%m-%d %H:%M UTC'))." >/dev/null

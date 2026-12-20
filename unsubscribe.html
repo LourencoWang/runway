@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stop alert emails | Runway</title>
-<meta name="description" content="Stop Runway alert emails and the weekly summary.">
+<title>Stop alert emails | RunwayCheck</title>
+<meta name="description" content="Stop RunwayCheck alert emails and the weekly summary.">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://runwaycheck.co.uk/unsubscribe.html">
@@ -79,17 +79,17 @@ footer .links a{display:inline-block;padding:6px 0}
 .msg:focus-visible{outline:2px solid var(--light);outline-offset:3px}
 </style></head>
 <body>
-<nav><div class="wrap"><a class="logo" href="/" aria-label="Runway home"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="7.5" fill="none"/><circle cx="34.61" cy="13.39" r="4.4" fill="#4169e1"/></svg>runway</a><a id="acctLink" class="acct" href="/account.html">Sign in</a><a class="pill" href="/check.html">Check a company</a></div></nav>
+<nav><div class="wrap"><a class="logo" href="/" aria-label="RunwayCheck home"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="7.5" fill="none"/><circle cx="34.61" cy="13.39" r="4.4" fill="#4169e1"/></svg>runwaycheck</a><a id="acctLink" class="acct" href="/account.html">Sign in</a><a class="pill" href="/check.html">Check<span class="pl"> a company</span></a></div></nav>
 <script src="assets/account.js"></script>
 <main id="main">
-<p class="crumb"><a href="/">Runway</a> / Alert emails</p>
+<p class="crumb"><a href="/">RunwayCheck</a> / Alert emails</p>
 <h1>Stop alert <em>emails</em></h1>
 <div id="ask" hidden>
-  <p class="lede">This stops the emails Runway sends when a saved company changes, and the weekly summary. Your saved companies and notes stay as they are.</p>
+  <p class="lede">This stops the emails RunwayCheck sends when a saved company changes, and the weekly summary. Your saved companies and notes stay as they are.</p>
   <p><button type="button" class="pill" id="stop">Stop alert emails</button></p>
 </div>
 <div id="bad" hidden>
-  <p class="lede">This link is incomplete, so Runway can't tell whose emails to stop. Copy the whole link from the email, or sign in and switch alerts off on your <a href="/account.html">Account page</a>.</p>
+  <p class="lede">This link is incomplete, so RunwayCheck can't tell whose emails to stop. Copy the whole link from the email, or sign in and switch alerts off on your <a href="/account.html">Account page</a>.</p>
 </div>
 <p class="msg" id="msg" role="status" aria-live="polite" tabindex="-1"></p>
 <div class="box" id="after" hidden>
@@ -97,7 +97,7 @@ footer .links a{display:inline-block;padding:6px 0}
 </div>
 <noscript><p class="msg err">This page needs JavaScript turned on. You can also sign in and switch alerts off on your <a href="/account.html">Account page</a>.</p></noscript>
 </main>
-<footer><div class="wrap"><span>Runway is not affiliated with Companies House or any credit reference agency.</span>
+<footer><div class="wrap"><span>RunwayCheck is not affiliated with Companies House or any credit reference agency.</span>
 <span class="links"><a href="/warning-signs.html">Warning signs</a><a href="/faq.html">FAQ</a><a href="/accuracy.html">Accuracy</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://www.linkedin.com/in/lourencowang">Contact</a></span></div></footer>
 <script>
 (function () {
@@ -113,7 +113,7 @@ footer .links a{display:inline-block;padding:6px 0}
       .then(function (r) {
         if (!r.ok) throw new Error(r.status);
         $("ask").hidden = true; $("after").hidden = false;
-        say("Done. Runway won't send you alert emails or the weekly summary any more.", "ok"); $("msg").focus();
+        say("Done. RunwayCheck won't send you alert emails or the weekly summary any more.", "ok"); $("msg").focus();
       })
       .catch(function () { b.disabled = false; say("That didn't work. Check your connection and try again, or sign in and switch alerts off on your Account page.", "err"); });
   });

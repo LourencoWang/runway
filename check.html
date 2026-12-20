@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Check a UK company's insolvency risk | Runway</title>
+<title>Check a UK company's insolvency risk | RunwayCheck</title>
 <meta name="description" content="Search a UK company by name or number to see its insolvency risk score, warnings on its public record, its balance sheet and filing history. Free, no sign-up.">
 <link rel="canonical" href="https://runwaycheck.co.uk/check.html">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Runway">
+<meta property="og:site_name" content="RunwayCheck">
 <meta property="og:url" content="https://runwaycheck.co.uk/check.html">
-<meta property="og:title" content="Check a UK company's insolvency risk | Runway">
+<meta property="og:title" content="Check a UK company's insolvency risk | RunwayCheck">
 <script>if (location.search) { const m = document.createElement("meta"); m.name = "robots"; m.content = "noindex"; document.head.appendChild(m); }   // a company's own result stays out of search engines</script>
 <meta property="og:description" content="Search a UK company by name or number to see its insolvency risk score, warnings on its public record, its balance sheet and filing history. Free, no sign-up.">
 <meta property="og:image" content="https://runwaycheck.co.uk/assets/og.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Runway: check a UK company's insolvency risk from its Companies House filings.">
+<meta property="og:image:alt" content="RunwayCheck: check a UK company's insolvency risk from its Companies House filings.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%3Crect%20width=%2248%22%20height=%2248%22%20rx=%2212%22%20fill=%22%23000%22/%3E%3Cpath%20d=%27M37.59%2017.66%20A15%2015%200%201%201%2030.34%2010.41%27%20stroke=%27%23f5f5f2%27%20stroke-width=%278%27%20fill=%27none%27/%3E%3Ccircle%20cx=%2734.61%27%20cy=%2713.39%27%20r=%274.8%27%20fill=%27%234169e1%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -444,6 +444,7 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
   .tbar{padding:8px 14px;gap:6px 12px}
   .tbar .logo{order:1;font-size:17px}
   .tbar .tnav{display:flex;order:2;margin-left:auto;gap:12px;font-size:12.5px}
+  .tbar .tnav .hidep{display:none}
   .tbar .lookup{order:3;flex:1 1 100%}
   .tbar .lk{gap:6px}
   .tbar .lk button.demo{min-height:26px;padding:0;border:0;background:none;color:var(--soft);font-size:12.5px;text-decoration:underline;justify-self:start}
@@ -473,10 +474,10 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
 </style></head>
 <body class="term">
 <header class="tbar">
-  <a class="logo" href="/" aria-label="Runway home"><svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="7.5" fill="none"/><circle cx="34.61" cy="13.39" r="4.4" fill="#4169e1"/></svg>runway</a>
+  <a class="logo" href="/" aria-label="RunwayCheck home"><svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="7.5" fill="none"/><circle cx="34.61" cy="13.39" r="4.4" fill="#4169e1"/></svg>runwaycheck</a>
   <div class="lookup" id="lookup" hidden><label for="cn" class="vh">Company name, number or website</label><div class="lk"><div class="acwrap"><input id="cn" class="plain" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg" placeholder="Company name, number or website" autocomplete="off" spellcheck="false"><ul class="sugg" id="sugg" role="listbox" hidden></ul></div><button type="button" id="cnGo">Look up</button><button type="button" class="demo" data-demo>Try a company that failed</button></div>
           </div>
-  <nav class="tnav" aria-label="Site"><a href="#batch">Portfolio check</a><a href="/#how">How it works</a><a href="/faq.html">FAQ</a><a id="acctLink" class="acct" href="/account.html">Sign in</a></nav>
+  <nav class="tnav" aria-label="Site"><a href="#batch">Portfolio check</a><a class="hidep" href="/#how">How it works</a><a href="/faq.html">FAQ</a><a id="acctLink" class="acct" href="/account.html">Sign in</a></nav>
 </header>
 <script src="assets/account.js"></script>
 <main id="main">
@@ -506,7 +507,7 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
     </div>
     <div class="g3">
       <section class="pn " id="drivers"><div class="ph"><h2>What's driving it</h2><span class="pm" id="drvMeta"></span></div><div class="pb"><p class="duty" id="duty" hidden>The accounts show at least one serious warning sign, listed below. <b>If this is your own company:</b> when a company may not be able to pay its debts, its directors have to give more weight to the people it owes, so it is worth talking to an accountant or a licensed insolvency practitioner early. This is general information, not a finding about this company or its directors.</p><div class="cards" id="cards"></div><details class="howto"><summary>How to read this score</summary><ul>
-          <li>The score is a ranking from 0 to 1. A score near 1 (say 0.98) means riskier than almost every company Runway learned from; it does not mean a 98% chance of failing. Most companies rated High don't fail.</li>
+          <li>The score is a ranking from 0 to 1. A score near 1 (say 0.98) means riskier than almost every company RunwayCheck learned from; it does not mean a 98% chance of failing. Most companies rated High don't fail.</li>
           <li>It only sees what's been filed. Accounts are often a year old by the time they're public, and it can't see money raised since.</li>
           <li>If it's your company and it's High, check the figures and talk to your accountant early.</li>
         </ul></details></div></section>
@@ -581,9 +582,9 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
   <div class="wrap">
     <div class="fmain">
       <div><b>Get in touch</b><p><a href="https://www.linkedin.com/in/lourencowang">Message me on LinkedIn</a></p></div>
-      <nav class="flinks" aria-label="About Runway"><a href="/warning-signs.html">Warning signs</a><a href="/job.html">Check a job offer</a><a href="/faq.html">FAQ</a><a href="/accuracy.html">Accuracy</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/status.html">Service status</a><a href="https://github.com/LourencoWang/runway">Code on GitHub</a></nav>
+      <nav class="flinks" aria-label="About RunwayCheck"><a href="/warning-signs.html">Warning signs</a><a href="/job.html">Check a job offer</a><a href="/faq.html">FAQ</a><a href="/accuracy.html">Accuracy</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/status.html">Service status</a><a href="https://github.com/LourencoWang/runway">Code on GitHub</a></nav>
     </div>
-    <div class="base"><span>Runway is not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Model v5 for every rated sector (v4 when a filing can't be read electronically), updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
+    <div class="base"><span>RunwayCheck is not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Model v5 for every rated sector (v4 when a filing can't be read electronically), updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
   </div>
 </footer>
 <script src="model/site_model.js"></script>
@@ -674,7 +675,7 @@ function drawEvidence(i, r) {
   const flag = status.find(x => x[2] === B);
   $("cEv").textContent = !r ? "" : flag ? (flag[0] === "Prediction expired" ? "Expired" : "Out of scope") : lab === "Good" ? "" : lab; $("cEv").style.color = flag ? B : col;
   $("evid").innerHTML = (status.length ? `<div class="evst">${status.map(([a, b, c]) => `<p><b style="color:${c}">${a}:</b> ${esc(b)}.</p>`).join("")}</div>` : "") +
-    `<p class="hbig" style="color:${col}">${lab}</p><p class="hsub">${none ? "No balance sheet figures yet, so there is no score to judge." : why.length ? `${lab} evidence because ${why.slice(0, 3).join("; ")}.` : "Complete, consistent and recent figures."} Current trading, recent funding and management accounts have not been independently verified by Runway.</p>` +
+    `<p class="hbig" style="color:${col}">${lab}</p><p class="hsub">${none ? "No balance sheet figures yet, so there is no score to judge." : why.length ? `${lab} evidence because ${why.slice(0, 3).join("; ")}.` : "Complete, consistent and recent figures."} Current trading, recent funding and management accounts have not been independently verified by RunwayCheck.</p>` +
     `<div class="evg">${rows.map(([a, [v, c]]) => `<div><span>${a}</span><b style="color:${c}">${esc(v)}</b></div>`).join("")}</div>`;
 }
 
@@ -709,18 +710,18 @@ function drawDash(i, r) {
   $("bsTbl").innerHTML = bs.map(([a, v, sub]) => { const x = n(v); return `<tr><td${sub ? ' class="sub"' : ""}>${a}</td><td class="n${x !== null && x < 0 ? " neg" : ""}">${x === null ? '<span style="color:var(--soft)">n/a</span>' : money(x)}</td></tr>`; }).join("");
   $("bsMeta").textContent = i.madeUp ? fmtDate(i.madeUp) : "";
   { const st = MS(i.sector) || MS("tech"), sn = SECTOR_NAMES[MODEL.sectors[i.sector] ? i.sector : "tech"];
-    const pop = popOf(i.sector), train = st && st.n_train ? `the ${st.n_train.toLocaleString("en-GB")} ${sn} companies Runway was trained on (accounts filed 2012 to 2023), ${Math.round(100 * st.failed_train / st.n_train)}% of which became insolvent within a year: a sample rich in failures, not every company on the register` : "";
+    const pop = popOf(i.sector), train = st && st.n_train ? `the ${st.n_train.toLocaleString("en-GB")} ${sn} companies RunwayCheck was trained on (accounts filed 2012 to 2023), ${Math.round(100 * st.failed_train / st.n_train)}% of which became insolvent within a year: a sample rich in failures, not every company on the register` : "";
     $("typNote").textContent = pop ? `Typical balance-sheet figures are the middle value among ${pop.companies.toLocaleString("en-GB")} active ${sn} companies' latest accounts filed at Companies House between ${fmtDate(POP.archive_days[0])} and ${fmtDate(POP.archive_days[1])}.${train ? ` Riskiest quarter, and typical filing figures, come from ${train}.` : ""}`
       : train ? `Typical and riskiest quarter come from ${train}.` : ""; }
   { const ta = (n(i.fixed) || 0) + (n(i.current) || 0), eq = n(i.equity), cs = n(i.credShort);
     if (ta > 0 && eq !== null && cs !== null) { const implied = ta - cs - (n(i.credLong) || 0) - (n(i.provisions) || 0), ok = Math.abs(implied - eq) <= Math.max(1000, ta * 0.02);
       $("bsCheck").innerHTML = ok ? `<span style="color:var(--calm)">&#10003;</span> Assets less liabilities, ${money(implied)}, equals shareholders' funds, ${money(eq)}, within 2%.` : `<span style="color:var(--brick)">&#10007;</span> Assets less liabilities is ${money(implied)} but shareholders' funds is ${money(eq)}, so no score is shown.`; }
     else $("bsCheck").textContent = "Not enough figures to check that the balance sheet adds up."; }
-  // A way to report a figure Runway read wrongly (only for figures from Companies House): a prefilled public GitHub issue
+  // A way to report a figure RunwayCheck read wrongly (only for figures from Companies House): a prefilled public GitHub issue
   // listing what was read, or a LinkedIn message. Nothing is sent until the visitor submits it themselves.
   if (SRC.kind === "company" && SRC.number) {
     const fig = bs.filter(([, v]) => n(v) !== null).map(([a, v]) => `- ${a}: ${money(n(v))}`).join("\n");
-    const body = `Company: ${SRC.number} (${SRC.name || ""})\nAccounts made up to: ${i.madeUp ? fmtDate(i.madeUp) : "unknown"}\n\nFigures Runway read:\n${fig}\n\nWhich figure is wrong, and what do the accounts say?\n\n\n(This report is public. Please don't include personal details.)`;
+    const body = `Company: ${SRC.number} (${SRC.name || ""})\nAccounts made up to: ${i.madeUp ? fmtDate(i.madeUp) : "unknown"}\n\nFigures RunwayCheck read:\n${fig}\n\nWhich figure is wrong, and what do the accounts say?\n\n\n(This report is public. Please don't include personal details.)`;
     const gh = "https://github.com/LourencoWang/runway/issues/new?title=" + encodeURIComponent(`Figure read wrongly: ${SRC.number}`) + "&body=" + encodeURIComponent(body);
     const ch = `https://find-and-update.company-information.service.gov.uk/company/${encodeURIComponent(SRC.number)}/filing-history`;
     $("bsReport").innerHTML = `Figures look wrong? Compare them with <a href="${ch}" target="_blank" rel="noopener">the accounts at Companies House</a>. You can correct any figure in the form and the score updates straight away. To tell us, so the reader can be fixed: <a href="${gh}" target="_blank" rel="noopener">report it on GitHub</a> (public, needs a free account) or <a href="https://www.linkedin.com/in/lourencowang" target="_blank" rel="noopener">send a message on LinkedIn</a>.`;
@@ -826,16 +827,16 @@ const plainLead = band => band === "High" ? "Its accounts and filing record shar
   : "Its accounts and filing record show few of the warning signs seen before companies failed.";
 function reliability(s, m, age) {
   const a = AUC(s, m); if (!a) return "";
-  if (s === "tech" && m === 5 && Number.isFinite(age) && age > V5_TESTED_AGE) return `<p class="rely">How reliable: Runway hasn't been tested on tech companies this old, so there's no accuracy figure for this one.</p>`;
+  if (s === "tech" && m === 5 && Number.isFinite(age) && age > V5_TESTED_AGE) return `<p class="rely">How reliable: RunwayCheck hasn't been tested on tech companies this old, so there's no accuracy figure for this one.</p>`;
   const n = Math.round(a[0] * 10), who = s === "tech" && m === 5 ? "young tech company" : `${SECTOR_NAMES[s]} company`;
-  return `<p class="rely">How reliable: shown one ${who} that failed and one that didn't, Runway picks the failing one about ${n} times in 10. A coin flip would get 5.</p>`;
+  return `<p class="rely">How reliable: shown one ${who} that failed and one that didn't, RunwayCheck picks the failing one about ${n} times in 10. A coin flip would get 5.</p>`;
 }
-const stampLine = (r, i, X) => `Scored ${fmtDate(todayISO())} by Runway version ${r.model}${X ? "" : ", from figures typed in"}${i.filed ? `, using accounts filed ${fmtDate(i.filed)}` : ""}.`;
+const stampLine = (r, i, X) => `Scored ${fmtDate(todayISO())} by RunwayCheck version ${r.model}${X ? "" : ", from figures typed in"}${i.filed ? `, using accounts filed ${fmtDate(i.filed)}` : ""}.`;
 function notCovered(s) {
-  if (v5Only(s)) return `Runway rates ${SECTOR_NAMES[s]} companies only with version 5, which needs details read from the company's electronic accounts at Companies House. Those weren't available here (typed-in figures, or accounts filed as a PDF or on paper), and the older version 4 wasn't accurate enough for this sector when it was tested.`;
-  if (s === "wholesale_retail") { const a = AUC(s, 4); return `Runway doesn't rate wholesale and retail companies. It was tested on ${MODEL.sectors[s].test.n.toLocaleString("en-GB")} of them and scored AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}), below the bar set before the test: the low end of the range had to be above 0.60.`; }
-  if (s === "real_estate") return "Runway doesn't rate real estate companies: they weren't part of the tests, so there's no evidence it works for them.";
-  return `Runway rates ${RATED_LIST}, the sectors it was tested on. This company is outside them, so there's no rating.`;
+  if (v5Only(s)) return `RunwayCheck rates ${SECTOR_NAMES[s]} companies only with version 5, which needs details read from the company's electronic accounts at Companies House. Those weren't available here (typed-in figures, or accounts filed as a PDF or on paper), and the older version 4 wasn't accurate enough for this sector when it was tested.`;
+  if (s === "wholesale_retail") { const a = AUC(s, 4); return `RunwayCheck doesn't rate wholesale and retail companies. It was tested on ${MODEL.sectors[s].test.n.toLocaleString("en-GB")} of them and scored AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}), below the bar set before the test: the low end of the range had to be above 0.60.`; }
+  if (s === "real_estate") return "RunwayCheck doesn't rate real estate companies: they weren't part of the tests, so there's no evidence it works for them.";
+  return `RunwayCheck rates ${RATED_LIST}, the sectors it was tested on. This company is outside them, so there's no rating.`;
 }
 const ALL = [...MONEY, ...COUNTS, ...OTHER];
 const PRESETS = {
@@ -866,7 +867,7 @@ const SHOWN = ["X2","X10","X8","X4","X40","X3","X51","X6","cash_change","days_la
 function pushList(r) {
   const M = TYP(r.sector), hi = r.S.hi;
   const say = (x, v) => {
-    if (x === "age") return `Company age: ${Math.floor(r.raw.age)} years${r.raw.age > hi.age ? ` (counted as ${Math.round(hi.age)}, the oldest the model learned from)` : ""}. In the companies Runway learned from, older ones failed more often.`;
+    if (x === "age") return `Company age: ${Math.floor(r.raw.age)} years${r.raw.age > hi.age ? ` (counted as ${Math.round(hi.age)}, the oldest the model learned from)` : ""}. In the companies RunwayCheck learned from, older ones failed more often.`;
     if (x === "acc") return "Files small-company accounts (not micro or full). Companies filing these failed more often in the training data.";
     if (x === "econ") return `Interest rates: Bank Rate was ${r.raw.bank_rate}% when these accounts were filed${r.raw.bank_rate_chg ? `, ${r.raw.bank_rate_chg > 0 ? "up" : "down"} ${Math.abs(r.raw.bank_rate_chg).toFixed(2)} points on a year before` : ""}. Failures were more common in the training data when rates were high or rising.`;
     if (x === "funding") return !r.raw.never_raised && Number.isFinite(r.raw.months_since_raise) ? `Last new share issue: about ${Math.round(r.raw.months_since_raise)} months before these accounts were filed.` : r.raw.never_raised === 1 ? "No new share issues on the public record." : null;
@@ -900,7 +901,7 @@ let SRC = { kind: "own" };
 function showSrc() {
   try { drawDash(read(), last); } catch (e) {}
   let t = "Your figures";
-  if (SRC.kind === "example") t = "Made-up figures, to show how Runway works. Look up a real company above to check it.";
+  if (SRC.kind === "example") t = "Made-up figures, to show how RunwayCheck works. Look up a real company above to check it.";
   if (SRC.kind === "company") {
     const ST = { liquidation: "Now in liquidation.", administration: "Now in administration.", dissolved: "Now dissolved.", receivership: "Now in receivership.", "voluntary-arrangement": "Now in a voluntary arrangement." };
     const st = SRC.status && SRC.status !== "active" ? " " + (ST[SRC.status] || `Now listed as ${esc(String(SRC.status).replace(/-/g, " "))}.`) : "";
@@ -931,7 +932,7 @@ function checks(i) {
   if (i.madeUp && i.filed && i.filed < i.madeUp) m.push("The filing date is before the balance sheet date.");
   const X1 = SRC.kind === "company" && !SRC.edited ? EXTRA : null;
   if (X1 && X1.periodMonths && (X1.periodMonths > 13 || X1.periodMonths < 11)) m.push(`These accounts cover about ${Math.round(X1.periodMonths)} months, not 12. The cash run-out estimate uses the real length; the score itself treats the change in cash as a year's change, as the model was trained.`);
-  if (X1 && X1.group) m.push("These accounts include group (consolidated) figures. Runway reads the figures that carry no group or company label, which may be the group's: check the balance sheet against the filed accounts.");
+  if (X1 && X1.group) m.push("These accounts include group (consolidated) figures. RunwayCheck reads the figures that carry no group or company label, which may be the group's: check the balance sheet against the filed accounts.");
   const half = [["madeUp", "balance sheet date"], ["filed", "filing date"], ["incorporated", "incorporation date"]].filter(([id]) => $(id).validity && $(id).validity.badInput).map(([, l]) => l);
   if (half.length) m.push(`The ${half.join(" and ")} ${half.length > 1 ? "aren't" : "isn't"} complete, so ${half.length > 1 ? "they're" : "it's"} being ignored. Fill in the day, month and year.`);
   else if (!i.madeUp || !i.filed) m.push("Add the balance sheet and filing dates: how late the accounts were is one of the strongest signals.");
@@ -964,7 +965,7 @@ const periodWords = pm => Math.abs(pm - 12) <= 1 ? "year" : `${Math.round(pm)} m
 function runwayNote(i, rw) {
   const pm = rw.periodMonths || 12, fall = Math.round((rw.burn || 0) * pm), owe = Number(i.credShort), c = Number(i.cash);
   const lead = `Cash at bank fell by £${fall.toLocaleString("en-GB")} in the ${periodWords(pm)} to ${fmtDate(i.madeUp)}.`;
-  if (owe > 0 && c > 0 && owe > 2 * c) return `${lead} Runway doesn't turn that into months of cash: £${money(owe)} was due within a year, ${owe / c >= 10 ? Math.round(owe / c) : (owe / c).toFixed(1)} times the cash at bank, so how long the cash lasts depends on those debts, not on the year's fall.`;
+  if (owe > 0 && c > 0 && owe > 2 * c) return `${lead} RunwayCheck doesn't turn that into months of cash: £${money(owe)} was due within a year, ${owe / c >= 10 ? Math.round(owe / c) : (owe / c).toFixed(1)} times the cash at bank, so how long the cash lasts depends on those debts, not on the year's fall.`;
   const m = rw.months || 0, says = m > 36 ? "more than 3 years" : `about ${m < 12 ? m.toFixed(1) : Math.round(m)} months`;
   return `${lead} If it kept falling at that pace, it would last ${says} from that date. This is a rough guide from two year-end balances, not a measured burn rate.`;
 }
@@ -1021,7 +1022,7 @@ function drawWindow(i) {
   if (w.state === "ended") t += !X ? " The scored year has ended. Treat this score as background until newer accounts are filed." : active ? " The scored year has ended and the company is still on the register. Treat this score as background until newer accounts are filed." : " The scored year has ended.";
   t += "</p>";
   if (X && (X.accountsDue || X.accountsOverdue)) t += `<p>${X.accountsDue ? `Next accounts due ${esc(fmtDate(X.accountsDue))}.` : ""}${X.accountsOverdue ? ' <b style="color:var(--brick)">Accounts are overdue.</b>' : ""}</p>`;
-  if (X && Array.isArray(X.since)) t += X.since.length ? `<p class="soft">Filed at Companies House since these accounts:</p><ul>${X.since.filter((e, k, A) => A.findIndex(o => o.kind === e.kind && o.date === e.date) === k).slice(0, 8).map(e => `<li><b>${esc(fmtDate(e.date))}</b> ${esc(SINCE_TEXT[e.kind] || e.kind)}</li>`).join("")}</ul>` : `<p class="soft">Nothing filed since these accounts that Runway tracks (new charges, director departures, share issues, office changes, strike-off notices).</p>`;
+  if (X && Array.isArray(X.since)) t += X.since.length ? `<p class="soft">Filed at Companies House since these accounts:</p><ul>${X.since.filter((e, k, A) => A.findIndex(o => o.kind === e.kind && o.date === e.date) === k).slice(0, 8).map(e => `<li><b>${esc(fmtDate(e.date))}</b> ${esc(SINCE_TEXT[e.kind] || e.kind)}</li>`).join("")}</ul>` : `<p class="soft">Nothing filed since these accounts that RunwayCheck tracks (new charges, director departures, share issues, office changes, strike-off notices).</p>`;
   box.innerHTML = svg + t; box.hidden = false;
 }
 function render() {
@@ -1032,14 +1033,14 @@ function render() {
   const XD = SRC.kind === "company" && !SRC.edited ? EXTRA : null, st = RSC.rate(i, { XD, X: liveExtra(), data: DS, boxName });
   if (st.state === "uncovered") {
     last = null; $("band").textContent = "Not rated"; $("band").style.color = "var(--soft)";
-    $("score").innerHTML = `<b>${v5Only(i.sector) ? "Not rated from these figures." : "Outside the sectors Runway covers."}</b><small>${esc(notCovered(i.sector))}</small>`;
+    $("score").innerHTML = `<b>${v5Only(i.sector) ? "Not rated from these figures." : "Outside the sectors RunwayCheck covers."}</b><small>${esc(notCovered(i.sector))}</small>`;
     $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = "";
     $("miniBand").textContent = "Not"; $("miniBand").style.color = "var(--soft)"; $("miniScore").textContent = "rated";
     drawStrip(); drawDash(i, null); save(); return;
   }
   if (st.state === "dormant") {   // the company filed accounts for a dormant company: it did no business, so there is nothing to rate
     last = null; $("band").textContent = "Not rated"; $("band").style.color = "var(--soft)";
-    $("score").innerHTML = "<b>Dormant accounts.</b><small>The company filed accounts for a dormant company: it reported no business in the year, so there is nothing for Runway to rate. If it starts trading, its next accounts can be scored.</small>";
+    $("score").innerHTML = "<b>Dormant accounts.</b><small>The company filed accounts for a dormant company: it reported no business in the year, so there is nothing for RunwayCheck to rate. If it starts trading, its next accounts can be scored.</small>";
     $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = "";
     $("miniBand").textContent = "Not"; $("miniBand").style.color = "var(--soft)"; $("miniScore").textContent = "rated";
     drawStrip(); drawDash(i, null); save(); return;
@@ -1069,10 +1070,10 @@ function render() {
   // which are checked outside the model: say so where the band is shown, so the two don't read as contradicting each other
   // negative equity often comes from loans by a startup's own investors or parent company, which are rarely called in; the
   // accounts' figures can't show who is owed, so say it in words beside the score
-  const ownNote = +pp.i.equity < 0 ? " If most of what it owes is to its own investors or parent company (shareholder loans, convertible notes), those debts are rarely called in, so the real risk may be lower than this score suggests. The notes to the accounts usually say who the money is owed to; Runway can't tell from the figures." : "";
+  const ownNote = +pp.i.equity < 0 ? " If most of what it owes is to its own investors or parent company (shareholder loans, convertible notes), those debts are rarely called in, so the real risk may be lower than this score suggests. The notes to the accounts usually say who the money is owed to; RunwayCheck can't tell from the figures." : "";
   const sevNote = r.severe && r.band !== "High" ? `<p class="sevnote">The model ranks it ${r.band.toLowerCase()}, but the accounts also show serious warning signs, checked separately from the score. See What's driving it.</p>` : "";
   // the result in plain words first; the figures and caveats behind it in "More about this score" (redesign, Dec 2026)
-  $("score").innerHTML = `<b class="lead">${esc(plainLead(r.band))}</b>${sevNote}${reliability(r.sector, r.model, ageAtFiling(i))}<span class="stamp">${esc(stampLine(r, i, X))}</span>${X ? ' <span class="wrong">Run this company and think Runway read something wrong? <a href="https://www.linkedin.com/in/lourencowang" target="_blank" rel="noopener">Message us on LinkedIn</a> and we\'ll check it.</span>' : ""}<details class="more"><summary>More about this score</summary><small>${r.model === 4 ? esc(bandEvidence(r.band, r.sector, r.model)) + " " : ""}${esc(survivorLine(r.band, r.sector, r.model))} Score ${fmtRisk(r.risk, r.S)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${ownNote}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector, r.model, ageAtFiling(i))}${hasV5(r.sector) && r.model === 4 ? ` Scored by version 4: the newer ${r.sector === "tech" ? "tech " : ""}model needs details read from the electronic accounts at Companies House, and these weren't available.` : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small></details>`;
+  $("score").innerHTML = `<b class="lead">${esc(plainLead(r.band))}</b>${sevNote}${reliability(r.sector, r.model, ageAtFiling(i))}<span class="stamp">${esc(stampLine(r, i, X))}</span>${X ? ' <span class="wrong">Run this company and think RunwayCheck read something wrong? <a href="https://www.linkedin.com/in/lourencowang" target="_blank" rel="noopener">Message us on LinkedIn</a> and we\'ll check it.</span>' : ""}<details class="more"><summary>More about this score</summary><small>${r.model === 4 ? esc(bandEvidence(r.band, r.sector, r.model)) + " " : ""}${esc(survivorLine(r.band, r.sector, r.model))} Score ${fmtRisk(r.risk, r.S)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${ownNote}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector, r.model, ageAtFiling(i))}${hasV5(r.sector) && r.model === 4 ? ` Scored by version 4: the newer ${r.sector === "tech" ? "tech " : ""}model needs details read from the electronic accounts at Companies House, and these weren't available.` : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small></details>`;
   $("duty").hidden = !r.severe;
   if (TREND && TREND.length) {
     const pts = [...TREND, { madeUp: i.madeUp, risk: r.risk, band: r.band, now: true }];
@@ -1093,14 +1094,14 @@ function render() {
   $("cards").innerHTML = cardsShown.length ? cardsShown.map(c => `<div class="card ${c.kind}"><h3>${esc(c.label + (c.id === "R01" ? rwTitle : ""))}<span class="tag">${c.kind === "rule" ? "extra check" : esc(NAMES[c.d.feature].toLowerCase()) + " " + fmtF(c.d.feature, c.d.value)}</span></h3><p>${esc(c.id === "R01" ? cashWhy(i, r) || c.explanation : c.explanation)}</p>${c.id === "D12" ? filingWhy(i) : ""}${c.levers.length ? `<ul>${c.levers.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="note">Its levers are already listed above.</p>`}</div>`).join("")
     : pushList(r);
   const ta = (+i.fixed || 0) + (+i.current || 0);
-  if (i.fixed !== "" && i.current !== "" && ta > 0 && ta < MODEL.min_total_assets) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">This company's total assets (£${Math.round(ta).toLocaleString("en-GB")}) are below £${MODEL.min_total_assets.toLocaleString("en-GB")}, smaller than any company Runway learned from. Treat the score with extra care.</p>`);
+  if (i.fixed !== "" && i.current !== "" && ta > 0 && ta < MODEL.min_total_assets) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">This company's total assets (£${Math.round(ta).toLocaleString("en-GB")}) are below £${MODEL.min_total_assets.toLocaleString("en-GB")}, smaller than any company RunwayCheck learned from. Treat the score with extra care.</p>`);
   if (+i.sh01 > 0 && (+i.equity < 0 || r.runway.state === "burn")) $("cards").insertAdjacentHTML("beforeend", `<p class="note">It issued new shares ${+i.sh01} time${+i.sh01 > 1 ? "s" : ""} in the last two years. Venture-funded startups often run losses and falling cash on purpose and rely on their next round, so check whether it has raised money since these accounts.</p>`);
   const ageHi = r.S.hi.age;
-  if (Number.isFinite(r.raw.age) && r.raw.age > ageHi) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">This company is ${Math.floor(r.raw.age)} years old. Runway learned from startups up to about ${Math.round(ageHi)} years old, so it scores this company as if it were ${Math.round(ageHi)}. Treat the score with extra care: it was not built for long-established firms.</p>`);
+  if (Number.isFinite(r.raw.age) && r.raw.age > ageHi) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">This company is ${Math.floor(r.raw.age)} years old. RunwayCheck learned from startups up to about ${Math.round(ageHi)} years old, so it scores this company as if it were ${Math.round(ageHi)}. Treat the score with extra care: it was not built for long-established firms.</p>`);
   const imb = imbalance(i);
   if (pp.note) $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(pp.note)}</p>`);
   if (imb) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">Caution: the balance sheet doesn't quite add up (assets minus liabilities is £${Math.round(imb.implied).toLocaleString("en-GB")}, shareholders' funds £${Math.round(imb.equity).toLocaleString("en-GB")}), so treat this rating with care.</p>`);
-  if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { zeroCash: "There was no cash at bank at the year-end. There's no earlier cash figure showing it fell, so Runway can't tell whether the company has been burning cash.", noCash: "There was no cash at bank at the year-end.", burn: runwayNote(i, rw), flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
+  if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { zeroCash: "There was no cash at bank at the year-end. There's no earlier cash figure showing it fell, so RunwayCheck can't tell whether the company has been burning cash.", noCash: "There was no cash at bank at the year-end.", burn: runwayNote(i, rw), flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
   $("ratios").tBodies[0].innerHTML = SHOWN.map(x => { const t = r.S.risk_quarter[x]; const v = r.raw[x]; const bad = t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); return `<tr class="${bad ? "flag" : ""}"><td>${NAMES[x]}</td><td class="n">${fmtF(x, v)}</td><td class="n">${fmtF(x, TYP(r.sector)[x])}</td><td class="n">${t ? t.dir + " " + fmtF(x, t.value) : ""}</td></tr>`; }).join("");
   $("miniBand").textContent = r.band; $("miniBand").style.color = tone(r.band); $("miniScore").textContent = r.band === "High" ? "top 10%" : r.band === "Medium" ? "top 30%" : "bottom 70%"; $("mini").setAttribute("aria-label", `Back to the result: ${r.band} risk, score ${fmtRisk(r.risk, r.S)}`);
   drawStrip(); drawDash(pp.i, r); save();
@@ -1158,7 +1159,7 @@ $("unfold").addEventListener("click", () => { $("f").classList.remove("folded");
 new ResizeObserver(drawStrip).observe($("strip"));
 new IntersectionObserver(e => $("rtop").classList.toggle("stuck", !e[0].isIntersecting && e[0].boundingClientRect.top < 70), { rootMargin: "-70px 0px 0px 0px" }).observe($("sentinel"));
 
-// Company-number lookup through the Runway Worker (keeps the Companies House key off this page)
+// Company-number lookup through the RunwayCheck Worker (keeps the Companies House key off this page)
 const money = RS.money;
 // A name instead of a number: show the closest Companies House matches to pick from
 // Every lookup or name search takes a number; any newer action (another lookup, Clear, an example, the demo,
@@ -1200,7 +1201,7 @@ async function searchName(q, seq = ++LOOKUP_SEQ) {
     };
     draw(!!d.more);
     document.body.classList.add("picking");   // the company shown before is not one of these, so it stays hidden until one is picked
-  } catch (e) { if (seq === LOOKUP_SEQ) failed("Runway's lookup service didn't answer. Try again in a minute, or use the company number."); }
+  } catch (e) { if (seq === LOOKUP_SEQ) failed("RunwayCheck's lookup service didn't answer. Try again in a minute, or use the company number."); }
   finally { if (seq === LOOKUP_SEQ) { PENDING = false; $("cnGo").disabled = false; document.body.classList.remove("busy"); } }
 }
 async function lookupCompany() {
@@ -1244,23 +1245,23 @@ async function lookupCompany() {
     history.replaceState(null, "", `${location.pathname}?company=${encodeURIComponent(d.company.number)}`);
     if (!E.covered(sec, latest)) {   // nothing to type in: the company can't be rated, so say that first and only
       const sics = d.company.sics || [], code = sics.length ? ` (SIC code${sics.length > 1 ? "s" : ""} ${sics.join(", ")})` : "";
-      $("cnMsg").textContent = !sics.length ? `${d.company.name}: Companies House lists no SIC code for it, so Runway can't tell its sector and can't rate it. Its filing record is shown below.`
-        : v5Only(sec) ? `${d.company.name} is in ${SECTOR_NAMES[sec]}${code}. Runway rates this sector only from accounts filed electronically, with the details its newer model needs, and these accounts weren't${d.filing ? "" : " found"}. Its filing record is shown below.`
-        : sec === "wholesale_retail" ? `${d.company.name} is in wholesale and retail${code}, which Runway doesn't rate: the model wasn't accurate enough there when it was tested. Its filing record is shown below.`
-        : sec === "real_estate" ? `${d.company.name} is in real estate${code}, which Runway doesn't rate: it was left out before testing. Its filing record is shown below.`
-        : `${d.company.name}${code} is outside the sectors Runway rates: ${RATED_LIST.replace(/ companies$/, "")}. Its filing record is shown below.`;
+      $("cnMsg").textContent = !sics.length ? `${d.company.name}: Companies House lists no SIC code for it, so RunwayCheck can't tell its sector and can't rate it. Its filing record is shown below.`
+        : v5Only(sec) ? `${d.company.name} is in ${SECTOR_NAMES[sec]}${code}. RunwayCheck rates this sector only from accounts filed electronically, with the details its newer model needs, and these accounts weren't${d.filing ? "" : " found"}. Its filing record is shown below.`
+        : sec === "wholesale_retail" ? `${d.company.name} is in wholesale and retail${code}, which RunwayCheck doesn't rate: the model wasn't accurate enough there when it was tested. Its filing record is shown below.`
+        : sec === "real_estate" ? `${d.company.name} is in real estate${code}, which RunwayCheck doesn't rate: it was left out before testing. Its filing record is shown below.`
+        : `${d.company.name}${code} is outside the sectors RunwayCheck rates: ${RATED_LIST.replace(/ companies$/, "")}. Its filing record is shown below.`;
       $("f").classList.remove("folded"); render(); return;
     }
     const label = id => document.querySelector(`label[for="${id}"]`).firstChild.textContent.trim().toLowerCase();
     const todo = ["fixed","current","credShort","credLong","equity","reserve","cash","cashPrior"].filter(id => !$(id).value).map(label);
     const parts = [`${d.company.name}: filled in ${d.balanceSheet ? "the balance sheet and the filing record" : "the filing record"}. Green boxes came from Companies House; check them against the accounts.`];
-    parts.push(E.covered(sec, latest) ? `Sector: ${SECTOR_NAMES[sec]}, from its SIC code${(d.company.sics || []).length > 1 ? "s" : ""} ${(d.company.sics || []).join(", ")}.` : (d.company.sics || []).length ? `Its SIC code${d.company.sics.length > 1 ? "s" : ""} (${d.company.sics.join(", ")}) put it outside the sectors Runway rates.` : "Companies House lists no SIC code for it, so Runway can't tell its sector.");
+    parts.push(E.covered(sec, latest) ? `Sector: ${SECTOR_NAMES[sec]}, from its SIC code${(d.company.sics || []).length > 1 ? "s" : ""} ${(d.company.sics || []).join(", ")}.` : (d.company.sics || []).length ? `Its SIC code${d.company.sics.length > 1 ? "s" : ""} (${d.company.sics.join(", ")}) put it outside the sectors RunwayCheck rates.` : "Companies House lists no SIC code for it, so RunwayCheck can't tell its sector.");
     if (todo.length) parts.push(`Still to type in from the accounts, if they show it: ${todo.join(", ")}.`);
     parts.push("Set the going concern answer yourself.");
     if (stale(madeUp, d.company.accountsDue)) parts.push(`These accounts are made up to ${fmtDate(madeUp)}, over 18 months ago${d.company.accountsDue ? `, and newer accounts were due by ${fmtDate(d.company.accountsDue)}` : ""}, so the score may be out of date.`);
     parts.push(...(d.notes || []).map(t => t.replace(/^Companies House lists this company as (.+)\.$/, (m, st) => STATUS_PHRASE[st] ? `Companies House says this company ${STATUS_PHRASE[st]}.` : m)));
     if (d.company.status && d.company.status !== "active") parts.push("The score describes its last accounts, not its current state.");
-    if (SHARED_ON && SHARED_ON < todayISO() && String(d.company.number).replace(/^0+/, "") === SHARED0.replace(/^0+/, "")) parts.push(`This link was shared on ${fmtDate(SHARED_ON)}. Runway works the score out again whenever a link is opened, so it can differ from what was shown that day.`);
+    if (SHARED_ON && SHARED_ON < todayISO() && String(d.company.number).replace(/^0+/, "") === SHARED0.replace(/^0+/, "")) parts.push(`This link was shared on ${fmtDate(SHARED_ON)}. RunwayCheck works the score out again whenever a link is opened, so it can differ from what was shown that day.`);
     SHARED_ON = null;
     if (!d.balanceSheet) parts.unshift("No score yet: the balance sheet couldn't be read automatically, so type the figures in from the accounts below.");
     // the routine part (where the figures came from, what to check) folds away, so on a phone the score comes into view first;
@@ -1269,7 +1270,7 @@ async function lookupCompany() {
     $("cnMsg").innerHTML = `${parts.length ? `<span class="msgkey">${esc(parts.join(" "))}</span> ` : ""}<details class="msgmore"><summary>Filled in from Companies House: check the figures</summary>${esc(routine.join(" "))}</details>`;
     $("f").classList.remove("folded");   // always show the filled-in figures
     render();
-  } catch (e) { if (seq === LOOKUP_SEQ) failed("Runway's lookup service didn't answer. Try again in a minute, or type the figures in."); }
+  } catch (e) { if (seq === LOOKUP_SEQ) failed("RunwayCheck's lookup service didn't answer. Try again in a minute, or type the figures in."); }
   finally { if (seq === LOOKUP_SEQ) { PENDING = false; $("cnGo").disabled = false; document.body.classList.remove("busy"); } }
 }
 async function runDemo() {
@@ -1278,7 +1279,7 @@ async function runDemo() {
   $("cn").value = DEMO.number;
   await lookupCompany();
   if (SRC.kind !== "company" || SRC.number !== DEMO.number) return;
-  $("cnMsg").innerHTML = `This is <a href="https://find-and-update.company-information.service.gov.uk/company/06759752" target="_blank" rel="noopener">Feed It Back Limited</a> as Runway sees it: the accounts it filed on 27 Aug 2024, later than any accounts the model learned from (those were filed up to 2023). It entered administration on 17 Jul 2025, 10.6 months later. Type your own company number above to check another.`;
+  $("cnMsg").innerHTML = `This is <a href="https://find-and-update.company-information.service.gov.uk/company/06759752" target="_blank" rel="noopener">Feed It Back Limited</a> as RunwayCheck sees it: the accounts it filed on 27 Aug 2024, later than any accounts the model learned from (those were filed up to 2023). It entered administration on 17 Jul 2025, 10.6 months later. Type your own company number above to check another.`;
   window.scrollTo({ top: 0 });
 }
 document.querySelectorAll("[data-demo]").forEach(b => b.addEventListener("click", runDemo));
@@ -1354,7 +1355,7 @@ $("saveCo").addEventListener("click", async () => {
 });
 addEventListener("beforeprint", () => {
   const ht = document.querySelector(".howto"); ht.dataset.was = ht.open; ht.open = true; document.querySelectorAll("details.more").forEach(d => { d.open = true; });
-  $("printhead").textContent = `Runway report, made ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} at ${location.origin}${location.pathname}. Model v5 for every rated sector, v4 when a filing can't be read electronically. Not financial advice.`;
+  $("printhead").textContent = `RunwayCheck report, made ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} at ${location.origin}${location.pathname}. Model v5 for every rated sector, v4 when a filing can't be read electronically. Not financial advice.`;
 });
 addEventListener("afterprint", () => { const ht = document.querySelector(".howto"); ht.open = ht.dataset.was === "true"; });
 
@@ -1392,7 +1393,7 @@ if (WATCH && WATCH.items.length && !$("batchIn").value.trim()) $("batchIn").valu
 drawWatch();
 $("watchSave").addEventListener("click", () => {
   WATCH = { items: BATCH.filter(b => b.name).map(snapOf) }; storeWatch(); drawWatch(); $("watchSave").hidden = true;
-  $("batchMsg").textContent = `Saved ${WATCH.items.length} ${WATCH.items.length === 1 ? "company" : "companies"}. Next time you open Runway in this browser they are filled in: press Check all to see what changed.`;
+  $("batchMsg").textContent = `Saved ${WATCH.items.length} ${WATCH.items.length === 1 ? "company" : "companies"}. Next time you open RunwayCheck in this browser they are filled in: press Check all to see what changed.`;
 });
 $("watchDrop").addEventListener("click", () => {
   WATCH = null; storeWatch(); drawWatch(); $("batchMsg").textContent = "Watchlist removed from this browser.";

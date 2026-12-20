@@ -1,5 +1,5 @@
-// Runway company lookup: a Cloudflare Worker that fills the Runway form from Companies House.
-// It keeps the API key secret (set it with `wrangler secret put CH_API_KEY`), only answers the Runway site,
+// RunwayCheck company lookup: a Cloudflare Worker that fills the RunwayCheck form from Companies House.
+// It keeps the API key secret (set it with `wrangler secret put CH_API_KEY`), only answers the RunwayCheck site,
 // and caches each answer for a day so the 600-requests-per-5-minutes limit is never close.
 //
 // GET /search?q=company+name[&start=20]    ->  { items: [{ number, name, status, created, address }], more } (20 matches a page)
@@ -82,10 +82,10 @@ const app = {
       if (!result.error) ctx.waitUntil(cache.put(cacheKey, res.clone()));
       return withHeaders(res, cors);
     } catch (e) {
-      // Say whose side the problem is on: Companies House not answering, or Runway failing to finish the lookup
+      // Say whose side the problem is on: Companies House not answering, or RunwayCheck failing to finish the lookup
       const chDown = /^profile /.test((e && e.message) || "");
       return json({ error: chDown ? "Companies House didn't answer. Try again in a minute."
-        : "Runway couldn't finish reading this company's filings. This happens with some very large companies. Try again later." }, 502, cors);
+        : "RunwayCheck couldn't finish reading this company's filings. This happens with some very large companies. Try again later." }, 502, cors);
     }
   },
 };
@@ -104,13 +104,13 @@ export async function unsubscribe(request) {
   if (request.method === "GET" || request.method === "HEAD")
     return new Response(null, { status: 303, headers: { Location: "https://runwaycheck.co.uk/unsubscribe.html" + (UUID_RE.test(t) ? "?t=" + t.toLowerCase() : ""), "Cache-Control": "no-store" } });
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, POST" } });
-  if (!UUID_RE.test(t)) return text("This unsubscribe link is incomplete. Switch alerts off on your Runway account page instead.", 400);
+  if (!UUID_RE.test(t)) return text("This unsubscribe link is incomplete. Switch alerts off on your RunwayCheck account page instead.", 400);
   try {
     const r = await fetch(`${ACCOUNTS_URL}/rest/v1/rpc/unsubscribe`, { method: "POST",
       headers: { apikey: ACCOUNTS_PUBLIC_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ token: t.toLowerCase() }) });
     if (!r.ok) throw new Error(String(r.status));
-  } catch (e) { return text("Something went wrong. Try again in a minute, or switch alerts off on your Runway account page.", 502); }
-  return text("Done. Runway won't send you alert emails or the weekly summary any more.", 200);
+  } catch (e) { return text("Something went wrong. Try again in a minute, or switch alerts off on your RunwayCheck account page.", 502); }
+  return text("Done. RunwayCheck won't send you alert emails or the weekly summary any more.", 200);
 }
 
 function normalise(s) {
@@ -323,7 +323,7 @@ async function snapshot(a, accts, filings, company, key, created, aa01) {
       // Very large documents (big groups) can take longer to read than a lookup is allowed, so they are skipped with a
       // plain note instead of failing the whole lookup
       const size = Number(xhtml.content_length || 0);
-      if (size > MAX_DOC_BYTES) note = "The latest accounts are too large for Runway to read in one go (usual for big groups), so the balance sheet wasn't read. Type the figures in from the accounts.";
+      if (size > MAX_DOC_BYTES) note = "The latest accounts are too large for RunwayCheck to read in one go (usual for big groups), so the balance sheet wasn't read. Type the figures in from the accounts.";
       else {
         try {
           const dr = await ch(meta.links.document, key, "application/xhtml+xml");
@@ -331,7 +331,7 @@ async function snapshot(a, accts, filings, company, key, created, aa01) {
         } catch (e) { facts = null; balanceSheet = null; }
         if (!balanceSheet) note = "The latest accounts are tagged but the balance sheet couldn't be read. Type the figures in from the accounts.";
       }
-    } else note = "The latest accounts were filed as a PDF or on paper, without the tagged figures Runway reads, so the balance sheet can't be read automatically. Type the figures in from the accounts.";
+    } else note = "The latest accounts were filed as a PDF or on paper, without the tagged figures RunwayCheck reads, so the balance sheet can't be read automatically. Type the figures in from the accounts.";
   }
   filing.v5 = v5Raw(a, accts, aa01, facts, balanceSheet);
   return { filing, balanceSheet, note };
@@ -596,7 +596,7 @@ export function slugWords(slug) {
   while (words.length > 1 && /^\d+$/.test(words[words.length - 1])) words.pop();   // LinkedIn sometimes adds a number to a slug
   return words.join(" ").slice(0, 80);
 }
-// A web address Runway may fetch, or null
+// A web address RunwayCheck may fetch, or null
 export function safeUrl(text) {
   let s = String(text || "").trim();
   if (!s || /\s/.test(s)) return null;
@@ -682,7 +682,7 @@ function sameSiteLinks(html, base) {
 export async function resolve(target, key, opts = {}) {
   const timeoutMs = opts.timeoutMs || RESOLVE_TIMEOUT;
   const u = safeUrl(target);
-  if (!u) return { status: 400, body: { error: "Runway can only read a company's public website (like example.co.uk) or its LinkedIn page." } };
+  if (!u) return { status: 400, body: { error: "RunwayCheck can only read a company's public website (like example.co.uk) or its LinkedIn page." } };
   const slug = linkedInSlug(u);
   if (slug !== null) {
     const q = slug ? slugWords(slug) : "";
@@ -706,8 +706,8 @@ export async function resolve(target, key, opts = {}) {
   try {
     const home = await fetchPage(u, timeoutMs);
     if (home.error) {
-      const why = home.error === "refused" ? "The website sent Runway to an address it won't open." : home.error === "timeout" ? "The website took too long to answer."
-        : "Runway couldn't open that website.";
+      const why = home.error === "refused" ? "The website sent RunwayCheck to an address it won't open." : home.error === "timeout" ? "The website took too long to answer."
+        : "RunwayCheck couldn't open that website.";
       return { status: 502, body: { error: `${why} Search by the company's name instead.` } };
     }
     tried.push(home.url.toString());
@@ -725,7 +725,7 @@ export async function resolve(target, key, opts = {}) {
       if (found) return { status: 200, body: { ...found, found_on: g.url.toString() } };
     }
   } catch (e) { return { status: 502, body: { error: "Companies House didn't answer. Try again in a minute." } }; }
-  return { status: 404, body: { error: "Runway couldn't find a company number on that website. Search by the company's name instead.", site: u.hostname } };
+  return { status: 404, body: { error: "RunwayCheck couldn't find a company number on that website. Search by the company's name instead.", site: u.hostname } };
 }
 
 // ---------------------------------------------------------------------------------------------- usage log

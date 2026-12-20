@@ -1,4 +1,4 @@
-// Runway's rating logic, shared by the check page (check.html), the My companies page (companies.html) and Node scripts (the
+// RunwayCheck's rating logic, shared by the check page (check.html), the My companies page (companies.html) and Node scripts (the
 // daily alert job, tests/test_score_core.mjs). It turns a Companies House lookup (the Worker's /lookup answer) into what the check
 // page shows: which model scores it, the band and score, or why it isn't rated, plus the dated facts beside it.
 // Moved out of check.html on 20 Dec 2026 without changing a line of the logic: check.html now calls these functions, and
@@ -87,7 +87,7 @@ function stale(madeUp, due, today) {
 const ageDays = i => i.incorporated && i.madeUp ? Math.round((new Date(i.madeUp) - new Date(i.incorporated)) / 864e5) : null;
 function prep(i) {
   const d = ageDays(i), has = i.cashPrior !== "" && !Number.isNaN(i.cashPrior);
-  if (d !== null && d >= 0 && d < 365 && has) return { i: { ...i, cashPrior: "" }, note: `These look like the company's first accounts: it was ${d} day${d === 1 ? "" : "s"} old at the balance sheet date, so there's no previous year-end. Runway left out the previous-year cash figure, so there's no burn rate or runway estimate. To estimate runway, compare two balance sheets a year apart.` };
+  if (d !== null && d >= 0 && d < 365 && has) return { i: { ...i, cashPrior: "" }, note: `These look like the company's first accounts: it was ${d} day${d === 1 ? "" : "s"} old at the balance sheet date, so there's no previous year-end. RunwayCheck left out the previous-year cash figure, so there's no burn rate or runway estimate. To estimate runway, compare two balance sheets a year apart.` };
   if (d !== null && d >= 365 && d < 548 && has) return { i, note: "The company was under 18 months old at the balance sheet date. If these are its first accounts, leave \"Cash at the previous year-end\" blank: there's no earlier year-end, and an opening balance would give a misleading burn rate." };
   return { i, note: "" };
 }
@@ -115,7 +115,7 @@ function extrasFrom(d, f, bs) {
 function blockers(i, boxName = boxNameDefault, todayUTC) {
   const b = [], n = k => (i[k] === "" || i[k] === undefined || Number.isNaN(i[k])) ? null : +i[k];
   const bad = [...MONEY, ...COUNTS].filter(id => Number.isNaN(i[id]));
-  if (bad.length) b.push(`Runway can't read the ${bad.map(boxName).join(", ")} box${bad.length > 1 ? "es" : ""}. Use digits with commas for thousands, like 12,000 or 12000.50.`);
+  if (bad.length) b.push(`RunwayCheck can't read the ${bad.map(boxName).join(", ")} box${bad.length > 1 ? "es" : ""}. Use digits with commas for thousands, like 12,000 or 12000.50.`);
   const frac = COUNTS.filter(id => !Number.isNaN(i[id]) && i[id] !== "" && (i[id] < 0 || !Number.isInteger(+i[id])));
   if (frac.length) b.push(`${frac.map(boxName).join(", ").replace(/^./, c => c.toUpperCase())} must be a whole number, 0 or more.`);
   const today = todayUTC || new Date().toISOString().slice(0, 10);
@@ -135,7 +135,7 @@ function blockers(i, boxName = boxNameDefault, todayUTC) {
   }
   if (fx !== null && cur !== null && fx + cur === 0) b.push("Total assets are zero, so there isn't enough financial information to rank this company. Dormant or empty accounts can't be scored this way.");
   const ta = (fx || 0) + (cur || 0), eq = n("equity"), cs = n("credShort");
-  if (ta > 0 && eq !== null && cs !== null) { const implied = ta - cs - (n("credLong") || 0) - (n("provisions") || 0); if (Math.abs(implied - eq) > Math.max(1000, ta * 0.02)) b.push(`The balance sheet doesn't add up: assets less liabilities is ${gbp(implied)}, but shareholders' funds says ${gbp(eq)}. Runway doesn't score figures that don't add up, because a misread figure could move the score. Check them against the filed accounts and correct them under Your figures.`); }
+  if (ta > 0 && eq !== null && cs !== null) { const implied = ta - cs - (n("credLong") || 0) - (n("provisions") || 0); if (Math.abs(implied - eq) > Math.max(1000, ta * 0.02)) b.push(`The balance sheet doesn't add up: assets less liabilities is ${gbp(implied)}, but shareholders' funds says ${gbp(eq)}. RunwayCheck doesn't score figures that don't add up, because a misread figure could move the score. Check them against the filed accounts and correct them under Your figures.`); }
   if (i.madeUp && i.filed && i.filed < i.madeUp) b.push("The filing date is before the balance sheet date.");
   return b;
 }
@@ -145,7 +145,7 @@ function imbalance(i) {   // smaller mismatches still get a rating, with a cauti
   const implied = ta - (+i.credShort || 0) - (+i.credLong || 0) - (+i.provisions || 0);
   return Math.abs(implied - i.equity) > Math.max(1000, ta * 0.02) ? { implied, equity: +i.equity } : null;
 }
-const currencyBlocker = cur => `These accounts are in ${cur}, not pounds, so they can't be compared with the sterling companies Runway learned from.`;
+const currencyBlocker = cur => `These accounts are in ${cur}, not pounds, so they can't be compared with the sterling companies RunwayCheck learned from.`;
 
 // ---- data files: Innovate UK grants and Gazette insolvency notices, split into small files
 // Innovate UK grants (v4/split_iuk.py): each company needs only the file for the last two characters of its number and the one
@@ -287,7 +287,7 @@ function create(models, opts) {
     score: i => { const m = modelFor(i), r = (m === 5 ? (i.sector === "tech" ? E5 : EV) : E4).score(i); if (r) r.model = m; return r; } };
   const v5Only = s => V5_SECTOR(s) && !E4.covered(s);
   // the short reason a sector isn't rated (portfolio check, My companies)
-  const notRatedShort = s => v5Only(s) ? `Not rated: ${SECTOR_NAMES[s]} is rated only from accounts filed electronically` : `Not rated: ${SECTOR_NAMES[s] === "other" ? "outside the sectors Runway covers" : SECTOR_NAMES[s] + " isn't covered"}`;
+  const notRatedShort = s => v5Only(s) ? `Not rated: ${SECTOR_NAMES[s]} is rated only from accounts filed electronically` : `Not rated: ${SECTOR_NAMES[s] === "other" ? "outside the sectors RunwayCheck covers" : SECTOR_NAMES[s] + " isn't covered"}`;
   // data: a dataStore() (or anything with iukFor and GZ_DATA) for the grant and petition inputs
   function withV4(i, X, data) {
     const o = { ...i };

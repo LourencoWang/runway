@@ -1,4 +1,4 @@
-/* Runway accounts: sign-in (Google or an emailed link, never a password), the "Sign in" / "My companies" header link, and
+/* RunwayCheck accounts: sign-in (Google or an emailed link, never a password), the "Sign in" / "My companies" header link, and
    window.RunwayAccount, which every page uses to read and save a signed-in person's companies and settings.
 
    Supabase's own library (supabase-js, pinned below) is loaded only when it is needed: when someone is already signed in
@@ -36,7 +36,7 @@
   var MAX = 300;
 
   var MSG = {
-    offline: "Runway couldn't reach its sign-in service. Check your internet connection and try again.",
+    offline: "RunwayCheck couldn't reach its sign-in service. Check your internet connection and try again.",
     rate: "Too many sign-in emails have been asked for. Please wait a minute, then try again.",
     email: "That email address doesn't look right. Check it and try again.",
     noSignups: "New accounts can't be made right now. Please try again later.",
@@ -317,7 +317,7 @@
     }).then(function (all) {
       var data = {
         exported_at: new Date().toISOString(),
-        about: "Everything Runway (runwaycheck.co.uk) stores about your account.",
+        about: "Everything RunwayCheck (runwaycheck.co.uk) stores about your account.",
         account: { id: current.id, email: current.email, created_at: sessUser.created_at || null, last_sign_in_at: sessUser.last_sign_in_at || null,
                    sign_in_methods: (sessUser.app_metadata && sessUser.app_metadata.providers) || null },
         saved_companies: all[0] || [],
@@ -351,6 +351,7 @@
     ".tnav a.acct.acct{min-height:0}",
     "@media (max-width:600px){.tbar .tnav{gap:10px}}",
     "@media (max-width:420px){nav .wrap>a.acct{padding:0 10px;font-size:14px}nav .wrap>a.acct+.pill{padding:10px 14px;font-size:14px;white-space:nowrap}}",
+    "@media (max-width:420px){nav .logo{font-size:19px;gap:7px}nav .logo svg{width:28px;height:28px}nav .pill .pl{display:none}}",
     "@media (max-width:374px){nav .wrap>a.acct{padding:0 8px;font-size:13.5px}nav .wrap>a.acct+.pill{padding:10px 12px;font-size:13.5px}}",
     ".ra-dlg{box-sizing:border-box;width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;margin:auto;padding:28px 28px 22px;border:1px solid var(--line,#262626);border-radius:18px;background:#0e0e0e;color:var(--ink,#f5f5f2);font:16px/1.55 Manrope,system-ui,sans-serif;box-shadow:0 30px 80px rgba(0,0,0,.6)}",
     ".ra-dlg *{box-sizing:border-box}",
@@ -416,7 +417,7 @@
     var onAccountPage = /\/account(\.html)?$/.test(location.pathname);
     dlg.innerHTML =
       '<button type="button" class="ra-x" aria-label="Close">' + CLOSE_X + '</button>' +
-      '<h2 id="raTitle">Sign in to Runway</h2>' +
+      '<h2 id="raTitle">Sign in to RunwayCheck</h2>' +
       '<p id="raWhy"></p>' +
       '<button type="button" class="ra-btn ra-google">' + GOOGLE_G + '<span>Continue with Google</span></button>' +
       '<p class="ra-or">or</p>' +

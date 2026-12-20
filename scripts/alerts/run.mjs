@@ -1,4 +1,4 @@
-// Runway's daily alert job. Once a day it looks up every company people have saved in My companies, rates it with the same
+// RunwayCheck's daily alert job. Once a day it looks up every company people have saved in My companies, rates it with the same
 // logic as the check page (assets/score-core.js), compares the result with what it found last time (watch_items.last_state),
 // records each change in alert_events and sends each person at most one email listing their changes. On Mondays the same
 // email also carries the weekly summary for people who switched it on. Run by .github/workflows/alerts.yml.
@@ -35,7 +35,7 @@ const RS = require(path.join(ROOT, "assets/score-core.js"));
 export const DEFAULT_SUPABASE_URL = "https://jtorhkxtvifowpegpmya.supabase.co";
 export const DEFAULT_WORKER_URL = "https://api.runwaycheck.co.uk";
 export const SITE = "https://runwaycheck.co.uk";
-export const FROM = "Runway <no-reply@runwaycheck.co.uk>";
+export const FROM = "RunwayCheck <no-reply@runwaycheck.co.uk>";
 export const LINKEDIN = "https://www.linkedin.com/in/lourencowang";
 const DAY = 864e5;
 const PENDING_DAYS = 3;          // changes not emailed yet (a failed send, the email cap) are retried for this long
@@ -123,8 +123,8 @@ export function changeLines(ev) {
       const rated = d.rated && d.band_after;
       const was = d.band_before ? ` (was ${bandWords(d.band_before)})` : "";
       return `New accounts were filed${d.filed ? ` on ${fmtDate(d.filed)}` : ""}${d.made_up ? `, with a balance sheet date of ${fmtDate(d.made_up)}` : ""}. `
-        + (rated ? `Runway now rates it ${bandWords(d.band_after)}${d.band_before && d.band_before !== d.band_after ? was : ""}.`
-          : `Runway can't rate these accounts${d.why_not_rated ? `: ${String(d.why_not_rated).replace(/^(No score|Not rated): /, "").split(". ")[0].replace(/\.$/, "")}` : ""}.`);
+        + (rated ? `RunwayCheck now rates it ${bandWords(d.band_after)}${d.band_before && d.band_before !== d.band_after ? was : ""}.`
+          : `RunwayCheck can't rate these accounts${d.why_not_rated ? `: ${String(d.why_not_rated).replace(/^(No score|Not rated): /, "").split(". ")[0].replace(/\.$/, "")}` : ""}.`);
     }
     case "band_change": {
       const worse = BAND_RANK[d.band_after] < BAND_RANK[d.band_before];
@@ -147,13 +147,13 @@ export function buildEmail({ token, groups, digest, workerUrl }) {
   const unsub = `${SITE}/unsubscribe.html?t=${encodeURIComponent(token)}`;
   const oneClick = `${(workerUrl || DEFAULT_WORKER_URL).replace(/\/+$/, "")}/unsubscribe?t=${encodeURIComponent(token)}`;
   const n = groups.length;
-  const subject = n === 1 ? `Runway: a change at ${groups[0].name}` : n > 1 ? `Runway: changes at ${n} of your companies`
-    : "Runway: your weekly summary";
+  const subject = n === 1 ? `RunwayCheck: a change at ${groups[0].name}` : n > 1 ? `RunwayCheck: changes at ${n} of your companies`
+    : "RunwayCheck: your weekly summary";
   const T = [], H = [];
   const P = (t, style = "") => { T.push(t, ""); H.push(`<p style="margin:0 0 16px;${style}">${esc(t)}</p>`); };
   T.push("Hello,", ""); H.push(`<p style="margin:0 0 16px">Hello,</p>`);
   if (n) {
-    P(n === 1 ? "Runway's daily check found a change at a company you've saved." : `Runway's daily check found changes at ${n} of the companies you've saved.`);
+    P(n === 1 ? "RunwayCheck's daily check found a change at a company you've saved." : `RunwayCheck's daily check found changes at ${n} of the companies you've saved.`);
     for (const g of groups) {
       T.push(`${g.name} (${g.number})`, ...g.lines.map(l => `- ${l}`), `Full result: ${checkUrl(g.number)}`, "");
       H.push(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #262626;border-radius:14px;background:#0e0e0e;margin:0 0 14px"><tr><td style="padding:18px 20px">`
@@ -179,13 +179,13 @@ export function buildEmail({ token, groups, digest, workerUrl }) {
   }
   P(RANKING, "font-size:14px;color:#adada7");
   T.push(WRONG, ""); H.push(`<p style="margin:0 0 16px;font-size:14px;color:#adada7">Think something here is wrong? <a href="${LINKEDIN}" style="color:#f5f5f2">Message us on LinkedIn</a>.</p>`);
-  const why = digest && !n ? "You get this weekly summary because you switched it on in your Runway account." : "You get this email because you saved these companies in your Runway account and alerts are on.";
+  const why = digest && !n ? "You get this weekly summary because you switched it on in your RunwayCheck account." : "You get this email because you saved these companies in your RunwayCheck account and alerts are on.";
   T.push("--", why, `Stop these emails: ${unsub}`, `Change your settings: ${SITE}/account.html`);
   H.push(`<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #262626;font-size:13px;color:#adada7">${esc(why)} <a href="${esc(unsub)}" style="color:#f5f5f2">Stop these emails</a> or <a href="${SITE}/account.html" style="color:#f5f5f2">change your settings</a>.</p>`);
   const html = `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${esc(subject)}</title></head>`
     + `<body style="margin:0;padding:0;background:#000000;color:#f5f5f2;font:16px/1.6 Manrope,Helvetica,Arial,sans-serif">`
     + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#000000"><tr><td align="center" style="padding:24px 16px">`
-    + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px"><tr><td style="padding:0 0 20px;border-bottom:1px solid #262626;font-size:22px;font-weight:600;letter-spacing:-.04em;color:#f5f5f2">runway</td></tr>`
+    + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px"><tr><td style="padding:0 0 20px;border-bottom:1px solid #262626;font-size:22px;font-weight:600;letter-spacing:-.04em;color:#f5f5f2">runwaycheck</td></tr>`
     + `<tr><td style="padding:24px 0 0;color:#d6d6d1">${H.join("")}</td></tr></table></td></tr></table></body></html>`;
   return { subject, text: T.join("\n"), html, headers: { "List-Unsubscribe": `<${oneClick}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } };
 }

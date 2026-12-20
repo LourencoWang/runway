@@ -21,7 +21,7 @@
       r = await fetch(api + "/resolve?url=" + encodeURIComponent(String(text).trim()));
       d = await r.json();
     } catch (e) {
-      return { error: "Runway's lookup service didn't answer. Try again in a minute, or search by the company's name." };
+      return { error: "RunwayCheck's lookup service didn't answer. Try again in a minute, or search by the company's name." };
     }
     if (r.ok && d && d.number) return { number: d.number, name: d.name || null, found_on: d.found_on || null };
     if (r.ok && d && Array.isArray(d.choices)) {
