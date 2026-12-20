@@ -341,14 +341,14 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
   <p>Type in a UK company in tech, information and communication, construction or professional services. Runway reads its public records and gives you a risk rating for the 12 months after its latest accounts, a clear breakdown of what's driving it, and practical next steps.</p>
   <form class="homesearch" action="/check.html" method="get" role="search"><label for="hq">Company name or number</label><div class="hsrow"><input id="hq" name="company" type="text" required autocomplete="off" spellcheck="false" maxlength="80" placeholder="e.g. 06759752 or a company name"><button class="pill" type="submit">Check company</button></div></form>
   <div class="ctas"><a class="pill ghost" href="/check.html?company=06759752">See it on a company that failed</a></div>
-  <p class="hint">Try it on a real company that went into administration almost 11 months after its accounts were published.</p>
+  <p class="hint">Try it on a real company that went into administration 10.6 months after its accounts were published.</p>
   
 </header></div>
 <div class="wrap homestats"><div class="stats">
-    <p>1 in 3<span>companies that failed within a year were rated High risk beforehand, against 1 in 10 that survived</span></p>
-    <p>5.7 months<span>typical warning before a High-rated company failed</span></p>
-    <p>0.83<b class="unit">AUC</b><span>Shown a tech company that failed and one that survived, version 5 ranks the failed one as riskier 83% of the time</span></p>
-  <p class="statnote">Figures for tech companies. 0.83 is version 5, tested once on 1,097 young tech companies it had never seen (95% range 0.79 to 0.86); the other two come from the first test of the tech model. Information and communication, construction and professional services are also covered, and each check shows the accuracy for that company's sector.</p></div></div>
+    <p>0.83<b class="unit">AUC</b><span>Young tech companies: shown one that failed and one that survived, version 5 ranks the failed one as riskier 83% of the time</span></p>
+    <p>0.66 to 0.70<b class="unit">AUC</b><span>Information and communication, professional services and construction (version 4): a rougher guide</span></p>
+    <p>4 sectors<span>rated, for companies that file electronic accounts at Companies House</span></p>
+  <p class="statnote">0.83 is version 5, tested once on 1,097 tech companies set up 2020 to 2022 that it had never seen (95% range 0.79 to 0.86); there is no tested figure for older tech companies. 0.5 would be a coin flip. Each check shows the accuracy for that company's sector. Accounts filed as a PDF or on paper, as most large companies do, can't be read automatically.</p></div></div>
 <section class="explain" id="how">
   <div class="wrap sec">
     <div class="intro">
@@ -366,7 +366,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
 <section class="caught" id="caught">
   <div class="wrap sec">
     <h2>Track <em>record</em></h2>
-    <p class="lede">How Runway rated 2,021 tech companies it had never seen, split by whether they failed within a year. This is the first test of the tech model (v2.1); results for the other sectors are under How it was tested.</p>
+    <p class="lede">How Runway's first tech model (version 2.1, now retired) rated 2,021 tech companies it had never seen, split by whether they failed within a year. It is kept here as a record; today's models and their results are under How it was tested.</p>
     <div class="bars" role="img" aria-label="Rated High: 33% of failures, 10% of survivors. Medium: 36% of failures, 24% of survivors. Low: 31% of failures, 66% of survivors.">
       <div class="bar"><span>High<small>failed, 91 of 275</small></span><div class="track"><div class="fill" style="width:33.1%;background:var(--accent)"></div></div><span class="n">33%</span></div>
       <div class="bar"><span><small style="margin-top:0">survived, 175 of 1,746</small></span><div class="track"><div class="fill" style="width:10.0%;background:#6b6b66"></div></div><span class="n">10%</span></div>
@@ -377,8 +377,8 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
     </div>
     <p class="note" style="max-width:760px">Blue bars are companies that failed within a year, grey bars are those that didn't. The test included far more failures than real life does (14%, against about 1 in 190 companies a year according to the <a href="https://www.gov.uk/government/statistics/company-insolvencies-september-2025" target="_blank" rel="noopener">Insolvency Service</a>), so in practice most High-rated companies survive.</p>
 
-    <div class="typical"><b>5.7 months</b><p>is the typical warning Runway gave: the time between the accounts being published and the company failing, for the 91 failures it rated High. It's best at spotting companies already close to the edge. Below are three it caught early, and one it missed.</p></div>
-    <p class="note" style="max-width:760px">Each card shows the score Runway gave in the test, from what was public when those accounts were filed. Looking a company up today uses the current model (v4), which can give a different score: Feed It Back is still rated High, but Spark Change is now rated Medium (0.56).</p>
+    <div class="typical"><b>5.7 months</b><p>is the typical warning version 2.1 gave: the time between the accounts being published and the company failing, for the 91 failures it rated High. It's best at spotting companies already close to the edge. Below are three it caught early, and one it missed.</p></div>
+    <p class="note" style="max-width:760px">Each card shows the score Runway gave in the test, from what was public when those accounts were filed. Looking a company up today uses the current models (version 5 for tech), which can give a different score: Feed It Back is still rated High, but Spark Change is now rated Medium, a miss by today's model.</p>
     <div class="cases">
       <article class="case"><span class="tagh" style="background:color-mix(in srgb,var(--brick) 18%,transparent);color:#ffb3a8">Rated High, 0.98 in the test</span><h3><a href="https://find-and-update.company-information.service.gov.uk/company/11308894" target="_blank" rel="noopener">Spark Change Group Limited</a></h3><div class="lead">11 months<span>between filing the accounts Runway scored and entering creditors' voluntary liquidation</span></div><div class="when"><span>Accounts filed</span><b>28 Apr 2025</b><span>Liquidation</span><b>31 Mar 2026</b></div></article>
       <article class="case"><span class="tagh" style="background:color-mix(in srgb,var(--brick) 18%,transparent);color:#ffb3a8">Rated High, 0.98 in the test</span><h3><a href="https://find-and-update.company-information.service.gov.uk/company/06759752" target="_blank" rel="noopener">Feed It Back Limited</a></h3><div class="lead">10.6 months<span>between filing the accounts Runway scored and entering administration</span></div><div class="when"><span>Accounts filed</span><b>27 Aug 2024</b><span>Administration</span><b>17 Jul 2025</b></div></article>
@@ -395,7 +395,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
     <h2>How it was <em>tested</em></h2>
     <p class="lede">Runway learned from companies whose accounts were filed up to 2023, then was tested once on newer companies from 2024 and 2025. The testing rules were published on GitHub before each test was run, so the results couldn't be adjusted afterwards. The three figures below are for tech companies: the first from version 5, which scores tech companies now, the other two from the first test of the tech model.</p>
     <div class="grid3">
-      <div class="fcard"><b>0.83</b><div class="ci">95% CI 0.79 to 0.86</div><h3>Accurate on companies it had never seen</h3><p>Version 5, on 1,097 young tech companies no version had seen: shown one that failed and one that didn't, it rated the failed one riskier 83% of the time. Guessing would get 50%. The version it replaced scored 0.78 on the same companies.</p></div>
+      <div class="fcard"><b>0.83</b><div class="ci">95% CI 0.79 to 0.86</div><h3>Accurate on companies it had never seen</h3><p>Version 5, on 1,097 young tech companies no version had seen: shown one that failed and one that didn't, it rated the failed one riskier 83% of the time. Guessing would get 50%. The version it replaced scored 0.78 on the same companies; retrained on the same newer data it scored 0.81, so much of the gain came from newer data.</p></div>
       <div class="fcard"><b>+0.08</b><div class="ci">95% CI +0.04 to +0.12</div><h3>Better than the textbook model</h3><p>A well-known model trained on Polish companies scored 0.66 on the same UK companies. Runway ranked failures more accurately than that model on the same UK test companies.</p></div>
       <div class="fcard"><b>0.78</b><div class="ci">95% CI 0.74 to 0.82</div><h3>Even better over two years</h3><p>Looking two years ahead instead of one, it scored 0.78.</p></div>
     </div>
@@ -480,7 +480,7 @@ footer{border-top:1px solid var(--line);padding:clamp(48px,7vw,88px) 0 40px}
       <div><b>Get in touch</b><p><a href="https://www.linkedin.com/in/lourencowang">Message me on LinkedIn</a></p></div>
       <nav class="flinks" aria-label="About Runway"><a href="/warning-signs.html">Warning signs</a><a href="/faq.html">FAQ</a><a href="/accuracy.html">Accuracy</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://github.com/LourencoWang/runway">Code on GitHub</a></nav>
     </div>
-    <div class="base"><span>Runway is not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Model v4, updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
+    <div class="base"><span>Runway is not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Models: version 5 for tech, version 4 for other sectors. Updated 20 December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
   </div>
 </footer>
 </body>

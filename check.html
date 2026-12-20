@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://runwaycheck.co.uk/assets/og.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Runway: check a UK company's insolvency risk. Tested on 2,021 UK companies, AUC 0.73.">
+<meta property="og:image:alt" content="Runway: check a UK company's insolvency risk from its Companies House filings.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%3Crect%20width=%2248%22%20height=%2248%22%20rx=%2212%22%20fill=%22%23000%22/%3E%3Cpath%20d=%27M37.59%2017.66%20A15%2015%200%201%201%2030.34%2010.41%27%20stroke=%27%23f5f5f2%27%20stroke-width=%278%27%20fill=%27none%27/%3E%3Ccircle%20cx=%2734.61%27%20cy=%2713.39%27%20r=%274.8%27%20fill=%27%234169e1%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -414,7 +414,7 @@ body.term{font-size:14px}
 }
 @media (max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis div{border-bottom:1px solid var(--line)}.kpis div:nth-child(3n){border-right:1px solid var(--line)}.kpis div:nth-child(2n){border-right:0}.tnav{display:none}}
 @media print{.tbar,.side,.cnmsg,#figures,#batch,.cohead .share{display:none!important}.dash{display:block}.pn{break-inside:avoid-page;border:1px solid #d6d6d6}.kpis{border:1px solid #d6d6d6}}
-body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash{display:none}
+body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.failed .cohead,body.failed .dash{display:none}
 .loader{display:none}body.busy .loader{display:flex;justify-content:center;padding:96px 0 18px}.loader svg{width:64px;height:64px;animation:turn 1.4s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}body.busy .cnmsg{text-align:center;font-size:15px;color:var(--soft);background:none;border:0;margin:0;padding:0 20px;min-height:calc(100vh - 330px)}
 .win{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;width:100%}.win svg{width:100%;height:20px;display:block}.win .wtag{font-size:12px;color:var(--ink);margin-bottom:2px}.wends{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);line-height:1.3;margin-top:4px}.wends span:last-child{text-align:right}.win p{margin:6px 0 0}.win .soft{color:var(--soft)}
 .win ul{list-style:none;margin:6px 0 0;padding:0}.win li{padding:2px 0;color:var(--soft)}.win li b{font-weight:500}
@@ -458,7 +458,7 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash{displa
       <section class="pn " id="evP"><div class="ph"><h2>Evidence quality</h2><span class="pm" id="evMeta"></span></div><div class="pb"><div id="evid"></div></div></section>
     </div>
     <div class="g3">
-      <section class="pn " id="drivers"><div class="ph"><h2>What's driving it</h2><span class="pm" id="drvMeta"></span></div><div class="pb"><p class="duty" id="duty" hidden>Serious warning sign. When a company may not be able to pay its debts, UK directors must weigh the interests of the people it owes, and put them first if insolvency can't be avoided (BTI v Sequana, 2022). Talk to a licensed insolvency practitioner.</p><div class="cards" id="cards"></div><details class="howto"><summary>How to read this score</summary><ul>
+      <section class="pn " id="drivers"><div class="ph"><h2>What's driving it</h2><span class="pm" id="drvMeta"></span></div><div class="pb"><p class="duty" id="duty" hidden>The accounts show at least one serious warning sign, listed below. <b>If this is your own company:</b> when a company may not be able to pay its debts, its directors have to give more weight to the people it owes, so it is worth talking to an accountant or a licensed insolvency practitioner early. This is general information, not a finding about this company or its directors.</p><div class="cards" id="cards"></div><details class="howto"><summary>How to read this score</summary><ul>
           <li>The score is a ranking from 0 to 1. A score near 1 (say 0.98) means riskier than almost every company Runway learned from; it does not mean a 98% chance of failing. Most companies rated High don't fail.</li>
           <li>It only sees what's been filed. Accounts are often a year old by the time they're public, and it can't see money raised since.</li>
           <li>If it's your company and it's High, check the figures and talk to your accountant early.</li>
@@ -511,12 +511,12 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash{displa
         <details id="counts"><summary><span>Filing history in the 2 years before filing</span><span class="hint">Optional. Counts as none unless you fill it in.</span></summary>
         <fieldset style="margin-top:8px">
           <p class="note" style="margin:0 0 6px">Count these on the company's filing history page on Companies House.</p>
-          <div class="row"><label for="tm01">Directors leaving<span class="hint">TM01 and TM02 filings</span></label><input id="tm01" inputmode="numeric" class="plain" placeholder="0"></div>
+          <div class="row"><label for="tm01">Directors or secretaries leaving<span class="hint">TM01 and TM02 filings</span></label><input id="tm01" inputmode="numeric" class="plain" placeholder="0"></div>
           <div class="row"><label for="mr01">New charges registered<span class="hint">MR01, secured borrowing</span></label><input id="mr01" inputmode="numeric" class="plain" placeholder="0"></div>
           <div class="row"><label for="sh01">Share allotments<span class="hint">SH01, new shares issued</span></label><input id="sh01" inputmode="numeric" class="plain" placeholder="0"></div>
           <div class="row"><label for="confLate">Late confirmation statements<span class="hint">CS01 filed over 14 days after its date</span></label><input id="confLate" inputmode="numeric" class="plain" placeholder="0"></div>
           <div class="row"><label for="ad01">Registered office changes<span class="hint">AD01</span></label><input id="ad01" inputmode="numeric" class="plain" placeholder="0"></div>
-          <div class="row"><label for="gaz1">Strike-off warnings<span class="hint">GAZ1 notices in the Gazette</span></label><input id="gaz1" inputmode="numeric" class="plain" placeholder="0"></div>
+          <div class="row"><label for="gaz1">Strike-off notices<span class="hint">GAZ1 notices in the Gazette, from Companies House or the directors</span></label><input id="gaz1" inputmode="numeric" class="plain" placeholder="0"></div>
           <div class="row"><label for="aud">Auditor changes<span class="hint">Auditors category</span></label><input id="aud" inputmode="numeric" class="plain" placeholder="0"></div>
           <div class="row"><label for="dsWithdrawn">Withdrawn strike-off applications<span class="hint">DS02 after a DS01</span></label><input id="dsWithdrawn" inputmode="numeric" class="plain" placeholder="0"></div>
         </fieldset>
@@ -620,12 +620,14 @@ function drawEvidence(i, r) {
   if (age !== null && age > SX(i).hi.age) out.push("older"); if (ta > 0 && ta < MODEL.min_total_assets) out.push("smaller");
   rows.push(["Like the companies it learned from", out.length ? [`No: ${out.join(" and ")} than any`, B] : r ? ["Yes, by age and size", G] : ["Not checked", S]]);
   if (out.length) status.push(["Outside validated scope", `${out.join(" and ")} than any company the model learned from`, B]);
-  const [lab, col, why] = lim.length ? ["Limited", B, lim] : fair.length ? ["Fair", A, fair] : ["Good", G, []];
+  // nothing read and nothing typed: there is no score to grade (audit, 20 Dec 2026: Revolut showed "Fair")
+  const none = !r && n(i.current) === null && n(i.equity) === null;
+  const [lab, col, why] = none ? ["None yet", S, []] : lim.length ? ["Limited", B, lim] : fair.length ? ["Fair", A, fair] : ["Good", G, []];
   $("evMeta").textContent = r ? "" : "no score yet";
   const flag = status.find(x => x[2] === B);
   $("cEv").textContent = !r ? "" : flag ? (flag[0] === "Prediction expired" ? "Expired" : "Out of scope") : lab === "Good" ? "" : lab; $("cEv").style.color = flag ? B : col;
   $("evid").innerHTML = (status.length ? `<div class="evst">${status.map(([a, b, c]) => `<p><b style="color:${c}">${a}:</b> ${esc(b)}.</p>`).join("")}</div>` : "") +
-    `<p class="hbig" style="color:${col}">${lab}</p><p class="hsub">${why.length ? `${lab} evidence because ${why.slice(0, 3).join("; ")}.` : "Complete, consistent and recent figures."} Current trading, recent funding and management accounts have not been independently verified by Runway.</p>` +
+    `<p class="hbig" style="color:${col}">${lab}</p><p class="hsub">${none ? "No balance sheet figures yet, so there is no score to judge." : why.length ? `${lab} evidence because ${why.slice(0, 3).join("; ")}.` : "Complete, consistent and recent figures."} Current trading, recent funding and management accounts have not been independently verified by Runway.</p>` +
     `<div class="evg">${rows.map(([a, [v, c]]) => `<div><span>${a}</span><b style="color:${c}">${esc(v)}</b></div>`).join("")}</div>`;
 }
 
@@ -637,12 +639,12 @@ function drawDash(i, r) {
   const cells = [["Company number", SRC.kind === "company" ? SRC.number : "-"],
     ["Status", SRC.kind === "company" && SRC.status ? String(SRC.status).replace(/-/g, " ") : "-"],
     ["Incorporated", i.incorporated ? fmtDate(i.incorporated) : "-"], ["Accounts to", i.madeUp ? fmtDate(i.madeUp) : "-"],
-    ["Filed", i.filed ? fmtDate(i.filed) : "-"], ["Sector", SECTOR_NAMES[i.sector] ? SECTOR_NAMES[i.sector].replace(/^./, c => c.toUpperCase()) + (E.covered(i.sector) ? "" : " (not rated)") : "-"], ["Accounts type", { small: "Small", micro: "Micro", full: "Full" }[i.kind] || "-"]];
+    ["Filed", i.filed ? fmtDate(i.filed) : "-"], ["Sector", SECTOR_NAMES[i.sector] ? SECTOR_NAMES[i.sector].replace(/^./, c => c.toUpperCase()) + (E.covered(i.sector) ? "" : " (not rated)") : "-"], ["Accounts type", (liveExtra() && liveExtra().kindLabel && liveExtra().madeUp === i.madeUp ? liveExtra().kindLabel : { small: "Small", micro: "Micro", full: "Full or group" }[i.kind]) || "-"]];
   $("coCells").innerHTML = cells.map(([k, v], x) => `<div><dt>${k}</dt><dd${x === 1 && v !== "-" && v !== "active" ? ' style="color:var(--brick)"' : ""}>${esc(v.charAt(0).toUpperCase() + v.slice(1))}</dd></div>`).join("");
   if (!r) $("hzn").textContent = "12 months from filing";
   try { drawHealth(i); drawEvidence(i, r); } catch (e) { console.error(e); }
-  $("stripMeta").textContent = r ? `${SECTOR_NAMES[r.sector]} cut-offs ${r.S.medium.toFixed(2)} and ${r.S.high.toFixed(2)}` : "";
-  $("bigScore").textContent = r ? r.risk.toFixed(2) : "-"; $("bigScore").style.color = r ? tone(r.band) : "var(--soft)";
+  $("stripMeta").textContent = r ? `${SECTOR_NAMES[r.sector]} cut-offs ${cutTxt(r.S.medium, r.risk)} and ${cutTxt(r.S.high, r.risk)}` : "";
+  $("bigScore").textContent = r ? fmtRisk(r.risk, r.S) : "-"; $("bigScore").style.color = r ? tone(r.band) : "var(--soft)";
   const T = SX(i).risk_quarter, M = TYP(i.sector), raw = r ? r.raw : {};
   const bad = (x, v) => { const t = T[x]; return !!t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); };
   const cur = n(i.current), cl = n(i.credShort), cash = n(i.cash), cp = n(i.cashPrior), eq = n(i.equity);
@@ -653,7 +655,7 @@ function drawDash(i, r) {
   k.push(["Cash at bank", cash === null ? "n/a" : "£" + money(cash), cash !== null && cp !== null ? (cash >= cp ? `up £${money(cash - cp)} on the year` : `down £${money(cp - cash)} on the year`) : "no earlier figure", cash !== null && cp !== null ? (cash >= cp ? "var(--calm)" : "var(--brick)") : ""]);
   const fx = (x, label) => { const v = raw[x]; k.push([label, Number.isFinite(v) ? fmtF(x, v) : v === Infinity ? "no debt" : "n/a", `typical ${fmtF(x, M[x])}`, bad(x, v) ? "var(--brick)" : ""]); };
   fx("X4", "Current ratio"); fx("X2", "Liabilities / assets");
-  const tm = n(i.tm01); k.push(["Directors leaving", tm === null ? "0" : String(tm), `24 months, typical ${fmtF("tm01_24m", M.tm01_24m)}`, tm > 0 ? "var(--amber)" : ""]);
+  const tm = n(i.tm01); k.push(["Directors or secretaries leaving", tm === null ? "0" : String(tm), `24 months, typical ${fmtF("tm01_24m", M.tm01_24m)}`, tm > 0 ? "var(--amber)" : ""]);
   $("kpis").innerHTML = k.map(([a, b, s, c]) => `<div><p class="k">${a}</p><p class="v"${c ? ` style="color:${c}"` : ""}>${esc(b)}</p><p class="s">${esc(s)}</p></div>`).join("");
   const bs = [["Fixed assets", i.fixed], ["Current assets", i.current], ["of which stocks", i.stocks, 1], ["of which debtors", i.debtors, 1], ["of which cash", i.cash, 1],
     ["Creditors due within a year", i.credShort], ["Creditors due after a year", i.credLong], ["Provisions", i.provisions], ["Net assets", i.equity], ["Profit and loss reserve", i.reserve], ["Cash at previous year-end", i.cashPrior]];
@@ -678,8 +680,8 @@ function drawDash(i, r) {
     $("bsReport").hidden = false;
   } else $("bsReport").hidden = true;
   const dl = raw.days_late;
-  const fil = [["Directors leaving", i.tm01, "tm01_24m"], ["Registered office changes", i.ad01, "ad01_24m"], ["New share issues", i.sh01, null], ["New charges", i.mr01, "mr01_24m"],
-    ["Late confirmation statements", i.confLate, "conf_late_24m"], ["Strike-off warnings", i.gaz1, "gaz1_24m"], ["Auditor changes", i.aud, "aud_24m"],
+  const fil = [["Directors or secretaries leaving", i.tm01, "tm01_24m"], ["Registered office changes", i.ad01, "ad01_24m"], ["New share issues", i.sh01, null], ["New charges", i.mr01, "mr01_24m"],
+    ["Late confirmation statements", i.confLate, "conf_late_24m"], ["Strike-off notices", i.gaz1, "gaz1_24m"], ["Auditor changes", i.aud, "aud_24m"],
     ["Days late, these accounts", Number.isFinite(dl) ? dl : "", "days_late"], ["Days late, previous accounts", i.prevDaysLate, "prev_days_late"]];
   let nf = 0;
   $("filTbl").innerHTML = fil.map(([a, v, x]) => { const val = n(v) ?? 0, b = x && bad(x, val); nf += b ? 1 : 0; return `<tr${b ? ' class="flag"' : ""}><td>${a}</td><td class="n">${val}</td></tr>`; }).join("");
@@ -788,6 +790,9 @@ function publicRecord(X) {
     let [level, head, body] = t;
     if (n.code === "2450") { const dis = notices.find(m => m.code === "2461" && m.date >= n.date); if (dis) { level = "info"; head = "A petition to wind it up was advertised, then dismissed"; body = `It was dismissed on ${fmtDate(dis.date)}, often a sign the debt was paid. ` + body.split(". ").slice(0, 1).join(". ") + "."; } }
     if (n.code === "2461" && notices.some(m => m.code === "2450" && m.date <= n.date)) continue;   // already said with its petition
+    // a notice without a company number, matched on the name alone, could be about another company with the same name:
+    // never shown as "serious" (audit, 20 Dec 2026)
+    if (n.byName) { if (level === "severe") level = "warn"; head = "Possibly this company: " + head.charAt(0).toLowerCase() + head.slice(1); }
     out.push({ level, head, date: n.date, body: body + (n.byName ? " The notice prints no company number, so it was matched on the exact company name: check it's the same company." : ""), link: `https://www.thegazette.co.uk/notice/${encodeURIComponent(n.id)}` });
   }
   const active = !X.status || X.status === "active";
@@ -823,6 +828,7 @@ function extrasFrom(d, f, bs) {
            currency: bs ? bs.currency || null : null, periodMonths: bs ? bs.periodMonths || null : null, group: !!(bs && bs.group),
            madeUp: f ? f.madeUp : "", filed: f ? f.filed : "", daysLate: f && f.daysLate !== undefined ? f.daysLate : null,
            prevNone: !!f && f.prevDaysLate === null, dormant: !!(f && f.dormant), raised: bs && bs.raised !== undefined ? bs.raised : null,
+           kindLabel: f && f.kindLabel ? f.kindLabel : null,   // Companies House's own accounts type, for display only
            v5: f && f.v5 ? f.v5 : null };   // v5: raw material for the new inputs (worker v5Raw); unused by the v4 model
 }
 // v5 input petition_24m: winding-up petitions (Gazette code 2450) printed with this company number in the 24 months before the
@@ -834,8 +840,26 @@ function petitionsFor(X, filed) {
   return (GZ_DATA.get(id)[iukKey(X.number)] || []).filter(([code, date]) => code === "2450" && new Date(date + "T00:00:00Z") >= lo && new Date(date + "T00:00:00Z") < f).length;
 }
 const AUC = (s, m) => { const S = m === 4 ? MODEL.sectors[s] : MS(s), t = S && S.test; return t ? t.auc : null; };
-function accuracyLine(s, m) {
+// Two decimals, unless rounding would make a score look level with (or past) a band cut-off: GOLLM SC801607 showed
+// "0.39 Low" beside a cut-off of "0.39" (audit, 20 Dec 2026). Then three decimals.
+// a cut-off with as many decimals as the score needs to be told apart from it
+const cutTxt = (c, v) => { for (let d = 2; d < 5; d++) if (v.toFixed(d) !== c.toFixed(d)) return c.toFixed(d); return c.toFixed(5); };
+function fmtRisk(v, S) {
+  const cuts = S ? [S.medium, S.high].filter(c => typeof c === "number") : [];
+  for (let d = 2; d < 5; d++) {
+    const t = v.toFixed(d);
+    if (!cuts.some(c => t === c.toFixed(d) || (v < c) !== (+t < c))) return t;
+  }
+  return v.toFixed(5);
+}
+// Version 5's 0.83 was measured only on tech companies set up 2020 to 2022, so at most about 6 years old when they filed
+// (audit, 20 Dec 2026: it was printed on 15-year-old companies). Older companies get no borrowed accuracy figure.
+const V5_TESTED_AGE = 6;
+const ageAtFiling = i => i.incorporated && i.filed ? (new Date(i.filed) - new Date(i.incorporated)) / (365.25 * 864e5) : NaN;
+function accuracyLine(s, m, age) {
   const a = AUC(s, m); if (!a) return "";
+  if (s === "tech" && m === 5 && Number.isFinite(age) && age > V5_TESTED_AGE) { const t = MODEL_TECH.sectors.tech.test;
+    return `Accuracy for a tech company this old is unknown. Version 5 was tested on ${t.n.toLocaleString("en-GB")} young tech companies, set up 2020 to 2022, and scored AUC ${a[0].toFixed(2)} on them. This company was about ${Math.floor(age)} years old when these accounts were filed, older than any in that test, so that figure doesn't apply here.`; }
   if (s === "tech" && m === 5) { const t = MODEL_TECH.sectors.tech.test, e = MODEL_TECH.early_tech;
     return `Accuracy for tech companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${t.n.toLocaleString("en-GB")} young tech companies it had never seen, set up 2020 to 2022. The previous model scored ${MODEL_TECH.v4_as_on_site ? MODEL_TECH.v4_as_on_site[0].toFixed(2) : e.auc_v4_baseline[0].toFixed(2)} on the same companies.`; }
   if (s === "tech") return "Accuracy for tech companies: AUC 0.73 on 2,021 it had never seen (first-look test of the previous model). This model scored 0.77 on the same companies, a test set that had been used before.";
@@ -865,8 +889,8 @@ for (const p of Object.values(PRESETS)) {
 // filed 27 Aug 2024; administration 17 Jul 2025. The demo looks it up live, so it is scored by the current model.
 const DEMO = {number:"06759752"};
 const NAMES = {X2:"Liabilities / assets",X3:"Working capital / assets",X4:"Current assets / short-term debt",X6:"Accumulated profit / assets",X8:"Equity / liabilities",X10:"Equity / assets",X40:"Quick assets / short-term debt",X51:"Short-term debt / assets",
-  cash_change:"Change in cash / assets",days_late:"Days late, these accounts",prev_days_late:"Days late, previous accounts",conf_late_24m:"Late confirmation statements",gaz1_24m:"Strike-off warnings",
-  tm01_24m:"Directors leaving",ad01_24m:"Registered office changes",aud_24m:"Auditor changes",mr01_24m:"New charges",ds_withdrawn_24m:"Withdrawn strike-offs",
+  cash_change:"Change in cash / assets",days_late:"Days late, these accounts",prev_days_late:"Days late, previous accounts",conf_late_24m:"Late confirmation statements",gaz1_24m:"Strike-off notices",
+  tm01_24m:"Directors or secretaries leaving",ad01_24m:"Registered office changes",aud_24m:"Auditor changes",mr01_24m:"New charges",ds_withdrawn_24m:"Withdrawn strike-offs",
   cash_left_m:"Months of cash left at last year's burn",n_directors:"Directors"};
 const CORE = ["X2","X3","X4","X6","X8","X10","X40","X51","cash_change","days_late","age"];
 const SHOWN = ["X2","X10","X8","X4","X40","X3","X51","X6","cash_change","days_late","prev_days_late","conf_late_24m","gaz1_24m","tm01_24m","ad01_24m","mr01_24m"];
@@ -1022,6 +1046,16 @@ const SMALL_BIZ = {
 const startupLike = (i, r) => ["tech", "info_comm"].includes(r.sector) || +i.sh01 > 0;
 const adviceFor = (c, i, r) => !SMALL_BIZ[c.id] || startupLike(i, r) ? c : { ...c, ...SMALL_BIZ[c.id] };
 const periodWords = pm => Math.abs(pm - 12) <= 1 ? "year" : `${Math.round(pm)} months`;   // "the year to ..." or "the 6 months to ..."
+// The months figure only means something when the company's short-term debts don't dwarf its cash. Feed It Back (audit,
+// 20 Dec 2026) had £37k cash, £2m due within a year and went into administration 11 months later, yet cash falling by
+// £7k a year read as "about 63 months". So: debts due within a year above twice the cash, no months; over 3 years, capped.
+function runwayNote(i, rw) {
+  const pm = rw.periodMonths || 12, fall = Math.round((rw.burn || 0) * pm), owe = Number(i.credShort), c = Number(i.cash);
+  const lead = `Cash at bank fell by £${fall.toLocaleString("en-GB")} in the ${periodWords(pm)} to ${fmtDate(i.madeUp)}.`;
+  if (owe > 0 && c > 0 && owe > 2 * c) return `${lead} Runway doesn't turn that into months of cash: £${money(owe)} was due within a year, ${owe / c >= 10 ? Math.round(owe / c) : (owe / c).toFixed(1)} times the cash at bank, so how long the cash lasts depends on those debts, not on the year's fall.`;
+  const m = rw.months || 0, says = m > 36 ? "more than 3 years" : `about ${m < 12 ? m.toFixed(1) : Math.round(m)} months`;
+  return `${lead} If it kept falling at that pace, it would last ${says} from that date. This is a rough guide from two year-end balances, not a measured burn rate.`;
+}
 function cashWhy(i, r) {
   // Two year-end balances can't separate operating burn from one-off spending, loan repayments or new funding, so say what the figure is
   const rw = r.runway; if (rw.state !== "burn" || !i.madeUp) return "";
@@ -1108,7 +1142,7 @@ function drawWindow(i) {
   box.innerHTML = svg + t; box.hidden = false;
 }
 function render() {
-  document.body.classList.remove("picking");
+  document.body.classList.remove("picking", "failed");
   const i = read(); $("check").textContent = checks(i); drawWindow(i);
   for (const d of ["madeUp", "filed", "incorporated"]) $(d + "_t").textContent = i[d] ? fmtDate(i[d]) : "";
   if (!E.covered(i.sector)) {
@@ -1155,12 +1189,12 @@ function render() {
   // accounts' figures can't show who is owed, so say it in words beside the score
   const ownNote = +pp.i.equity < 0 ? " If most of what it owes is to its own investors or parent company (shareholder loans, convertible notes), those debts are rarely called in, so the real risk may be lower than this score suggests. The notes to the accounts usually say who the money is owed to; Runway can't tell from the figures." : "";
   const sevNote = r.severe && r.band !== "High" ? `<p class="sevnote">The model ranks it ${r.band.toLowerCase()}, but the accounts also show serious warning signs, checked separately from the score. See What's driving it.</p>` : "";
-  $("score").innerHTML = `<b>${esc(bandEvidence(r.band, r.sector, r.model))}</b>${sevNote}<small>${esc(survivorLine(r.band, r.sector, r.model))} Score ${r.risk.toFixed(2)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${ownNote}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector, r.model)}${r.sector === "tech" && E5 && r.model === 4 ? " Scored by version 4: the newer tech model needs details read from the electronic accounts at Companies House, and these weren't available." : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small>`;
+  $("score").innerHTML = `<b>${esc(bandEvidence(r.band, r.sector, r.model))}</b>${sevNote}<small>${esc(survivorLine(r.band, r.sector, r.model))} Score ${fmtRisk(r.risk, r.S)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${ownNote}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector, r.model, ageAtFiling(i))}${r.sector === "tech" && E5 && r.model === 4 ? " Scored by version 4: the newer tech model needs details read from the electronic accounts at Companies House, and these weren't available." : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small>`;
   $("duty").hidden = !r.severe;
   if (TREND && TREND.length) {
     const pts = [...TREND, { madeUp: i.madeUp, risk: r.risk, band: r.band, now: true }];
     $("trend").hidden = false;
-    $("trendPts").innerHTML = pts.map(p => `<span class="pt${p.now ? " now" : ""}">Accounts to ${esc(fmtDate(p.madeUp))}<b style="color:${tone(p.band)}">${p.band} ${p.risk.toFixed(2)}</b></span>`).join("");
+    $("trendPts").innerHTML = pts.map(p => `<span class="pt${p.now ? " now" : ""}">Accounts to ${esc(fmtDate(p.madeUp))}<b style="color:${tone(p.band)}">${p.band} ${fmtRisk(p.risk, r.S)}</b></span>`).join("");
     const rs = pts.map(p => p.risk), up = rs.every((v, k) => k === 0 || v > rs[k - 1]), down = rs.every((v, k) => k === 0 || v < rs[k - 1]);
     const prev = TREND[TREND.length - 1], d = r.risk - prev.risk;
     const mo = (a, b) => (new Date(b) - new Date(a)) / (864e5 * 30.44);
@@ -1183,9 +1217,9 @@ function render() {
   const imb = imbalance(i);
   if (pp.note) $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(pp.note)}</p>`);
   if (imb) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">Caution: the balance sheet doesn't quite add up (assets minus liabilities is £${Math.round(imb.implied).toLocaleString("en-GB")}, shareholders' funds £${Math.round(imb.equity).toLocaleString("en-GB")}), so treat this rating with care.</p>`);
-  if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { zeroCash: "There was no cash at bank at the year-end. There's no earlier cash figure showing it fell, so Runway can't tell whether the company has been burning cash.", noCash: "There was no cash at bank at the year-end.", burn: `If cash kept falling at the pace of the ${periodWords(rw.periodMonths || 12)} to ${fmtDate(i.madeUp)}, it would last about ${(rw.months || 0) < 12 ? (rw.months || 0).toFixed(1) : Math.round(rw.months)} months from that date. This is a rough guide from two year-end balances, not a measured burn rate.${(() => { const owe = Number(i.credShort), c = Number(i.cash); return owe > 0 && c > 0 && owe > 2 * c ? ` It ignores debts: £${money(owe)} was due within a year, ${owe / c >= 10 ? Math.round(owe / c) : (owe / c).toFixed(1)} times the cash at bank, so the cash would run out much sooner if those had to be paid from it.` : ""; })()}`, flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
+  if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { zeroCash: "There was no cash at bank at the year-end. There's no earlier cash figure showing it fell, so Runway can't tell whether the company has been burning cash.", noCash: "There was no cash at bank at the year-end.", burn: runwayNote(i, rw), flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
   $("ratios").tBodies[0].innerHTML = SHOWN.map(x => { const t = r.S.risk_quarter[x]; const v = r.raw[x]; const bad = t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); return `<tr class="${bad ? "flag" : ""}"><td>${NAMES[x]}</td><td class="n">${fmtF(x, v)}</td><td class="n">${fmtF(x, TYP(r.sector)[x])}</td><td class="n">${t ? t.dir + " " + fmtF(x, t.value) : ""}</td></tr>`; }).join("");
-  $("miniBand").textContent = r.band; $("miniBand").style.color = tone(r.band); $("miniScore").textContent = r.band === "High" ? "top 10%" : r.band === "Medium" ? "top 30%" : "bottom 70%"; $("mini").setAttribute("aria-label", `Back to the result: ${r.band} risk, score ${r.risk.toFixed(2)}`);
+  $("miniBand").textContent = r.band; $("miniBand").style.color = tone(r.band); $("miniScore").textContent = r.band === "High" ? "top 10%" : r.band === "Medium" ? "top 30%" : "bottom 70%"; $("mini").setAttribute("aria-label", `Back to the result: ${r.band} risk, score ${fmtRisk(r.risk, r.S)}`);
   drawStrip(); drawDash(pp.i, r); save();
 }
 
@@ -1211,7 +1245,14 @@ function drawStrip() {
     g += `<circle${cls} cx="${f(x)}" cy="${f(cy - h - 5)}" r="${r.toFixed(2)}" fill="${col(t)}" opacity="${op}"/><circle${cls} cx="${f(x)}" cy="${f(cy + h + 5)}" r="${r.toFixed(2)}" fill="${col(t)}" opacity="${op}"/>`;
   }
   const lab = [["Low", 0, mc], [narrow ? "Med" : "Medium", mc, hc], ["High", hc, 1]];
-  for (const [t, a, b] of lab) g += `<text x="${f(X((a + b) / 2))}" y="${cy + H0 + 27}" text-anchor="middle" fill="#9a9a94">${t}</text>`;
+  // keep the three labels apart when two cut-offs sit close together (construction printed "MediumHigh", audit 20 Dec 2026)
+  const wd = t => t.length * 8 + 6, xs = lab.map(([, a, b]) => X((a + b) / 2));
+  for (let pass = 0; pass < 3; pass++) for (let j = 1; j < lab.length; j++) {
+    const need = (wd(lab[j - 1][0]) + wd(lab[j][0])) / 2 + 6, gap = xs[j] - xs[j - 1];
+    if (gap < need) { xs[j - 1] -= (need - gap) / 2; xs[j] += (need - gap) / 2; }
+    xs[j - 1] = Math.max(L + wd(lab[j - 1][0]) / 2, xs[j - 1]); xs[j] = Math.min(R - wd(lab[j][0]) / 2, xs[j]);
+  }
+  lab.forEach(([t], j) => { g += `<text x="${f(xs[j])}" y="${cy + H0 + 27}" text-anchor="middle" fill="#9a9a94">${t}</text>`; });
   if (last) {
     const x = Math.max(L + 12, Math.min(R - 8, X(v))), r = 7 * half(x) / H0 + 2, c = tone(last.band);
     g += `<circle cx="${f(x)}" cy="${cy}" r="${f(r * 2.3)}" fill="${c}" opacity=".16"/><circle cx="${f(x)}" cy="${cy}" r="${f(r * 1.5)}" fill="${c}" opacity=".22"/><circle cx="${f(x)}" cy="${cy}" r="${f(r)}" fill="${c}"/>`;
@@ -1241,35 +1282,44 @@ const money = v => v === null || v === undefined ? "" : (v < 0 ? `(${Math.round(
 // typing a figure) takes a new one, so a slow reply that comes back afterwards is thrown away.
 let LOOKUP_SEQ = 0, PENDING = false;
 function cancelLookup() { LOOKUP_SEQ++; document.body.classList.remove("busy"); if (PENDING) { PENDING = false; $("cnGo").disabled = false; return true; } return false; }
+// Accounts over 18 months old only mean an out-of-date score once newer accounts were due: a company can be 18 to 21
+// months past its balance sheet date and still on time (audit, 20 Dec 2026: Forge Soft 15538946)
+function stale(madeUp, due) {
+  if (!madeUp || (Date.now() - new Date(madeUp + "T00:00:00")) / 864e5 <= 548) return false;
+  return !due || due < todayISO();
+}
+// A failed lookup or search must not leave an earlier result (or the made-up example) on screen under the new
+// company number: hide it and say what went wrong (audit, 20 Dec 2026)
+function failed(msg) { $("cnMsg").textContent = msg; document.body.classList.add("failed"); }
 async function searchName(q, seq = ++LOOKUP_SEQ) {
-  PENDING = true; document.body.classList.add("busy"); document.body.classList.remove("picking");
+  PENDING = true; document.body.classList.add("busy"); document.body.classList.remove("picking", "failed");
   $("cnGo").disabled = true; $("cnMsg").textContent = `Searching Companies House for "${q}"...`;
   try {
     const r = await fetch(`${LOOKUP_URL}/search?q=${encodeURIComponent(q)}`);
     const d = await r.json();
     if (seq !== LOOKUP_SEQ) return;
-    if (r.status === 404) { $("cnMsg").textContent = "Name search isn't available right now. Type the 8-character company number instead."; return; }
-    if (!r.ok || d.error) { $("cnMsg").textContent = d.error || "The search didn't work. Try the company number."; return; }
-    if (!d.items.length) { $("cnMsg").textContent = "No companies with that name. Check the spelling, or use the company number."; return; }
+    if (r.status === 404) { failed("Name search isn't available right now. Type the 8-character company number instead."); return; }
+    if (!r.ok || d.error) { failed(d.error || "The search didn't work. Try the company number."); return; }
+    if (!d.items.length) { failed("No companies with that name. Check the spelling, or use the company number."); return; }
     const ql = q.toLowerCase(), rank = it => { const n = String(it.name || "").toLowerCase(); return n.startsWith(ql) ? 0 : n.includes(ql) ? 1 : 2; };
     d.items = d.items.map((it, k) => ({ it, k })).sort((a, b) => rank(a.it) - rank(b.it) || a.k - b.k).map(x => x.it);   // names that match first, as in the suggestions
     $("cnMsg").innerHTML = `<h1 class="pickh">Which one?</h1> <span class="picks">${d.items.map(it => `<button type="button" class="pick" data-n="${esc(it.number)}"><b>${esc(it.name)}</b><span>${esc(it.number)}${it.status ? ", " + esc(String(it.status).replace(/-/g, " ")) : ""}${it.created ? ", since " + esc(it.created.slice(0, 4)) : ""}${it.address ? "<br>" + esc(it.address) : ""}</span></button>`).join("")}</span>`;
     $("cnMsg").querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => { $("cn").value = b.dataset.n; lookupCompany(); }));
     document.body.classList.add("picking");   // the company shown before is not one of these, so it stays hidden until one is picked
-  } catch (e) { if (seq === LOOKUP_SEQ) $("cnMsg").textContent = "The lookup service didn't answer. Try the company number."; }
+  } catch (e) { if (seq === LOOKUP_SEQ) failed("Runway's lookup service didn't answer. Try again in a minute, or use the company number."); }
   finally { if (seq === LOOKUP_SEQ) { PENDING = false; $("cnGo").disabled = false; document.body.classList.remove("busy"); } }
 }
 async function lookupCompany() {
-  const q = $("cn").value.trim(); if (!q) return;
+  const q = $("cn").value.trim(); if (!q) { $("cnMsg").textContent = "Type a company name or its 8-character number first."; $("cn").focus(); return; }
   const seq = ++LOOKUP_SEQ;   // a slower, older lookup can never overwrite a newer action
   if (!/^([A-Za-z]{2}\d{6}|\d{1,8})$/.test(q.replace(/\s/g, ""))) return searchName(q, seq);
-  PENDING = true; $("cnGo").disabled = true; $("cnMsg").textContent = `Looking up ${q.toUpperCase()} at Companies House...`; document.body.classList.add("busy"); document.body.classList.remove("picking");
+  PENDING = true; $("cnGo").disabled = true; $("cnMsg").textContent = `Looking up ${q.toUpperCase()} at Companies House...`; document.body.classList.add("busy"); document.body.classList.remove("picking", "failed");
   document.querySelectorAll("input.filled").forEach(x => x.classList.remove("filled"));
   try {
     const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(q)}&v=6`);
     const d = await r.json();
     if (seq !== LOOKUP_SEQ) return;
-    if (!r.ok || d.error) { $("cnMsg").textContent = d.error || "The lookup didn't work. Try again, or type the figures in."; return; }
+    if (!r.ok || d.error) { failed(d.error || "The lookup didn't work. Try again, or type the figures in."); return; }
     await Promise.all([loadIUK(d.company.number, d.company.name), loadGazette(d.company.number, d.company.name)]);
     if (seq !== LOOKUP_SEQ) return;
     const set = (id, v) => { if (v === null || v === undefined) return; $(id).value = v; $(id).classList.add("filled"); };
@@ -1301,14 +1351,14 @@ async function lookupCompany() {
     parts.push(E.covered(sec) ? `Sector: ${SECTOR_NAMES[sec]}, from its SIC code${(d.company.sics || []).length > 1 ? "s" : ""} ${(d.company.sics || []).join(", ")}.` : (d.company.sics || []).length ? `Its SIC code${d.company.sics.length > 1 ? "s" : ""} (${d.company.sics.join(", ")}) put it outside the sectors Runway rates.` : "Companies House lists no SIC code for it, so Runway can't tell its sector.");
     if (todo.length) parts.push(`Still to type in from the accounts, if they show it: ${todo.join(", ")}.`);
     parts.push("Set the going concern answer yourself.");
-    if (madeUp && (Date.now() - new Date(madeUp + "T00:00:00")) / 864e5 > 548) parts.push(`These accounts are made up to ${fmtDate(madeUp)}, over 18 months ago, so the score may be out of date.`);
+    if (stale(madeUp, d.company.accountsDue)) parts.push(`These accounts are made up to ${fmtDate(madeUp)}, over 18 months ago${d.company.accountsDue ? `, and newer accounts were due by ${fmtDate(d.company.accountsDue)}` : ""}, so the score may be out of date.`);
     parts.push(...(d.notes || []).map(t => t.replace(/^Companies House lists this company as (.+)\.$/, (m, st) => STATUS_PHRASE[st] ? `Companies House says this company ${STATUS_PHRASE[st]}.` : m)));
     if (d.company.status && d.company.status !== "active") parts.push("The score describes its last accounts, not its current state.");
     if (!d.balanceSheet) parts.unshift("No score yet: the balance sheet couldn't be read automatically, so type the figures in from the accounts below.");
     $("cnMsg").textContent = parts.join(" ");
     $("f").classList.remove("folded");   // always show the filled-in figures
     render();
-  } catch (e) { if (seq === LOOKUP_SEQ) $("cnMsg").textContent = "The lookup service didn't answer. You can still type the figures in."; }
+  } catch (e) { if (seq === LOOKUP_SEQ) failed("Runway's lookup service didn't answer. Try again in a minute, or type the figures in."); }
   finally { if (seq === LOOKUP_SEQ) { PENDING = false; $("cnGo").disabled = false; document.body.classList.remove("busy"); } }
 }
 async function runDemo() {
@@ -1455,13 +1505,13 @@ $("batchGo").addEventListener("click", async () => {
           else {
             const x = E.score(withV4(prep(inp).i, extrasFrom(d, d.filing, d.balanceSheet))); row.risk = x.risk; row.band = x.band; row.evidence = bandEvidence(x.band, sec, x.model); row.worry = x.cards.length ? (x.cards.find(c => c.kind === "rule") || x.cards[0]).label : "Nothing stands out";   // a balance-sheet warning (such as negative equity) outranks the model's drivers
             const cav = [];
-            if (row.madeUp && (Date.now() - new Date(row.madeUp + "T00:00:00")) / 864e5 > 548) cav.push("accounts over 18 months old, so the score may be out of date");
+            if (stale(row.madeUp, d.company.accountsDue)) cav.push("accounts over 18 months old and newer ones were due, so the score may be out of date");
             if (row.status && row.status !== "active") cav.push(`historical score: the company ${STATUS_PHRASE[row.status] ? STATUS_PHRASE[row.status].replace(/^is /, "is now ").replace(/^has /, "now has ") : "is now " + row.status}`);
             if (imbalance(inp)) cav.push("the balance sheet doesn't quite add up");
             row.caution = cav.join("; ");
           }
         }
-        else row.worry = "No readable balance sheet (paper accounts)";
+        else row.worry = "No readable balance sheet (accounts filed as a PDF or on paper)";
       }
     } catch (e) { row.worry = "The lookup service didn't answer"; }
     const ch = changesFor(row); if (ch) row.changed = ch.list.join("; ") || "no change";

@@ -31,7 +31,7 @@ with sync_playwright() as p:
     pg.route("**/lookup?**", lambda r: r.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"},
              body=json.dumps(body(r.request.url.split("company=")[1].split("&")[0], {"1": True, "4": "noread"}.get(r.request.url.split("company=")[1][0], False)))))
     pg.goto("http://127.0.0.1:8124/check.html"); pg.wait_for_timeout(600)
-    for num, want, words in (("10000001", want5, "young tech companies it had never seen"), ("20000002", want4, "Scored by version 4"),
+    for num, want, words in (("10000001", want5, "young tech companies"), ("20000002", want4, "Scored by version 4"),
                              ("40000004", want4, "Scored by version 4")):   # filing facts only, accounts not read electronically
         pg.fill("#cn", num); pg.click("#cnGo"); pg.wait_for_function("!document.querySelector('#cnGo').disabled"); pg.wait_for_timeout(1500)
         got, txt = pg.inner_text("#bigScore"), pg.inner_text("#score")
@@ -45,8 +45,8 @@ with sync_playwright() as p:
     old = "Scored by version 4" in pg.inner_text("#score")
     mode["v5"] = True; pg.goto("http://127.0.0.1:8124/check.html"); pg.wait_for_timeout(2500)
     got, txt = pg.inner_text("#bigScore"), pg.inner_text("#score")
-    print("saved session: old visit on version 4:", old, "| next visit score", got, "expected", want5, "| v5 wording:", "young tech companies it had never seen" in txt)
-    if not old or got != want5 or "young tech companies it had never seen" not in txt: bad.append("restore")
+    print("saved session: old visit on version 4:", old, "| next visit score", got, "expected", want5, "| v5 wording:", "young tech companies" in txt)
+    if not old or got != want5 or "young tech companies" not in txt: bad.append("restore")
     b.close()
 srv.shutdown()
 if errs: bad.append(errs)

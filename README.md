@@ -10,9 +10,9 @@
 ## At a glance
 
 - **What it does.** Type a company name or number. Runway reads the company's latest accounts and filing record from Companies House and rates its risk of insolvency in the 12 months after those accounts: Low, Medium or High, the signals behind the rating, and practical next steps for each.
-- **Where it works.** Tech, information and communication, construction and professional services. One LightGBM model with the sector as an input (version 4).
-- **How well it works.** Tested once on 5,578 companies it had never seen (accounts filed January 2024 to November 2025): AUC 0.77 for tech, 0.70 for information and communication, 0.70 for professional services and 0.66 for construction. Wholesale and retail scored 0.60, below the bar set before the test, so it isn't rated. The first test of the tech model, on 2,021 fresh companies, scored 0.73 (95% CI 0.70 to 0.76).
-- **Why the numbers can be trusted.** Every version's rules were committed to GitHub before its data was downloaded or any model was fitted, and each test set was used once.
+- **Where it works.** Tech, information and communication, construction and professional services, for companies that file electronic (iXBRL) accounts. Tech companies are scored by version 5 (since 17 December 2026); the other three sectors by version 4, one LightGBM model with the sector as an input.
+- **How well it works.** Version 5 (tech): AUC 0.83 (95% range 0.79 to 0.86) on 1,097 tech companies set up 2020 to 2022 that no version had seen; there is no tested figure for older tech companies. Version 4: tested once on 5,578 companies it had never seen (accounts filed January 2024 to November 2025): AUC 0.77 for tech, 0.70 for information and communication, 0.70 for professional services and 0.66 for construction. Wholesale and retail scored 0.60, below the bar set before the test, so it isn't rated. The first test of the tech model, on 2,021 fresh companies, scored 0.73 (95% CI 0.70 to 0.76).
+- **Why the numbers can be trusted.** Every version's rules were committed to GitHub before its data was downloaded or any model was fitted. Each headline result comes from a test group the model hadn't learned from; where a group had been used before (version 4's tech row), the results say so.
 - **How it runs.** The model runs in the visitor's browser, so typed figures never leave it. A parity test checks every input, score and per-input explanation (TreeSHAP) against Python on 400 companies.
 
 ## Built with
@@ -49,9 +49,9 @@ Everything below can be checked in this repository.
 
 Scoring runs in the browser, and nothing a visitor types is sent anywhere. The optional company lookup (`worker/`) fills the form from Companies House through a small Cloudflare Worker that holds the API key: the filing record from the filing history, and the balance sheet from tagged accounts, read with the same rules as the training data. A portfolio check scores up to 20 companies at once.
 
-## What's next: version 5
+## Version 5
 
-Version 5 adds companies of every status (including those that closed without insolvency), staff numbers, tax owed and year-on-year trends. On 2023 check data these lift AUC from 0.77 to about 0.80; the website will only change after v5 passes its own [pre-registered](v5/PREREGISTRATION_v5.md) test on fresh companies. Studies so far: [calibration and real-world failure rates](results/calibration_study.md), [model ideas](results/model_ideas_study.md), [public contracts](results/contracts_study.md).
+Version 5 adds companies of every status (including those that closed without insolvency), staff numbers, tax owed, year-on-year trends, going-concern warnings, filing habits and winding-up petitions. For tech it passed its [pre-registered](v5/PREREGISTRATION_v5.md) test on fresh companies and went live on 17 December 2026; the other sectors move only if they pass the same test. Studies so far: [calibration and real-world failure rates](results/calibration_study.md), [model ideas](results/model_ideas_study.md), [public contracts](results/contracts_study.md).
 
 ## Earlier versions
 

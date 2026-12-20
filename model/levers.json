@@ -82,7 +82,7 @@
  "D12": {
   "id": "D12",
   "label": "Filings are late",
-  "explanation": "Accounts or confirmation statements reached Companies House after the deadline, or Companies House has warned it may strike the company off. Companies under strain often file late, so the model treats this as one of its strongest warning signs.",
+  "explanation": "Accounts or confirmation statements reached Companies House after the deadline, or a strike-off notice was published in the Gazette (by Companies House, or because the directors applied to close the company). Companies under strain often file late, so the model treats this as one of its strongest warning signs.",
   "levers": [
    "Agree a filing calendar with your accountant and aim to file a month early",
    "Close the books monthly so the year-end doesn't drag",

@@ -43,7 +43,11 @@ const app = {
         const res = json({ items });
         ctx.waitUntil(caches.default.put(sk, res.clone()));
         return withHeaders(res, cors);
-      } catch (e) { return json({ error: "Companies House didn't answer. Try again in a minute." }, 502, cors); }
+      } catch (e) {
+        const st = Number(((e && e.message) || "").split(" ")[1]) || 0;
+        return json({ error: st >= 400 && st < 500 ? "The name search didn't work for that text. Try fewer symbols, or enter the company number."
+          : "Companies House didn't answer. Try again in a minute." }, 502, cors);
+      }
     }
     if (url.pathname !== "/lookup") return json({ error: "Not found" }, 404, cors);
     const number = normalise(url.searchParams.get("company"));
@@ -61,7 +65,10 @@ const app = {
       if (!result.error) ctx.waitUntil(cache.put(cacheKey, res.clone()));
       return withHeaders(res, cors);
     } catch (e) {
-      return json({ error: "Companies House didn't answer. Try again in a minute." }, 502, cors);
+      // Say whose side the problem is on: Companies House not answering, or Runway failing to finish the lookup
+      const chDown = /^profile /.test((e && e.message) || "");
+      return json({ error: chDown ? "Companies House didn't answer. Try again in a minute."
+        : "Runway couldn't finish reading this company's filings. This happens with some very large companies. Try again later." }, 502, cors);
     }
   },
 };
@@ -129,11 +136,16 @@ export async function lookup(number, key, withHistory = true) {
     if (!(page.items || []).length || filings.length >= (page.total_count || 0)) break;
   }
 
-  // as accounts_list() in the model: accounts with a balance sheet date, a filing date and a document
+  // as accounts_list() in the model: accounts with a balance sheet date, a filing date and a document. The model's inputs
+  // (lateness, earlier accounts, filing habits) are counted from this list exactly as in training, so they stay the same.
   const accts = filings
     .filter(f => f.category === "accounts" && f.date && f.description_values && f.description_values.made_up_date && f.links && f.links.document_metadata)
-    .map(f => ({ madeUp: day(f.description_values.made_up_date), filed: day(f.date), kind: accKind(f.description), dormant: /dormant/i.test(f.description || ""), meta: f.links.document_metadata, tid: f.transaction_id || null }))
+    .map(f => ({ madeUp: day(f.description_values.made_up_date), filed: day(f.date), kind: accKind(f.description), kindLabel: kindLabelOf(f.description), dormant: /dormant/i.test(f.description || ""), meta: f.links.document_metadata, tid: f.transaction_id || null, type: f.type || "" }))
     .sort((a, b) => b.filed - a.filed);
+  // Which accounts to read and score: real accounts only. A change of accounting date (AA01) sits in the same category and
+  // carries a "made up date", but it is a one-page form, not accounts (audit, 20 Dec 2026). Latest = latest balance sheet
+  // date; an amended set for the same date filed later replaces the original.
+  const real = accts.filter(a => !NOT_ACCOUNTS.includes(a.type)).sort((a, b) => (b.madeUp - a.madeUp) || (b.filed - a.filed));
   const aa01 = filings.filter(f => f.type === "AA01" && f.date).map(f => day(f.date));
   const notes = [];
   const company = { number, name: profile.company_name, status: profile.company_status, incorporated: profile.date_of_creation || null,
@@ -144,28 +156,50 @@ export async function lookup(number, key, withHistory = true) {
                     accountsOverdue: !!(profile.accounts && (profile.accounts.overdue || (profile.accounts.next_accounts || {}).overdue)) };
   const created = day(company.incorporated);
   if (company.status !== "active") notes.push(`Companies House lists this company as ${String(company.status).replace(/-/g, " ")}.`);
-  const people = await peopleOf(number, key);
-  if (!accts.length) return { company, filing: null, balanceSheet: null, notes: [...notes, "No accounts found in the filing history."], history: [], people };
+  // Directors and charges: if Companies House is slow on a very large company, carry on without them rather than fail
+  let people;
+  try { people = await peopleOf(number, key); } catch (e) { people = { directors: null, charges: null }; }
+  if (!real.length) return { company, filing: null, balanceSheet: null, notes: [...notes, "No accounts found in the filing history."], history: [], people };
 
-  const a = accts[0];
+  const a = real[0];
   company.accountsLink = a.tid ? `https://find-and-update.company-information.service.gov.uk/company/${number}/filing-history/${a.tid}/document?format=pdf&download=0` : null;
   company.since = sinceOf(filings, String(a.filed.toISOString()).slice(0, 10));
   const latest = await snapshot(a, accts, filings, company, key, created, aa01);
   if (latest.note) notes.push(latest.note);
 
-  // Earlier accounts for the trend: the two before the latest, each with a distinct balance sheet date
+  // Earlier accounts for the trend: the two before the latest, each with a distinct balance sheet date. A failure here
+  // only loses the trend, never the lookup.
   const history = [];
   if (withHistory) {
     let last = a.madeUp;
-    for (const b of accts.slice(1)) {
+    for (const b of real.slice(1)) {
       if (history.length >= 2) break;
       if (!(b.madeUp < last)) continue;
       last = b.madeUp;
-      const snap = await snapshot(b, accts, filings, company, key, created, aa01);
-      if (snap.balanceSheet) history.push({ filing: snap.filing, balanceSheet: snap.balanceSheet });
+      try {
+        const snap = await snapshot(b, accts, filings, company, key, created, aa01);
+        if (snap.balanceSheet) history.push({ filing: snap.filing, balanceSheet: snap.balanceSheet });
+      } catch (e) { break; }
     }
   }
   return { company, filing: latest.filing, balanceSheet: latest.balanceSheet, notes, history, people };
+}
+// Filings in the "accounts" category that are not accounts: AA01 changes the accounting date (it has a "made up date"
+// but no balance sheet).
+const NOT_ACCOUNTS = ["AA01"];
+const MAX_DOC_BYTES = 8 * 1024 * 1024;
+// The accounts type in Companies House's own words, for display only (the model still uses accKind)
+function kindLabelOf(desc) {
+  const d = (desc || "").toLowerCase();
+  if (d.includes("dormant")) return "Dormant";
+  if (d.includes("micro")) return "Micro-entity";
+  if (d.includes("group")) return "Group";
+  if (d.includes("total-exemption-full") || d.includes("total exemption full")) return "Small, full (total exemption)";
+  if (d.includes("total-exemption") || d.includes("total exemption")) return "Small (total exemption)";
+  if (d.includes("small") || d.includes("abridged") || d.includes("abbreviated") || d.includes("unaudited")) return "Small";
+  if (d.includes("audit-exemption-subsidiary") || d.includes("audit exemption subsidiary")) return "Subsidiary, audit exempt";
+  if (d.includes("full") || d.includes("medium")) return "Full";
+  return null;
 }
 
 // For the page's warnings (not model inputs): where the registered office is now and when it last moved, and whether
@@ -223,7 +257,7 @@ async function snapshot(a, accts, filings, company, key, created, aa01) {
   const count = test => win.filter(({ f }) => test(f)).length;
   const ds01 = win.filter(({ f }) => f.type === "DS01").map(x => x.d);
   const filing = {
-    madeUp: iso(a.madeUp), filed: iso(a.filed), incorporated: company.incorporated, kind: a.kind,
+    madeUp: iso(a.madeUp), filed: iso(a.filed), incorporated: company.incorporated, kind: a.kind, kindLabel: a.kindLabel || null,
     daysLate: lateBy(a, accts, created, aa01), prevDaysLate: prev ? lateBy(prev, accts, created, aa01) : null,
     tm01: count(f => f.type === "TM01" || f.type === "TM02"),
     mr01: count(f => f.type === "MR01"),
@@ -241,11 +275,20 @@ async function snapshot(a, accts, filings, company, key, created, aa01) {
   if (a.meta) {
     const mr = await ch(a.meta, key);
     const meta = mr.ok ? await mr.json() : null;
-    if (meta && meta.resources && meta.resources["application/xhtml+xml"] && meta.links && meta.links.document) {
-      const dr = await ch(meta.links.document, key, "application/xhtml+xml");
-      if (dr.ok) { facts = parseIxbrl(await dr.text()); balanceSheet = balanceSheetFrom(facts, iso(a.madeUp)); }
-      if (!balanceSheet) note = "The latest accounts are tagged but the balance sheet couldn't be read. Type the figures in from the accounts.";
-    } else note = "The latest accounts were filed on paper, so the balance sheet can't be read automatically. Type the figures in from the accounts.";
+    const xhtml = meta && meta.resources && meta.resources["application/xhtml+xml"];
+    if (xhtml && meta.links && meta.links.document) {
+      // Very large documents (big groups) can take longer to read than a lookup is allowed, so they are skipped with a
+      // plain note instead of failing the whole lookup
+      const size = Number(xhtml.content_length || 0);
+      if (size > MAX_DOC_BYTES) note = "The latest accounts are too large for Runway to read in one go (usual for big groups), so the balance sheet wasn't read. Type the figures in from the accounts.";
+      else {
+        try {
+          const dr = await ch(meta.links.document, key, "application/xhtml+xml");
+          if (dr.ok) { facts = parseIxbrl(await dr.text()); balanceSheet = balanceSheetFrom(facts, iso(a.madeUp)); }
+        } catch (e) { facts = null; balanceSheet = null; }
+        if (!balanceSheet) note = "The latest accounts are tagged but the balance sheet couldn't be read. Type the figures in from the accounts.";
+      }
+    } else note = "The latest accounts were filed as a PDF or on paper, without the tagged figures Runway reads, so the balance sheet can't be read automatically. Type the figures in from the accounts.";
   }
   filing.v5 = v5Raw(a, accts, aa01, facts, balanceSheet);
   return { filing, balanceSheet, note };
