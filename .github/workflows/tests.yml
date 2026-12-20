@@ -30,7 +30,7 @@ jobs:
       - name: Shared rating logic (assets/score-core.js) matches the check page
         run: node tests/test_score_core.mjs && python tests/test_score_core_page.py
       - name: Daily alert job (Supabase, the lookup service and the email service faked)
-        run: node tests/test_alerts.mjs
+        run: node tests/test_alerts.mjs && python tests/test_unsubscribe_page.py
       - name: My companies and Save to My companies
         run: python tests/test_companies.py
       - name: Check page in a browser
