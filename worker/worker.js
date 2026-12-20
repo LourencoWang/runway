@@ -4,7 +4,8 @@
 //
 // GET /search?q=company+name[&start=20]    ->  { items: [{ number, name, status, created, address }], more } (20 matches a page)
 // GET /lookup?company=12345678            ->  { company, filing, balanceSheet, notes, history, people }
-// GET /lookup?company=12345678&history=0  ->  the same without history (used by the batch check, to save requests)
+// GET /lookup?company=12345678&history=0  ->  the same without history (batch check, My companies and the alert job, to save
+//                                          requests; also answered from a cached full lookup)
 // GET /resolve?url=https://example.co.uk  ->  { number, name, status, found_on }: the company number printed on a company's
 //                                          website, confirmed at Companies House; or { query, choices } for a LinkedIn
 //                                          company page (LinkedIn itself is never fetched); or { error }
@@ -70,17 +71,29 @@ const app = {
     const number = normalise(url.searchParams.get("company"));
     if (!number) return json({ error: "Enter an 8-character company number, like 01234567 or SC123456." }, 400, cors);
 
+    // Two cached copies per company: the full lookup (check page) and one without history (My companies, the portfolio
+    // check and the daily alert job). A request without history is also answered from a cached full lookup, by dropping
+    // its history, so the alert job's lookups and visitors' lookups share one Companies House read. (Not the other way
+    // round: a copy without history can't answer a request that needs it.) X-Runway-Cache says whether Companies House
+    // was asked (miss) or not (hit); the alert job uses it to pause only after lookups that cost Companies House requests.
     const withHistory = url.searchParams.get("history") !== "0";
-    const cacheKey = new Request(`https://runway-lookup.cache/v10/${number}${withHistory ? "" : "/nohistory"}`);
+    const fullKey = new Request(`https://runway-lookup.cache/v10/${number}`);
+    const cacheKey = withHistory ? fullKey : new Request(`https://runway-lookup.cache/v10/${number}/nohistory`);
     const cache = caches.default;
     const hit = await cache.match(cacheKey);
-    if (hit) return withHeaders(hit, cors);
+    if (hit) return withHeaders(hit, { ...cors, "X-Runway-Cache": "hit" });
+    if (!withHistory) {
+      const full = await cache.match(fullKey);
+      if (full) {
+        try { const d = await full.json(); if (d && d.company && !d.error) return withHeaders(json({ ...d, history: [] }), { ...cors, "X-Runway-Cache": "hit" }); } catch (e) {}
+      }
+    }
 
     try {
       const result = await lookup(number, env.CH_API_KEY, withHistory);
       const res = json(result, result.error ? 404 : 200);
       if (!result.error) ctx.waitUntil(cache.put(cacheKey, res.clone()));
-      return withHeaders(res, cors);
+      return withHeaders(res, { ...cors, "X-Runway-Cache": "miss" });
     } catch (e) {
       // Say whose side the problem is on: Companies House not answering, or RunwayCheck failing to finish the lookup
       const chDown = /^profile /.test((e && e.message) || "");

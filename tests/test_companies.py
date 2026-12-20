@@ -2,7 +2,10 @@
 # is tests/account_double.js (a stand-in for assets/account.js), lookups and name searches are fake. Covers: signed out, moving the
 # old browser watchlist, adding by number and by name, groups (new, rename, move), notes and amounts owed, money at risk, the
 # Not rated reason, better or worse since the daily check, importing a CSV with bad rows, removing, at most 4 lookups at a time,
-# the session cache, a 390px phone, and Save on check.html signed out and signed in.
+# the session cache, a 390px phone, and Save on check.html signed out and signed in. Also: the Account link and Sign out at the
+# top; each row shown from the daily check first, with only the stale ones refreshed (oldest first, at most 25 a visit, 2 at
+# a time) and a Refresh button; the £10 billion limit on amounts owed (edit and import); a "Reg no" column; Escape closing the
+# edit and new-group forms; and a plain message when the sign-in code can't load.
 # Run from the repo root: python3 tests/test_companies.py
 import json, os, sys, copy, threading, http.server, functools
 from playwright.sync_api import sync_playwright
@@ -62,7 +65,7 @@ with sync_playwright() as p:
     row = lambda n: next((x for x in st() if x["company_number"] == n), None)
     def settle(n=0):   # every company on screen has its score (n: lookups expected since the page loaded)
         pg.wait_for_timeout(250)
-        pg.wait_for_function("n => window.__LK && window.__LK.n >= n && window.__LK.now === 0 && !/Checking\\.\\.\\.|Not checked yet/.test(document.body.innerText)", arg=n, timeout=30000)
+        pg.wait_for_function("n => window.__LK && window.__LK.n >= n && window.__LK.now === 0 && !/Checking\\.\\.\\.|updating\\.\\.\\.|Not checked yet/.test(document.body.innerText)", arg=n, timeout=30000)
 
     # signed out
     pg.goto(f"{URL}/companies.html"); pg.wait_for_timeout(400)
@@ -80,6 +83,10 @@ with sync_playwright() as p:
     check(pg.evaluate("localStorage.getItem('runway-watchlist')") is not None, "the browser's own watchlist is left as it was")
     pg.reload(); pg.wait_for_timeout(400)
     check(pg.is_hidden("#move"), "the offer is made only once")
+    check(pg.is_visible("#acctPage") and pg.get_attribute("#acctPage", "href") == "/account.html" and pg.inner_text("#who") == "someone@example.test" and pg.is_visible("#signOut"),
+          "signed in: who is signed in, an Account link (/account.html) and Sign out at the top")
+    top = pg.evaluate("[document.getElementById('acctBar').getBoundingClientRect().top, document.getElementById('riskP').getBoundingClientRect().top]")
+    check(top[0] < top[1], "the Account link sits above the list")
 
     # what each company shows
     settle()
@@ -90,7 +97,8 @@ with sync_playwright() as p:
     check("Accounts overdue (due 31 Aug 2026)" in e and "A director left on 15 Oct 2026" in e and "striking it off, 20 Nov 2026" in e, "Epsilon: overdue flag, a director leaving, the strike-off notice")
 
     # add by number, and by name
-    pg.fill("#addQ", "44444444"); pg.click("#addGo"); pg.wait_for_function("document.querySelector('#co-44444444')"); settle()
+    n0 = len(looked); pg.fill("#addQ", "44444444"); pg.click("#addGo"); pg.wait_for_function("document.querySelector('#co-44444444')"); settle()
+    check(len(looked) - n0 == 1, f"adding by number looks it up once and uses that for its score ({len(looked) - n0} lookups)")
     d = pg.inner_text("#co-44444444")
     check("Not rated" in d and "real estate isn't covered" in d, "add by number: Delta is added, Not rated with the reason")
     pg.fill("#addQ", "44444444"); pg.click("#addGo"); pg.wait_for_timeout(300)
@@ -111,13 +119,31 @@ with sync_playwright() as p:
     check(not any(w in pg.inner_text("#risk").lower() for w in ("will fail", "going to fail", "will go bust")), "money at risk never says a company will fail")
     pg.click("#co-22222222 [data-edit]"); pg.fill("#a-22222222", "12k"); pg.click("#ed-22222222 button[type=submit]"); pg.wait_for_timeout(200)
     check("Type the amount in pounds" in pg.inner_text("#em-22222222") and row("22222222")["amount_owed"] == 1500.5, "an unreadable amount is refused, nothing saved")
-    pg.click("#ed-22222222 [data-close]")
+    pg.fill("#a-22222222", "20,000,000,000"); pg.click("#ed-22222222 button[type=submit]"); pg.wait_for_timeout(200)
+    check("most you can enter is £10 billion" in pg.inner_text("#em-22222222") and row("22222222")["amount_owed"] == 1500.5, "an amount over £10 billion is refused with a clear message, nothing saved")
+    pg.fill("#a-22222222", "10,000,000,000"); pg.click("#ed-22222222 button[type=submit]"); pg.wait_for_timeout(300)
+    check(row("22222222")["amount_owed"] == 1e10, "exactly £10 billion is saved")
+    pg.click("#co-22222222 [data-edit]"); pg.fill("#a-22222222", "1500.50"); pg.click("#ed-22222222 button[type=submit]"); pg.wait_for_timeout(300)
+    pg.click("#co-22222222 [data-edit]"); pg.press("#a-22222222", "Escape"); pg.wait_for_timeout(100)
+    check(pg.is_hidden("#ed-22222222") and pg.evaluate("document.activeElement.dataset.edit") == "22222222", "Escape closes the edit form and focus goes back to its Edit button")
 
     # import a CSV with bad rows
     pg.click("#imp summary")
     pg.fill("#impText", "company_number,name,group,amount_owed\n33333333,Gamma Build,Clients,\"2,000\"\nNOTANUMBER,Bad row,,\n6666666,,Suppliers,abc\n22222222,Beta again,,\n33333333,Gamma twice,,\n")
     pg.click("#impPrev"); pg.wait_for_timeout(200)
     out = pg.inner_text("#impOut")
+    pg.fill("#impText", "Name,Reg. no,Owed\nGamma Build,33333333,25000000000\nZeta,6666666,10\n")
+    pg.click("#impPrev"); pg.wait_for_timeout(200)
+    o2 = pg.inner_text("#impOut")
+    check("2 companies ready to add" in o2 and "isn't a company number" not in o2 and "Gamma Build" in o2, "a 'Reg. no' column that isn't first is found")
+    check('Row 2: the amount owed "25000000000" is over £10 billion' in o2 and "£10" in o2, "an imported amount over £10 billion is flagged in the preview and left blank")
+    for hd in ("Reg no", "Registration number", "Company reg", "CRN", "Company No."):
+        pg.fill("#impText", f"Client,{hd}\nAlpha,11111111\n"); pg.click("#impPrev"); pg.wait_for_timeout(100)
+        if "isn't a company number" in pg.inner_text("#impOut") or "Couldn't find" in pg.inner_text("#impOut"): check(False, f"header {hd!r} found")
+    pg.fill("#impText", "Name,Amount\nAlpha,10\n"); pg.click("#impPrev"); pg.wait_for_timeout(100)
+    check("Couldn't find a column of company numbers" in pg.inner_text("#impOut"), "a header with no company number column says so")
+    pg.fill("#impText", "company_number,name,group,amount_owed\n33333333,Gamma Build,Clients,\"2,000\"\nNOTANUMBER,Bad row,,\n6666666,,Suppliers,abc\n22222222,Beta again,,\n33333333,Gamma twice,,\n")
+    pg.click("#impPrev"); pg.wait_for_timeout(200)
     check("2 companies ready to add" in out and "1 is already in My companies" in out, "import preview: 2 new, 1 already saved")
     check('Row 3: "NOTANUMBER" isn\'t a company number' in out and "Row 4: the amount owed \"abc\"" in out and "Row 6: 33333333 is in the list twice" in out, "import preview: clear messages for the rows it couldn't read")
     check("06666666" in out, "a number that lost its leading zero (Excel) is padded back to 8 characters")
@@ -135,6 +161,9 @@ with sync_playwright() as p:
     check(pg.query_selector("#co-33333333") is not None and pg.query_selector("#co-06666666") is not None and pg.inner_text("#listH") == "Suppliers", "the Suppliers tab lists Gamma and Zeta")
     pg.click("#grpAdd"); pg.fill("#grpName", "Agencies"); pg.press("#grpName", "Enter"); pg.wait_for_timeout(200)
     check(pg.get_attribute("[data-grp='Agencies']", "aria-pressed") == "true" and "No companies in Agencies yet" in pg.inner_text("#cos"), "a new custom group, empty, selected")
+    check("kept only in this browser" in pg.inner_text("#cos") and "kept only in this browser" in pg.inner_text("#msg"), "an empty new group says it's kept only in this browser")
+    pg.click("#grpAdd"); pg.press("#grpName", "Escape"); pg.wait_for_timeout(100)
+    check(pg.is_hidden("#newGrp") and pg.evaluate("document.activeElement.id") == "grpAdd", "Escape closes the new group form, focus back on New group")
     pg.fill("#addQ", "11111111"); pg.click("#addGo"); pg.wait_for_timeout(300)
     check("already in My companies" in pg.inner_text("#msg"), "a company is in one group at a time")
     pg.click("[data-grp='Suppliers']"); pg.click("#grpRen"); pg.fill("#grpNew", "Key suppliers"); pg.press("#grpNew", "Enter"); pg.wait_for_timeout(300)
@@ -153,7 +182,7 @@ with sync_playwright() as p:
     # at most 4 lookups at once (fresh session: 6 companies)
     pg.evaluate("sessionStorage.clear()"); pg.reload(); settle(6)
     lk = pg.evaluate("window.__LK")
-    check(lk["n"] == 6 and 1 < lk["max"] <= 4, f"6 companies looked up, at most 4 at a time (max {lk['max']})")
+    check(lk["n"] == 6 and 1 < lk["max"] <= 2, f"6 companies looked up, at most 2 at a time (max {lk['max']})")
 
     # remove
     pg.click("#co-11111111 [data-edit]"); pg.click("#ed-11111111 [data-remove]")
@@ -195,6 +224,46 @@ with sync_playwright() as p:
     pg2.fill("#cn", "22222222"); pg2.click("#cnGo"); pg2.wait_for_function("!document.querySelector('#cnGo').disabled"); pg2.wait_for_timeout(300)
     pg2.click("#saveCo"); pg2.wait_for_timeout(300)
     check("Already saved" in pg2.inner_text("#saveMsg"), "saving a company that's already there says so")
+    # a big list: each row first shows the daily check's result; only stale ones are refreshed, oldest first, at most 25
+    ctx3 = b.new_context(viewport={"width": 1280, "height": 900}); pg3 = ctx3.new_page(); pg3.on("pageerror", lambda e: errs.append(str(e))); seen3 = []
+    def lookup3(r):
+        num = r.request.url.split("company=")[1].split("&")[0]; seen3.append(num)
+        r.fulfill(status=200, content_type="application/json", body=json.dumps(body(num, f"BIG {num} LIMITED")), headers=H)
+    ctx3.route("**/lookup?**", lookup3)
+    ctx3.route("**/assets/account.js", lambda r: r.fulfill(status=200, content_type="application/javascript", body=DOUBLE))
+    ctx3.route("https://jtorhkxtvifowpegpmya.supabase.co/**", lambda r: r.abort())
+    ctx3.add_init_script(SLOW)
+    import datetime
+    now = datetime.datetime.now(datetime.timezone.utc)
+    iso = lambda h: (now - datetime.timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    big = []
+    for k in range(40):   # 10 checked an hour ago, 28 checked 2 to 29 days ago, 2 never checked
+        num = f"9{k:07d}"
+        ls_ = None if k >= 38 else {"checked_at": iso(1 if k < 10 else 24 * (k - 8)), "band": "Medium", "rated": True, "score": 0.3, "model": 4, "status": "active"}
+        big.append({"company_number": num, "name": f"BIG {num} LIMITED", "grp": "Clients", "note": None, "amount_owed": None, "last_state": ls_})
+    pg3.goto(f"{URL}/companies.html")
+    pg3.evaluate("rows => { localStorage.setItem('test-ra-user', 'someone@example.test'); localStorage.setItem('test-ra-rows', JSON.stringify(rows)); }", big)
+    pg3.reload()
+    pg3.wait_for_function("window.__LK && window.__LK.n >= 1", timeout=10000)
+    first = pg3.inner_text("#co-90000000")
+    check("Medium risk" in first and "checked an hour ago" in first, "a row shows the daily check's result straight away, with when it was checked")
+    pg3.wait_for_function("window.__LK.n >= 25 && window.__LK.now === 0", timeout=30000); pg3.wait_for_timeout(1500)
+    want3 = [f"9{k:07d}" for k in (38, 39)] + [f"9{k:07d}" for k in range(37, 14, -1)]   # never checked, then oldest first
+    check(len(seen3) == 25 and seen3 == want3, f"25 lookups on this visit: never checked first, then the oldest checks ({len(seen3)}; first {seen3[:3]})")
+    check(pg3.evaluate("window.__LK.max") <= 2, f"at most 2 at a time (max {pg3.evaluate('window.__LK.max')})")
+    check(not any(n in seen3 for n in [f"9{k:07d}" for k in range(10)]), "companies checked in the last day aren't looked up again")
+    nine = pg3.inner_text("#co-90000014")
+    check("checked 6 days ago" in nine and "Refresh" in nine, "one not reached this visit keeps the daily check's result and says how old it is")
+    pg3.click("#co-90000003 [data-refresh]"); pg3.wait_for_timeout(900)
+    check(seen3[-1] == "90000003" and "checked just now" in pg3.inner_text("#co-90000003") and pg3.evaluate("document.activeElement.dataset.refresh") == "90000003",
+          "Refresh checks that company now; focus stays on its Refresh button")
+    pg3.click("#signOut"); pg3.wait_for_timeout(300)
+    check(pg3.is_visible("#out") and pg3.is_hidden("#app") and "signed out" in pg3.inner_text("#msg") and not pg3.evaluate("sessionStorage.getItem('runway-mycos-live-v1')"),
+          "Sign out at the top signs out and forgets this session's scores")
+    # the sign-in code can't load: a plain message, not "Sign in to see your companies"
+    pg3.evaluate("localStorage.setItem('test-ra-user', 'someone@example.test'); localStorage.setItem('test-ra-down', '1')"); pg3.reload(); pg3.wait_for_timeout(400)
+    check(pg3.is_hidden("#out") and pg3.is_hidden("#app") and "Sign-in isn't available right now" in pg3.inner_text("#msg"), "sign-in code unavailable: says so plainly")
+    ctx3.close()
     check(not errs, "no page errors " + "; ".join(errs[:2]))
     b.close()
 srv.shutdown()

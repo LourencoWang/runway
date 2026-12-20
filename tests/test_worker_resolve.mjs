@@ -157,5 +157,35 @@ check(safeUrl("Example.CO.UK/path?x=1").toString() === "https://example.co.uk/pa
   await call("/resolve?url=acme.example.co.uk");
   check(logged.length === 2 && logged[1].kind === "search" && logged[1].query === "link: acme.example.co.uk", "falls back to a search row until the table allows 'resolve'");
 }
+// 10. Lookups without history (My companies, the alert job) are answered from a cached full lookup, so they share one
+// Companies House read; a full lookup is never answered from a copy without history
+{
+  const store = new Map();
+  globalThis.caches = { default: { match: async k => store.get(k.url)?.clone(), put: async (k, v) => { store.set(k.url, v); } } };
+  const web = fakeWeb({});
+  globalThis.fetch = web;
+  const call = async (path, headers = {}) => {
+    const waits = []; const ctx = { waitUntil: p => waits.push(p) };
+    const res = await worker.fetch(new Request("https://api.runwaycheck.co.uk" + path, { headers: { Origin: "https://runwaycheck.co.uk", ...headers } }), { CH_API_KEY: "k" }, ctx);
+    await Promise.all(waits); return res;
+  };
+  const full = { company: { number: "01234567", name: "ACME WIDGETS LIMITED", status: "active" }, filing: { madeUp: "2025-12-31" }, balanceSheet: { cash: 1 }, notes: [],
+                 history: [{ filing: { madeUp: "2024-12-31" }, balanceSheet: { cash: 2 } }], people: { directors: [], charges: [] } };
+  store.set("https://runway-lookup.cache/v10/01234567", new Response(JSON.stringify(full), { status: 200, headers: { "Content-Type": "application/json" } }));
+  let res = await call("/lookup?company=01234567&history=0&v=7", { "X-Runway-Job": "alerts" });
+  let d = await res.json();
+  check(res.status === 200 && web.calls.length === 0 && res.headers.get("X-Runway-Cache") === "hit" && d.company.name === "ACME WIDGETS LIMITED" && d.balanceSheet.cash === 1
+    && Array.isArray(d.history) && d.history.length === 0, "a lookup without history is answered from the cached full lookup (history dropped), no Companies House request");
+  res = await call("/lookup?company=01234567&v=7"); d = await res.json();
+  check(res.status === 200 && web.calls.length === 0 && res.headers.get("X-Runway-Cache") === "hit" && d.history.length === 1, "the full lookup still comes from its own cache, with its history");
+  res = await call("/lookup?company=00098765&history=0&v=7"); d = await res.json();
+  check(res.headers.get("X-Runway-Cache") === "miss" && web.calls.length > 0 && store.has("https://runway-lookup.cache/v10/00098765/nohistory"), "an uncached lookup asks Companies House and says miss");
+  const n = web.calls.length;
+  res = await call("/lookup?company=00098765&v=7"); d = await res.json();
+  check(web.calls.length > n && res.headers.get("X-Runway-Cache") === "miss", "a full lookup is not answered from a copy without history");
+  const m = web.calls.length;
+  res = await call("/lookup?company=00098765&history=0&v=7");
+  check(res.headers.get("X-Runway-Cache") === "hit" && web.calls.length === m, "and the copy without history is served from the cache next time");
+}
 console.log(bad.length ? "FAIL: " + bad.length + " problem(s)" : "PASS");
 process.exit(bad.length ? 1 : 0);

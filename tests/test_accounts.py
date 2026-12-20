@@ -188,6 +188,17 @@ with sync_playwright() as p:
     for f in ("index.html", "check.html", "faq.html"):
         pg.goto(f"{BASE}/{f}"); pg.wait_for_function("document.getElementById('acctLink').textContent === 'My companies'", timeout=5000)
         check(link(pg) == ["My companies", "/companies.html"], f"{f}: signed in, header shows My companies -> /companies.html")
+    # My companies with the real account script: the header and the top of the page both lead to the Account page
+    pg.goto(f"{BASE}/companies.html"); pg.wait_for_function("document.getElementById('acctLink').textContent === 'Account'", timeout=5000)
+    check(link(pg) == ["Account", "/account.html"], "companies.html signed in: header link is Account -> /account.html")
+    pg.wait_for_selector("#app:not([hidden])", timeout=5000)
+    check(pg.inner_text("#who") == EMAIL and pg.get_attribute("#acctPage", "href") == "/account.html" and pg.is_visible("#signOut"), "companies.html: who is signed in, Account and Sign out at the top")
+    for w in (360, 375, 390):
+        pg.set_viewport_size({"width": w, "height": 800}); pg.wait_for_timeout(150)
+        bx = pg.locator("#acctLink").bounding_box()
+        check(not pg.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth") and bx and bx["x"] + bx["width"] <= w,
+              f"companies.html signed in at {w}px: header fits, no sideways scrolling")
+    pg.set_viewport_size({"width": 1280, "height": 860})
     pg.goto(f"{BASE}/account.html"); pg.wait_for_function("!document.getElementById('emailAlerts').disabled", timeout=5000)
     check(pg.is_visible("#in") and not pg.is_visible("#out") and pg.inner_text("#whoEmail") == EMAIL, "account page shows who is signed in")
     check(pg.is_checked("#emailAlerts") and not pg.is_checked("#weeklyDigest"), "settings loaded (alerts on, weekly off)")
@@ -251,6 +262,21 @@ with sync_playwright() as p:
     pg.goto(f"{BASE}/account.html"); pg.wait_for_function("!document.getElementById('emailAlerts').disabled", timeout=5000)
     pg.click("#signout"); pg.wait_for_function("!document.getElementById('out').hidden", timeout=5000)
     check(fake.find("POST", "/auth/v1/logout") and link(pg) == ["Sign in", "/account.html"], "Sign out signs out and the header goes back to Sign in")
+    ctx.close()
+
+    # 8b. The sign-in library can't load (offline or blocked) for someone signed in: My companies says so plainly
+    fake = FakeSupabase(); ctx, pg, errs, cdn = new_page(b, fake, signed_in=True)
+    ctx.unroute(CDN); ctx.route(CDN, lambda r: r.abort())
+    pg.goto(f"{BASE}/companies.html"); pg.wait_for_function("document.getElementById('loading').hidden", timeout=8000); pg.wait_for_timeout(200)
+    check("Sign-in isn't available right now" in pg.inner_text("#msg") and not pg.is_visible("#out") and not pg.is_visible("#app"),
+          "sign-in library blocked: My companies says sign-in isn't available, not 'Sign in to see your companies'")
+    ctx.close()
+
+    # 8c. The sign-in box says alert emails are on by default and can be turned off
+    fake = FakeSupabase(); ctx, pg, errs, cdn = new_page(b, fake)
+    pg.goto(f"{BASE}/index.html"); pg.click("#acctLink"); pg.wait_for_timeout(200)
+    t = pg.inner_text("#raDlg .ra-small")
+    check("turn them on" not in t and "email you when a company you save changes" in t and "turn those emails off on your Account page" in t, f"sign-in box: true wording about alert emails ({t[:90]})")
     ctx.close()
 
     # 9. Accessibility and phones: account page signed out and with the box open; no page scrolls sideways at 390px

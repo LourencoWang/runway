@@ -9,7 +9,7 @@ import { createRequire } from "module";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { run, buildEmail, changes, changeLines } from "../scripts/alerts/run.mjs";
+import { run, buildEmail, changes, changeLines, lookupOrder, statusLabel, DEFAULT_MAX_EMAILS } from "../scripts/alerts/run.mjs";
 import worker from "../worker/worker.js";
 
 const require = createRequire(import.meta.url);
@@ -42,7 +42,7 @@ function world() {
            { user_id: U3, company_number: "70000012", name: "CASE 70000012 LIMITED", note: null, amount_owed: null, last_state: null }],
     events: [], nextId: 1, sent: [], calls: [], lookups: {
       "70000001": lk("tech, v5 facts"), "70000012": lk("risky tech"), "70000013": lk("risky construction") },
-    gazette: {}, now: null, workerStatus: null,
+    gazette: {}, now: null, workerStatus: null, cacheHit: {}, failEventPatch: false, resendStatus: null, sleeps: [],
   };
   const pick = (o, sel) => Object.fromEntries(sel.split(",").map(k => [k, o[k] === undefined ? null : o[k]]));
   const json = (b, status = 200, h = {}) => new Response(JSON.stringify(b), { status, headers: { "Content-Type": "application/json", ...h } });
@@ -72,15 +72,17 @@ function world() {
         W.events.push(...add);
         return /representation/.test(headers.Prefer || "") ? json(add.map(e => ({ ...e })), 201) : new Response(null, { status: 201 });
       }
-      if (method === "PATCH") { const ids = q.get("id").replace(/^in\.\(|\)$/g, "").split(",").map(Number); const b = JSON.parse(init.body); for (const e of W.events) if (ids.includes(e.id)) Object.assign(e, b); return new Response(null, { status: 204 }); }
+      if (method === "PATCH") { if (W.failEventPatch) return json({ message: "database unavailable" }, 503);
+        const ids = q.get("id").replace(/^in\.\(|\)$/g, "").split(",").map(Number); const b = JSON.parse(init.body); for (const e of W.events) if (ids.includes(e.id)) Object.assign(e, b); return new Response(null, { status: 204 }); }
+      if (method === "DELETE" && q.get("id")) { const id = Number(q.get("id").replace(/^eq\./, "")); W.events = W.events.filter(e => e.id !== id); return new Response(null, { status: 204 }); }
       if (method === "DELETE") { const cut = q.get("created_at").replace(/^lt\./, ""); const before = W.events.length; W.events = W.events.filter(e => e.created_at >= cut); return new Response(null, { status: 204, headers: { "Content-Range": `*/${before - W.events.length}` } }); }
     }
     if (u.origin === SB && u.pathname.startsWith("/auth/v1/admin/users/")) { const id = u.pathname.split("/").pop(); return EMAIL[id] ? json({ id, email: EMAIL[id] }) : json({}, 404); }
     if (u.origin === WORKER && u.pathname === "/lookup") {
       if (W.workerStatus) return json({ error: "slow down" }, W.workerStatus, { "Retry-After": "1" });
-      const d = W.lookups[q.get("company")]; return d ? json(d) : json({ error: "No company with that number on Companies House." }, 404);
+      const d = W.lookups[q.get("company")]; return d ? json(d, 200, { "X-Runway-Cache": W.cacheHit[q.get("company")] ? "hit" : "miss" }) : json({ error: "No company with that number on Companies House." }, 404);
     }
-    if (url === "https://api.resend.com/emails") { W.sent.push({ ...JSON.parse(init.body), idem: headers["Idempotency-Key"] }); return json({ id: "em_" + W.sent.length }); }
+    if (url === "https://api.resend.com/emails") { if (W.resendStatus) return json({ message: "refused" }, W.resendStatus); W.sent.push({ ...JSON.parse(init.body), idem: headers["Idempotency-Key"] }); return json({ id: "em_" + W.sent.length }); }
     return json({ error: "unexpected " + method + " " + url }, 599);
   };
   // the grants and Gazette files from the repo, with test notices added on top
@@ -96,8 +98,8 @@ function world() {
   };
   W.logs = [];
   W.go = (day, env = {}) => {
-    W.now = new Date(day + "T06:47:00Z").toISOString(); W.sentBefore = W.sent.length; W.eventsBefore = W.events.length; W.callsBefore = W.calls.length;
-    return run({ env: { SUPABASE_SECRET_KEY: KEY, RESEND_API_KEY: "re_TESTONLY", ALERTS_GAP_MS: "0", ...env }, fetch: W.fetch, sleep: async () => {},
+    W.now = new Date(day + "T06:47:00Z").toISOString(); W.sentBefore = W.sent.length; W.eventsBefore = W.events.length; W.callsBefore = W.calls.length; W.sleeps = [];
+    return run({ env: { SUPABASE_SECRET_KEY: KEY, RESEND_API_KEY: "re_TESTONLY", ALERTS_GAP_MS: "0", ...env }, fetch: W.fetch, sleep: async ms => { W.sleeps.push(ms); },
                  log: s => W.logs.push(s), now: W.now, models, dataGet: W.dataGet });
   };
   W.newSent = () => W.sent.slice(W.sentBefore);
@@ -194,9 +196,13 @@ check(W.newSent().length === 0, "no weekly summary on a Sunday");
 s = await W.go("2026-12-21");   // Monday
 const wk = W.newSent();
 check(wk.length === 1 && wk[0].to[0] === EMAIL[U1] && wk[0].subject === "RunwayCheck: your weekly summary", "Monday: weekly summary only to the person who switched it on");
-check(/You have 3 saved companies/.test(wk[0].text) && /CASE 70000013 LIMITED \(70000013\): (Higher|Medium|Low) risk/.test(wk[0].text), "the summary lists every saved company and its band");
+check(/You have 3 saved companies/.test(wk[0].text) && /CASE 70000012 LIMITED \(70000012\): (Higher|Medium|Low) risk/.test(wk[0].text), "the summary lists every saved company and its band");
+check(/CASE 70000013 LIMITED \(70000013\): In administration\./.test(wk[0].text) && !/CASE 70000013 LIMITED \(70000013\): \w+ risk/.test(wk[0].text)
+  && />In administration</.test(wk[0].html) && /1 in liquidation, administration, dissolved or similar/.test(wk[0].text),
+  "a company now in administration shows its status, not its old risk band");
+check(wk[0].text.includes("Companies in liquidation, administration, dissolved or similar owe you £2,500"), "and what such companies owe is said on its own line");
 const st = n => W.rows.find(r => r.user_id === U1 && r.company_number === n).last_state;
-const owed = b => [["70000001", 1000], ["70000012", 5432.1], ["70000013", 2500]].filter(([n]) => st(n).rated && st(n).band === b).reduce((a, [, v]) => a + v, 0);
+const owed = b => [["70000001", 1000], ["70000012", 5432.1], ["70000013", 2500]].filter(([n]) => st(n).rated && st(n).band === b && st(n).status === "active").reduce((a, [, v]) => a + v, 0);
 const fmt = v => "£" + Math.round(v).toLocaleString("en-GB");
 check(wk[0].text.includes(`at Higher risk add up to ${fmt(owed("High"))}, and at Medium risk ${fmt(owed("Medium"))}`), `money owed at Higher and Medium risk (${fmt(owed("High"))}, ${fmt(owed("Medium"))})`);
 check(wk[0].text.includes(unsub) && wk[0].headers["List-Unsubscribe-Post"] === "List-Unsubscribe=One-Click", "the summary has the unsubscribe link and headers");
@@ -256,6 +262,62 @@ const otherLogs = [];
   X.events.push({ id: 998, user_id: U1, company_number: "70000001", kind: "gazette", detail: { key: "recent" }, created_at: "2026-02-01T00:00:00.000Z", emailed_at: "2026-02-01T00:00:00.000Z" });
   s = await X.go("2026-12-16");
   check(!X.events.some(e => e.id === 999) && X.events.some(e => e.id === 998), "alert history older than 12 months is deleted, newer kept");
+  otherLogs.push(...X.logs);
+}
+
+// ------------------------------------------------------------------------------------------------ 6b. order, pauses, the email cap default
+{
+  const X = world();
+  X.rows[0].last_state = { checked_at: "2026-12-14T06:50:00Z" }; X.rows[3].last_state = { checked_at: "2026-12-14T06:50:00Z" };   // 70000001
+  X.rows[1].last_state = { checked_at: "2026-12-10T06:50:00Z" }; X.rows[4].last_state = { checked_at: "2026-12-12T06:50:00Z" };   // 70000012: oldest is 10 Dec
+  X.rows[2].last_state = null;                                                                                                    // 70000013: never checked
+  check(JSON.stringify(lookupOrder(X.rows)) === JSON.stringify(["70000013", "70000012", "70000001"]), "lookup order: never checked first, then the oldest check");
+  X.cacheHit["70000012"] = true;
+  await X.go("2026-12-15", { ALERTS_GAP_MS: undefined });
+  const order = X.calls.filter(c => c.url.includes("/lookup?")).map(c => new URL(c.url).searchParams.get("company"));
+  check(JSON.stringify(order) === JSON.stringify(["70000013", "70000012", "70000001"]), `the job looks companies up in that order (${order.join(", ")})`);
+  check(JSON.stringify(X.sleeps.filter(ms => ms === 8000 || ms === 250)) === JSON.stringify([8000, 250]),
+    `pauses: 8 seconds after a lookup that asked Companies House, a quarter of a second after a cached one (${X.sleeps.join(", ")})`);
+  check(X.calls.filter(c => c.url.includes("/lookup?")).every(c => /[?&]history=0\b/.test(c.url)), "the job asks for lookups without history (fewer Companies House requests, shared cache)");
+  // the next day: the same order rule, so a run that stopped early starts with the companies it missed
+  X.rows.find(r => r.company_number === "70000001").last_state.checked_at = "2026-12-01T00:00:00Z";
+  check(lookupOrder(X.rows)[0] === "70000001", "a company left unchecked goes to the front next time");
+  check(DEFAULT_MAX_EMAILS === 60, "the email cap defaults to 60 a run, leaving room in Resend's 100 a day for sign-in emails");
+  check(statusLabel("liquidation") === "In liquidation" && statusLabel("dissolved") === "Dissolved" && statusLabel("voluntary-arrangement") === "Voluntary arrangement", "status labels");
+}
+// ------------------------------------------------------------------------------------------------ 6c. never the same email twice
+{
+  // marking as sent fails: nothing is sent; once the database is back, each email goes exactly once
+  const X = world();
+  await X.go("2026-12-15");
+  X.lookups["70000012"].company.accountsOverdue = true;
+  X.failEventPatch = true;
+  s = await X.go("2026-12-16");
+  check(X.newSent().length === 0 && X.events.filter(e => e.kind === "accounts_overdue").length === 2 && X.events.every(e => !e.emailed_at)
+    && X.logs.some(l => /2 not sent because they couldn't be marked as sent first/.test(l)), "marking as sent fails: nothing sent, the changes kept for the next run");
+  X.failEventPatch = false;
+  s = await X.go("2026-12-16");
+  check(X.newSent().length === 2 && X.events.every(e => e.emailed_at), "the next run sends them, once each");
+  const marks = X.calls.slice(X.callsBefore), firstMark = marks.findIndex(c => c.method === "PATCH" && c.url.includes("/alert_events")), firstSend = marks.findIndex(c => c.url.startsWith("https://api.resend.com"));
+  check(firstMark >= 0 && firstMark < firstSend, "each email is marked as sent before it is sent");
+  s = await X.go("2026-12-17");
+  check(X.newSent().length === 0, "and never again");
+  otherLogs.push(...X.logs);
+}
+{
+  // the email service refuses: the marks are taken off, so the next run sends it (and the weekly summary row is removed)
+  const X = world();
+  await X.go("2026-12-20");
+  X.lookups["70000012"].company.accountsOverdue = true;
+  X.resendStatus = 422;
+  s = await X.go("2026-12-21");   // Monday: U1 also wants the weekly summary
+  check(X.newSent().length === 0 && X.events.filter(e => e.kind === "accounts_overdue").every(e => !e.emailed_at) && !X.events.some(e => e.kind === "weekly_summary"),
+    "a refused email: its changes and the weekly summary are put back for the next run");
+  X.resendStatus = null;
+  s = await X.go("2026-12-21");
+  check(X.newSent().length === 2 && X.events.filter(e => e.kind === "weekly_summary").length === 1 && /weekly summary/i.test(emailTo(X, U1)[0].text), "the next run sends them, with the summary");
+  s = await X.go("2026-12-21");
+  check(X.newSent().length === 0, "and never twice");
   otherLogs.push(...X.logs);
 }
 

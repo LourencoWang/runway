@@ -24,6 +24,8 @@
      exportData()               Blob (application/json) with everything stored about the person
      downloadData()             saves exportData() as runway-my-data-YYYY-MM-DD.json
      deleteAccount()            deletes the account and everything in it, then signs out
+     unavailable()              true when the sign-in library couldn't be loaded (offline, or the CDN blocked), so whether
+                                someone is signed in can't be known: pages say "Sign-in isn't available right now"
      MAX                        300, the most companies one person can save */
 (function () {
   "use strict";
@@ -390,7 +392,9 @@
   function paintHeader() {
     var a = document.getElementById("acctLink");
     if (!a) return;
-    if (current) { a.textContent = "My companies"; a.setAttribute("href", "/companies.html"); }
+    // on My companies itself the header link goes to the Account page (settings, download, delete, sign out) instead
+    if (current && /\/companies(\.html)?$/.test(location.pathname)) { a.textContent = "Account"; a.setAttribute("href", "/account.html"); }
+    else if (current) { a.textContent = "My companies"; a.setAttribute("href", "/companies.html"); }
     else { a.textContent = "Sign in"; a.setAttribute("href", "/account.html"); }
   }
   function hookHeader() {
@@ -427,7 +431,7 @@
         '<button type="submit" class="ra-btn ra-send">Email me a sign-in link</button>' +
       '</form>' +
       '<p class="ra-msg" id="raMsg" role="status" aria-live="polite"></p>' +
-      '<p class="ra-small">Your email is used only to sign you in and, if you turn them on, for alerts about companies you save. ' +
+      '<p class="ra-small">Your email is used only to sign you in and to email you when a company you save changes. You can turn those emails off on your Account page. ' +
         (onAccountPage ? '' : '<a href="/account.html">What an account gives you</a> · ') + '<a href="/privacy.html">Privacy</a></p>';
     document.body.appendChild(dlg);
     var msg = dlg.querySelector("#raMsg"), input = dlg.querySelector("#raEmail"), gbtn = dlg.querySelector(".ra-google"), send = dlg.querySelector(".ra-send");
@@ -496,6 +500,7 @@
 
   window.RunwayAccount = {
     ready: ready, user: function () { return current; }, onChange: onChange,
+    unavailable: function () { return !client && !!loadError; },
     signInWithGoogle: signInWithGoogle, signInWithEmail: signInWithEmail, signOut: signOut,
     openSignIn: function (reason) { openSignIn(reason); }, closeSignIn: closeSignIn,
     list: list, add: add, update: update, remove: remove, addMany: addMany,
