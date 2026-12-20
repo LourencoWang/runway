@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /prospective/
+# Individual company results (check.html?company=...) stay out of search engines; the check page itself can be found
+Disallow: /check.html?
 
 Sitemap: https://runwaycheck.co.uk/sitemap.xml

@@ -10,6 +10,7 @@
 <meta property="og:site_name" content="Runway">
 <meta property="og:url" content="https://runwaycheck.co.uk/check.html">
 <meta property="og:title" content="Check a UK company's insolvency risk | Runway">
+<script>if (location.search) { const m = document.createElement("meta"); m.name = "robots"; m.content = "noindex"; document.head.appendChild(m); }   // a company's own result stays out of search engines</script>
 <meta property="og:description" content="Search a UK company by name or number to see its insolvency risk score, warnings on its public record, its balance sheet and filing history. Free, no sign-up.">
 <meta property="og:image" content="https://runwaycheck.co.uk/assets/og.png?v=4">
 <meta property="og:image:width" content="1200">
@@ -360,6 +361,8 @@ body.term{font-size:14px}
 #ov .verdict-note{font-size:13px;color:var(--soft);margin:8px 0 0}
 #ov .verdict-note b{color:var(--ink);font-weight:500}
 #ov .verdict-note small{display:block;font-size:12.5px;margin-top:4px}
+.verdict-note .wrong{display:block;margin-top:8px}
+.verdict-note .wrong a{color:inherit;text-decoration:underline}
 .term .fig{height:80px;width:100%}
 #runwayP .pb{display:flex;flex-direction:column;align-items:stretch;padding:6px 14px 14px}
 #rtop .col{gap:14px}
@@ -449,7 +452,7 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
       <section class="pn" id="ov" aria-live="polite"><div class="ph"><h2>Failure risk</h2><span class="pm" id="hzn">12 months from filing</span></div><div class="pb" id="top-result">
         <p class="bigs" id="bigScore">-</p><div class="verdict"><b id="band">-</b></div><p class="verdict-note" id="score"></p></div></section>
       <div class="col">
-        <section class="pn " id="runwayP"><div class="ph"><h2>Position on the runway</h2><span class="pm" id="stripMeta"></span></div><div class="pb"><div class="fig" id="strip" role="img" aria-label="Risk score shown as a light on a runway that vanishes towards High risk"><svg></svg></div><div class="win" id="win" hidden></div></div></section>
+        <section class="pn " id="runwayP"><div class="ph"><h2>Position on the runway</h2><span class="pm" id="stripMeta"></span></div><div class="pb"><div class="fig" id="strip" role="img" aria-label="Risk score shown as a light on a runway that vanishes towards higher risk"><svg></svg></div><div class="win" id="win" hidden></div></div></section>
         <div class="kpis" id="kpis" aria-label="Key numbers"></div>
       </div>
     </div>
@@ -1192,7 +1195,7 @@ function render() {
     drawStrip(); drawDash(i, null); save(); return;
   }
   const pp = prep(i), X = liveExtra(); const r = E.score(withV4(pp.i, X)); last = r;
-  $("band").textContent = `${r.band} risk`; $("band").style.color = tone(r.band);
+  $("band").textContent = `${r.band === "High" ? "Higher" : r.band} risk`; $("band").style.color = tone(r.band);
   // balance sheet and filing measures that were missing (the model has its own learned handling for each)
   const miss = r.missing.filter(x => CORE.includes(x)).length;
   // The model predicts failure within 12 months of the accounts being FILED, not 12 months from today
@@ -1205,7 +1208,7 @@ function render() {
   // accounts' figures can't show who is owed, so say it in words beside the score
   const ownNote = +pp.i.equity < 0 ? " If most of what it owes is to its own investors or parent company (shareholder loans, convertible notes), those debts are rarely called in, so the real risk may be lower than this score suggests. The notes to the accounts usually say who the money is owed to; Runway can't tell from the figures." : "";
   const sevNote = r.severe && r.band !== "High" ? `<p class="sevnote">The model ranks it ${r.band.toLowerCase()}, but the accounts also show serious warning signs, checked separately from the score. See What's driving it.</p>` : "";
-  $("score").innerHTML = `<b>${esc(bandEvidence(r.band, r.sector, r.model))}</b>${sevNote}<small>${esc(survivorLine(r.band, r.sector, r.model))} Score ${fmtRisk(r.risk, r.S)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${ownNote}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector, r.model, ageAtFiling(i))}${hasV5(r.sector) && r.model === 4 ? ` Scored by version 4: the newer ${r.sector === "tech" ? "tech " : ""}model needs details read from the electronic accounts at Companies House, and these weren't available.` : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small>`;
+  $("score").innerHTML = `<b>${esc(bandEvidence(r.band, r.sector, r.model))}</b>${sevNote}<small>${esc(survivorLine(r.band, r.sector, r.model))} Score ${fmtRisk(r.risk, r.S)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${ownNote}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector, r.model, ageAtFiling(i))}${hasV5(r.sector) && r.model === 4 ? ` Scored by version 4: the newer ${r.sector === "tech" ? "tech " : ""}model needs details read from the electronic accounts at Companies House, and these weren't available.` : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}${X ? ' <span class="wrong">Run this company and think Runway read something wrong? <a href="https://www.linkedin.com/in/lourencowang" target="_blank" rel="noopener">Message us on LinkedIn</a> and we\'ll check it.</span>' : ""}</small>`;
   $("duty").hidden = !r.severe;
   if (TREND && TREND.length) {
     const pts = [...TREND, { madeUp: i.madeUp, risk: r.risk, band: r.band, now: true }];
