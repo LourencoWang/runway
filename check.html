@@ -1379,7 +1379,7 @@ async function searchName(q, seq = ++LOOKUP_SEQ) {
     let shown = d.items.map((it, k) => ({ it, k })).sort((a, b) => rank(a.it) - rank(b.it) || a.k - b.k).map(x => x.it);
     const chq = `https://find-and-update.company-information.service.gov.uk/search/companies?q=${encodeURIComponent(q)}`;
     const draw = more => {
-      $("cnMsg").innerHTML = `<h1 class="pickh">Which one? <span>${shown.length} match${shown.length === 1 ? "" : "es"} for "${esc(q)}"</span></h1> <span class="picks">${shown.map(card).join("")}</span>`
+      $("cnMsg").innerHTML = `<h1 class="pickh">Which one? <span>${more ? `First ${shown.length} matches` : `${shown.length} match${shown.length === 1 ? "" : "es"}`} for "${esc(q)}"</span></h1> <span class="picks">${shown.map(card).join("")}</span>`
         + (more ? `<button type="button" class="pickmore" id="moreResults">Show more matches</button>` : "")
         + `<p class="picknote">Not listed? Find it on <a href="${chq}" target="_blank" rel="noopener">Companies House</a> and type its 8-character company number here.</p>`;
       $("cnMsg").querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => { $("cn").value = b.dataset.n; lookupCompany(); }));
