@@ -1,14 +1,13 @@
 // Checks the split grants files against the single file they came from: for every company number and normalised name in
-// iuk_v4.json, the page's shard rules (copied from check.html at run time) must give exactly the same grant inputs.
+// iuk_v4.json, the pages' shard rules (assets/score-core.js) must give exactly the same grant inputs.
 // Run from the repo root: node tests/test_iuk_shards.mjs
 import fs from "fs";
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
 const RunwayEngine = require("../model/engine.js");
 const E = RunwayEngine(JSON.parse(fs.readFileSync("model/model.json")), {});
-const page = fs.readFileSync("check.html", "utf8");
-const grab = name => page.match(new RegExp(`const ${name} = [^\\n]+`))[0];
-const { iukKey, iukNorm, iukIds } = new Function(`${grab("iukKey")}\n${grab("iukNorm")}\n${grab("iukIds")}\nreturn { iukKey, iukNorm, iukIds };`)();
+// the shard rules the pages use, from the shared scoring code (assets/score-core.js), which check.html and the other pages load
+const { iukIds } = require("../assets/score-core.js");
 const ALL = JSON.parse(fs.readFileSync("assets/data/iuk_v4.json"));
 const shard = id => JSON.parse(fs.readFileSync(`assets/data/iuk/${id}.json`));
 const iukFor = (number, name) => { const [c, n] = iukIds(number, name); return { crn: shard(c), name: shard(n) }; };
