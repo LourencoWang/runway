@@ -61,7 +61,7 @@ const app = {
     if (url.pathname === "/resolve") {
       const target = (url.searchParams.get("url") || "").trim().slice(0, 500);
       if (!target) return json({ error: "Paste the company's website or its LinkedIn page." }, 400, cors);
-      const rk = new Request(`https://runway-lookup.cache/resolve1/${encodeURIComponent(resolveKey(target))}`);
+      const rk = new Request(`https://runway-lookup.cache/resolve2/${encodeURIComponent(resolveKey(target))}`);
       const rh = await caches.default.match(rk);
       if (rh) return withHeaders(rh, cors);
       const out = await resolve(target, env.CH_API_KEY);
