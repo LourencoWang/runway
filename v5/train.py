@@ -39,16 +39,26 @@ def is_test(num): return int(hashlib.sha256(num.encode()).hexdigest(), 16) % 5 =
 
 # ---------------------------------------------------------------- rows
 NOT_REREAD = []
+# v5.1 (v5_1/PREREGISTRATION_v5_1.md), with V51 = True: a company processed again with the AA01 fix (v51_fix_<sector>.jsonl)
+# replaces its v5 record, and the fresh test companies (v51_records_<sector>.jsonl) are added. Off for v5 itself.
+V51 = bool(globals().get("V51", False))
+def _v51_recs(sec, base):
+    if not V51: return base
+    fp = f"{ROOT}/v51_fix_{sec}.jsonl"
+    fix = {r["company_number"]: r for r in jsonl(fp) if r.get("aa01_fixed") and not r.get("error")} if os.path.exists(fp) else {}
+    out = [fix.get(r.get("company_number"), r) for r in base]
+    fr = f"{ROOT}/v51_records_{sec}.jsonl"
+    return out + (list(reversed(jsonl(fr))) if os.path.exists(fr) else [])
 def v5_rows():
     rows = []
     for sec in V5_SECTORS:
         p = f"{ROOT}/v5_reread_{sec}.jsonl"                    # written by v5/reread.py with the fixed reader
         if not os.path.exists(p): p = f"{ROOT}/v5_records_{sec}.jsonl"; NOT_REREAD.append(sec)
         if not os.path.exists(p): continue
-        for r in reversed(jsonl(p)):                          # newest line wins
+        for r in _v51_recs(sec, list(reversed(jsonl(p)))):   # newest line wins
             if r.get("error") or r.get("drop"): continue
             co = {k: r.get(k) for k in ("company_number", "sector", "name", "created", "sh01_dates", "status", "stratum", "test", "fail_date", "case_type")}
-            co["young"] = bool(r.get("young_tech_test"))
+            co["young"] = bool(r.get("young_tech_test")); co["fresh"] = bool(r.get("fresh_v51"))
             for o in r["obs"]:
                 if o.get("drop"): continue
                 rows.append({**co, **o, "label": o["label12"], "source": "v5"})
@@ -87,24 +97,29 @@ raw = pd.concat([v5_rows(), v4_rows()], ignore_index=True)
 say("not_reread", NOT_REREAD)   # should be empty in the real run: amendments 1 and 2
 for c in P1_COLS:
     if c not in raw: raw[c] = np.nan
-PEOPLE = {r["company_number"]: r for r in gather("people") + [x for s in V5_SECTORS for x in (jsonl(f"{ROOT}/v5_people_{s}.jsonl") if os.path.exists(f"{ROOT}/v5_people_{s}.jsonl") else [])] if not r.get("error")}
+_PF = ["v5_people"] + (["v51_people", "v51_fixpeople"] if V51 else [])
+PEOPLE = {r["company_number"]: r for r in gather("people") + [x for s in V5_SECTORS for f in _PF for x in (jsonl(f"{ROOT}/{f}_{s}.jsonl") if os.path.exists(f"{ROOT}/{f}_{s}.jsonl") else [])] if not r.get("error")}
 d = add_v3_features(filters(build(raw)), PEOPLE, {}, load_grants())
 d = add_petitions(d)
 for c in P1_COLS: d[c] = pd.to_numeric(d[c], errors="coerce")
 d["test"] = d["test"].fillna(False).astype(bool)
 d["young"] = d["young"].fillna(False).astype(bool) if "young" in d else False
+d["fresh"] = d["fresh"].fillna(False).astype(bool) if "fresh" in d else False
+assert not (d["fresh"] & ~d["test"]).any(), "a fresh v5.1 company is marked as training"
 assert not (d["young"] & ~d["test"]).any(), "a fresh tech company is marked as training"
 
 # ---------------------------------------------------------------- sets: fixed by company, test never touched until the end
 test_cos = set(d.loc[d["test"], "company_number"]); v4_cos = set(d.loc[d["source"] == "v4", "company_number"])
-young_cos = set(d.loc[d["young"], "company_number"])
+young_cos = set(d.loc[d["young"], "company_number"]); fresh_cos = set(d.loc[d["fresh"], "company_number"])
 assert not (test_cos & v4_cos), "a v4 company is in the v5 test set"
-assert all(is_test(c) for c in test_cos - young_cos) and not any(is_test(c) for c in set(d.loc[~d["test"] & (d["source"] == "v5"), "company_number"]))
+assert not (fresh_cos & (v4_cos | set(d.loc[~d["fresh"], "company_number"]))), "a fresh v5.1 company was sampled before"
+assert all(is_test(c) for c in test_cos - young_cos - fresh_cos) and not any(is_test(c) for c in set(d.loc[~d["test"] & (d["source"] == "v5"), "company_number"]))
 trn = d[~d["test"]]
 fit_rows = trn[trn["filed_d"] <= FIT_TO].reset_index(drop=True)
 val_rows = trn[(trn["filed_d"] >= VAL_FROM) & (trn["filed_d"] <= VAL_TO)].reset_index(drop=True)
 final = pd.concat([fit_rows, val_rows], ignore_index=True)
-te = d[d["test"] & ~d["young"]].reset_index(drop=True)      # the fresh tech set is scored only in the early tech step
+te = d[d["test"] & ~d["young"] & ~d["fresh"]].reset_index(drop=True)      # the fresh tech set is scored only in the early tech step
+if V51: te = d[d["fresh"]].reset_index(drop=True)              # v5.1 is tested only on its fresh companies; v5's test companies aren't used
 yt = d[d["young"]].reset_index(drop=True)
 assert not (set(final["company_number"]) & test_cos) and not (set(te["company_number"]) & young_cos)
 say("rows", {n: {"rows": int(len(x)), "companies": int(x["company_number"].nunique()), "failed": int(x["label"].sum()),

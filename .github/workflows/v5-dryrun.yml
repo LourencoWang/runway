@@ -2,7 +2,7 @@
 name: v5 dry run
 on:
   push:
-    branches: [reader-fixes-v5, main]
+    branches: [reader-fixes-v5, main, v5-1]
   workflow_dispatch:
 jobs:
   dryrun:
@@ -17,6 +17,8 @@ jobs:
       - run: pip install lightgbm scikit-learn pandas numpy lxml requests openpyxl
       - name: Train and export on made-up companies
         run: python tests/test_v5_dryrun.py
+      - name: v5.1 train and test on made-up companies
+        run: python tests/test_v51_dryrun.py
       - name: v5 inputs on the website equal training's
         run: python tests/test_v5_inputs_parity.py
       - name: Accounts readers on the v5 branch (Python and worker)
