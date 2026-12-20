@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My companies | Runway</title>
+<meta name="description" content="Keep a list of the companies you deal with and see their insolvency risk band, overdue accounts and Gazette notices in one place.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://runwaycheck.co.uk/companies.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%3Crect%20width=%2248%22%20height=%2248%22%20rx=%2212%22%20fill=%22%23000%22/%3E%3Cpath%20d=%27M37.59%2017.66%20A15%2015%200%201%201%2030.34%2010.41%27%20stroke=%27%23f5f5f2%27%20stroke-width=%278%27%20fill=%27none%27/%3E%3Ccircle%20cx=%2734.61%27%20cy=%2713.39%27%20r=%274.8%27%20fill=%27%234169e1%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=DM+Serif+Display:ital@1&display=swap"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet"></noscript>
+<style>
+@font-face{font-family:"Bergoom";src:url(/assets/fonts/bergoom/Bergoom-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{color-scheme:dark;--bg:#000;--ink:#f5f5f2;--soft:#adada7;--line:#262626;--card:#0e0e0e;--card2:#161616;--light:#ffd479;--accent:#4169e1;--calm:#4cc96a;--amber:#ffc444;--brick:#ff5a45;--blue:#9ec5ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--ink);text-underline-offset:4px;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--light);outline-offset:3px}
+.wrap{width:min(1180px,100% - 36px);margin:0 auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+nav.top{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:600 22px Manrope,sans-serif;letter-spacing:-.04em;text-decoration:none}
+.navr{display:flex;align-items:center;gap:18px;font-size:15px}
+.navr a.acct{color:var(--soft);text-decoration:none}.navr a.acct:hover{color:var(--ink)}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 22px;border-radius:999px;background:var(--ink);color:#000;font:500 15px Manrope,sans-serif;text-decoration:none;border:0;cursor:pointer}
+main{width:min(1000px,100% - 36px);margin:0 auto;padding:clamp(36px,6vw,72px) 0 64px}
+h1{font-weight:300;font-size:clamp(40px,6vw,64px);line-height:1.02;letter-spacing:-.045em;margin:0 0 14px}
+h1 em{font-family:"DM Serif Display",Georgia,serif;font-weight:400;color:var(--accent);letter-spacing:-.02em}
+h2{font:500 18px/1.3 Manrope,sans-serif;letter-spacing:-.01em;margin:0}
+.lede{color:var(--soft);font-size:18px;margin:0 0 28px;max-width:62ch}
+button{font:500 14px Manrope,sans-serif;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}
+button:hover{border-color:#555}
+button.main{background:var(--ink);color:#000;border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink)}
+button[disabled]{opacity:.55;cursor:default}
+button.link{background:none;border:0;padding:0;min-height:0;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+button.danger{border-color:color-mix(in srgb,var(--brick) 60%,var(--line));color:#ffb3a8}
+input,select,textarea{font:16px Manrope,sans-serif;width:100%;min-height:42px;border:1px solid var(--line);border-radius:12px;background:#050505;color:var(--ink);padding:8px 12px}
+input:focus,select:focus,textarea:focus{border-color:var(--light);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--light) 18%,transparent)}
+input[type=file]{padding:8px;min-height:44px}
+input[type=file]::file-selector-button{font:500 14px Manrope,sans-serif;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:6px 14px;margin-right:10px;cursor:pointer}
+textarea{resize:vertical;line-height:1.5}
+label{display:block;font-size:14px;color:var(--soft);margin:0 0 6px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,24px);margin:0 0 16px}
+.msg{min-height:0;margin:0 0 12px;font-size:15px;color:#d6e6ff}
+.msg:empty{display:none}
+.msg.box{padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.note{font-size:13.5px;color:var(--soft);margin:8px 0 0}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.groups{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.groups .n{font:400 12.5px Bergoom,Manrope,sans-serif;opacity:.75;margin-left:6px}
+.newgrp{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:0 0 16px}
+.newgrp[hidden]{display:none}
+.newgrp div{flex:1 1 220px}
+.risk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.risk div{border-top:1px solid var(--line);padding-top:10px}
+.risk b{display:block;font:300 clamp(28px,4vw,40px)/1.05 Manrope,sans-serif;letter-spacing:-.04em}
+.risk span{display:block;font-size:14px;color:var(--soft);margin-top:4px}
+.tips{margin:12px 0 0;padding-left:18px;color:#d6d6d1;font-size:14.5px}
+.tips li{margin:4px 0}
+.picks{display:grid;gap:6px;margin-top:10px}
+.pick{text-align:left;border-radius:14px;padding:10px 14px;display:grid;gap:2px;font-weight:400}
+.pick b{font-weight:500}.pick span{color:var(--soft);font-size:13px}
+details.imp summary{cursor:pointer;font:500 16px Manrope,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.imp summary::-webkit-details-marker{display:none}
+details.imp summary::after{content:"+";color:var(--soft);font-weight:300;font-size:22px;line-height:1}
+details.imp[open] summary::after{content:"\2212"}
+.impgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--soft);font-size:13px}
+td.n,th.n{text-align:right;font-family:Bergoom,Manrope,sans-serif;white-space:nowrap}
+.scroll{overflow-x:auto;margin-top:10px}
+.probs{margin:10px 0 0;padding-left:18px;color:#ffd2cc;font-size:14px}
+.listhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin:8px 0 10px}
+.listhead p{margin:0;color:var(--soft);font-size:14px}
+ul.cos{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.co{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.cohd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start}
+.cohd h3{margin:0;font:500 17px/1.3 Manrope,sans-serif}
+.cohd h3 a{text-decoration:none}.cohd h3 a:hover{text-decoration:underline}
+.num{font:400 12.5px Bergoom,Manrope,sans-serif;color:var(--soft)}
+.band{font:500 15px Manrope,sans-serif;white-space:nowrap;text-align:right}
+.band small{display:block;font:400 12.5px Manrope,sans-serif;color:var(--soft)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 0;padding:0;list-style:none;font-size:14px;color:#cfcfca}
+.facts li.warn{color:var(--amber)}.facts li.bad{color:var(--brick)}
+.why{margin:8px 0 0;font-size:14px;color:var(--soft)}
+.mine{margin:8px 0 0;font-size:14px;color:#cfcfca;white-space:pre-wrap;overflow-wrap:anywhere}
+.mine b{font-weight:500;color:var(--ink)}
+.coact{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:14px;align-items:center}
+.edit{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.edit[hidden]{display:none}
+.edit .full{grid-column:1/-1}
+.empty{color:var(--soft);border:1px dashed var(--line);border-radius:14px;padding:16px;margin:0}
+.signedout{max-width:60ch}
+.signedout p{color:#d6d6d1}
+footer{border-top:1px solid var(--line);padding:32px 0 40px;color:var(--soft);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+footer a{color:var(--soft)}
+footer .links{display:flex;gap:18px;flex-wrap:wrap}
+footer .links a{display:inline-block;padding:6px 0}
+@media (max-width:700px){.impgrid,.edit,.risk{grid-template-columns:minmax(0,1fr)}.navr .hidem{display:none}.cohd{grid-template-columns:minmax(0,1fr)}.band{text-align:left}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Site"><div class="wrap"><a class="logo" href="/" aria-label="Runway home"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="7.5" fill="none"/><circle cx="34.61" cy="13.39" r="4.4" fill="#4169e1"/></svg>runway</a>
+  <div class="navr"><a id="acctLink" class="acct" href="/account.html">Sign in</a><a class="pill hidem" href="/check.html">Check a company</a></div></div></nav>
+<main id="main">
+<h1>My <em>companies</em></h1>
+<p class="lede">The companies you deal with, their risk band and what has changed. Scores are worked out again each time you open this page.</p>
+<p class="msg box" id="msg" role="status" aria-live="polite"></p>
+
+<section id="out" class="signedout" hidden aria-labelledby="outH">
+  <h2 id="outH">Sign in to see your companies</h2>
+  <p>Keep a list of your clients, suppliers or a company offering you a job. Runway shows each one's risk band, overdue accounts and Gazette notices, and can email you when something changes.</p>
+  <p><button type="button" class="main" id="signIn">Sign in</button></p>
+  <p class="note">No password: sign in with Google or an email link. Your list is private to your account.</p>
+</section>
+<p id="loading" class="note">Loading your companies...</p>
+
+<div id="app" hidden>
+  <section class="panel" id="move" hidden aria-labelledby="moveH">
+    <h2 id="moveH">Move your saved watchlist?</h2>
+    <p class="note" id="moveTxt"></p>
+    <div class="btns"><button type="button" class="main" id="moveYes">Move them to My companies</button><button type="button" id="moveNo">Not now</button></div>
+  </section>
+
+  <section class="panel" id="riskP" aria-labelledby="riskH">
+    <h2 id="riskH">Money at risk</h2>
+    <div id="risk"></div>
+  </section>
+
+  <div class="groups" role="group" aria-label="Groups" id="groups"></div>
+  <form class="newgrp" id="newGrp" hidden><div><label for="grpName">Name of the new group</label><input id="grpName" maxlength="40" autocomplete="off"></div><button type="submit" class="main">Add group</button><button type="button" id="grpCancel">Cancel</button></form>
+  <form class="newgrp" id="renGrp" hidden><div><label for="grpNew">New name for this group</label><input id="grpNew" maxlength="40" autocomplete="off"></div><button type="submit" class="main">Rename</button><button type="button" id="renCancel">Cancel</button></form>
+
+  <section class="panel" aria-labelledby="addH">
+    <h2 id="addH">Add a company</h2>
+    <form id="addF" class="row2" style="margin-top:10px" autocomplete="off"><div><label for="addQ">Company name or 8-character number</label><input id="addQ" spellcheck="false"></div><button type="submit" class="main" id="addGo">Find</button></form>
+    <div id="addRes"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="impH">
+    <details class="imp" id="imp"><summary id="impH">Import a list</summary>
+      <p class="note">Paste or upload a CSV file with a company number on each row. Optional columns: name, group and amount owed (in pounds). A header row with those words helps; without one, the columns are read in that order.</p>
+      <div class="impgrid">
+        <div><label for="impText">Paste the list</label><textarea id="impText" rows="5" spellcheck="false" placeholder="company_number,name,group,amount_owed&#10;06759752,Feed It Back Limited,Clients,1200"></textarea></div>
+        <div><label for="impFile">Or upload a CSV file</label><input type="file" id="impFile" accept=".csv,text/csv,text/plain"></div>
+      </div>
+      <div class="btns"><button type="button" id="impPrev">Preview</button></div>
+      <div id="impOut"></div>
+    </details>
+  </section>
+
+  <div class="listhead"><h2 id="listH">Clients</h2><p id="listMeta"></p></div>
+  <ul class="cos" id="cos" aria-labelledby="listH"></ul>
+  <p class="note">Bands rank warning signs in a company's public filings against companies that failed. They don't say whether a company will fail, and most companies rated Higher risk don't. Not financial advice.</p>
+</div>
+</main>
+<footer><div class="wrap"><span>Runway is not affiliated with Companies House or any credit reference agency.</span>
+<span class="links"><a href="/warning-signs.html">Warning signs</a><a href="/faq.html">FAQ</a><a href="/accuracy.html">Accuracy</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://www.linkedin.com/in/lourencowang">Contact</a></span></div></footer>
+<script src="model/site_model.js"></script>
+<script src="model/site_model_tech.js"></script>
+<script src="model/site_model_v5.js"></script>
+<script src="model/engine.js"></script>
+<script src="assets/score-core.js"></script>
+<script src="assets/account.js"></script>
+<script>
+{
+const LOOKUP_URL = "https://api.runwaycheck.co.uk";
+const RS = window.RunwayScore, DS = RS.dataStore();
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate = RS.fmtDate;
+const pounds = v => "£" + Number(v).toLocaleString("en-GB", { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const DEFAULT_GROUPS = ["Clients", "Suppliers", "Job offers"];
+const RANK = { Low: 0, Medium: 1, High: 2 };
+const bandWords = b => b === "High" ? "Higher risk" : b === "Medium" ? "Medium risk" : b === "Low" ? "Low risk" : "Not rated";
+const bandColour = b => b === "High" ? "var(--brick)" : b === "Medium" ? "var(--amber)" : b === "Low" ? "var(--calm)" : "var(--soft)";
+const normNum = s => { const v = String(s ?? "").toUpperCase().replace(/\s/g, ""); return /^\d{1,8}$/.test(v) ? v.padStart(8, "0") : v; };
+const validNum = v => /^([A-Z]{2}\d{6}|\d{8})$/.test(v);
+const say = (t, html) => { if (html) $("msg").innerHTML = t; else $("msg").textContent = t; };
+const timeOf = iso => { const t = new Date(iso); return Number.isNaN(+t) ? "" : t.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); };
+const RA = () => window.RunwayAccount;
+
+let ROWS = [], GROUP = "Clients", EXTRA_GROUPS = [], OPEN = null;
+try { EXTRA_GROUPS = JSON.parse(localStorage.getItem("runway-groups") || "[]").filter(g => typeof g === "string"); } catch (e) {}
+const saveGroups = () => { try { localStorage.setItem("runway-groups", JSON.stringify(EXTRA_GROUPS)); } catch (e) {} };
+
+// ---- live scores: one lookup per company, at most 4 at a time, kept for this browser session
+const CKEY = "runway-mycos-live-v1";
+let CACHE = {}; try { CACHE = JSON.parse(sessionStorage.getItem(CKEY) || "{}") || {}; } catch (e) {}
+const LIVE = new Map();   // number -> { state: "loading" | "ok" | "error", r }
+for (const [n, v] of Object.entries(CACHE)) if (v && v.r) LIVE.set(n, { state: "ok", r: v.r });
+const QUEUE = []; let RUNNING = 0;
+function want(n) { if (LIVE.has(n)) return; LIVE.set(n, { state: "loading" }); QUEUE.push(n); pump(); }
+function pump() {
+  while (RUNNING < 4 && QUEUE.length) {
+    const n = QUEUE.shift(); RUNNING++;
+    check(n).finally(() => { RUNNING--; pump(); });
+  }
+}
+async function check(n) {
+  try {
+    const res = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(n)}&history=0&v=7`);
+    const d = await res.json();
+    if (!res.ok || d.error || !d.company) throw new Error(d.error || "lookup");
+    await DS.load(d.company.number, d.company.name);
+    const r = RS.fromLookup(d, { data: DS });
+    LIVE.set(n, { state: "ok", r }); CACHE[n] = { r }; try { sessionStorage.setItem(CKEY, JSON.stringify(CACHE)); } catch (e) {}
+    const row = ROWS.find(x => x.company_number === n);
+    if (row && !row.name && r.name) { row.name = r.name; try { await RA().update(n, { name: r.name }); } catch (e) {} }   // imported without a name
+  } catch (e) { LIVE.set(n, { state: "error" }); }
+  drawRow(n); drawRisk();
+}
+
+// ---- what each company looks like now (live) or at the daily check (last_state)
+function view(row) {
+  const L = LIVE.get(row.company_number), S = row.last_state || null;
+  const r = L && L.state === "ok" ? L.r : null;
+  const src = r || S;
+  return { live: r, last: S, loading: L && L.state === "loading", failed: L && L.state === "error",
+           band: src ? (src.rated ? src.band : null) : undefined, src };
+}
+function change(v) {   // better or worse than at the last daily check
+  if (!v.live || !v.last || !v.last.checked_at) return null;
+  const was = v.last.rated ? v.last.band : null, now = v.live.rated ? v.live.band : null, on = fmtDate(String(v.last.checked_at).slice(0, 10));
+  if (was && now && RANK[now] > RANK[was]) return { cls: "bad", t: `Riskier than on ${on} (was ${bandWords(was)})` };
+  if (was && now && RANK[now] < RANK[was]) return { cls: "", t: `Less risky than on ${on} (was ${bandWords(was)})` };
+  if (was && !now) return { cls: "warn", t: `No longer rated (was ${bandWords(was)} on ${on})` };
+  if (!was && now) return { cls: "", t: `Now rated (not rated on ${on})` };
+  return { cls: "", t: `No change since ${on}` };
+}
+function rowSummary(row) {
+  const v = view(row), n = row.company_number, name = row.name || (v.src && v.src.name) || n;
+  const href = `check.html?company=${encodeURIComponent(n)}`;
+  let band, sub = "";
+  if (v.band === undefined) { band = v.loading ? "Checking..." : v.failed ? "Couldn't check" : "Not checked yet"; }
+  else band = bandWords(v.band);
+  if (v.live) sub = `checked ${timeOf(v.live.checked_at)}`; else if (v.last && v.last.checked_at) sub = `last checked ${fmtDate(String(v.last.checked_at).slice(0, 10))}`;
+  if (v.failed && v.last) sub = `lookup failed; ${sub}`;
+  const facts = [], s = v.src;
+  if (s) {
+    const ch = change(v); if (ch) facts.push([ch.cls, ch.t]);
+    if (s.status && s.status !== "active") facts.push(["bad", `Companies House status: ${String(s.status).replace(/-/g, " ")}`]);
+    if (s.accounts_overdue) facts.push(["bad", `Accounts overdue${s.accounts_due ? ` (due ${fmtDate(s.accounts_due)})` : ""}`]);
+    else if (s.accounts_due) facts.push(["", `Next accounts due ${fmtDate(s.accounts_due)}`]);
+    if (Array.isArray(s.gazette)) {
+      const g = s.gazette.filter(x => x.severity !== "info");
+      if (g.length) for (const x of g.slice(0, 2)) facts.push([x.severity === "severe" ? "bad" : "warn", `${x.type}${x.date ? `, ${fmtDate(x.date)}` : ""}`]);
+      else facts.push(["", "No insolvency notices in the Gazette"]);
+    }
+    if (s.director_left) facts.push(["warn", `A director left on ${fmtDate(s.director_left)}`]);
+  }
+  const why = s && !s.rated && s.why_not_rated ? `<p class="why">${esc(s.why_not_rated)}.</p>`.replace(/\.\.<\/p>$/, ".</p>") : "";
+  const mine = [row.amount_owed !== null && row.amount_owed !== undefined && row.amount_owed !== "" ? `<b>Owes you ${esc(pounds(row.amount_owed))}.</b>` : "", row.note ? esc(row.note) : ""].filter(Boolean).join(" ");
+  return `<div class="cohd"><div><h3><a href="${href}">${esc(name)}</a></h3><span class="num">${esc(n)}</span></div>
+    <p class="band" style="margin:0;color:${bandColour(v.band)}">${esc(band)}${sub ? `<small>${esc(sub)}</small>` : ""}</p></div>
+    ${facts.length ? `<ul class="facts">${facts.map(([c, t]) => `<li${c ? ` class="${c}"` : ""}>${esc(t)}</li>`).join("")}</ul>` : ""}${why}
+    ${mine ? `<p class="mine">${mine}</p>` : ""}
+    <div class="coact"><a href="${href}">Full result</a><button type="button" class="link" data-edit="${esc(n)}" aria-expanded="${OPEN === n}" aria-controls="ed-${esc(n)}">Edit${OPEN === n ? "ing" : ""}<span class="vh"> ${esc(name)}</span></button></div>`;
+}
+function groupsAll() {
+  const g = [...DEFAULT_GROUPS];
+  for (const x of [...ROWS.map(r => r.grp || "Clients"), ...EXTRA_GROUPS]) if (x && !g.includes(x)) g.push(x);
+  return g;
+}
+function editForm(row) {
+  const n = esc(row.company_number), opts = groupsAll().map(g => `<option${g === (row.grp || "Clients") ? " selected" : ""}>${esc(g)}</option>`).join("");
+  return `<form class="edit" id="ed-${n}" data-n="${n}" ${OPEN === row.company_number ? "" : "hidden"}>
+    <div><label for="g-${n}">Group</label><select id="g-${n}">${opts}</select></div>
+    <div><label for="a-${n}">Amount it owes you (£)</label><input id="a-${n}" inputmode="decimal" value="${row.amount_owed === null || row.amount_owed === undefined ? "" : esc(row.amount_owed)}" autocomplete="off"></div>
+    <div class="full"><label for="t-${n}">Note</label><textarea id="t-${n}" rows="2" maxlength="1000">${esc(row.note || "")}</textarea></div>
+    <div class="full btns" style="margin-top:0"><button type="submit" class="main">Save changes</button><button type="button" data-close="${n}">Cancel</button><button type="button" class="danger" data-remove="${n}">Remove from My companies</button><span class="note" style="margin:0" aria-live="polite" id="em-${n}"></span></div>
+  </form>`;
+}
+function drawRow(n) {
+  const li = $("co-" + n), row = ROWS.find(x => x.company_number === n); if (!li || !row) return;
+  const sum = li.querySelector(".sum"), had = sum.contains(document.activeElement) ? (document.activeElement.dataset.edit ? "[data-edit]" : "a") : null;
+  sum.innerHTML = rowSummary(row);
+  if (had) sum.querySelector(had).focus();   // a score arriving doesn't move the keyboard focus
+}
+function drawGroups() {
+  const all = groupsAll();
+  if (!all.includes(GROUP)) GROUP = "Clients";
+  const count = g => ROWS.filter(r => (r.grp || "Clients") === g).length;
+  $("groups").innerHTML = all.map(g => `<button type="button" data-grp="${esc(g)}" aria-pressed="${g === GROUP}">${esc(g)}<span class="n">${count(g)}</span></button>`).join("")
+    + `<button type="button" id="grpAdd">New group</button>` + (count(GROUP) ? `<button type="button" id="grpRen">Rename ${esc(GROUP)}</button>` : "");
+}
+function drawList() {
+  drawGroups();
+  const rows = ROWS.filter(r => (r.grp || "Clients") === GROUP).sort((a, b) => String(a.name || a.company_number).localeCompare(String(b.name || b.company_number)));
+  $("listH").textContent = GROUP;
+  const total = ROWS.length;
+  $("listMeta").textContent = `${rows.length} ${rows.length === 1 ? "company" : "companies"} in this group, ${total} in all (up to 300)`;
+  $("cos").innerHTML = rows.length ? rows.map(r => `<li class="co" id="co-${esc(r.company_number)}"><div class="sum">${rowSummary(r)}</div>${editForm(r)}</li>`).join("")
+    : `<li><p class="empty">No companies in ${esc(GROUP)} yet. Add one above, or import a list.</p></li>`;
+  for (const r of ROWS) want(r.company_number);
+  drawRisk();
+}
+function drawRisk() {
+  const owed = ROWS.filter(r => r.amount_owed !== null && r.amount_owed !== undefined && r.amount_owed !== "" && +r.amount_owed > 0);
+  const sum = b => owed.filter(r => view(r).band === b);
+  const hi = sum("High"), md = sum("Medium"), tot = l => l.reduce((a, r) => a + +r.amount_owed, 0);
+  const pending = owed.some(r => view(r).band === undefined);
+  if (!owed.length) { $("risk").innerHTML = `<p class="note">Add the amount each company owes you (Edit, under its name) to see how much is owed by companies rated Higher or Medium risk.</p>`; return; }
+  const co = l => `${l.length} ${l.length === 1 ? "company" : "companies"}`;
+  $("risk").innerHTML = `<div class="risk"><div><b id="riskHigh" style="color:${hi.length ? "var(--brick)" : "inherit"}">${esc(pounds(tot(hi)))}</b><span>owed by ${co(hi)} rated Higher risk</span></div>
+    <div><b id="riskMed" style="color:${md.length ? "var(--amber)" : "inherit"}">${esc(pounds(tot(md)))}</b><span>owed by ${co(md)} rated Medium risk</span></div></div>
+    <p class="note">Out of ${esc(pounds(tot(owed)))} owed to you in all, across every group.${pending ? " Some companies are still being checked." : ""}</p>`
+    + (hi.length || md.length ? `<ul class="tips"><li>You could ask for a deposit, stage payments or shorten payment terms.</li><li>Check the company's latest filings and any Gazette notices before offering more credit.</li><li>Keep invoices and any agreements somewhere you can find them quickly.</li></ul>` : "");
+}
+
+// ---- signed in or out
+async function load() {
+  try { ROWS = (await RA().list()) || []; } catch (e) { ROWS = []; say("Couldn't load your companies. Try again in a minute."); }
+  ROWS = ROWS.map(r => ({ ...r, company_number: normNum(r.company_number) }));
+  drawList(); offerMove();
+}
+function show() {
+  const ra = RA(), u = ra && ra.user();
+  $("loading").hidden = true;
+  $("out").hidden = !!u; $("app").hidden = !u;
+  if (!ra) say("Sign-in isn't available right now. Try again in a minute.");
+  if (u) load();
+}
+$("signIn").addEventListener("click", () => { const ra = RA(); if (ra) ra.openSignIn("Sign in to see My companies"); else say("Sign-in isn't available right now. Try again in a minute."); });
+(async () => {
+  const ra = RA();
+  if (!ra) { show(); return; }
+  try { await ra.ready; } catch (e) {}
+  show();
+  if (ra.onChange) ra.onChange(() => show());
+})();
+
+// ---- the old watchlist kept in this browser by the portfolio check (check.html): offered once
+function offerMove() {
+  let W = null; try { W = JSON.parse(localStorage.getItem("runway-watchlist") || "null"); } catch (e) {}
+  const items = W && Array.isArray(W.items) ? W.items.filter(x => x && x.number) : [];
+  if (!items.length || localStorage.getItem("runway-watchlist-offered")) { $("move").hidden = true; return; }
+  $("moveTxt").textContent = `This browser has a watchlist of ${items.length} ${items.length === 1 ? "company" : "companies"} from the portfolio check. Move ${items.length === 1 ? "it" : "them"} into My companies, under Clients? The list in this browser stays as it is.`;
+  $("move").hidden = false;
+  $("moveYes").onclick = async () => {
+    $("moveYes").disabled = true;
+    try {
+      const res = await RA().addMany(items.map(x => ({ company_number: normNum(x.number), name: x.name || null, grp: "Clients" })));
+      localStorage.setItem("runway-watchlist-offered", "moved"); $("move").hidden = true;
+      say(`Moved ${res && res.added !== undefined ? res.added : items.length} ${(res && res.added) === 1 ? "company" : "companies"} into Clients${res && res.skipped ? `; ${res.skipped} ${res.skipped === 1 ? "was" : "were"} already here or over the limit` : ""}.`);
+      GROUP = "Clients"; await load();
+    } catch (e) { $("moveYes").disabled = false; say("Couldn't move them. Try again in a minute."); }
+  };
+  $("moveNo").onclick = () => { localStorage.setItem("runway-watchlist-offered", "declined"); $("move").hidden = true; say("OK. The watchlist stays in this browser's portfolio check."); };
+}
+
+// ---- groups
+$("groups").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.grp !== undefined) { GROUP = b.dataset.grp; OPEN = null; drawList(); $("groups").querySelector(`[data-grp="${CSS.escape(GROUP)}"]`).focus(); return; }
+  if (b.id === "grpAdd") { $("renGrp").hidden = true; $("newGrp").hidden = false; $("grpName").value = ""; $("grpName").focus(); }
+  if (b.id === "grpRen") { $("newGrp").hidden = true; $("renGrp").hidden = false; $("grpNew").value = GROUP; $("grpNew").focus(); }
+});
+const cleanGroup = s => String(s || "").replace(/\s+/g, " ").trim().slice(0, 40);
+$("newGrp").addEventListener("submit", e => {
+  e.preventDefault(); const g = cleanGroup($("grpName").value);
+  if (!g) { say("Type a name for the group."); $("grpName").focus(); return; }
+  if (!groupsAll().includes(g)) { EXTRA_GROUPS.push(g); saveGroups(); }
+  GROUP = g; $("newGrp").hidden = true; drawList(); say(`Group ${g} is ready: add companies to it below.`);
+  $("groups").querySelector(`[data-grp="${CSS.escape(g)}"]`).focus();
+});
+$("grpCancel").addEventListener("click", () => { $("newGrp").hidden = true; $("grpAdd").focus(); });
+$("renGrp").addEventListener("submit", async e => {
+  e.preventDefault(); const g = cleanGroup($("grpNew").value), old = GROUP;
+  if (!g) { say("Type the new name."); $("grpNew").focus(); return; }
+  if (g === old) { $("renGrp").hidden = true; return; }
+  const move = ROWS.filter(r => (r.grp || "Clients") === old);
+  try {
+    for (const r of move) { await RA().update(r.company_number, { grp: g }); r.grp = g; }
+    EXTRA_GROUPS = EXTRA_GROUPS.filter(x => x !== old); if (!DEFAULT_GROUPS.includes(g) && !EXTRA_GROUPS.includes(g)) EXTRA_GROUPS.push(g); saveGroups();
+    GROUP = g; $("renGrp").hidden = true; drawList(); say(`Renamed ${old} to ${g}.`);
+    $("groups").querySelector(`[data-grp="${CSS.escape(g)}"]`).focus();
+  } catch (err) { say("Couldn't rename the group. Try again in a minute."); drawList(); }
+});
+$("renCancel").addEventListener("click", () => { $("renGrp").hidden = true; });
+
+// ---- add a company, by number or by name
+async function addOne(number, name) {
+  const n = normNum(number);
+  if (ROWS.some(r => r.company_number === n)) { say(`${name || n} is already in My companies.`); return; }
+  if (ROWS.length >= 300) { say("My companies holds up to 300 companies. Remove one to add another."); return; }
+  try {
+    await RA().add({ company_number: n, name: name || null, grp: GROUP });
+    ROWS.push({ company_number: n, name: name || null, grp: GROUP, note: null, amount_owed: null, last_state: null });
+    $("addRes").innerHTML = ""; $("addQ").value = "";
+    drawList(); say(`Added ${name || n} to ${GROUP}.`); $("addQ").focus();
+  } catch (e) { say(/duplicate|already|23505|unique/i.test(String(e && (e.message || e.code) || e)) ? `${name || n} is already in My companies.` : "Couldn't add it. Try again in a minute."); }
+}
+$("addF").addEventListener("submit", async e => {
+  e.preventDefault();
+  const q = $("addQ").value.trim(); $("addRes").innerHTML = "";
+  if (!q) { say("Type a company name or number first."); $("addQ").focus(); return; }
+  $("addGo").disabled = true;
+  try {
+    if (/^([A-Za-z]{2}\d{6}|\d{1,8})$/.test(q.replace(/\s/g, ""))) {
+      say(`Looking up ${normNum(q)}...`);
+      const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(normNum(q))}&history=0&v=7`), d = await r.json();
+      if (!r.ok || d.error || !d.company) { say(d.error || "No company with that number. Check it and try again."); return; }
+      await addOne(d.company.number, d.company.name);
+    } else {
+      say(`Searching Companies House for "${q}"...`);
+      const r = await fetch(`${LOOKUP_URL}/search?q=${encodeURIComponent(q)}`), d = await r.json();
+      if (!r.ok || d.error) { say(d.error || "The search didn't work. Try the company number."); return; }
+      if (!d.items || !d.items.length) { say("No companies with that name. Check the spelling, or use the company number."); return; }
+      say(`${d.items.length} ${d.items.length === 1 ? "match" : "matches"} for "${q}". Pick one to add it to ${GROUP}.`);
+      $("addRes").innerHTML = `<div class="picks" role="group" aria-label="Matches">${d.items.slice(0, 20).map(it => `<button type="button" class="pick" data-n="${esc(it.number)}" data-name="${esc(it.name)}"><b>${esc(it.name)}</b><span>${esc(it.number)}${it.status && it.status !== "active" ? ", " + esc(String(it.status).replace(/-/g, " ")) : ""}${it.address ? ", " + esc(it.address) : ""}</span></button>`).join("")}</div>`;
+      $("addRes").querySelector(".pick").focus();
+    }
+  } catch (err) { say("Runway's lookup service didn't answer. Try again in a minute."); }
+  finally { $("addGo").disabled = false; }
+});
+$("addRes").addEventListener("click", e => { const b = e.target.closest(".pick"); if (b) addOne(b.dataset.n, b.dataset.name); });
+
+// ---- edit, move, remove
+$("cos").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.edit) { OPEN = OPEN === b.dataset.edit ? null : b.dataset.edit; const n = b.dataset.edit; drawList(); if (OPEN) $("g-" + n).focus(); else $("co-" + n).querySelector("[data-edit]").focus(); return; }
+  if (b.dataset.close) { const n = b.dataset.close; OPEN = null; drawList(); $("co-" + n).querySelector("[data-edit]").focus(); return; }
+  if (b.dataset.remove) {
+    const n = b.dataset.remove, row = ROWS.find(r => r.company_number === n), nm = (row && row.name) || n;
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = `Yes, remove ${nm}`; $("em-" + n).textContent = "Press again to remove it."; return; }
+    try { await RA().remove(n); ROWS = ROWS.filter(r => r.company_number !== n); OPEN = null; drawList(); say(`Removed ${nm}.`); $("listH").setAttribute("tabindex", "-1"); $("listH").focus(); }
+    catch (err) { $("em-" + n).textContent = "Couldn't remove it. Try again."; }
+  }
+});
+$("cos").addEventListener("submit", async e => {
+  const f = e.target.closest("form.edit"); if (!f) return; e.preventDefault();
+  const n = f.dataset.n, row = ROWS.find(r => r.company_number === n); if (!row) return;
+  const grp = $("g-" + n).value, rawA = $("a-" + n).value.trim(), note = $("t-" + n).value.slice(0, 1000).trim();
+  let amount = null;
+  if (rawA) { const v = RS.parse(rawA); if (v === "" || Number.isNaN(v) || v < 0 || v >= 1e12) { $("em-" + n).textContent = "Type the amount in pounds, like 1,200 or 1200.50."; $("a-" + n).focus(); return; } amount = Math.round(v * 100) / 100; }
+  try {
+    await RA().update(n, { grp, note: note || null, amount_owed: amount });
+    Object.assign(row, { grp, note: note || null, amount_owed: amount }); OPEN = null;
+    const moved = grp !== GROUP; drawList();
+    say(moved ? `Saved, and moved ${row.name || n} to ${grp}.` : `Saved ${row.name || n}.`);
+    if (!moved) $("co-" + n).querySelector("[data-edit]").focus(); else $("listH").setAttribute("tabindex", "-1"), $("listH").focus();
+  } catch (err) { $("em-" + n).textContent = "Couldn't save. Try again in a minute."; }
+});
+
+// ---- import a CSV list
+function csvRows(text) {
+  const first = text.split(/\r?\n/)[0] || "", sep = !first.includes(",") && first.includes("\t") ? "\t" : !first.includes(",") && first.includes(";") ? ";" : ",";
+  const rows = []; let row = [], f = "", q = false;
+  for (let k = 0; k < text.length; k++) {
+    const c = text[k];
+    if (q) { if (c === '"' && text[k + 1] === '"') { f += '"'; k++; } else if (c === '"') q = false; else f += c; }
+    else if (c === '"') q = true;
+    else if (c === sep) { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[k + 1] === "\n") k++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f !== "" || row.length) { row.push(f); rows.push(row); }
+  return rows.map(r => r.map(x => x.trim())).filter(r => r.some(x => x !== ""));
+}
+function readList(text) {
+  const all = csvRows(text), probs = [], out = [];
+  if (!all.length) return { out, probs: ["The list is empty."] };
+  const h = all[0].map(x => x.toLowerCase());
+  const isHead = !all[0].some(x => validNum(normNum(x))) && h.some(x => /number|crn|registration|company/.test(x));
+  let col = { num: 0, name: 1, grp: 2, amt: 3 }, start = 0;
+  if (isHead) {
+    start = 1;
+    const find = re => h.findIndex(re);
+    col = { num: find(x => /number|crn|registration/.test(x) || x === "company"), name: find(x => /name/.test(x)), grp: find(x => /group|category|grp/.test(x)), amt: find(x => /owed|owing|amount|balance|outstanding|debt/.test(x)) };
+    if (col.num < 0) return { out, probs: ["Couldn't find a column of company numbers. Name it company_number, or put the numbers in the first column."] };
+  }
+  const seen = new Set(ROWS.map(r => r.company_number)), here = new Set();
+  all.slice(start).forEach((r, k) => {
+    const line = k + start + 1, raw = r[col.num] || "", n = normNum(raw);
+    if (!validNum(n)) { probs.push(`Row ${line}: "${raw.slice(0, 30) || "(blank)"}" isn't a company number (8 characters, like 06759752 or SC123456). Skipped.`); return; }
+    if (here.has(n)) { probs.push(`Row ${line}: ${n} is in the list twice. Added once.`); return; }
+    here.add(n);
+    const o = { company_number: n, name: col.name >= 0 && r[col.name] ? r[col.name].slice(0, 160) : null, grp: col.grp >= 0 && cleanGroup(r[col.grp]) ? cleanGroup(r[col.grp]) : GROUP, amount_owed: null, already: seen.has(n) };
+    if (col.amt >= 0 && r[col.amt]) { const v = RS.parse(r[col.amt]); if (v === "" || Number.isNaN(v) || v < 0 || v >= 1e12) probs.push(`Row ${line}: the amount owed "${r[col.amt].slice(0, 20)}" isn't an amount in pounds, so it was left blank.`); else o.amount_owed = Math.round(v * 100) / 100; }
+    out.push(o);
+  });
+  return { out, probs };
+}
+let IMPORT = [];
+async function preview() {
+  let text = $("impText").value;
+  const f = $("impFile").files && $("impFile").files[0];
+  if (f) { if (f.size > 2e6) { $("impOut").innerHTML = `<p class="probs">That file is over 2 MB. Save just the company numbers and amounts, and try again.</p>`; return; } text = await f.text(); }
+  if (!text.trim()) { $("impOut").innerHTML = `<p class="note">Paste a list or choose a file first.</p>`; $("impText").focus(); return; }
+  const { out, probs } = readList(text), fresh = out.filter(o => !o.already), room = Math.max(0, 300 - ROWS.length);
+  IMPORT = fresh.slice(0, room);
+  if (fresh.length > room) probs.push(`My companies holds up to 300 companies, so only the first ${room} new ones will be added.`);
+  const dup = out.length - fresh.length;
+  $("impOut").innerHTML = `<p class="note" id="impSum">${IMPORT.length ? `${IMPORT.length} ${IMPORT.length === 1 ? "company" : "companies"} ready to add.` : "Nothing new to add."}${dup ? ` ${dup} ${dup === 1 ? "is" : "are"} already in My companies.` : ""}</p>`
+    + (probs.length ? `<p class="note">Rows Runway couldn't read:</p><ul class="probs" id="impProbs">${probs.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : "")
+    + (IMPORT.length ? `<div class="scroll" tabindex="0" role="region" aria-label="Companies to add"><table><thead><tr><th>Number</th><th>Name</th><th>Group</th><th class="n">Owed</th></tr></thead><tbody>${IMPORT.slice(0, 300).map(o => `<tr><td class="num">${esc(o.company_number)}</td><td>${esc(o.name || "(found on adding)")}</td><td>${esc(o.grp)}</td><td class="n">${o.amount_owed === null ? "" : esc(pounds(o.amount_owed))}</td></tr>`).join("")}</tbody></table></div>
+      <div class="btns"><button type="button" class="main" id="impGo">Add ${IMPORT.length} ${IMPORT.length === 1 ? "company" : "companies"}</button><button type="button" id="impCancel">Cancel</button></div>` : "");
+  $("impSum").setAttribute("tabindex", "-1"); $("impSum").focus();
+}
+$("impPrev").addEventListener("click", preview);
+$("impOut").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "impCancel") { IMPORT = []; $("impOut").innerHTML = ""; $("impPrev").focus(); return; }
+  if (b.id !== "impGo") return;
+  b.disabled = true;
+  try {
+    const rows = IMPORT.map(({ company_number, name, grp, amount_owed }) => ({ company_number, name, grp, amount_owed }));
+    const res = await RA().addMany(rows);
+    const fresh = (await RA().list()) || [];
+    // if the amounts didn't go in with the rows, set them one by one
+    for (const o of rows) { const got = fresh.find(r => normNum(r.company_number) === o.company_number); if (got && o.amount_owed !== null && (got.amount_owed === null || got.amount_owed === undefined)) { try { await RA().update(o.company_number, { amount_owed: o.amount_owed }); got.amount_owed = o.amount_owed; } catch (err) {} } }
+    ROWS = fresh.map(r => ({ ...r, company_number: normNum(r.company_number) }));
+    for (const g of new Set(rows.map(o => o.grp))) if (!groupsAll().includes(g)) { EXTRA_GROUPS.push(g); saveGroups(); }
+    IMPORT = []; $("impOut").innerHTML = ""; $("impText").value = ""; $("impFile").value = "";
+    const added = res && res.added !== undefined ? res.added : rows.length;
+    drawList(); say(`Added ${added} ${added === 1 ? "company" : "companies"}${res && res.skipped ? `; ${res.skipped} skipped (already here or over the limit)` : ""}.`);
+    $("listH").setAttribute("tabindex", "-1"); $("listH").focus();
+  } catch (err) { b.disabled = false; say("Couldn't add them. Try again in a minute."); }
+});
+}
+</script>
+</body>
+</html>

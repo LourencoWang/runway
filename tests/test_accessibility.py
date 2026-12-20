@@ -5,7 +5,13 @@ Run from the repo root: python3 tests/test_accessibility.py"""
 import json, os, sys
 from playwright.sync_api import sync_playwright
 AXE = open(os.environ.get("AXE", "node_modules/axe-core/axe.min.js")).read()
-PAGES = ["index.html", "check.html", "accuracy.html", "faq.html", "warning-signs.html", "privacy.html", "terms.html"]
+PAGES = ["index.html", "check.html", "accuracy.html", "faq.html", "warning-signs.html", "privacy.html", "terms.html", "companies.html"]
+# My companies signed in: the account is tests/account_double.js (a stand-in for assets/account.js) with three saved companies
+DOUBLE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "account_double.js")).read()
+SIGNED_IN = """localStorage.setItem('test-ra-user', 'someone@example.test');
+localStorage.setItem('test-ra-rows', JSON.stringify([{company_number: '11111111', name: 'TEST COMPANY LTD', grp: 'Clients', note: 'Pays late', amount_owed: 1200, last_state: null},
+  {company_number: '22222222', name: 'SECOND LTD', grp: 'Clients', note: null, amount_owed: null, last_state: null},
+  {company_number: '33333333', name: 'THIRD LTD', grp: 'Suppliers', note: null, amount_owed: 50, last_state: null}]));"""
 H = {"Access-Control-Allow-Origin": "*"}
 CO = {"company": {"name": "TEST COMPANY LTD", "number": "11111111", "status": "active", "sics": ["62012"], "accountsDue": "2027-09-30"},
       "filing": {"madeUp": "2025-12-31", "filed": "2026-06-30", "incorporated": "2017-08-21", "kind": "full", "prevDaysLate": 0,
@@ -50,6 +56,15 @@ with sync_playwright() as p:
         pg.fill("#batchIn", "11111111"); pg.click("#batchGo"); pg.wait_for_function("!document.querySelector('#batchGo').disabled", timeout=30000)
         pg.evaluate("scrollTo(0, 0)")   # the sticky side menu over scrolled content is a known false alarm for target size
         axe(pg, f"check.html portfolio check {w}px")
+        ctx.close()
+        ctx = b.new_context(viewport={"width": w, "height": h}); pg = ctx.new_page()
+        ctx.route("**/*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=DOUBLE) if r.request.url.endswith("/assets/account.js") else route(r))
+        ctx.add_init_script(SIGNED_IN)
+        pg.goto("file://" + os.path.abspath("companies.html")); pg.wait_for_timeout(1500)
+        if not pg.is_visible("#app"): print(f"FAIL companies.html {w}px: signed-in view not shown"); bad.append("companies signed in")
+        pg.click("#co-11111111 [data-edit]"); pg.click("#imp summary"); pg.wait_for_timeout(200)
+        axe(pg, f"companies.html signed in, editing {w}px")
+        if pg.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"): print(f"FAIL companies.html signed in {w}px: scrolls sideways"); bad.append("companies overflow")
         ctx.close()
     # keyboard: every stop on every page shows where focus is
     pg = b.new_page(); pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith("file://") else r.abort())

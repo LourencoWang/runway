@@ -27,5 +27,9 @@ jobs:
         run: python tests/test_reader_golden.py && node tests/test_reader_golden.mjs && node tests/test_worker_reader.mjs && node tests/test_worker_aa01.mjs && python tests/test_reader_fi.py && node tests/test_reader_fi.mjs
       - name: Filing deadlines
         run: python tests/test_v4_deadlines.py
+      - name: Shared rating logic (assets/score-core.js) matches the check page
+        run: node tests/test_score_core.mjs && python tests/test_score_core_page.py
+      - name: My companies and Save to My companies
+        run: python tests/test_companies.py
       - name: Check page in a browser
         run: python tests/test_lookup_clears_form.py && python tests/test_lookup_loading.py && python tests/test_figures_render.py && python tests/test_watchlist.py && python tests/test_public_record.py && python tests/test_validation.py && python tests/test_check_page_scores.py --check && python3 tests/test_check_page_v5tech.py && python3 tests/test_audit_fixes.py && python3 tests/test_check_page_v5final.py && python3 tests/test_redesign.py
