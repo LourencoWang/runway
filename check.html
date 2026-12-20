@@ -450,10 +450,10 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
   .cohead{padding:10px 14px;gap:8px}
   .coname h1{font-size:18px}
   .coname .src{display:none}
-  .cells{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;padding-bottom:2px}
-  .cells div{padding:0 10px;flex:none}
-  .cells div:first-child{padding-left:0;border-left:0}
-  .cells dd{font-size:12.5px}
+  .cells{row-gap:6px;width:100%}
+  .cells div{padding:0 8px;flex:none}
+  .cells dt{font-size:10.5px}
+  .cells dd{font-size:12px;margin-top:1px}
   .cohead .share button{min-height:30px;font-size:12.5px;padding:0 12px}
   .cnmsg{padding:8px 14px;font-size:12.5px}
   .side{padding:6px 10px}
@@ -1449,7 +1449,7 @@ async function lookupCompany() {
     // the routine part (where the figures came from, what to check) folds away, so on a phone the score comes into view first;
     // anything specific to this company (old accounts, its status, accounts that couldn't be read) stays in sight
     const routine = parts.splice(d.balanceSheet ? 0 : 1, todo.length ? 4 : 3);   // (a missing balance sheet's note goes first and stays)
-    $("cnMsg").innerHTML = `${parts.length ? `<span class="msgkey">${esc(parts.join(" "))}</span> ` : ""}<details class="msgmore"><summary>Figures filled in from Companies House: check them against the accounts</summary>${esc(routine.join(" "))}</details>`;
+    $("cnMsg").innerHTML = `${parts.length ? `<span class="msgkey">${esc(parts.join(" "))}</span> ` : ""}<details class="msgmore"><summary>Filled in from Companies House: check the figures</summary>${esc(routine.join(" "))}</details>`;
     $("f").classList.remove("folded");   // always show the filled-in figures
     render();
   } catch (e) { if (seq === LOOKUP_SEQ) failed("Runway's lookup service didn't answer. Try again in a minute, or type the figures in."); }
