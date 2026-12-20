@@ -5,7 +5,7 @@ Run from the repo root: python3 tests/test_accessibility.py"""
 import json, os, sys
 from playwright.sync_api import sync_playwright
 AXE = open(os.environ.get("AXE", "node_modules/axe-core/axe.min.js")).read()
-PAGES = ["index.html", "check.html", "accuracy.html", "faq.html", "warning-signs.html", "privacy.html", "terms.html"]
+PAGES = ["index.html", "check.html", "accuracy.html", "faq.html", "warning-signs.html", "privacy.html", "terms.html", "job.html", "status.html"]
 H = {"Access-Control-Allow-Origin": "*"}
 CO = {"company": {"name": "TEST COMPANY LTD", "number": "11111111", "status": "active", "sics": ["62012"], "accountsDue": "2027-09-30"},
       "filing": {"madeUp": "2025-12-31", "filed": "2026-06-30", "incorporated": "2017-08-21", "kind": "full", "prevDaysLate": 0,
@@ -46,6 +46,10 @@ with sync_playwright() as p:
         pg.goto("file://" + os.path.abspath("check.html")); pg.wait_for_timeout(400)
         pg.fill("#cn", "11111111"); pg.click("#cnGo"); pg.wait_for_timeout(1200); axe(pg, f"check.html company shown {w}px")
         pg.fill("#cn", "test company"); pg.click("#cnGo"); pg.wait_for_timeout(1000); axe(pg, f"check.html 'Which one?' list {w}px")
+        pg.goto("file://" + os.path.abspath("job.html")); pg.wait_for_timeout(300)
+        pg.fill("#q", "11111111"); pg.click("#go"); pg.wait_for_selector("#result:not([hidden])", timeout=20000); axe(pg, f"job.html company shown {w}px")
+        if pg.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"): print(f"FAIL job.html company shown {w}px: scrolls sideways"); bad.append("job.html result overflow")
+        pg.fill("#q", "test company"); pg.click("#go"); pg.wait_for_selector(".pick"); axe(pg, f"job.html 'Which one?' list {w}px")
         pg.goto("file://" + os.path.abspath("check.html") + "#batch"); pg.wait_for_timeout(400)
         pg.fill("#batchIn", "11111111"); pg.click("#batchGo"); pg.wait_for_function("!document.querySelector('#batchGo').disabled", timeout=30000)
         pg.evaluate("scrollTo(0, 0)")   # the sticky side menu over scrolled content is a known false alarm for target size

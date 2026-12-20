@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Status and data freshness | Runway</title>
+<meta name="description" content="Is Runway working, and how up to date is its data? When each source was last updated: Companies House, The Gazette, the accounts archive, typical figures and the models.">
+<link rel="canonical" href="https://runwaycheck.co.uk/status.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Runway"><meta property="og:url" content="https://runwaycheck.co.uk/status.html"><meta property="og:title" content="Status and data freshness | Runway"><meta property="og:description" content="Is Runway working, and how up to date is its data?"><meta property="og:image" content="https://runwaycheck.co.uk/assets/og.png?v=4"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%3Crect%20width=%2248%22%20height=%2248%22%20rx=%2212%22%20fill=%22%23000%22/%3E%3Cpath%20d=%27M37.59%2017.66%20A15%2015%200%201%201%2030.34%2010.41%27%20stroke=%27%23f5f5f2%27%20stroke-width=%278%27%20fill=%27none%27/%3E%3Ccircle%20cx=%2734.61%27%20cy=%2713.39%27%20r=%274.8%27%20fill=%27%234169e1%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=DM+Serif+Display:ital@1&display=swap"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet"></noscript>
+<style>@font-face{font-family:"Bergoom";src:url(/assets/fonts/bergoom/Bergoom-Regular.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Bergoom";src:url(/assets/fonts/bergoom/Bergoom-Semibold.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{color-scheme:dark;--bg:#000;--ink:#f5f5f2;--soft:#adada7;--line:#262626;--card:#0e0e0e;--accent:#4169e1;--light:#ffd479;--calm:#4cc96a;--amber:#ffc444;--brick:#ff5a45}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--ink);text-underline-offset:4px;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--light);outline-offset:3px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:#000;padding:8px 14px;border-radius:8px;z-index:9}.skip:focus{top:12px}
+.wrap{width:min(1180px,100% - 48px);margin:0 auto}
+nav.top{position:sticky;top:0;z-index:3;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:600 22px Manrope,sans-serif;letter-spacing:-.04em;text-decoration:none}
+.navr{display:flex;align-items:center;gap:18px;font-size:15px}
+.navr a:not(.pill){text-decoration:none;color:var(--soft);padding:10px 0}.navr a:not(.pill):hover{color:var(--ink)}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 22px;border-radius:999px;background:var(--ink);color:#000;font:500 15px Manrope,sans-serif;text-decoration:none;border:0;cursor:pointer}
+main{width:min(760px,100% - 48px);margin:0 auto;padding:clamp(40px,7vw,88px) 0 72px}
+.crumb{font-size:14px;color:var(--soft);margin:0 0 18px}.crumb a{color:var(--soft)}
+h1{font-weight:300;font-size:clamp(40px,6vw,64px);line-height:1.02;letter-spacing:-.045em;margin:0 0 18px}
+h1 em{font-family:"DM Serif Display",Georgia,serif;font-weight:400;color:var(--accent);letter-spacing:-.02em}
+.lede{color:var(--soft);font-size:19px;margin:0 0 28px}
+h2{font-weight:500;font-size:22px;letter-spacing:-.02em;line-height:1.3;margin:44px 0 10px}
+.row h2{font-weight:500;font-size:17px;line-height:1.35;margin:0;letter-spacing:0}
+p,li{color:#d6d6d1}
+.overall{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin:0 0 8px;font-size:18px}
+.overall b{font-weight:500}
+.rows{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+.row .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;align-items:baseline}
+.row p{margin:6px 0 0;font-size:15.5px}
+.row .how{font-size:14px;color:var(--soft)}
+.when{font:15px Bergoom,Manrope,sans-serif;color:var(--ink)}
+.st{display:inline-block;font:500 12.5px/1.3 Manrope,sans-serif;border-radius:999px;padding:2px 9px;border:1px solid currentColor;margin-left:8px;vertical-align:1px}
+.st.ok{color:var(--calm)}.st.behind{color:var(--amber)}.st.down{color:var(--brick)}.st.unknown{color:var(--soft)}
+.src{font-size:14px;color:var(--soft)}
+footer{border-top:1px solid var(--line);padding:32px 0 40px;color:var(--soft);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+footer a{color:var(--soft)}
+footer .links{display:flex;gap:18px;flex-wrap:wrap}
+footer .links a{display:inline-block;padding:6px 0}
+@media (max-width:600px){.navr{gap:14px}.navr a{white-space:nowrap}.navr .pill{padding:8px 14px;font-size:14px}.logo{font-size:19px}.navr a.hide-s{display:none}.row{padding:14px 16px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header><nav class="top" aria-label="Site"><div class="wrap"><a class="logo" href="/" aria-label="Runway home"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="7.5" fill="none"/><circle cx="34.61" cy="13.39" r="4.4" fill="#4169e1"/></svg>runway</a>
+<div class="navr"><a class="hide-s" href="/job.html">Check a job offer</a><a id="acctLink" class="acct" href="/account.html">Sign in</a><a class="pill" href="/check.html">Check a company</a></div></div></nav></header>
+<main id="main">
+<p class="crumb"><a href="/">Runway</a> / Status</p>
+<h1>Status and data <em>freshness</em></h1>
+<p class="lede">Is Runway working, and how up to date is what it shows? Each line below is checked live, in your browser, when you open this page.</p>
+<p class="overall" id="overall" role="status" aria-live="polite">Checking...</p>
+<ul class="rows" id="rows"></ul>
+<h2>If something looks wrong</h2>
+<p>If a date here looks too old, a lookup keeps failing, or a result looks wrong, <a href="https://www.linkedin.com/in/lourencowang" target="_blank" rel="noopener">message us on LinkedIn</a>. The site is also checked automatically every hour.</p>
+<p class="src">Dates come from the files the site itself uses and from the project's public <a href="https://github.com/LourencoWang/runway">code on GitHub</a>. If GitHub is busy, a date may show as "couldn't check"; that doesn't mean the data is out of date.</p>
+</main>
+<footer><div class="wrap"><span>Runway is not affiliated with Companies House or any credit reference agency.</span>
+<span class="links"><a href="/warning-signs.html">Warning signs</a><a href="/faq.html">FAQ</a><a href="/accuracy.html">Accuracy</a><a href="/job.html">Check a job offer</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://www.linkedin.com/in/lourencowang">Contact</a></span></div></footer>
+<script src="assets/account.js" defer></script>
+<script>
+{
+const LOOKUP_URL = window.RUNWAY_LOOKUP_URL || "https://api.runwaycheck.co.uk";
+const REPO = "https://api.github.com/repos/LourencoWang/runway";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const fmtDate = iso => { const [y, m, d] = String(iso).slice(0, 10).split("-").map(Number); return `${d} ${MON[m - 1]} ${y}`; };
+const ageDays = iso => Math.floor((Date.now() - new Date(String(iso).slice(0, 10) + "T00:00:00Z")) / 864e5);
+const ago = iso => { const n = ageDays(iso); return n <= 0 ? "today" : n === 1 ? "yesterday" : `${n} days ago`; };
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+const getJSON = (url, ms = 10000) => withTimeout(fetch(url, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), ms);
+const STATE = { ok: "Up to date", behind: "Behind", down: "Not answering", unknown: "Couldn't check", live: "Working", inuse: "In use" };
+// each source: what it is, how it is kept fresh, and a check that returns { state, when, detail }
+const SOURCES = [
+  { id: "service", name: "Lookup service", how: "Runway's own service that reads Companies House for each lookup. Checked with a quick call that makes no Companies House request.",
+    check: async () => {
+      const t0 = performance.now();
+      try {
+        // any answer from the service (even "not found" from an older version) means it is up; only no answer at all means it is down
+        const r = await withTimeout(fetch(`${LOOKUP_URL}/health`, { cache: "no-store" }), 10000);
+        const ms = Math.round(performance.now() - t0);
+        return { state: "live", when: "Answering now", detail: `It answered in ${ms < 1000 ? ms + " milliseconds" : (ms / 1000).toFixed(1) + " seconds"}${r.status >= 500 ? ", but with an error" : ""}.` };
+      } catch (e) { return { state: "down", when: "Not answering", detail: "Lookups and name searches won't work until it is back. Try again in a few minutes." }; }
+    } },
+  { id: "ch", name: "Companies House", how: "Company details, filings, directors and accounts are read from Companies House when you look a company up. A company looked up in the last day may be shown from Runway's copy, up to a day old.",
+    check: async () => ({ state: "live", when: "Live on each lookup", detail: "" }) },
+  { id: "gazette", name: "The Gazette insolvency notices", how: "Winding-up petitions, administrations and liquidations, rebuilt every morning from The Gazette.",
+    check: async () => {
+      const m = await getJSON("assets/data/gazette/meta.json");
+      if (!m || !m.built) throw new Error("no date");
+      return { state: ageDays(m.built) <= 3 ? "ok" : "behind", when: `${fmtDate(m.built)} (${ago(m.built)})`,
+        detail: `${Number(m.notices || 0).toLocaleString("en-GB")} notices${m.from ? ` since ${fmtDate(m.from)}` : ""}.` };
+    } },
+  { id: "archive", name: "Accounts archive", how: "Companies House's free daily accounts files, saved every day. Companies House often publishes a day's file a few days late. Used for the typical figures and Runway's checks of its own accuracy.",
+    check: async () => {
+      const rel = await getJSON(`${REPO}/releases/tags/accounts-archive`);
+      const days = (rel.assets || []).map(a => (a.name.match(/accounts-(\d{4}-\d{2}-\d{2})/) || [])[1]).filter(Boolean).sort();
+      if (!days.length) throw new Error("none");
+      const newest = days[days.length - 1];
+      return { state: ageDays(newest) <= 7 ? "ok" : "behind", when: `${fmtDate(newest)} (${ago(newest)})`, detail: `Newest day of filings saved. ${days.length} days kept.` };
+    } },
+  { id: "bench", name: "Typical figures by sector", how: "The \"typical\" figures shown next to a company's ratios, rebuilt each month from ordinary companies' accounts. Display only: they never change a score.",
+    check: async () => {
+      await new Promise((res, rej) => { if (typeof BENCH !== "undefined") return res(); const s = document.createElement("script"); s.src = "assets/data/benchmarks.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+      if (typeof BENCH === "undefined" || !BENCH.built) throw new Error("no date");
+      const d = BENCH.archive_days || [];
+      return { state: ageDays(BENCH.built) <= 40 ? "ok" : "behind", when: `${fmtDate(BENCH.built)} (${ago(BENCH.built)})`, detail: d.length === 2 ? `From accounts filed ${fmtDate(d[0])} to ${fmtDate(d[1])}.` : "" };
+    } },
+  ...[["v4", "Model version 4", "model/site_model.js", "Rates a company when its accounts can't be read electronically."],
+      ["v5t", "Model version 5, tech", "model/site_model_tech.js", "Rates tech companies."],
+      ["v5", "Model version 5, other sectors", "model/site_model_v5.js", "Rates information and communication, construction, professional services, and wholesale and retail."]]
+    .map(([id, name, path, what]) => ({ id, name, how: `${what} A model only changes after it has been tested; see <a href="/accuracy.html">how Runway was tested</a>.`, model: true,
+      check: async () => {
+        // the version is near the start of the file, so only the first few kilobytes are fetched
+        const [head, commits] = await Promise.allSettled([
+          withTimeout(fetch(path, { headers: { Range: "bytes=0-4095" } }).then(r => r.ok ? r.text() : Promise.reject(r.status)), 10000),
+          getJSON(`${REPO}/commits?path=${encodeURIComponent(path)}&per_page=1`)]);
+        const v = head.status === "fulfilled" ? (head.value.match(/"version"\s*:\s*"([^"]+)"/) || [])[1] : null;
+        const c = commits.status === "fulfilled" && commits.value && commits.value[0];
+        const date = c && c.commit && (c.commit.committer || c.commit.author || {}).date;
+        if (!v && !date) throw new Error("no info");
+        return { state: date ? "inuse" : "unknown", when: date ? `Last changed ${fmtDate(date)}` : "Couldn't check the date",
+          detail: `${v ? `Version ${v} is live.` : ""}${date ? ` <a href="https://github.com/LourencoWang/runway/commits/main/${esc(path)}" target="_blank" rel="noopener">See its changes</a>.` : ""}` };
+      } })),
+];
+function draw(src, r) {
+  const li = $("row-" + src.id);
+  li.innerHTML = `<div class="top"><h2>${esc(src.name)}<span class="st ${["live", "inuse"].includes(r.state) ? "ok" : r.state}">${esc(STATE[r.state])}</span></h2><span class="when">${esc(r.when)}</span></div>`
+    + (r.detail ? `<p>${r.detail}</p>` : "") + `<p class="how">${src.how}</p>`;
+}
+$("rows").innerHTML = SOURCES.map(s => `<li class="row" id="row-${s.id}"></li>`).join("");
+SOURCES.forEach(s => draw(s, { state: "unknown", when: "Checking...", detail: "" }));
+Promise.all(SOURCES.map(async s => {
+  let r; try { r = await s.check(); } catch (e) { r = { state: "unknown", when: "Couldn't check", detail: "" }; }
+  draw(s, r); return r;
+})).then(rs => {
+  const down = rs[0].state === "down", behind = SOURCES.filter((s, k) => rs[k].state === "behind").map(s => s.name.toLowerCase()), unknown = rs.filter(r => r.state === "unknown").length;
+  $("overall").innerHTML = down ? "<b>The lookup service isn't answering.</b> Lookups won't work right now; the rest of the site does."
+    : behind.length ? `<b>Working, but some data is behind:</b> ${esc(behind.join(", "))}.`
+    : unknown ? "<b>Working.</b> Some dates couldn't be checked just now." : "<b>Everything is working and up to date.</b>";
+});
+}
+</script>
+</body></html>

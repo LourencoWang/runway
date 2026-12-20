@@ -5,6 +5,10 @@
 // GET /search?q=company+name[&start=20]    ->  { items: [{ number, name, status, created, address }], more } (20 matches a page)
 // GET /lookup?company=12345678            ->  { company, filing, balanceSheet, notes, history, people }
 // GET /lookup?company=12345678&history=0  ->  the same without history (used by the batch check, to save requests)
+// GET /resolve?url=https://example.co.uk  ->  { number, name, status, found_on }: the company number printed on a company's
+//                                          website, confirmed at Companies House; or { query, choices } for a LinkedIn
+//                                          company page (LinkedIn itself is never fetched); or { error }
+// GET /health                             ->  { ok: true }, for the status page (no Companies House request, not logged)
 // Usage log: if SUPABASE_URL and SUPABASE_KEY are set, every lookup and search from the site is recorded in the
 // Supabase table `lookups` (see worker/supabase.sql), after the answer is sent, so it never slows a lookup down.
 // history: up to two earlier sets of accounts, each { filing, balanceSheet }, counted as of their own filing date.
@@ -37,11 +41,7 @@ const app = {
       const sh = await caches.default.match(sk);
       if (sh) return withHeaders(sh, cors);
       try {
-        const r = await ch(`/search/companies?q=${encodeURIComponent(q)}&items_per_page=20&start_index=${start}`, env.CH_API_KEY);
-        if (!r.ok) throw new Error("search " + r.status);
-        const d = await r.json();
-        const items = (d.items || []).map(it => ({ number: it.company_number, name: it.title, status: it.company_status, created: it.date_of_creation || null, address: it.address_snippet || "" }));
-        const res = json({ items, more: start + items.length < Math.min(d.total_results || 0, 220) });
+        const res = json(await searchCompanies(q, start, env.CH_API_KEY));
         ctx.waitUntil(caches.default.put(sk, res.clone()));
         return withHeaders(res, cors);
       } catch (e) {
@@ -49,6 +49,19 @@ const app = {
         return json({ error: st >= 400 && st < 500 ? "The name search didn't work for that text. Try fewer symbols, or enter the company number."
           : "Companies House didn't answer. Try again in a minute." }, 502, cors);
       }
+    }
+    // A cheap "are you there?" for the status page: no Companies House request, not logged
+    if (url.pathname === "/health") return json({ ok: true }, 200, { ...cors, "Cache-Control": "no-store" });
+    if (url.pathname === "/resolve") {
+      const target = (url.searchParams.get("url") || "").trim().slice(0, 500);
+      if (!target) return json({ error: "Paste the company's website or its LinkedIn page." }, 400, cors);
+      const rk = new Request(`https://runway-lookup.cache/resolve1/${encodeURIComponent(resolveKey(target))}`);
+      const rh = await caches.default.match(rk);
+      if (rh) return withHeaders(rh, cors);
+      const out = await resolve(target, env.CH_API_KEY);
+      const res = json(out.body, out.status);
+      if (out.status === 200) ctx.waitUntil(caches.default.put(rk, res.clone()));
+      return withHeaders(res, cors);
     }
     if (url.pathname !== "/lookup") return json({ error: "Not found" }, 404, cors);
     const number = normalise(url.searchParams.get("company"));
@@ -154,7 +167,10 @@ export async function lookup(number, key, withHistory = true) {
                     sh01Dates: filings.filter(f => f.type === "SH01" && f.date).map(f => String(f.date).slice(0, 10)).sort(),
                     office: officeOf(profile, filings), strikeOff: strikeOffOf(filings),
                     accountsDue: (profile.accounts && (profile.accounts.next_due || (profile.accounts.next_accounts || {}).due_on)) || null,
-                    accountsOverdue: !!(profile.accounts && (profile.accounts.overdue || (profile.accounts.next_accounts || {}).overdue)) };
+                    accountsOverdue: !!(profile.accounts && (profile.accounts.overdue || (profile.accounts.next_accounts || {}).overdue)),
+                    // for the job offer page: whether the yearly confirmation statement is up to date (display only)
+                    confirmationDue: (profile.confirmation_statement && profile.confirmation_statement.next_due) || null,
+                    confirmationOverdue: !!(profile.confirmation_statement && profile.confirmation_statement.overdue) };
   const created = day(company.incorporated);
   if (company.status !== "active") notes.push(`Companies House lists this company as ${String(company.status).replace(/-/g, " ")}.`);
   // Directors and charges: if Companies House is slow on a very large company, carry on without them rather than fail
@@ -520,6 +536,172 @@ function metaFor(facts, d) {
   return { currency: m.currency || null, periodMonths: months === null ? null : Math.round(months * 10) / 10, group: !!m.group };
 }
 
+// ---------------------------------------------------------------------------------------------- name search
+export async function searchCompanies(q, start, key) {
+  const r = await ch(`/search/companies?q=${encodeURIComponent(q)}&items_per_page=20&start_index=${start}`, key);
+  if (!r.ok) throw new Error("search " + r.status);
+  const d = await r.json();
+  const items = (d.items || []).map(it => ({ number: it.company_number, name: it.title, status: it.company_status, created: it.date_of_creation || null, address: it.address_snippet || "" }));
+  return { items, more: start + items.length < Math.min(d.total_results || 0, 220) };
+}
+
+// ---------------------------------------------------------------------------------------------- website or LinkedIn link
+// UK companies must print their registered number on their website (Companies (Trading Disclosures) Regulations 2008), so
+// /resolve reads the home page, and if the number isn't there, the contact, about, privacy and terms pages, and looks for
+// a company number next to words like "Company number" or "Registered in England". A number is only returned once
+// Companies House confirms it exists. LinkedIn is never fetched: its company page address is turned into words for the
+// name search. Safety: http and https only, standard ports only, no IP addresses or local names, at most 3 redirects
+// (each one checked again), 8 seconds and 1 MB per page. (Cloudflare Workers can't reach private networks anyway.)
+const RESOLVE_MAX_BYTES = 1024 * 1024, RESOLVE_TIMEOUT = 8000, RESOLVE_MAX_REDIRECTS = 3;
+const RESOLVE_PAGES = ["contact", "about", "privacy", "terms"];
+const RESOLVE_UA = "RunwayCheck/1.0 (+https://runwaycheck.co.uk/status.html)";
+export function resolveKey(target) {
+  const u = safeUrl(target);
+  return u ? (u.hostname.replace(/^www\./, "") + u.pathname.replace(/\/+$/, "")).toLowerCase() : String(target).toLowerCase().slice(0, 200);
+}
+function linkedInSlug(u) {
+  if (!/(^|\.)linkedin\.com$/i.test(u.hostname)) return null;
+  const m = u.pathname.match(/^\/company\/([^/?#]+)/i);
+  return m ? m[1] : "";
+}
+export function slugWords(slug) {
+  let t = slug; try { t = decodeURIComponent(slug); } catch (e) {}
+  const words = t.toLowerCase().replace(/[^a-z0-9&]+/g, " ").trim().split(/\s+/).filter(Boolean);
+  while (words.length > 1 && /^\d+$/.test(words[words.length - 1])) words.pop();   // LinkedIn sometimes adds a number to a slug
+  return words.join(" ").slice(0, 80);
+}
+// A web address Runway may fetch, or null
+export function safeUrl(text) {
+  let s = String(text || "").trim();
+  if (!s || /\s/.test(s)) return null;
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = "https://" + s;
+  let u; try { u = new URL(s); } catch (e) { return null; }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+  if (u.username || u.password || u.port) return null;   // URL() drops a port that is the default (80, 443)
+  const h = u.hostname.toLowerCase();
+  if (!h.includes(".") || h.startsWith("[") || /^[\d.]+$/.test(h)) return null;   // no bare names, IPv6 or IPv4 addresses
+  if (/(^|\.)(localhost|local|internal|intranet|lan|home|corp|localdomain|home\.arpa|in-addr\.arpa|ip6\.arpa|test|invalid|example)$/.test(h)) return null;
+  u.hash = "";
+  return u;
+}
+async function readCapped(res, max) {
+  const len = Number(res.headers.get("Content-Length") || 0);
+  if (len > max) { try { if (res.body) await res.body.cancel(); } catch (e) {} return { text: "", tooBig: true }; }
+  if (!res.body) return { text: "", tooBig: false };
+  const reader = res.body.getReader(), parts = []; let total = 0, tooBig = false;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const room = max - total;
+    if (value.byteLength > room) { parts.push(value.slice(0, room)); total = max; tooBig = true; try { await reader.cancel(); } catch (e) {} break; }
+    parts.push(value); total += value.byteLength;
+  }
+  const all = new Uint8Array(total); let o = 0; for (const p of parts) { all.set(p, o); o += p.byteLength; }
+  return { text: new TextDecoder("utf-8").decode(all), tooBig };
+}
+// One page: follows up to 3 redirects, each to an address that passes safeUrl. Returns { url, html } or { error }.
+async function fetchPage(start, timeoutMs) {
+  let u = start;
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), timeoutMs), signal = ac.signal;
+  try {
+    for (let hop = 0; hop <= RESOLVE_MAX_REDIRECTS; hop++) {
+      const r = await fetch(u.toString(), { redirect: "manual", signal, headers: { "User-Agent": RESOLVE_UA, Accept: "text/html,application/xhtml+xml" } });
+      if (r.status >= 300 && r.status < 400) {
+        const loc = r.headers.get("Location");
+        try { if (r.body) await r.body.cancel(); } catch (e) {}
+        if (!loc || hop === RESOLVE_MAX_REDIRECTS) return { error: "redirects" };
+        const next = safeUrl(new URL(loc, u).toString());
+        if (!next) return { error: "refused" };
+        u = next; continue;
+      }
+      if (!r.ok) { try { if (r.body) await r.body.cancel(); } catch (e) {} return { error: "status " + r.status, status: r.status }; }
+      const type = (r.headers.get("Content-Type") || "text/html").toLowerCase();
+      if (!/text\/html|application\/xhtml|text\/plain/.test(type)) { try { if (r.body) await r.body.cancel(); } catch (e) {} return { error: "not a page" }; }
+      const { text, tooBig } = await readCapped(r, RESOLVE_MAX_BYTES);
+      return { url: u, html: text, tooBig };
+    }
+  } catch (e) { return { error: signal.aborted ? "timeout" : "network" }; }
+  finally { clearTimeout(timer); }
+  return { error: "redirects" };
+}
+export function pageText(html) {
+  return String(html || "").replace(/<(script|style|template|svg)\b[\s\S]*?<\/\1\s*>/gi, " ").replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<br\s*\/?>|<\/(p|div|li|td|tr|h\d|footer|section|span)>/gi, " | ").replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;|&#xa0;/gi, " ").replace(/&amp;/gi, "&").replace(/&#8203;|&#x200b;|\u200b/gi, "")
+    .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/\s+/g, " ");
+}
+// Company numbers printed next to the words companies use for them, in the order they appear on the page
+const NUMBER_WORDS = /\b(?:company\s*(?:registration\s*)?(?:number|no\b\.?|num\b\.?|reg(?:istration)?\b\.?\s*(?:no\b\.?|number)?)|registered\s+(?:in|at)\s+(?:england|scotland|wales|northern\s+ireland|the\s+uk|the\s+united\s+kingdom)|registered\s+(?:company\s+)?(?:number|no\b\.?)|registration\s+(?:number|no\b\.?)|reg\.?\s*(?:no\b\.?|number)|crn\b)/gi;
+export function findNumbers(text) {
+  const out = [];
+  for (const m of text.matchAll(NUMBER_WORDS)) {
+    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 90);
+    const hit = after.match(/(?<![A-Za-z0-9])((?:SC|NI|OC|SO|NC|R0)\s?\d{6}|\d{8})(?![A-Za-z0-9])/i)
+      || (() => { const k = after.match(/^[\s:.#,\-\u2013|()a-z]{0,25}?(?<!\d)(\d{7})(?!\d)/i); return k ? [k[0], k[1]] : null; })();
+    if (!hit) continue;
+    const n = normalise(hit[1].replace(/\s/g, ""));
+    if (n && !out.includes(n)) out.push(n);
+  }
+  return out;
+}
+function sameSiteLinks(html, base) {
+  const links = [];
+  for (const m of String(html || "").matchAll(/<a\b[^>]*\bhref\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
+    const href = m[2] ?? m[3] ?? m[4];
+    try { const u = new URL(href, base); if (u.hostname === base.hostname && /^https?:$/.test(u.protocol)) links.push(u); } catch (e) {}
+  }
+  return links;
+}
+export async function resolve(target, key, opts = {}) {
+  const timeoutMs = opts.timeoutMs || RESOLVE_TIMEOUT;
+  const u = safeUrl(target);
+  if (!u) return { status: 400, body: { error: "Runway can only read a company's public website (like example.co.uk) or its LinkedIn page." } };
+  const slug = linkedInSlug(u);
+  if (slug !== null) {
+    const q = slug ? slugWords(slug) : "";
+    if (q.length < 2) return { status: 400, body: { error: "Paste the company's LinkedIn page (linkedin.com/company/...), or search by its name." } };
+    try {
+      const d = await searchCompanies(q, 0, key);
+      return { status: 200, body: { from: "linkedin", query: q, choices: d.items, more: d.more } };
+    } catch (e) { return { status: 502, body: { error: "Companies House didn't answer. Try again in a minute." } }; }
+  }
+  const tried = [];
+  const confirm = async nums => {
+    for (const n of nums.slice(0, 3)) {
+      const r = await ch(`/company/${n}`, key);
+      if (r.status === 404) continue;
+      if (!r.ok) throw new Error("profile " + r.status);
+      const p = await r.json();
+      return { number: n, name: p.company_name || null, status: p.company_status || null };
+    }
+    return null;
+  };
+  try {
+    const home = await fetchPage(u, timeoutMs);
+    if (home.error) {
+      const why = home.error === "refused" ? "The website sent Runway to an address it won't open." : home.error === "timeout" ? "The website took too long to answer."
+        : "Runway couldn't open that website.";
+      return { status: 502, body: { error: `${why} Search by the company's name instead.` } };
+    }
+    tried.push(home.url.toString());
+    let found = await confirm(findNumbers(pageText(home.html)));
+    if (found) return { status: 200, body: { ...found, found_on: home.url.toString() } };
+    // the contact, about, privacy and terms pages: the site's own links to them if it has any, else the usual addresses
+    const links = sameSiteLinks(home.html, home.url);
+    const pages = RESOLVE_PAGES.map(w => links.find(l => new RegExp(`^/${w}`, "i").test(l.pathname)) || new URL(`/${w}`, home.url))
+      .map(l => safeUrl(l.toString())).filter((l, k, all) => l && l.toString() !== home.url.toString() && all.findIndex(x => x && x.toString() === l.toString()) === k);
+    const got = await Promise.all(pages.map(p => fetchPage(p, timeoutMs)));
+    for (const g of got) {
+      if (g.error) continue;
+      tried.push(g.url.toString());
+      found = await confirm(findNumbers(pageText(g.html)));
+      if (found) return { status: 200, body: { ...found, found_on: g.url.toString() } };
+    }
+  } catch (e) { return { status: 502, body: { error: "Companies House didn't answer. Try again in a minute." } }; }
+  return { status: 404, body: { error: "Runway couldn't find a company number on that website. Search by the company's name instead.", site: u.hostname } };
+}
+
 // ---------------------------------------------------------------------------------------------- usage log
 // Wraps the app: the answer goes back first, then one row is written to Supabase in the background.
 // No IP addresses or cookies are stored. `visitor` is a keyed hash of IP + browser + today's date, so it counts
@@ -533,24 +715,29 @@ export default {
 };
 async function logRequest(request, res, env) {
   const url = new URL(request.url), path = url.pathname;
-  if (path !== "/lookup" && path !== "/search") return;
+  if (path !== "/lookup" && path !== "/search" && path !== "/resolve") return;
   if (!ALLOWED_ORIGINS.includes(request.headers.get("Origin") || "")) return;   // only real visits from the site
   if (url.searchParams.get("job") === "prospective") return;   // the daily prospective log's checks (prospective/), not visitors
+  // the daily alert job (signed-in users' saved companies) sends this header; browsers can't, as the CORS answer doesn't allow it
+  if (request.headers.get("X-Runway-Job") === "alerts") return;
   let body = {};
   try { body = await res.json(); } catch (e) {}
-  const isLookup = path === "/lookup";
+  const isLookup = path === "/lookup", isResolve = path === "/resolve";
+  // for a pasted link, only the site's address is kept (no page path or query string), or the LinkedIn company name
+  let linkQuery = null;
+  if (isResolve) { const t = safeUrl(url.searchParams.get("url") || ""); linkQuery = t ? (linkedInSlug(t) !== null ? "linkedin: " + slugWords(linkedInSlug(t) || "") : t.hostname) : "(not a web address)"; }
   const day = new Date().toISOString().slice(0, 10);
   const visitor = await hmac(env.SUPABASE_KEY, day + "|" + (request.headers.get("CF-Connecting-IP") || "") + "|" + (request.headers.get("User-Agent") || ""));
   const row = {
-    kind: isLookup ? (url.searchParams.get("history") === "0" ? "batch" : "lookup") : "search",
-    company_number: isLookup ? normalise(url.searchParams.get("company")) : null,
-    query: isLookup ? null : (url.searchParams.get("q") || "").trim().slice(0, 80),
+    kind: isLookup ? (url.searchParams.get("history") === "0" ? "batch" : "lookup") : isResolve ? "resolve" : "search",
+    company_number: isLookup ? normalise(url.searchParams.get("company")) : isResolve ? (body.number || null) : null,
+    query: isLookup ? null : isResolve ? linkQuery.slice(0, 80) : (url.searchParams.get("q") || "").trim().slice(0, 80),
     status: res.status,
     company_name: (body.company && body.company.name) || null,
     company_status: (body.company && body.company.status) || null,
     accounts_made_up: (body.filing && body.filing.madeUp) || null,
     read_accounts: isLookup && res.status === 200 ? !!body.balanceSheet : null,
-    results: Array.isArray(body.items) ? body.items.length : null,
+    results: Array.isArray(body.items) ? body.items.length : Array.isArray(body.choices) ? body.choices.length : null,
     error: body.error || null,
     visitor,
     country: (request.cf && request.cf.country) || null,
@@ -560,7 +747,9 @@ async function logRequest(request, res, env) {
   if (!key.startsWith("sb_")) headers.Authorization = "Bearer " + key;   // older JWT-style keys also need this header
   let base = env.SUPABASE_URL.trim();
   while (base.endsWith("/")) base = base.slice(0, -1);
-  await fetch(base + "/rest/v1/lookups", { method: "POST", headers, body: JSON.stringify(row) });
+  const r = await fetch(base + "/rest/v1/lookups", { method: "POST", headers, body: JSON.stringify(row) });
+  // until the table accepts kind 'resolve' (worker/supabase.sql, last statement), log a pasted link as a search
+  if (!r.ok && row.kind === "resolve") await fetch(base + "/rest/v1/lookups", { method: "POST", headers, body: JSON.stringify({ ...row, kind: "search", query: ("link: " + row.query).slice(0, 80) }) });
 }
 async function hmac(secret, text) {
   const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);

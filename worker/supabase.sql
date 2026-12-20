@@ -4,7 +4,7 @@
 create table if not exists public.lookups (
   id               bigint generated always as identity primary key,
   created_at       timestamptz not null default now(),
-  kind             text not null check (kind in ('lookup', 'batch', 'search')),  -- batch = a row of the portfolio check
+  kind             text not null check (kind in ('lookup', 'batch', 'search', 'resolve')),  -- batch = a row of the portfolio check; resolve = a pasted website or LinkedIn link
   company_number   text,
   query            text,          -- what was typed, for name searches
   status           int,           -- 200 ok, 404 not found, 502 Companies House didn't answer
@@ -63,3 +63,8 @@ grant select on public.daily_usage, public.weekly_usage, public.top_companies, p
 create extension if not exists pg_cron;
 select cron.schedule('runway-delete-old-lookups', '17 3 * * *',
   $$delete from public.lookups where created_at < now() - interval '24 months'$$);
+
+-- December 2026: /resolve (a pasted company website or LinkedIn link) is logged as kind 'resolve', with only the site's address
+-- (or the LinkedIn company name) in `query`. For a table made before then, run once:
+alter table public.lookups drop constraint if exists lookups_kind_check;
+alter table public.lookups add constraint lookups_kind_check check (kind in ('lookup', 'batch', 'search', 'resolve'));
