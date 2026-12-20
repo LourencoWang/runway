@@ -29,6 +29,8 @@ jobs:
         run: python tests/test_v4_deadlines.py
       - name: Shared rating logic (assets/score-core.js) matches the check page
         run: node tests/test_score_core.mjs && python tests/test_score_core_page.py
+      - name: Daily alert job (Supabase, the lookup service and the email service faked)
+        run: node tests/test_alerts.mjs
       - name: My companies and Save to My companies
         run: python tests/test_companies.py
       - name: Check page in a browser
@@ -36,4 +38,4 @@ jobs:
       - name: Job offer and status pages in a browser
         run: python3 tests/test_job_page.py && python3 tests/test_status_page.py
       - name: Accounts (sign-in, header link, account page; Supabase faked) and the accounts database script (local Postgres)
-        run: npm install --no-save @supabase/supabase-js@2.49.4 && python tests/test_accounts.py && python tests/test_accounts_sql.py
+        run: npm install --no-save @supabase/supabase-js@2.49.4 && python tests/test_accounts.py && python tests/test_accounts_sql.py && python tests/test_alerts_sql.py

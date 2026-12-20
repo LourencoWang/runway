@@ -9,6 +9,7 @@
 //                                          website, confirmed at Companies House; or { query, choices } for a LinkedIn
 //                                          company page (LinkedIn itself is never fetched); or { error }
 // GET /health                             ->  { ok: true }, for the status page (no Companies House request, not logged)
+// POST /unsubscribe?t=<code>              ->  one-click unsubscribe from alert emails (GET goes to the unsubscribe page)
 // Usage log: if SUPABASE_URL and SUPABASE_KEY are set, every lookup and search from the site is recorded in the
 // Supabase table `lookups` (see worker/supabase.sql), after the answer is sent, so it never slows a lookup down.
 // history: up to two earlier sets of accounts, each { filing, balanceSheet }, counted as of their own filing date.
@@ -24,6 +25,8 @@ const CACHE_SECONDS = 86400;
 
 const app = {
   async fetch(request, env, ctx) {
+    // One-click unsubscribe from the alert emails (List-Unsubscribe-Post, RFC 8058): mail providers post here without an Origin
+    if (new URL(request.url).pathname === "/unsubscribe") return unsubscribe(request);
     const origin = request.headers.get("Origin") || "";
     const cors = ALLOWED_ORIGINS.includes(origin)
       ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } : {};
@@ -86,6 +89,29 @@ const app = {
     }
   },
 };
+
+// ---------------------------------------------------------------------------------------------- unsubscribe
+// POST /unsubscribe?t=<code>: the code from the person's alert settings. Calls the database function unsubscribe(token)
+// (supabase/alerts.sql) with the public key, which turns off alert emails and the weekly summary for that code and says
+// nothing back. GET (someone opening the address) goes to the unsubscribe page, which asks before doing anything, because
+// email scanners open links by themselves. Nothing here is logged.
+const ACCOUNTS_URL = "https://jtorhkxtvifowpegpmya.supabase.co";
+const ACCOUNTS_PUBLIC_KEY = "sb_publishable_nEN1YHETm4sHe4heqrdkOA_aq-_rebT";
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export async function unsubscribe(request) {
+  const t = (new URL(request.url).searchParams.get("t") || "").trim();
+  const text = (body, status) => new Response(body, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+  if (request.method === "GET" || request.method === "HEAD")
+    return new Response(null, { status: 303, headers: { Location: "https://runwaycheck.co.uk/unsubscribe.html" + (UUID_RE.test(t) ? "?t=" + t.toLowerCase() : ""), "Cache-Control": "no-store" } });
+  if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, POST" } });
+  if (!UUID_RE.test(t)) return text("This unsubscribe link is incomplete. Switch alerts off on your Runway account page instead.", 400);
+  try {
+    const r = await fetch(`${ACCOUNTS_URL}/rest/v1/rpc/unsubscribe`, { method: "POST",
+      headers: { apikey: ACCOUNTS_PUBLIC_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ token: t.toLowerCase() }) });
+    if (!r.ok) throw new Error(String(r.status));
+  } catch (e) { return text("Something went wrong. Try again in a minute, or switch alerts off on your Runway account page.", 502); }
+  return text("Done. Runway won't send you alert emails or the weekly summary any more.", 200);
+}
 
 function normalise(s) {
   s = String(s || "").toUpperCase().replace(/\s/g, "");

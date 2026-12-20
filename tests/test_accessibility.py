@@ -5,7 +5,7 @@ Run from the repo root: python3 tests/test_accessibility.py"""
 import json, os, sys
 from playwright.sync_api import sync_playwright
 AXE = open(os.environ.get("AXE", "node_modules/axe-core/axe.min.js")).read()
-PAGES = ["index.html", "check.html", "accuracy.html", "faq.html", "warning-signs.html", "privacy.html", "terms.html", "job.html", "status.html", "account.html", "companies.html"]
+PAGES = ["index.html", "check.html", "accuracy.html", "faq.html", "warning-signs.html", "privacy.html", "terms.html", "job.html", "status.html", "account.html", "companies.html", "unsubscribe.html"]
 # My companies signed in: the account is tests/account_double.js (a stand-in for assets/account.js) with three saved companies
 DOUBLE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "account_double.js")).read()
 SIGNED_IN = """localStorage.setItem('test-ra-user', 'someone@example.test');
