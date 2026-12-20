@@ -1,0 +1,1302 @@
+{
+ "note": "Written by tests/test_score_core_page.py from the real check page; checked in Node by tests/test_score_core.mjs",
+ "cases": [
+  {
+   "label": "tech, v5 facts",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000001 LIMITED",
+     "number": "70000001",
+     "status": "active",
+     "sics": [
+      "62012"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 0,
+     "mr01": 0,
+     "sh01": 1,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 0,
+     "v5": {
+      "read": true,
+      "delay_days": 181,
+      "delay_prev": 200,
+      "delay_trend": -19,
+      "period_m": 12,
+      "n_prev_accts": 8,
+      "kind_down": 0,
+      "aa01_24m": 0,
+      "gc_heading": 0,
+      "gc_mu": 0,
+      "prior": {
+       "fixed": 1200,
+       "current": 60000,
+       "equity": 20000,
+       "cl": 30000,
+       "debtors": 9000
+      }
+     }
+    },
+    "balanceSheet": {
+     "fixed": 1000,
+     "current": 50000,
+     "stocks": null,
+     "debtors": 10000,
+     "cash": 40000,
+     "credShort": 30000,
+     "credLong": 5000,
+     "provisions": null,
+     "equity": 16000,
+     "reserve": -9000,
+     "cashPrior": 60000
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "0.08",
+    "band": "Low risk"
+   }
+  },
+  {
+   "label": "tech, no v5 facts",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000002 LIMITED",
+     "number": "70000002",
+     "status": "active",
+     "sics": [
+      "62012"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 0,
+     "mr01": 0,
+     "sh01": 1,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 0
+    },
+    "balanceSheet": {
+     "fixed": 1000,
+     "current": 50000,
+     "stocks": null,
+     "debtors": 10000,
+     "cash": 40000,
+     "credShort": 30000,
+     "credLong": 5000,
+     "provisions": null,
+     "equity": 16000,
+     "reserve": -9000,
+     "cashPrior": 60000
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "0.15",
+    "band": "Low risk"
+   }
+  },
+  {
+   "label": "wholesale, v5 facts",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000003 LIMITED",
+     "number": "70000003",
+     "status": "active",
+     "sics": [
+      "46900"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 0,
+     "mr01": 0,
+     "sh01": 1,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 0,
+     "v5": {
+      "read": true,
+      "delay_days": 181,
+      "delay_prev": 200,
+      "delay_trend": -19,
+      "period_m": 12,
+      "n_prev_accts": 8,
+      "kind_down": 0,
+      "aa01_24m": 0,
+      "gc_heading": 0,
+      "gc_mu": 0,
+      "prior": {
+       "fixed": 1200,
+       "current": 60000,
+       "equity": 20000,
+       "cl": 30000,
+       "debtors": 9000
+      }
+     }
+    },
+    "balanceSheet": {
+     "fixed": 1000,
+     "current": 50000,
+     "stocks": null,
+     "debtors": 10000,
+     "cash": 40000,
+     "credShort": 30000,
+     "credLong": 5000,
+     "provisions": null,
+     "equity": 16000,
+     "reserve": -9000,
+     "cashPrior": 60000
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "0.16",
+    "band": "Low risk"
+   }
+  },
+  {
+   "label": "wholesale, no v5 facts",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000004 LIMITED",
+     "number": "70000004",
+     "status": "active",
+     "sics": [
+      "46900"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 0,
+     "mr01": 0,
+     "sh01": 1,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 0
+    },
+    "balanceSheet": {
+     "fixed": 1000,
+     "current": 50000,
+     "stocks": null,
+     "debtors": 10000,
+     "cash": 40000,
+     "credShort": 30000,
+     "credLong": 5000,
+     "provisions": null,
+     "equity": 16000,
+     "reserve": -9000,
+     "cashPrior": 60000
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "-",
+    "band": "Not rated"
+   }
+  },
+  {
+   "label": "real estate",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000005 LIMITED",
+     "number": "70000005",
+     "status": "active",
+     "sics": [
+      "68100"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 0,
+     "mr01": 0,
+     "sh01": 1,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 0
+    },
+    "balanceSheet": {
+     "fixed": 1000,
+     "current": 50000,
+     "stocks": null,
+     "debtors": 10000,
+     "cash": 40000,
+     "credShort": 30000,
+     "credLong": 5000,
+     "provisions": null,
+     "equity": 16000,
+     "reserve": -9000,
+     "cashPrior": 60000
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "-",
+    "band": "Not rated"
+   }
+  },
+  {
+   "label": "farming, outside the sectors",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000006 LIMITED",
+     "number": "70000006",
+     "status": "active",
+     "sics": [
+      "01110"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 0,
+     "mr01": 0,
+     "sh01": 1,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 0
+    },
+    "balanceSheet": {
+     "fixed": 1000,
+     "current": 50000,
+     "stocks": null,
+     "debtors": 10000,
+     "cash": 40000,
+     "credShort": 30000,
+     "credLong": 5000,
+     "provisions": null,
+     "equity": 16000,
+     "reserve": -9000,
+     "cashPrior": 60000
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "-",
+    "band": "Not rated"
+   }
+  },
+  {
+   "label": "no SIC code",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000007 LIMITED",
+     "number": "70000007",
+     "status": "active",
+     "sics": [],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 0,
+     "mr01": 0,
+     "sh01": 1,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 0
+    },
+    "balanceSheet": {
+     "fixed": 1000,
+     "current": 50000,
+     "stocks": null,
+     "debtors": 10000,
+     "cash": 40000,
+     "credShort": 30000,
+     "credLong": 5000,
+     "provisions": null,
+     "equity": 16000,
+     "reserve": -9000,
+     "cashPrior": 60000
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "-",
+    "band": "Not rated"
+   }
+  },
+  {
+   "label": "dormant",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000008 LIMITED",
+     "number": "70000008",
+     "status": "active",
+     "sics": [
+      "62012"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 0,
+     "mr01": 0,
+     "sh01": 1,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 0,
+     "dormant": true
+    },
+    "balanceSheet": {
+     "fixed": 1000,
+     "current": 50000,
+     "stocks": null,
+     "debtors": 10000,
+     "cash": 40000,
+     "credShort": 30000,
+     "credLong": 5000,
+     "provisions": null,
+     "equity": 16000,
+     "reserve": -9000,
+     "cashPrior": 60000
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "-",
+    "band": "Not rated"
+   }
+  },
+  {
+   "label": "no balance sheet",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000009 LIMITED",
+     "number": "70000009",
+     "status": "active",
+     "sics": [
+      "62012"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 0,
+     "mr01": 0,
+     "sh01": 1,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 0
+    },
+    "balanceSheet": null,
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "-",
+    "band": "Waiting"
+   }
+  },
+  {
+   "label": "doesn't add up",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000010 LIMITED",
+     "number": "70000010",
+     "status": "active",
+     "sics": [
+      "41201"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 0,
+     "mr01": 0,
+     "sh01": 1,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 0
+    },
+    "balanceSheet": {
+     "fixed": 1000,
+     "current": 50000,
+     "stocks": null,
+     "debtors": 10000,
+     "cash": 40000,
+     "credShort": 30000,
+     "credLong": 5000,
+     "provisions": null,
+     "equity": 90000,
+     "reserve": -9000,
+     "cashPrior": 60000
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "-",
+    "band": "Check the figures"
+   }
+  },
+  {
+   "label": "in dollars",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000011 LIMITED",
+     "number": "70000011",
+     "status": "active",
+     "sics": [
+      "62012"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 0,
+     "mr01": 0,
+     "sh01": 1,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 0
+    },
+    "balanceSheet": {
+     "fixed": 1000,
+     "current": 50000,
+     "stocks": null,
+     "debtors": 10000,
+     "cash": 40000,
+     "credShort": 30000,
+     "credLong": 5000,
+     "provisions": null,
+     "equity": 16000,
+     "reserve": -9000,
+     "cashPrior": 60000,
+     "currency": "USD"
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "-",
+    "band": "Check the figures"
+   }
+  },
+  {
+   "label": "risky tech",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000012 LIMITED",
+     "number": "70000012",
+     "status": "active",
+     "sics": [
+      "62012"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 60,
+     "tm01": 3,
+     "mr01": 0,
+     "sh01": 1,
+     "confLate": 2,
+     "ad01": 0,
+     "gaz1": 1,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 120
+    },
+    "balanceSheet": {
+     "fixed": 0,
+     "current": 21000,
+     "stocks": null,
+     "debtors": 18000,
+     "cash": 3000,
+     "credShort": 160000,
+     "credLong": 40000,
+     "provisions": null,
+     "equity": -179000,
+     "reserve": -420000,
+     "cashPrior": 95000
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "0.80",
+    "band": "Higher risk"
+   }
+  },
+  {
+   "label": "risky construction",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000013 LIMITED",
+     "number": "70000013",
+     "status": "active",
+     "sics": [
+      "41201"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 2,
+     "mr01": 1,
+     "sh01": 1,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 45
+    },
+    "balanceSheet": {
+     "fixed": 0,
+     "current": 21000,
+     "stocks": null,
+     "debtors": 18000,
+     "cash": 3000,
+     "credShort": 160000,
+     "credLong": 40000,
+     "provisions": null,
+     "equity": -179000,
+     "reserve": -420000,
+     "cashPrior": 95000
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "0.75",
+    "band": "Medium risk"
+   }
+  },
+  {
+   "label": "risky professional, v5",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000014 LIMITED",
+     "number": "70000014",
+     "status": "active",
+     "sics": [
+      "69201"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 2,
+     "mr01": 0,
+     "sh01": 1,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 30,
+     "v5": {
+      "read": true,
+      "delay_days": 181,
+      "delay_prev": 200,
+      "delay_trend": -19,
+      "period_m": 12,
+      "n_prev_accts": 8,
+      "kind_down": 0,
+      "aa01_24m": 0,
+      "gc_heading": 0,
+      "gc_mu": 0,
+      "prior": {
+       "fixed": 1200,
+       "current": 60000,
+       "equity": 20000,
+       "cl": 30000,
+       "debtors": 9000
+      }
+     }
+    },
+    "balanceSheet": {
+     "fixed": 0,
+     "current": 21000,
+     "stocks": null,
+     "debtors": 18000,
+     "cash": 3000,
+     "credShort": 160000,
+     "credLong": 40000,
+     "provisions": null,
+     "equity": -179000,
+     "reserve": -420000,
+     "cashPrior": 95000
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "0.86",
+    "band": "Higher risk"
+   }
+  },
+  {
+   "label": "first accounts",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000015 LIMITED",
+     "number": "70000015",
+     "status": "active",
+     "sics": [
+      "62012"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2025-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 0,
+     "mr01": 0,
+     "sh01": 1,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 0
+    },
+    "balanceSheet": {
+     "fixed": 1000,
+     "current": 50000,
+     "stocks": null,
+     "debtors": 10000,
+     "cash": 40000,
+     "credShort": 30000,
+     "credLong": 5000,
+     "provisions": null,
+     "equity": 16000,
+     "reserve": -9000,
+     "cashPrior": 60000
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "0.04",
+    "band": "Low risk"
+   }
+  },
+  {
+   "label": "pence in the figures",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000016 LIMITED",
+     "number": "70000016",
+     "status": "active",
+     "sics": [
+      "58210"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 0,
+     "mr01": 0,
+     "sh01": 1,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 0
+    },
+    "balanceSheet": {
+     "fixed": 1000.6,
+     "current": 50000.4,
+     "stocks": null,
+     "debtors": 10000,
+     "cash": 39999.5,
+     "credShort": 30000,
+     "credLong": 5000,
+     "provisions": null,
+     "equity": 16000.49,
+     "reserve": -9000,
+     "cashPrior": 60000
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "0.20",
+    "band": "Low risk"
+   }
+  },
+  {
+   "label": "info and comm, v5",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000017 LIMITED",
+     "number": "70000017",
+     "status": "active",
+     "sics": [
+      "58210"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 0,
+     "mr01": 0,
+     "sh01": 0,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 0,
+     "v5": {
+      "read": true,
+      "delay_days": 181,
+      "delay_prev": 200,
+      "delay_trend": -19,
+      "period_m": 12,
+      "n_prev_accts": 8,
+      "kind_down": 0,
+      "aa01_24m": 0,
+      "gc_heading": 0,
+      "gc_mu": 0,
+      "prior": {
+       "fixed": 1200,
+       "current": 60000,
+       "equity": 20000,
+       "cl": 30000,
+       "debtors": 9000
+      }
+     }
+    },
+    "balanceSheet": {
+     "fixed": 1000,
+     "current": 50000,
+     "stocks": null,
+     "debtors": 10000,
+     "cash": 40000,
+     "credShort": 30000,
+     "credLong": 5000,
+     "provisions": null,
+     "equity": 16000,
+     "reserve": -9000,
+     "cashPrior": 60000
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "0.16",
+    "band": "Low risk"
+   }
+  },
+  {
+   "label": "missing equity",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000018 LIMITED",
+     "number": "70000018",
+     "status": "active",
+     "sics": [
+      "62012"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 0,
+     "mr01": 0,
+     "sh01": 1,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 0
+    },
+    "balanceSheet": {
+     "fixed": 1000,
+     "current": 50000,
+     "stocks": null,
+     "debtors": 10000,
+     "cash": 40000,
+     "credShort": 30000,
+     "credLong": 5000,
+     "provisions": null,
+     "equity": null,
+     "reserve": -9000,
+     "cashPrior": 60000
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "-",
+    "band": "Waiting"
+   }
+  },
+  {
+   "label": "no filing",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000019 LIMITED",
+     "number": "70000019",
+     "status": "active",
+     "sics": [
+      "62012"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": null,
+    "balanceSheet": null,
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "-",
+    "band": "Waiting"
+   }
+  },
+  {
+   "label": "liquidation",
+   "lookup": {
+    "company": {
+     "name": "CASE 70000020 LIMITED",
+     "number": "70000020",
+     "status": "liquidation",
+     "sics": [
+      "62012"
+     ],
+     "sh01Dates": [],
+     "accountsDue": "2027-09-30"
+    },
+    "filing": {
+     "madeUp": "2025-12-31",
+     "filed": "2026-06-30",
+     "incorporated": "2016-03-01",
+     "kind": "small",
+     "prevDaysLate": 0,
+     "tm01": 0,
+     "mr01": 0,
+     "sh01": 1,
+     "confLate": 0,
+     "ad01": 0,
+     "gaz1": 0,
+     "aud": 0,
+     "dsWithdrawn": 0,
+     "daysLate": 0
+    },
+    "balanceSheet": {
+     "fixed": 1000,
+     "current": 50000,
+     "stocks": null,
+     "debtors": 10000,
+     "cash": 40000,
+     "credShort": 30000,
+     "credLong": 5000,
+     "provisions": null,
+     "equity": 16000,
+     "reserve": -9000,
+     "cashPrior": 60000
+    },
+    "notes": [],
+    "history": [],
+    "people": {
+     "directors": [
+      {
+       "on": "2016-03-01",
+       "off": null
+      },
+      {
+       "on": "2018-01-01",
+       "off": "2026-09-01"
+      }
+     ],
+     "charges": []
+    }
+   },
+   "page": {
+    "bigScore": "0.15",
+    "band": "Low risk"
+   }
+  }
+ ]
+}

@@ -20,6 +20,8 @@ def body(c):
                              "credLong": 5000, "provisions": None, "equity": 16000, "reserve": -9000, "cashPrior": 60000},
             "notes": [], "history": [], "people": {"directors": [{"on": "2016-03-01", "off": None}], "charges": []}}
 BY = {c["number"]: c for c in cos}
+if sys.argv[1:] == ["--companies"]:   # the same lookups for tests/test_score_core.mjs, which scores them in Node
+    print(json.dumps([body(c) for c in cos])); sys.exit(0)
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8123), functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT))
 srv.RequestHandlerClass.log_message = lambda *a: None
 threading.Thread(target=srv.serve_forever, daemon=True).start()
