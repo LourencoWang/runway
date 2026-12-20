@@ -44,9 +44,11 @@ check(tested and tested <= fresh, "only fresh v5.1 companies are tested")
 check(not (set(g["final"]["company_number"]) & fresh), "no fresh company is trained on")
 v5_test = set(feat.loc[feat["test"] & ~feat["fresh"], "company_number"])
 check(not (set(g["final"]["company_number"]) & v5_test) and not (tested & v5_test), "v5's own test companies are neither trained on nor tested")
-f = feat[feat["company_number"].isin(fixed)]
-check(len(f) and all(fixed[c] in set(f.loc[f["company_number"] == c, "filed"].astype(str)) for c in list(fixed)[:40] if c in set(f["company_number"])),
-      "an AA01-fixed company's new record replaces its old one")
+f = feat[feat["company_number"].isin(fixed)]; have = {(c, str(x)[:10]) for c, x in zip(f["company_number"], f["filed"])}
+old_dates = {(c, (dt.date.fromisoformat(v) - dt.timedelta(days=1)).isoformat()) for c, v in fixed.items()}
+new_seen = sum((c, v) in have for c, v in fixed.items())
+check(len(f) and not (have & old_dates) and new_seen >= 0.8 * len(fixed),
+      f"an AA01-fixed company's new record replaces its old one ({new_seen} of {len(fixed)} new rows kept, none of the old)")
 check(0.17 < R["blanked_training_rows"]["share"] < 0.23, f"about 1 in 5 training rows blanked ({R['blanked_training_rows']['share']})")
 check(set(R["ship_detail"]) == set(NEW) and "tech" not in R["test_primary"], "four sectors decided, tech not tested")
 for s in NEW:
