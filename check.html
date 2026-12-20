@@ -474,7 +474,7 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
 <body class="term">
 <header class="tbar">
   <a class="logo" href="/" aria-label="Runway home"><svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="7.5" fill="none"/><circle cx="34.61" cy="13.39" r="4.4" fill="#4169e1"/></svg>runway</a>
-  <div class="lookup" id="lookup" hidden><label for="cn" class="vh">Company number or name</label><div class="lk"><div class="acwrap"><input id="cn" class="plain" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg" placeholder="Company number or name" autocomplete="off" spellcheck="false"><ul class="sugg" id="sugg" role="listbox" hidden></ul></div><button type="button" id="cnGo">Look up</button><button type="button" class="demo" data-demo>Try a company that failed</button></div>
+  <div class="lookup" id="lookup" hidden><label for="cn" class="vh">Company name, number or website</label><div class="lk"><div class="acwrap"><input id="cn" class="plain" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugg" placeholder="Company name, number or website" autocomplete="off" spellcheck="false"><ul class="sugg" id="sugg" role="listbox" hidden></ul></div><button type="button" id="cnGo">Look up</button><button type="button" class="demo" data-demo>Try a company that failed</button></div>
           </div>
   <nav class="tnav" aria-label="Site"><a href="#batch">Portfolio check</a><a href="/#how">How it works</a><a href="/faq.html">FAQ</a><a id="acctLink" class="acct" href="/account.html">Sign in</a></nav>
 </header>
@@ -592,6 +592,7 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
 <script src="model/engine.js"></script>
 <script src="assets/data/benchmarks.js"></script>
 <script src="assets/score-core.js"></script>
+<script src="assets/resolve.js"></script>
 <script>
 {
 // The rating logic (which model scores a company, the inputs it gets, when there is no rating) lives in assets/score-core.js,
@@ -1205,6 +1206,16 @@ async function searchName(q, seq = ++LOOKUP_SEQ) {
 async function lookupCompany() {
   const q = $("cn").value.trim(); if (!q) { $("cnMsg").textContent = "Type a company name or its 8-character number first."; $("cn").focus(); return; }
   const seq = ++LOOKUP_SEQ;   // a slower, older lookup can never overwrite a newer action
+  if (window.RunwayResolve && RunwayResolve.looksLikeUrl(q)) {   // a pasted company website or LinkedIn page
+    PENDING = true; $("cnGo").disabled = true; document.body.classList.add("busy"); document.body.classList.remove("picking", "failed");
+    $("cnMsg").textContent = "Looking for the company behind that link...";
+    const res = await RunwayResolve.fromText(q, LOOKUP_URL);
+    if (seq !== LOOKUP_SEQ) return;
+    PENDING = false; $("cnGo").disabled = false; document.body.classList.remove("busy");
+    if (res && res.number) { $("cn").value = res.number; return lookupCompany(); }
+    if (res && res.choices) { $("cn").value = res.query; return searchName(res.query, seq); }
+    return failed((res && res.error) || "That link didn't lead to a company. Search by the company's name instead.");
+  }
   if (!/^([A-Za-z]{2}\d{6}|\d{1,8})$/.test(q.replace(/\s/g, ""))) return searchName(q, seq);
   PENDING = true; $("cnGo").disabled = true; $("cnMsg").textContent = `Looking up ${q.toUpperCase()} at Companies House...`; document.body.classList.add("busy"); document.body.classList.remove("picking", "failed");
   document.querySelectorAll("input.filled").forEach(x => x.classList.remove("filled"));
@@ -1295,7 +1306,7 @@ if (LOOKUP_URL) {
   $("lookup").hidden = false; $("cnGo").addEventListener("click", () => { clearTimeout(acTimer); acSeq++; acClose(); lookupCompany(); });
   $("cn").addEventListener("input", () => {
     clearTimeout(acTimer); const q = $("cn").value.trim();
-    if (q.length < 3 || isNumber(q)) { acSeq++; acClose(); return; }
+    if (q.length < 3 || isNumber(q) || (window.RunwayResolve && RunwayResolve.looksLikeUrl(q))) { acSeq++; acClose(); return; }
     acTimer = setTimeout(() => acFetch(q), 350);
   });
   $("cn").addEventListener("keydown", e => {
