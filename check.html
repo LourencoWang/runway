@@ -362,6 +362,13 @@ body.term{font-size:14px}
 #ov .verdict-note b{color:var(--ink);font-weight:500}
 #ov .verdict-note small{display:block;font-size:12.5px;margin-top:4px}
 .verdict-note .wrong{display:block;margin-top:8px}
+.verdict-note .lead{display:block;font-size:16px;line-height:1.45;font-weight:500;color:var(--ink)}
+.verdict-note .rely{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--ink)}
+.verdict-note .stamp{display:block;margin-top:10px;font-size:12.5px;color:var(--soft)}
+.verdict-note details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.verdict-note details.more summary{cursor:pointer;font:500 13.5px Manrope,sans-serif;color:var(--ink)}
+.verdict-note details.more small{margin-top:8px}
+@media print{.verdict-note details.more summary{display:none}}
 .verdict-note .wrong a{color:inherit;text-decoration:underline}
 .term .fig{height:80px;width:100%}
 #runwayP .pb{display:flex;flex-direction:column;align-items:stretch;padding:6px 14px 14px}
@@ -415,7 +422,7 @@ body.term{font-size:14px}
   .dmain{padding:12px 12px 24px}
   .cells div{padding:0 12px}
 }
-@media (max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis div{border-bottom:1px solid var(--line)}.kpis div:nth-child(3n){border-right:1px solid var(--line)}.kpis div:nth-child(2n){border-right:0}.tnav{display:none}}
+@media (max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis div{border-bottom:1px solid var(--line)}.kpis div:nth-child(3n){border-right:1px solid var(--line)}.kpis div:nth-child(2n){border-right:0}}
 @media print{.tbar,.side,.cnmsg,#figures,#batch,.cohead .share{display:none!important}.dash{display:block}.pn{break-inside:avoid-page;border:1px solid #d6d6d6}.kpis{border:1px solid #d6d6d6}}
 body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.failed .cohead,body.failed .dash{display:none}
 .loader{display:none}body.busy .loader{display:flex;justify-content:center;padding:96px 0 18px}.loader svg{width:64px;height:64px;animation:turn 1.4s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}body.busy .cnmsg{text-align:center;font-size:15px;color:var(--soft);background:none;border:0;margin:0;padding:0 20px;min-height:calc(100vh - 330px)}
@@ -427,6 +434,39 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
 .alerts li.severe{border-left-color:var(--brick)}.alerts li.warn{border-left-color:var(--amber)}.alerts li b{display:block}
 .alerts li a{color:inherit}.alerts .src{font-size:12px;color:var(--soft);margin:6px 0 0}
 @media print{.alerts li{break-inside:avoid}}
+/* redesign, Dec 2026: the routine lookup note folds away; phones get the score into the first screen */
+.cnmsg .msgkey{display:block;margin-bottom:4px;color:var(--ink)}
+.cnmsg details.msgmore{margin:0;border:0;padding:0}
+.cnmsg details.msgmore summary{display:inline;padding:0;font:inherit;color:#cfcfca;text-decoration:underline;text-underline-offset:3px}
+.cnmsg details.msgmore summary::before{content:none}
+.cnmsg details.msgmore[open] summary{margin-bottom:4px}
+@media (max-width:600px){
+  .tbar{padding:8px 14px;gap:6px 12px}
+  .tbar .logo{order:1;font-size:17px}
+  .tbar .tnav{display:flex;order:2;margin-left:auto;gap:12px;font-size:12.5px}
+  .tbar .lookup{order:3;flex:1 1 100%}
+  .tbar .lk{gap:6px}
+  .tbar .lk button.demo{min-height:26px;padding:0;border:0;background:none;color:var(--soft);font-size:12.5px;text-decoration:underline;justify-self:start}
+  .cohead{padding:10px 14px;gap:8px}
+  .coname h1{font-size:18px}
+  .coname .src{display:none}
+  .cells{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;padding-bottom:2px}
+  .cells div{padding:0 10px;flex:none}
+  .cells div:first-child{padding-left:0;border-left:0}
+  .cells dd{font-size:12.5px}
+  .cohead .share button{min-height:30px;font-size:12.5px;padding:0 12px}
+  .cnmsg{padding:8px 14px;font-size:12.5px}
+  .side{padding:6px 10px}
+  .side a{font-size:13px;padding:6px 8px}
+  .dmain{padding:10px 10px 24px}
+  #ov .bigs{font-size:52px}
+}
+.pickh{display:block;font:500 17px/1.3 Manrope,sans-serif;margin:0}
+@media (min-width:901px){.picks{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}}
+.pickh span{display:block;font:400 13px Manrope,sans-serif;color:var(--soft);margin-top:2px}
+.pick em.closed{font-style:normal;font-size:11.5px;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px;text-transform:capitalize}
+.pickmore{margin:10px 0 0;min-height:36px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:#121212;color:var(--ink);font:500 13.5px Manrope,sans-serif;cursor:pointer}
+.picknote{margin:12px 0 0;font-size:13px;color:var(--soft)}.picknote a{color:inherit}
 </style></head>
 <body class="term">
 <header class="tbar">
@@ -883,6 +923,17 @@ function accuracyLine(s, m, age) {
   return `Accuracy for ${SECTOR_NAMES[s]} companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${MODEL.sectors[s].test.n.toLocaleString("en-GB")} it had never seen.`;
 }
 const RATED_LIST = EV && EV.covered("wholesale_retail") ? "tech, information and communication, construction, professional services, and wholesale and retail companies" : "tech, information and communication, construction and professional services companies";
+// Plain words for the result (redesign, Dec 2026): what the band means, how far to trust it, and when it was worked out
+const plainLead = band => band === "High" ? "Its accounts and filing record share many warning signs with companies that failed within a year. Worth a closer look: most companies rated like this still survive."
+  : band === "Medium" ? "Its accounts and filing record share some warning signs with companies that failed. Worth keeping an eye on."
+  : "Its accounts and filing record show few of the warning signs seen before companies failed.";
+function reliability(s, m, age) {
+  const a = AUC(s, m); if (!a) return "";
+  if (s === "tech" && m === 5 && Number.isFinite(age) && age > V5_TESTED_AGE) return `<p class="rely">How reliable: Runway hasn't been tested on tech companies this old, so there's no accuracy figure for this one.</p>`;
+  const n = Math.round(a[0] * 10), who = s === "tech" && m === 5 ? "young tech company" : `${SECTOR_NAMES[s]} company`;
+  return `<p class="rely">How reliable: shown one ${who} that failed and one that didn't, Runway picks the failing one about ${n} times in 10. A coin flip would get 5.</p>`;
+}
+const stampLine = (r, i, X) => `Scored ${fmtDate(todayISO())} by Runway version ${r.model}${X ? "" : ", from figures typed in"}${i.filed ? `, using accounts filed ${fmtDate(i.filed)}` : ""}.`;
 function notCovered(s) {
   if (v5Only(s)) return `Runway rates ${SECTOR_NAMES[s]} companies only with version 5, which needs details read from the company's electronic accounts at Companies House. Those weren't available here (typed-in figures, or accounts filed as a PDF or on paper), and the older version 4 wasn't accurate enough for this sector when it was tested.`;
   if (s === "wholesale_retail") { const a = AUC(s, 4); return `Runway doesn't rate wholesale and retail companies. It was tested on ${MODEL.sectors[s].test.n.toLocaleString("en-GB")} of them and scored AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}), below the bar set before the test: the low end of the range had to be above 0.60.`; }
@@ -1208,7 +1259,8 @@ function render() {
   // accounts' figures can't show who is owed, so say it in words beside the score
   const ownNote = +pp.i.equity < 0 ? " If most of what it owes is to its own investors or parent company (shareholder loans, convertible notes), those debts are rarely called in, so the real risk may be lower than this score suggests. The notes to the accounts usually say who the money is owed to; Runway can't tell from the figures." : "";
   const sevNote = r.severe && r.band !== "High" ? `<p class="sevnote">The model ranks it ${r.band.toLowerCase()}, but the accounts also show serious warning signs, checked separately from the score. See What's driving it.</p>` : "";
-  $("score").innerHTML = `<b>${esc(bandEvidence(r.band, r.sector, r.model))}</b>${sevNote}<small>${esc(survivorLine(r.band, r.sector, r.model))} Score ${fmtRisk(r.risk, r.S)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${ownNote}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector, r.model, ageAtFiling(i))}${hasV5(r.sector) && r.model === 4 ? ` Scored by version 4: the newer ${r.sector === "tech" ? "tech " : ""}model needs details read from the electronic accounts at Companies House, and these weren't available.` : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}${X ? ' <span class="wrong">Run this company and think Runway read something wrong? <a href="https://www.linkedin.com/in/lourencowang" target="_blank" rel="noopener">Message us on LinkedIn</a> and we\'ll check it.</span>' : ""}</small>`;
+  // the result in plain words first; the figures and caveats behind it in "More about this score" (redesign, Dec 2026)
+  $("score").innerHTML = `<b class="lead">${esc(plainLead(r.band))}</b>${sevNote}${reliability(r.sector, r.model, ageAtFiling(i))}<span class="stamp">${esc(stampLine(r, i, X))}</span>${X ? ' <span class="wrong">Run this company and think Runway read something wrong? <a href="https://www.linkedin.com/in/lourencowang" target="_blank" rel="noopener">Message us on LinkedIn</a> and we\'ll check it.</span>' : ""}<details class="more"><summary>More about this score</summary><small>${r.model === 4 ? esc(bandEvidence(r.band, r.sector, r.model)) + " " : ""}${esc(survivorLine(r.band, r.sector, r.model))} Score ${fmtRisk(r.risk, r.S)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${ownNote}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector, r.model, ageAtFiling(i))}${hasV5(r.sector) && r.model === 4 ? ` Scored by version 4: the newer ${r.sector === "tech" ? "tech " : ""}model needs details read from the electronic accounts at Companies House, and these weren't available.` : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small></details>`;
   $("duty").hidden = !r.severe;
   if (TREND && TREND.length) {
     const pts = [...TREND, { madeUp: i.madeUp, risk: r.risk, band: r.band, now: true }];
@@ -1320,10 +1372,26 @@ async function searchName(q, seq = ++LOOKUP_SEQ) {
     if (r.status === 404) { failed("Name search isn't available right now. Type the 8-character company number instead."); return; }
     if (!r.ok || d.error) { failed(d.error || "The search didn't work. Try the company number."); return; }
     if (!d.items.length) { failed("No companies with that name. Check the spelling, or use the company number."); return; }
-    const ql = q.toLowerCase(), rank = it => { const n = String(it.name || "").toLowerCase(); return n.startsWith(ql) ? 0 : n.includes(ql) ? 1 : 2; };
-    d.items = d.items.map((it, k) => ({ it, k })).sort((a, b) => rank(a.it) - rank(b.it) || a.k - b.k).map(x => x.it);   // names that match first, as in the suggestions
-    $("cnMsg").innerHTML = `<h1 class="pickh">Which one?</h1> <span class="picks">${d.items.map(it => `<button type="button" class="pick" data-n="${esc(it.number)}"><b>${esc(it.name)}</b><span>${esc(it.number)}${it.status ? ", " + esc(String(it.status).replace(/-/g, " ")) : ""}${it.created ? ", since " + esc(it.created.slice(0, 4)) : ""}${it.address ? "<br>" + esc(it.address) : ""}</span></button>`).join("")}</span>`;
-    $("cnMsg").querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => { $("cn").value = b.dataset.n; lookupCompany(); }));
+    // best matches first: the exact name, then names that start with it, then the rest; active companies before closed ones
+    const norm = t => String(t || "").toLowerCase().replace(/&/g, " and ").replace(/\b(limited|ltd|plc|p\.l\.c\.|llp)\b/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+    const ql = norm(q), rank = it => { const n = norm(it.name); return (n === ql ? 0 : n.startsWith(ql) ? 1 : n.includes(ql) ? 2 : 3) * 2 + (it.status === "active" ? 0 : 1); };
+    const card = it => `<button type="button" class="pick" data-n="${esc(it.number)}"><b>${esc(it.name)}${it.status && it.status !== "active" ? ` <em class="closed">${esc(String(it.status).replace(/-/g, " "))}</em>` : ""}</b><span>${esc(it.number)}${it.created ? ", set up " + esc(it.created.slice(0, 4)) : ""}${it.address ? "<br>" + esc(it.address) : ""}</span></button>`;
+    let shown = d.items.map((it, k) => ({ it, k })).sort((a, b) => rank(a.it) - rank(b.it) || a.k - b.k).map(x => x.it);
+    const chq = `https://find-and-update.company-information.service.gov.uk/search/companies?q=${encodeURIComponent(q)}`;
+    const draw = more => {
+      $("cnMsg").innerHTML = `<h1 class="pickh">Which one? <span>${shown.length} match${shown.length === 1 ? "" : "es"} for "${esc(q)}"</span></h1> <span class="picks">${shown.map(card).join("")}</span>`
+        + (more ? `<button type="button" class="pickmore" id="moreResults">Show more matches</button>` : "")
+        + `<p class="picknote">Not listed? Find it on <a href="${chq}" target="_blank" rel="noopener">Companies House</a> and type its 8-character company number here.</p>`;
+      $("cnMsg").querySelectorAll(".pick").forEach(b => b.addEventListener("click", () => { $("cn").value = b.dataset.n; lookupCompany(); }));
+      if (more) $("moreResults").addEventListener("click", async () => {
+        $("moreResults").disabled = true; $("moreResults").textContent = "Loading...";
+        try { const r2 = await fetch(`${LOOKUP_URL}/search?q=${encodeURIComponent(q)}&start=${shown.length}`), d2 = await r2.json();
+          if (!r2.ok || d2.error) throw new Error(); const seen = new Set(shown.map(x => x.number));
+          shown = shown.concat((d2.items || []).filter(x => !seen.has(x.number))); draw(!!d2.more && (d2.items || []).length > 0); }
+        catch (e) { $("moreResults").disabled = false; $("moreResults").textContent = "Couldn't load more. Try again"; }
+      });
+    };
+    draw(!!d.more);
     document.body.classList.add("picking");   // the company shown before is not one of these, so it stays hidden until one is picked
   } catch (e) { if (seq === LOOKUP_SEQ) failed("Runway's lookup service didn't answer. Try again in a minute, or use the company number."); }
   finally { if (seq === LOOKUP_SEQ) { PENDING = false; $("cnGo").disabled = false; document.body.classList.remove("busy"); } }
@@ -1375,8 +1443,13 @@ async function lookupCompany() {
     if (stale(madeUp, d.company.accountsDue)) parts.push(`These accounts are made up to ${fmtDate(madeUp)}, over 18 months ago${d.company.accountsDue ? `, and newer accounts were due by ${fmtDate(d.company.accountsDue)}` : ""}, so the score may be out of date.`);
     parts.push(...(d.notes || []).map(t => t.replace(/^Companies House lists this company as (.+)\.$/, (m, st) => STATUS_PHRASE[st] ? `Companies House says this company ${STATUS_PHRASE[st]}.` : m)));
     if (d.company.status && d.company.status !== "active") parts.push("The score describes its last accounts, not its current state.");
+    if (SHARED_ON && SHARED_ON < todayISO() && String(d.company.number).replace(/^0+/, "") === SHARED0.replace(/^0+/, "")) parts.push(`This link was shared on ${fmtDate(SHARED_ON)}. Runway works the score out again whenever a link is opened, so it can differ from what was shown that day.`);
+    SHARED_ON = null;
     if (!d.balanceSheet) parts.unshift("No score yet: the balance sheet couldn't be read automatically, so type the figures in from the accounts below.");
-    $("cnMsg").textContent = parts.join(" ");
+    // the routine part (where the figures came from, what to check) folds away, so on a phone the score comes into view first;
+    // anything specific to this company (old accounts, its status, accounts that couldn't be read) stays in sight
+    const routine = parts.splice(d.balanceSheet ? 0 : 1, todo.length ? 4 : 3);   // (a missing balance sheet's note goes first and stays)
+    $("cnMsg").innerHTML = `${parts.length ? `<span class="msgkey">${esc(parts.join(" "))}</span> ` : ""}<details class="msgmore"><summary>Figures filled in from Companies House: check them against the accounts</summary>${esc(routine.join(" "))}</details>`;
     $("f").classList.remove("folded");   // always show the filled-in figures
     render();
   } catch (e) { if (seq === LOOKUP_SEQ) failed("Runway's lookup service didn't answer. Try again in a minute, or type the figures in."); }
@@ -1409,7 +1482,7 @@ async function acFetch(q) {
     const d = await r.json();
     if (my !== acSeq || $("cn").value.trim() !== q) return;
     const ql = q.toLowerCase(), rank = it => { const n = String(it.name || "").toLowerCase(); return n.startsWith(ql) ? 0 : n.includes(ql) ? 1 : 2; };
-    acItems = r.ok && d.items ? d.items.map((it, k) => ({ it, k })).sort((a, b) => rank(a.it) - rank(b.it) || a.k - b.k).map(x => x.it) : []; acIdx = -1; acDraw();
+    acItems = r.ok && d.items ? d.items.map((it, k) => ({ it, k })).sort((a, b) => rank(a.it) - rank(b.it) || a.k - b.k).map(x => x.it).slice(0, 8) : []; acIdx = -1; acDraw();   // the search now returns 20; the list as you type keeps 8
   } catch (e) { if (my === acSeq) acClose(); }
 }
 if (LOOKUP_URL) {
@@ -1442,12 +1515,12 @@ $("f").addEventListener("input", showMini);
 
 let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
 $("copyLink").addEventListener("click", async () => {
-  const url = `${location.origin}${location.pathname}?company=${encodeURIComponent(SRC.number)}`;
+  const url = `${location.origin}${location.pathname}?company=${encodeURIComponent(SRC.number)}&on=${todayISO()}`;   // the date it was shared, shown to whoever opens it
   try { await navigator.clipboard.writeText(url); $("shareMsg").textContent = "Link copied."; } catch (e) { $("shareMsg").textContent = url; }
 });
 $("printBtn").addEventListener("click", () => window.print());
 addEventListener("beforeprint", () => {
-  const ht = document.querySelector(".howto"); ht.dataset.was = ht.open; ht.open = true;
+  const ht = document.querySelector(".howto"); ht.dataset.was = ht.open; ht.open = true; document.querySelectorAll("details.more").forEach(d => { d.open = true; });
   $("printhead").textContent = `Runway report, made ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} at ${location.origin}${location.pathname}. Model v5 for every rated sector, v4 when a filing can't be read electronically. Not financial advice.`;
 });
 addEventListener("afterprint", () => { const ht = document.querySelector(".howto"); ht.open = ht.dataset.was === "true"; });
@@ -1564,6 +1637,7 @@ $("batchCsv").addEventListener("click", () => {
 });
 
 let savedSrc = null; try { savedSrc = JSON.parse(localStorage.getItem(SRCKEY) || "null"); } catch (e) {}
+let SHARED_ON = /^\d{4}-\d{2}-\d{2}$/.test(new URLSearchParams(location.search).get("on") || "") ? new URLSearchParams(location.search).get("on") : null;   // a shared link's date
 const SHARED0 = (new URLSearchParams(location.search).get("company") || "").toUpperCase().replace(/\s/g, "");
 if (saved && MONEY.some(id => saved[id]) && !(SHARED0 && LOOKUP_URL && SHARED0.replace(/^0+/, "") !== DEMO.number.replace(/^0+/, ""))) { SRC = savedSrc || { kind: "own" }; try { EXTRA = JSON.parse(localStorage.getItem(EXKEY) || "null"); } catch (e) {} if (EXTRA) loadIUK(EXTRA.number, EXTRA.name).then(() => render()); showSrc(); load(saved); if (SRC.kind === "example") { const b = [...document.querySelectorAll("[data-p]")].find(o => o.textContent.replace(/^A /, "a ") === SRC.label); if (b) b.setAttribute("aria-pressed", "true"); }
   // a company saved before 17 Dec 2026 lacks the facts v5 needs (filing.v5): look it up again so a tech company gets the v5 score
