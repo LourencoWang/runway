@@ -200,7 +200,7 @@ with sync_playwright() as p:
     pg.set_viewport_size({"width": 390, "height": 844}); pg.wait_for_timeout(200)
     check(not pg.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), "390px phone: no sideways scrolling")
     if os.path.exists(AXE):
-        pg.add_script_tag(path=AXE)
+        pg.add_script_tag(path=AXE); pg.evaluate("scrollTo(0, 0)")   # a button under the sticky header is a known false alarm for target size
         res = pg.evaluate("""() => axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}, rules: {region: {enabled: false}}})""")
         v = [f"{x['id']}: {x['nodes'][0]['target']}" for x in res["violations"]]
         check(not v, "axe on the signed-in page at 390px " + "; ".join(v[:4]))
