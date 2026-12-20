@@ -55,6 +55,7 @@
   var MAX = 300;
 
   var MSG = {
+    captcha: "RunwayCheck couldn't check that you're a person, so the link wasn't sent. Reload the page and try again, or use Continue with Google.",
     offline: "RunwayCheck couldn't reach its sign-in service. Check your internet connection and try again.",
     rate: "Too many sign-in emails have been asked for. Please wait a minute, then try again.",
     email: "That email address doesn't look right. Check it and try again.",
@@ -86,6 +87,7 @@
     if (/failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(m) || err.name === "AuthRetryableFetchError" && !s) out = fail("offline", err);
     else if (s === 429 || /rate limit|security purposes|only request this after|too many/i.test(m)) out = fail("rate", err);
     else if (/runway_cap/.test(m)) out = fail("cap", err);
+    else if (/captcha/i.test(m)) out = fail("captcha", err);
     else if (c === "23505" || /duplicate key/i.test(m)) out = fail("duplicate", err);
     else if (c === "23514" || /check constraint/i.test(m)) out = fail("tooLong", err);
     else if (/signups? not allowed|signup.*disabled/i.test(m)) out = fail("noSignups", err);
@@ -170,7 +172,13 @@
     return function () { var i = listeners.indexOf(cb); if (i >= 0) listeners.splice(i, 1); };
   }
 
-  function back() { return location.origin + location.pathname; }
+  // where a sign-in comes back to: this page, with its own address details (such as ?company=) but none of the sign-in's
+  function back() {
+    var q = new URLSearchParams(location.search);
+    ["error", "error_code", "error_description", "sb", "code"].forEach(function (k) { q.delete(k); });
+    var s = q.toString();
+    return location.origin + location.pathname + (s ? "?" + s : "");
+  }
   var EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
 
   function signInWithGoogle() {
@@ -178,11 +186,43 @@
       return c.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back() } });
     }).then(function (r) { if (r && r.error) throw r.error; return r && r.data; }).catch(function (e) { throw friendly(e); });
   }
+  // Cloudflare Turnstile: a check that the sign-in email is asked for by a person, not a bot sending emails to strangers.
+  // Loaded only when someone asks for a sign-in link; usually invisible, and it shows a box only if Cloudflare needs a click.
+  var TURNSTILE_KEY = "0x4AAAAAAG5XYvUnF2FBH3ob", turnstileP = null;
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve(window.turnstile);
+    if (!turnstileP) turnstileP = new Promise(function (ok) {
+      var s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true;
+      s.onload = function () { ok(window.turnstile || null); }; s.onerror = function () { turnstileP = null; ok(null); };
+      document.head.appendChild(s);
+    });
+    return turnstileP;
+  }
+  // a fresh token for one sign-in request, or null if Turnstile can't load (the sign-in service then decides)
+  function captchaToken() {
+    return loadTurnstile().then(function (ts) {
+      if (!ts) return null;
+      var box = document.getElementById("raCaptcha");
+      if (!box) { box = document.createElement("div"); box.id = "raCaptcha"; (document.querySelector(".ra-form") || document.body).appendChild(box); }
+      return new Promise(function (ok) {
+        var done = false, finish = function (t) { if (!done) { done = true; ok(t || null); } };
+        try {
+          if (box._tsId !== undefined) { try { ts.remove(box._tsId); } catch (e) {} }
+          box._tsId = ts.render(box, { sitekey: TURNSTILE_KEY, appearance: "interaction-only", action: "sign-in",
+            callback: finish, "error-callback": function () { finish(null); }, "expired-callback": function () { finish(null); } });
+        } catch (e) { finish(null); }
+        setTimeout(function () { finish(null); }, 30000);
+      });
+    });
+  }
   function signInWithEmail(email) {
     email = String(email || "").trim();
     if (!EMAIL_RE.test(email)) return Promise.reject(fail("email"));
-    return getClient().then(function (c) {
-      return c.auth.signInWithOtp({ email: email, options: { emailRedirectTo: back(), shouldCreateUser: true } });
+    return Promise.all([getClient(), captchaToken()]).then(function (x) {
+      var c = x[0], token = x[1], options = { emailRedirectTo: back(), shouldCreateUser: true };
+      if (token) options.captchaToken = token;
+      return c.auth.signInWithOtp({ email: email, options: options });
     }).then(function (r) { if (r && r.error) throw r.error; return true; }).catch(function (e) { throw friendly(e); });
   }
   function clearLocal() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
@@ -385,6 +425,7 @@
     ".ra-google{background:var(--ink,#f5f5f2);color:#000;border:0}",
     ".ra-send{background:transparent;color:var(--ink,#f5f5f2);border:1px solid #5a5a55;margin-top:10px}",
     ".ra-send:hover{border-color:var(--soft,#adada7)}",
+    "#raCaptcha{margin-top:10px}#raCaptcha:empty{display:none}",
     ".ra-or{display:flex;align-items:center;gap:12px;margin:18px 0!important;font-size:13px!important}",
     ".ra-or::before,.ra-or::after{content:'';flex:1;height:1px;background:var(--line,#262626)}",
     ".ra-dlg label{display:block;margin:0 0 6px;font-size:14px;color:var(--ink,#f5f5f2)}",

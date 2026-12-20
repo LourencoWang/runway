@@ -912,6 +912,7 @@ function showSrc() {
   $("copyLink").hidden = !(SRC.kind === "company" && !SRC.edited);
   if ($("saveCo").dataset.n !== (SRC.number || "")) { $("saveCo").dataset.n = SRC.number || ""; $("saveCo").textContent = "Save to My companies"; $("saveCo").disabled = false; $("saveMsg").textContent = ""; }
   $("saveBar").hidden = SRC.kind !== "company";
+  if (SRC.kind === "company" && typeof finishPendingSave === "function") finishPendingSave();
   drawAlerts();
 }
 function setSrc(o) { SRC = o; try { localStorage.setItem(SRCKEY, JSON.stringify(o)); } catch (e) {} showSrc(); }
@@ -1341,12 +1342,19 @@ $("copyLink").addEventListener("click", async () => {
 });
 $("printBtn").addEventListener("click", () => window.print());
 // Save the company shown to the visitor's account (assets/account.js): signed out, the sign-in box opens first
-$("saveCo").addEventListener("click", async () => {
+// Save pressed while signed out: remember which company, so it is saved once the sign-in comes back to this page
+var PENDING_SAVE = "runway-pending-save";   // var, not const: render() can run before this line
+async function saveCompany(auto) {
   const RA = window.RunwayAccount, num = SRC.number, name = SRC.name, b = $("saveCo");
   if (SRC.kind !== "company" || !num) return;
   if (!RA) { $("saveMsg").textContent = "Saving isn't available right now. Try again in a minute."; return; }
   try { await RA.ready; } catch (e) {}
-  if (!RA.user()) { RA.openSignIn("Sign in to save companies and get alerts"); return; }
+  if (!RA.user()) {
+    if (auto) return;
+    try { localStorage.setItem(PENDING_SAVE, JSON.stringify({ n: num, t: Date.now() })); } catch (e) {}
+    RA.openSignIn("Sign in to save companies and get alerts"); return;
+  }
+  try { localStorage.removeItem(PENDING_SAVE); } catch (e) {}
   b.disabled = true; $("saveMsg").textContent = "Saving...";
   try {
     await RA.add({ company_number: num, name: name || null, grp: "Clients" });
@@ -1355,7 +1363,22 @@ $("saveCo").addEventListener("click", async () => {
     if (/duplicate|already|23505|unique/i.test(String(e && (e.message || e.code) || e))) { $("saveMsg").innerHTML = 'Already saved, see <a href="/companies.html">My companies</a>.'; b.textContent = "Saved"; }
     else { b.disabled = false; $("saveMsg").textContent = /300|limit/i.test(String(e && e.message)) ? "My companies is full (300 companies). Remove one to add another." : "Couldn't save it. Try again in a minute."; }
   }
-});
+}
+$("saveCo").addEventListener("click", () => saveCompany(false));
+// back from signing in: if this is the company Save was pressed on (in the last hour), save it now
+var PENDING_BUSY = false;
+async function finishPendingSave() {
+  if (PENDING_BUSY) return;
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(PENDING_SAVE) || "null"); } catch (e) {}
+  if (!p || !p.n || Date.now() - (p.t || 0) > 3600000) { try { if (p) localStorage.removeItem(PENDING_SAVE); } catch (e) {} return; }
+  const RA = window.RunwayAccount; if (!RA) return;
+  try { await RA.ready; } catch (e) {}
+  if (PENDING_BUSY || !RA.user() || SRC.kind !== "company" || String(SRC.number || "").replace(/^0+/, "") !== String(p.n).replace(/^0+/, "")) return;
+  PENDING_BUSY = true;
+  try { localStorage.removeItem(PENDING_SAVE); } catch (e) {}
+  saveCompany(true);
+}
 addEventListener("beforeprint", () => {
   const ht = document.querySelector(".howto"); ht.dataset.was = ht.open; ht.open = true; document.querySelectorAll("details.more").forEach(d => { d.open = true; });
   $("printhead").textContent = `RunwayCheck report, made ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} at ${location.origin}${location.pathname}. Model v5 for every rated sector, v4 when a filing can't be read electronically. Not financial advice.`;

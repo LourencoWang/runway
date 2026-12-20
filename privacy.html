@@ -70,6 +70,7 @@ footer .links a{display:inline-block;padding:6px 0}
 <li><code>runway-v21-source</code>: where those figures came from (a lookup, an example, or you).</li>
 <li><code>runway-v4-extra</code>: the extra public facts a lookup found about that company (such as share issues, directors and charges), so its score stays the same when you come back.</li>
 <li><code>runway-watchlist</code>: only if you save a watchlist in the portfolio check. The company numbers, plus what each company looked like at its last check (name, status, accounts dates, band, score and any public record notices), so RunwayCheck can show what changed. Remove it with Stop watching.</li>
+<li><code>runway-pending-save</code>: only if you press Save to My companies before signing in. The company’s number, so it can be saved when you come back signed in. Removed once it is saved, or ignored after an hour.</li>
 <li><code>runway-groups</code>: only on My companies, the names of groups you made that don't have a company in them yet.</li>
 <li><code>runway-watchlist-offered</code>: only on My companies, whether you already answered the offer to move this browser's watchlist into your account.</li>
 <li><code>runway-mycos-live-v1</code> (kept only until you close the tab): only on My companies, the latest public facts about your saved companies, so the page doesn't look them all up again each time you open it.</li>
@@ -138,6 +139,7 @@ footer .links a{display:inline-block;padding:6px 0}
 <li><strong>Supabase</strong>: the database and sign-in service. It stores your account, your saved companies, the lookup log and the visit counts, in the EU (Frankfurt, Germany). The lookup log never contains your IP address. When you are signed in, your browser connects to Supabase directly, so it sees your IP address as any website does and keeps short-lived security logs.</li>
 <li><strong>Resend</strong>: our email provider. It sends sign-in links and alert emails from its EU region (Ireland), and handles your email address and the content of those emails. Resend is a US company, so some of this may be handled in the US under its data protection terms.</li>
 <li><strong>Google</strong>: only if you choose Continue with Google, to confirm who you are.</li>
+<li><strong>Cloudflare Turnstile</strong>: only when you ask for an email sign-in link, to check that a person is asking and not a program sending emails to strangers. It is usually invisible. Cloudflare sees your IP address and some browser details for that check, under its own privacy policy, and it doesn’t use them for advertising.</li>
 </ul>
 <p>None of these are advertising networks, and RunwayCheck never sells your data or uses it for advertising.</p>
 

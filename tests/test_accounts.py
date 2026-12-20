@@ -81,6 +81,8 @@ class FakeSupabase:
         return self.ok(r, {"message": "not faked: " + path}, 404)
     def find(self, method, path): return [c for c in self.calls if c["method"] == method and c["path"] == path]
 
+# Cloudflare Turnstile stand-in: hands the page a token straight away
+TURNSTILE_FAKE = "window.__TS = []; window.turnstile = { render(el, o) { window.__TS.push(o.sitekey); setTimeout(() => o.callback('test-captcha-token'), 20); return 'w' + window.__TS.length; }, remove() {} };"
 def new_page(b, fake, signed_in=False, width=1280, height=860):
     ctx = b.new_context(viewport={"width": width, "height": height}, accept_downloads=True)
     ctx.add_init_script("window.RUNWAY_ACCOUNTS_PREVIEW = true")   # accounts are switched off on the live site until launch
@@ -91,6 +93,7 @@ def new_page(b, fake, signed_in=False, width=1280, height=860):
     ctx.route("**/lookup?**", lambda r: r.fulfill(status=404, body="{}", headers={"Access-Control-Allow-Origin": "*"}))
     ctx.route("**/search?**", lambda r: r.fulfill(status=404, body="{}", headers={"Access-Control-Allow-Origin": "*"}))
     ctx.route("https://fonts.googleapis.com/**", lambda r: r.abort()); ctx.route("https://fonts.gstatic.com/**", lambda r: r.abort())
+    ctx.route("https://challenges.cloudflare.com/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=TURNSTILE_FAKE))
     if signed_in: ctx.add_init_script(f"try {{ if (!sessionStorage.getItem('seeded')) {{ localStorage.setItem({json.dumps(STORE)}, {json.dumps(json.dumps(SESSION))}); sessionStorage.setItem('seeded', '1'); }} }} catch (e) {{}}")
     pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
     return ctx, pg, errs, cdn
@@ -140,6 +143,8 @@ with sync_playwright() as p:
     otp = fake.find("POST", "/auth/v1/otp")
     check(len(otp) == 1 and otp[0]["body"]["email"] == EMAIL and otp[0]["body"].get("create_user") is True, "the email link is requested from Supabase")
     check(otp and otp[0]["query"].get("redirect_to") == [f"{BASE}/accuracy.html"], f"the link comes back to the same page ({otp and otp[0]['query']})")
+    check(otp and (otp[0]["body"].get("gotrue_meta_security") or {}).get("captcha_token") == "test-captcha-token" and pg.evaluate("window.__TS")[0] == "0x4AAAAAAG5XYvUnF2FBH3ob",
+          f"the request carries the Turnstile 'is a person' token from RunwayCheck's widget ({otp and otp[0]['body'].get('gotrue_meta_security')})")
     check("Check your inbox" in pg.inner_text("#raMsg") and EMAIL in pg.inner_text("#raMsg"), "'check your inbox' message shown")
     check("password" not in pg.inner_text("#raDlg").replace("no password", "").lower(), "no password anywhere in the box")
     pg.keyboard.press("Escape")
@@ -156,13 +161,21 @@ with sync_playwright() as p:
     pg.keyboard.press("Escape")
     ctx.unroute(SB + "/**"); ctx.route(SB + "/**", fake)
 
+    # Turnstile can't load (blocked): the link is still asked for, without a token, and the sign-in service decides
+    ctx.unroute("https://challenges.cloudflare.com/**"); ctx.route("https://challenges.cloudflare.com/**", lambda r: r.abort())
+    pgb = ctx.new_page(); pgb.goto(f"{BASE}/faq.html"); pgb.wait_for_timeout(400)
+    n0 = len(fake.find("POST", "/auth/v1/otp"))
+    pgb.click("#acctLink"); pgb.fill("#raEmail", EMAIL); pgb.click(".ra-send"); pgb.wait_for_function("document.getElementById('raMsg').textContent.includes('inbox')", timeout=8000)
+    o2 = fake.find("POST", "/auth/v1/otp")
+    check(len(o2) == n0 + 1 and not (o2[-1]["body"].get("gotrue_meta_security") or {}).get("captcha_token"), "Turnstile blocked: the link is still requested (no token)")
+    pgb.close(); ctx.unroute("https://challenges.cloudflare.com/**"); ctx.route("https://challenges.cloudflare.com/**", lambda r: r.fulfill(status=200, content_type="application/javascript", body=TURNSTILE_FAKE))
     # 4. Google: goes to Supabase's Google sign-in and comes back to the same page
     went = []
     ctx.route(SB + "/auth/v1/authorize**", lambda r: (went.append(r.request.url), r.fulfill(status=200, content_type="text/html", body="<title>Google</title>")))
     pg.goto(f"{BASE}/check.html?company=12345678"); pg.wait_for_timeout(300)
     pg.click("#acctLink"); pg.click(".ra-google"); pg.wait_for_timeout(800)
     q = urllib.parse.parse_qs(urllib.parse.urlparse(went[0]).query) if went else {}
-    check(q.get("provider") == ["google"] and q.get("redirect_to") == [f"{BASE}/check.html"], f"Continue with Google goes to Google and back to this page ({q})")
+    check(q.get("provider") == ["google"] and q.get("redirect_to") == [f"{BASE}/check.html?company=12345678"], f"Continue with Google goes to Google and back to this page, same company ({q})")
     check(not errs, f"no page errors while signed out {errs}")
     ctx.close()
 

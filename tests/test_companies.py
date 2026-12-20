@@ -31,6 +31,7 @@ CO = {
     "55555555": body("55555555", "EPSILON TEST LIMITED", co={"accountsOverdue": True, "accountsDue": "2026-08-31", "strikeOff": {"proposed": "2026-11-20", "voluntary": False}},
                      people={"directors": [{"on": "2016-03-01", "off": None}, {"on": "2019-05-01", "off": "2026-10-15"}], "charges": []}),
     "06666666": body("06666666", "ZETA TEST LIMITED"),
+    "07777777": body("07777777", "ETA TEST LIMITED"),   # only for the save-after-sign-in check on the check page
 }
 SEARCH = {"items": [{"name": "BETA TEST LIMITED", "number": "22222222", "status": "active", "address": "2 Test Street"},
                     {"name": "BETA TWO LIMITED", "number": "77777777", "status": "dissolved", "address": "3 Test Street"}], "more": False}
@@ -224,6 +225,18 @@ with sync_playwright() as p:
     pg2.fill("#cn", "22222222"); pg2.click("#cnGo"); pg2.wait_for_function("!document.querySelector('#cnGo').disabled"); pg2.wait_for_timeout(300)
     pg2.click("#saveCo"); pg2.wait_for_timeout(300)
     check("Already saved" in pg2.inner_text("#saveMsg"), "saving a company that's already there says so")
+    # Save pressed while signed out, then the sign-in link comes back to the same company: it is saved without pressing Save again
+    pg2.evaluate("localStorage.removeItem('test-ra-user')")
+    pg2.goto(f"{URL}/check.html?company=07777777"); pg2.wait_for_selector("#saveCo", state="visible", timeout=15000)
+    pg2.click("#saveCo"); pg2.wait_for_timeout(200)
+    check(pg2.evaluate("JSON.parse(localStorage.getItem('runway-pending-save') || 'null')?.n") == "07777777", "signed out: the company to save is remembered for after sign-in")
+    pg2.evaluate("localStorage.setItem('test-ra-user', 'someone@example.test')")
+    pg2.goto(f"{URL}/check.html?company=07777777"); pg2.wait_for_selector("#saveCo", state="visible", timeout=15000); pg2.wait_for_timeout(800)
+    saved = pg2.evaluate("JSON.parse(localStorage.getItem('test-ra-rows') || '[]').filter(r => r.company_number === '07777777').length")
+    check(saved == 1 and "Saved" in pg2.inner_text("#saveMsg") and pg2.evaluate("localStorage.getItem('runway-pending-save')") is None,
+          "back from signing in on that company: it is saved once, automatically, and the reminder is cleared")
+    pg2.reload(); pg2.wait_for_timeout(800)
+    check(pg2.evaluate("JSON.parse(localStorage.getItem('test-ra-rows') || '[]').filter(r => r.company_number === '07777777').length") == 1, "reloading doesn't save it again")
     # a big list: each row first shows the daily check's result; only stale ones are refreshed, oldest first, at most 25
     ctx3 = b.new_context(viewport={"width": 1280, "height": 900}); pg3 = ctx3.new_page(); pg3.on("pageerror", lambda e: errs.append(str(e))); seen3 = []
     def lookup3(r):
