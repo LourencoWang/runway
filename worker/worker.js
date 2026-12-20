@@ -288,7 +288,7 @@ async function peopleOf(number, key) {
   const [officers, charges] = await Promise.all([pages(`/company/${number}/officers`, key), pages(`/company/${number}/charges`, key)]);
   return {
     directors: officers === null ? null : officers.filter(o => DIRECTOR_ROLES.includes(o.officer_role)).map(o => ({ on: o.appointed_on || null, off: o.resigned_on || null })),
-    charges: charges === null ? null : charges.map(c => ({ created: c.created_on || null, entitled: (c.persons_entitled || []).map(p => p.name || "") })),
+    charges: charges === null ? null : charges.map(c => ({ created: c.created_on || null, status: c.status || null, entitled: (c.persons_entitled || []).map(p => p.name || "") })),
   };
 }
 

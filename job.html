@@ -151,9 +151,10 @@ function loadScore() {
 async function scoreOf(d) {
   try {
     const RS = await loadScore(); if (!RS) return null;
-    const models = { MODEL: typeof MODEL !== "undefined" ? MODEL : undefined, MODEL_TECH: typeof MODEL_TECH !== "undefined" ? MODEL_TECH : undefined,
-      MODEL_V5: typeof MODEL_V5 !== "undefined" ? MODEL_V5 : undefined, LEVERS: typeof LEVERS !== "undefined" ? LEVERS : undefined };
-    const r = await RS.fromLookup(d, { models, today: today() });
+    // the same grants and Gazette data the check page uses, so the score here is the check page's score
+    const DS = scoreOf.DS || (scoreOf.DS = RS.dataStore());
+    const c = d.company || {}; await DS.load(c.number, c.name);
+    const r = RS.fromLookup(d, { data: DS, today: today() });
     return r && typeof r === "object" ? r : null;
   } catch (e) { return null; }
 }

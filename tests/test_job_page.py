@@ -79,7 +79,7 @@ with sync_playwright() as p:
     yrs = (TODAY - dt.date(2019, 3, 4)).days * 100 // 36525
     check("EXAMPLE APPS LIMITED" in t and f"Set up {yrs} years ago, on 4 Mar 2019." in t, f"company age in plain words ({yrs} years)")
     check("Higher risk" in t and "for its sector" in t and "not a forecast" in t, "rating from RunwayScore, shown as 'Higher risk', with the caveat")
-    check(pg.evaluate("RunwayScore.calls.length === 1 && RunwayScore.calls[0].hasModels"), "RunwayScore.fromLookup called once, with the models")
+    check(pg.evaluate("RunwayScore.calls.length === 1 && RunwayScore.calls[0].hasData && RunwayScore.loads.length === 1"), "RunwayScore.fromLookup called once, with the grants and Gazette data loaded first (as the check page does)")
     check("Cash at bank went down: £120,000 on 31 Mar 2024, £45,000 on 31 Mar 2025" in t, "cash direction and the amounts from the two accounts")
     check("not how long its money will last" in t and not re.search(r"\d+(\.\d+)? months? (of cash )?left", t), "never shown as months left")
     check("About 12 people on average" in t and "down from 15" in t, "staff trend")
