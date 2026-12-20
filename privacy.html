@@ -78,6 +78,16 @@ footer .links a{display:inline-block;padding:6px 0}
 <p>All of these except the <code>sb-</code> items never leave your device. Clearing your browser data deletes them all and signs you out. If you block storage for this site, checks still work; the form just won't remember your figures, and you won't be able to stay signed in.</p>
 <p>RunwayCheck sets no cookies. If you choose Continue with Google, Google uses its own cookies on its own sign-in page, under Google's privacy policy.</p>
 
+<h2>What is counted when you open a page</h2>
+<p>To know how many people visit and how they find RunwayCheck, each page you open sends one line to RunwayCheck's lookup service:</p>
+<table>
+<tr><th>Date and time</th><td>When the page was opened.</td></tr>
+<tr><th>Which page</th><td>Its address on this site, such as /check.html, without anything after the question mark (so never the company you looked up).</td></tr>
+<tr><th>Where you came from</th><td>Only if you came from another website: that website's address, such as www.google.com, never the page on it. And a campaign tag if the link you followed had one (?ref= or ?utm_source=).</td></tr>
+<tr><th>Country</th><td>The country the visit came from, as reported by Cloudflare. Country only, no city.</td></tr>
+<tr><th>Anonymous visitor code</th><td>The same daily code as the lookup log below: it counts unique visitors per day, changes every day and can't be turned back into your IP address.</td></tr>
+</table>
+<p>No cookies and nothing stored in your browser. If your browser sends Global Privacy Control or Do Not Track, the page doesn't send this at all. Visit counts are deleted automatically after 24 months.</p>
 <h2>What is logged when you look a company up</h2>
 <p>Lookups and name searches go through RunwayCheck's lookup service, which records one line per request:</p>
 <table>
@@ -110,6 +120,7 @@ footer .links a{display:inline-block;padding:6px 0}
 <ul>
 <li><strong>Your account, saved companies and alerts:</strong> to give you the service you asked for. The legal basis under UK and EU data protection law is contract: RunwayCheck needs this data to run your account and send the alerts you chose.</li>
 <li><strong>Keeping accounts and the service secure:</strong> sign-in records and security logs help stop misuse. The legal basis is legitimate interests.</li>
+<li><strong>Visit counts:</strong> to know how many people visit and how they find RunwayCheck. The legal basis is legitimate interests.</li>
 <li><strong>The lookup log:</strong> to know how many people use RunwayCheck, which companies people check, and where the accounts reader fails so it can be fixed. The legal basis is legitimate interests: understanding and improving a free service while keeping the data to a minimum.</li>
 </ul>
 
@@ -124,7 +135,7 @@ footer .links a{display:inline-block;padding:6px 0}
 <p>When you look a company up, RunwayCheck's lookup service asks <strong>Companies House</strong> for its public records. Companies House sees RunwayCheck's server, not you.</p>
 <p>These services handle the data described above on RunwayCheck's behalf:</p>
 <ul>
-<li><strong>Supabase</strong>: the database and sign-in service. It stores your account, your saved companies and the lookup log, in the EU (Frankfurt, Germany). The lookup log never contains your IP address. When you are signed in, your browser connects to Supabase directly, so it sees your IP address as any website does and keeps short-lived security logs.</li>
+<li><strong>Supabase</strong>: the database and sign-in service. It stores your account, your saved companies, the lookup log and the visit counts, in the EU (Frankfurt, Germany). The lookup log never contains your IP address. When you are signed in, your browser connects to Supabase directly, so it sees your IP address as any website does and keeps short-lived security logs.</li>
 <li><strong>Resend</strong>: our email provider. It sends sign-in links and alert emails from its EU region (Ireland), and handles your email address and the content of those emails. Resend is a US company, so some of this may be handled in the US under its data protection terms.</li>
 <li><strong>Google</strong>: only if you choose Continue with Google, to confirm who you are.</li>
 </ul>
@@ -133,6 +144,7 @@ footer .links a{display:inline-block;padding:6px 0}
 <h2>How long it is kept</h2>
 <ul>
 <li>Lookup log: deleted automatically after 24 months.</li>
+<li>Visit counts: deleted automatically after 24 months.</li>
 <li>Your account, saved companies, notes, amounts owed and alert settings: until you delete your account. Deleting removes them straight away.</li>
 <li>Alert history: deleted automatically after 12 months, or straight away if you delete your account.</li>
 <li>Security logs at Supabase and our email provider's record of emails sent: a short time, under their own policies.</li>
@@ -156,4 +168,5 @@ footer .links a{display:inline-block;padding:6px 0}
 </main>
 <footer><div class="wrap"><span>RunwayCheck is not affiliated with Companies House or any credit reference agency.</span>
 <span class="links"><a href="/warning-signs.html">Warning signs</a><a href="/faq.html">FAQ</a><a href="/accuracy.html">Accuracy</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://www.linkedin.com/in/lourencowang">Contact</a></span></div></footer>
+<script src="assets/visit.js" defer></script>
 </body></html>

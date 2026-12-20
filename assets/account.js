@@ -30,11 +30,11 @@
 (function () {
   "use strict";
   if (window.RunwayAccount) return;
-  // Accounts, My companies and email alerts are built but switched off until launch. Set ACCOUNTS_ON to true to turn them
-  // on everywhere (tests set window.RUNWAY_ACCOUNTS_PREVIEW to try them). While off, nothing loads, nothing is stored, the
+  // Accounts, My companies and email alerts: on. Set ACCOUNTS_ON to false to switch them
+  // off everywhere (tests set window.RUNWAY_ACCOUNTS_OFF to check the switched-off site). While off, nothing loads, nothing is stored, the
   // header's Sign in link and the check page's Save button are hidden, and the account pages say they are coming soon.
-  var ACCOUNTS_ON = false;
-  if (!ACCOUNTS_ON && window.RUNWAY_ACCOUNTS_PREVIEW !== true) {
+  var ACCOUNTS_ON = true;
+  if ((!ACCOUNTS_ON && window.RUNWAY_ACCOUNTS_PREVIEW !== true) || window.RUNWAY_ACCOUNTS_OFF === true) {
     var off = document.createElement("style");
     off.textContent = "#acctLink,a.acct,#saveBar{display:none!important}";
     (document.head || document.documentElement).appendChild(off);

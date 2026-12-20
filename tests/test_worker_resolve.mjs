@@ -187,5 +187,30 @@ check(safeUrl("Example.CO.UK/path?x=1").toString() === "https://example.co.uk/pa
   res = await call("/lookup?company=00098765&history=0&v=7");
   check(res.headers.get("X-Runway-Cache") === "hit" && web.calls.length === m, "and the copy without history is served from the cache next time");
 }
+// 11. Page visits (assets/visit.js -> GET /visit): answered with nothing, logged to page_views with the path, the referring
+// site's address, a campaign tag, the daily anonymous code and the country; junk is dropped, other websites are refused
+{
+  const rows = [];
+  globalThis.fetch = async (url, init) => { if (String(url).includes("supabase.test")) { rows.push({ url: String(url), row: JSON.parse(init.body) }); return new Response("", { status: 201 }); } return new Response("", { status: 500 }); };
+  const env = { CH_API_KEY: "k", SUPABASE_URL: "https://supabase.test/", SUPABASE_KEY: "sb_secret_test" };
+  const call = async (path, origin = "https://runwaycheck.co.uk") => {
+    const waits = []; const ctx = { waitUntil: p => waits.push(p) };
+    const res = await worker.fetch(new Request("https://api.runwaycheck.co.uk" + path, { headers: { Origin: origin } }), env, ctx);
+    await Promise.all(waits); return res;
+  };
+  let res = await call("/visit?p=%2Fcheck.html&r=www.google.com&ref=warwick-society");
+  check(res.status === 204 && res.headers.get("Access-Control-Allow-Origin") === "https://runwaycheck.co.uk", "/visit answers 204 to the site");
+  const v = rows[0];
+  check(rows.length === 1 && v.url.endsWith("/rest/v1/page_views") && v.row.page === "/check.html" && v.row.referrer === "www.google.com" && v.row.ref === "warwick-society"
+    && /^[0-9a-f]{16}$/.test(v.row.visitor) && !("ip" in v.row), "a visit is logged to page_views with the path, referring site, campaign tag and the daily code: " + JSON.stringify(v && v.row));
+  rows.length = 0;
+  await call("/visit?p=" + encodeURIComponent("/check.html?company=01234567") + "&r=" + encodeURIComponent("https://evil/<x>"));
+  check(rows.length === 0, "a page with a query string or other junk is not logged");
+  await call("/visit?p=%2F&r=" + encodeURIComponent("bad referrer!"));
+  check(rows.length === 1 && rows[0].row.page === "/" && rows[0].row.referrer === null, "a bad referrer is dropped, the visit kept");
+  rows.length = 0;
+  res = await call("/visit?p=%2F", "https://evil.example");
+  check(res.status === 403 && rows.length === 0, "other websites can't send visits");
+}
 console.log(bad.length ? "FAIL: " + bad.length + " problem(s)" : "PASS");
 process.exit(bad.length ? 1 : 0);

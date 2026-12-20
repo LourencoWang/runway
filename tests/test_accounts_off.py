@@ -1,4 +1,4 @@
-# Accounts, My companies and alerts are switched off until launch (ACCOUNTS_ON in assets/account.js). This checks the switched-off
+# Accounts, My companies and alerts can be switched off (ACCOUNTS_ON in assets/account.js). This checks the switched-off
 # site: no Sign in link, no Save button on a result, the account pages say "coming soon", and nothing is fetched from Supabase or
 # the supabase-js CDN. Network mocked. Run from the repo root: python3 tests/test_accounts_off.py
 import json, os, sys, socket, threading, http.server, functools
@@ -22,6 +22,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     for w in (1280, 390):
         ctx = b.new_context(viewport={"width": w, "height": 860}); outside = []; errs = []
+        ctx.add_init_script("window.RUNWAY_ACCOUNTS_OFF = true")
         ctx.route("**/*supabase*", lambda r: (outside.append(r.request.url), r.abort()))
         ctx.route("https://cdn.jsdelivr.net/**", lambda r: (outside.append(r.request.url), r.abort()))
         ctx.route("**/lookup?**", lambda r: r.fulfill(status=200, content_type="application/json", headers=H, body=json.dumps(BODY)))

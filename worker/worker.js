@@ -56,6 +56,8 @@ const app = {
     }
     // A cheap "are you there?" for the status page: no Companies House request, not logged
     if (url.pathname === "/health") return json({ ok: true }, 200, { ...cors, "Cache-Control": "no-store" });
+    // A page visit from assets/visit.js: nothing to answer, it is only counted (see logRequest)
+    if (url.pathname === "/visit") return new Response(null, { status: 204, headers: { ...cors, "Cache-Control": "no-store" } });
     if (url.pathname === "/resolve") {
       const target = (url.searchParams.get("url") || "").trim().slice(0, 500);
       if (!target) return json({ error: "Paste the company's website or its LinkedIn page." }, 400, cors);
@@ -754,8 +756,9 @@ export default {
 };
 async function logRequest(request, res, env) {
   const url = new URL(request.url), path = url.pathname;
-  if (path !== "/lookup" && path !== "/search" && path !== "/resolve") return;
+  if (path !== "/lookup" && path !== "/search" && path !== "/resolve" && path !== "/visit") return;
   if (!ALLOWED_ORIGINS.includes(request.headers.get("Origin") || "")) return;   // only real visits from the site
+  if (path === "/visit") return logVisit(request, url, env);
   if (url.searchParams.get("job") === "prospective") return;   // the daily prospective log's checks (prospective/), not visitors
   // the daily alert job (signed-in users' saved companies) sends this header; browsers can't, as the CORS answer doesn't allow it
   if (request.headers.get("X-Runway-Job") === "alerts") return;
@@ -789,6 +792,25 @@ async function logRequest(request, res, env) {
   const r = await fetch(base + "/rest/v1/lookups", { method: "POST", headers, body: JSON.stringify(row) });
   // until the table accepts kind 'resolve' (worker/supabase.sql, last statement), log a pasted link as a search
   if (!r.ok && row.kind === "resolve") await fetch(base + "/rest/v1/lookups", { method: "POST", headers, body: JSON.stringify({ ...row, kind: "search", query: ("link: " + row.query).slice(0, 80) }) });
+}
+// One row per page opened: the path only, the referring site's address only, a campaign tag, the anonymous daily code, the country
+async function logVisit(request, url, env) {
+  const clean = (v, n, re) => { v = String(v || "").trim().slice(0, n); return v && re.test(v) ? v : null; };
+  const page = clean(url.searchParams.get("p"), 80, /^\/[A-Za-z0-9._\/-]*$/);
+  if (!page) return;
+  const day = new Date().toISOString().slice(0, 10);
+  const row = {
+    page,
+    referrer: clean(url.searchParams.get("r"), 80, /^[a-z0-9.-]+$/i),
+    ref: clean(url.searchParams.get("ref"), 40, /^[A-Za-z0-9 ._-]+$/),
+    visitor: await hmac(env.SUPABASE_KEY, day + "|" + (request.headers.get("CF-Connecting-IP") || "") + "|" + (request.headers.get("User-Agent") || "")),
+    country: (request.cf && request.cf.country) || null,
+  };
+  const key = env.SUPABASE_KEY, headers = { apikey: key, "Content-Type": "application/json", Prefer: "return=minimal" };
+  if (!key.startsWith("sb_")) headers.Authorization = "Bearer " + key;
+  let base = env.SUPABASE_URL.trim();
+  while (base.endsWith("/")) base = base.slice(0, -1);
+  await fetch(base + "/rest/v1/page_views", { method: "POST", headers, body: JSON.stringify(row) });
 }
 async function hmac(secret, text) {
   const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);

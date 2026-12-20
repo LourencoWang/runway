@@ -68,3 +68,35 @@ select cron.schedule('runway-delete-old-lookups', '17 3 * * *',
 -- (or the LinkedIn company name) in `query`. For a table made before then, run once:
 alter table public.lookups drop constraint if exists lookups_kind_check;
 alter table public.lookups add constraint lookups_kind_check check (kind in ('lookup', 'batch', 'search', 'resolve'));
+
+-- December 2026: page visits. One row per page opened on runwaycheck.co.uk, sent by assets/visit.js through the lookup service
+-- (GET /visit). Only the page's path (no query string), the other website the visitor came from (its address only), a
+-- campaign tag if the link had one (?ref= or ?utm_source=), the same anonymous daily visitor code as the lookup log, and the
+-- country. No IP address, no cookies. Browsers that send Global Privacy Control or Do Not Track are not counted.
+create table if not exists public.page_views (
+  id         bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  page       text not null,   -- e.g. /check.html
+  referrer   text,            -- the other website's address only, e.g. www.google.com
+  ref        text,            -- campaign tag from ?ref= or ?utm_source=
+  visitor    text,            -- anonymous: changes every day, no IP stored
+  country    text
+);
+create index if not exists page_views_created_at on public.page_views (created_at desc);
+alter table public.page_views enable row level security;   -- no policies: the public keys can't read or write it
+revoke all on table public.page_views from anon, authenticated;
+grant select, insert on table public.page_views to service_role;
+
+-- Day by day: visits, unique visitors, and how many came from search engines or other sites
+create or replace view public.daily_visits with (security_invoker = true) as
+select created_at::date as day,
+       count(*) as page_views,
+       count(distinct visitor) as visitors,
+       count(distinct visitor) filter (where referrer ~ '(google|bing|duckduckgo|yahoo|ecosia|brave)\.') as from_search,
+       count(distinct visitor) filter (where referrer is not null and referrer !~ '(google|bing|duckduckgo|yahoo|ecosia|brave)\.') as from_other_sites
+from public.page_views group by 1 order by 1 desc;
+revoke all on public.daily_visits from anon, authenticated;
+grant select on public.daily_visits to service_role;
+
+select cron.schedule('runway-delete-old-page-views', '19 3 * * *',
+  $$delete from public.page_views where created_at < now() - interval '24 months'$$);
