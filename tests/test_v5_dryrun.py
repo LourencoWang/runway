@@ -125,7 +125,7 @@ for s, v in R["test_primary"].items():
     check(len(v["auc_v5"]) == 3 and v["auc_v5"][1] <= v["auc_v5"][2] and len(v["diff_v5_minus_v4"]) == 3, f"{s}: AUC with a 95% interval and the paired difference")
 check(all(set(v) >= {"auc_v5_reweighted_to_universe", "failures_caught_in_riskiest_10pct", "calibration_deciles_v5", "auc_struck_off_vs_failures", "auc_24m_outcome"}
           for v in R["test_secondary"].values()), "every secondary outcome reported")
-rule = {s: v["auc_v5"][1] > 0.60 and v["auc_v5"][0] >= v["auc_v4_baseline"][0] for s, v in R["test_primary"].items() if s != "pooled"}
+rule = {s: v["auc_v5"][1] > 0.60 and v["auc_v5"][0] >= v["auc_v4_baseline"][0] for s, v in R["test_primary"].items() if s not in ("pooled", "tech")}   # amendment 6: tech is decided by its early fit
 check(R["ship_by_version"]["without_bank_rate"] == rule and sorted(R["ship_sectors"]) == sorted(s for s, ok in R["ship_by_version"][R["chosen_variant"]].items() if ok), "shipping rule applied as written")
 check(R["test_primary"]["pooled"]["auc_v5"][0] > 0.65, "the model learns the made-up signal (pooled test AUC > 0.65)")
 check(R["not_reread"] == ["tech_young"] + [s for s in SECTORS] + ["v4"], "reports which data was not re-read (all of it, in the dry run)")
@@ -136,9 +136,10 @@ check(len(M["models"]) == 3 and has_br == (R["chosen_variant"] == "with_bank_rat
 # amendment 3: both versions and the extra comparison are reported, and the choice follows the written rule
 for s, v in R["test_primary"].items():
     check(all(len(v[k]) == 3 for k in ("auc_v5_bank_rate", "auc_v4_no_bank_rate", "diff_v5_minus_v4_no_bank_rate", "diff_v5_bank_rate_minus_v4_no_bank_rate")), f"{s}: Bank Rate version and fair comparison reported")
-rule_br = {s: v["auc_v5_bank_rate"][1] > 0.60 and v["auc_v5_bank_rate"][0] >= v["auc_v4_baseline"][0] for s, v in R["test_primary"].items() if s != "pooled"}
+rule_br = {s: v["auc_v5_bank_rate"][1] > 0.60 and v["auc_v5_bank_rate"][0] >= v["auc_v4_baseline"][0] for s, v in R["test_primary"].items() if s not in ("pooled", "tech")}
 want = "with_bank_rate" if sum(rule_br.values()) > sum(rule.values()) else "without_bank_rate"
-check(R["chosen_variant"] == want and R["ship_by_version"]["with_bank_rate"] == rule_br, "the version is chosen by the written rule (Bank Rate only if it passes in more sectors)")
+check(R["chosen_variant"] == want and R["ship_by_version"]["with_bank_rate"] == rule_br, "the version is chosen by the written rule (Bank Rate only if it passes in more sectors, tech not counted: amendment 6)")
+check("tech" not in R["ship_sectors"] and set(R["amendment_6_version_count"]["sectors_counted"]) == set(SECTORS) - {"tech"}, "amendment 6: the final run never ships tech and counts only the other four sectors")
 # ---- export for the website, unchanged script
 exec(open(f"{REPO}/v5/export_site.py").read(), g)
 S = json.load(open(f"{ROOT}/site_v5.json"))

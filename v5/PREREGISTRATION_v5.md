@@ -135,3 +135,13 @@ test companies. Everything above is reported, whatever the outcome.
 
    Code: `V5_SECTORS` and `V4_SECTORS` in `v5/reread.py` and `v5/train.py` on branch `reader-fixes-v5`, run only on made-up
    companies (`tests/test_v5_dryrun.py`).
+
+6. **20 December 2026, after the final run's results were known.** This one is not made in advance, so it is reported as
+   such. Amendment 4 took tech out of the final run: tech is decided by its own early fit on the fresh tech set, and the
+   final run "is as registered for the other sectors". But `v5/train.py` still counted the final run's tech row when it
+   chose between the two versions of amendment 3. On the four other sectors both versions pass in all four, a tie, so by
+   amendment 3's tie rule the version without Bank Rate ships. Counting the tech row, the version without Bank Rate missed
+   the v4 baseline there by 0.0002 AUC (0.8343 against 0.8345, on 9 failures) and the Bank Rate version would have
+   shipped. The code now counts and ships only the four other sectors, records both counts (`amendment_6_version_count`
+   in `results_v5.json`), and the final run is repeated unchanged otherwise (same rows, settings and seeds, so the same
+   scores). Tech keeps its early fit. Both versions' results stay reported in full.

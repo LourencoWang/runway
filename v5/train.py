@@ -232,7 +232,15 @@ else:
         def passes(k): return {s: bool(v[k][1] == v[k][1] and v[k][1] > 0.60 and v[k][0] >= v["auc_v4_baseline"][0])
                                for s, v in primary.items() if s != "pooled"}
         ship_by = {"without_bank_rate": passes("auc_v5"), "with_bank_rate": passes("auc_v5_bank_rate")}
-        n_pass = {k: sum(v.values()) for k, v in ship_by.items()}
+        # Amendment 6 (20 December 2026, written after the final results were known; see PREREGISTRATION_v5.md): amendment 4
+        # took tech out of the final run (tech is decided by its own early fit, on the fresh tech set), but the count below
+        # still counted the final run's tech row. The version is now chosen, and sectors shipped, on the four other sectors only.
+        RULE_SECTORS = [s for s in ship_by["without_bank_rate"] if s not in ("tech", "tech_young")]
+        n_all = {k: sum(v.values()) for k, v in ship_by.items()}
+        n_pass = {k: sum(v[s] for s in RULE_SECTORS) for k, v in ship_by.items()}
+        say("amendment_6_version_count", {"sectors_counted": RULE_SECTORS, "passes": n_pass, "passes_counting_tech_row": n_all,
+                                          "choice_counting_tech_row": "with_bank_rate" if n_all["with_bank_rate"] > n_all["without_bank_rate"] else "without_bank_rate"})
+        ship_by = {k: {s: v[s] for s in RULE_SECTORS} for k, v in ship_by.items()}
         chosen = "with_bank_rate" if n_pass["with_bank_rate"] > n_pass["without_bank_rate"] else "without_bank_rate"
         FORCE = globals().get("V5_FORCE_VARIANT")      # dry run only, to test the Bank Rate path on the website end to end
         if FORCE: assert "v5dry_" in ROOT, "V5_FORCE_VARIANT is for the made-up-data dry run only"; chosen = FORCE; say("forced_variant_dry_run_only", FORCE)
