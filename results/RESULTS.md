@@ -2,6 +2,45 @@
 
 All figures are copied from the notebook outputs. AUC intervals are 95% stratified bootstrap intervals (2,000 resamples, seed 42); differences use a paired bootstrap on the same companies. A difference is called significant only if its interval excludes zero.
 
+## v5, final run (pre-registered in `v5/PREREGISTRATION_v5.md`, amendments 1 to 6; run 20 December 2026)
+
+Fit once on every sector's training rows filed to 2022 (checked on 2023), refit on rows filed to 2023, scored once on the test
+companies. Kaggle notebook version 25 (first run) and 26 (the same run repeated with amendment 6, same scores, plus the website
+export); code at `2a54dd9`. Amendment 6 was written after the results were known: see the pre-registration.
+
+| | Rows | Companies | Failed within 12 months |
+|---|---|---|---|
+| Fit (filed to 2022) | 46,024 | 31,956 | 2,777 |
+| Check (filed in 2023) | 8,840 | 8,721 | 1,396 |
+| Test | 12,935 | 6,063 | 998 |
+
+| Sector | Test companies | Failed rows | v5 AUC (shipped) | 95% range | v5 with Bank Rate | v4 baseline (refit, with Bank Rate) | v4 refit without Bank Rate |
+|---|---|---|---|---|---|---|---|
+| Construction | 1,513 | 339 | 0.7840 | 0.7600 to 0.8089 | 0.7681 | 0.7504 | 0.7742 |
+| Information and communication | 883 | 33 | 0.9093 | 0.8693 to 0.9436 | 0.9132 | 0.8928 | 0.8884 |
+| Professional services | 1,510 | 270 | 0.8463 | 0.8249 to 0.8667 | 0.8268 | 0.8103 | 0.8333 |
+| Wholesale and retail | 1,472 | 347 | 0.7936 | 0.7708 to 0.8155 | 0.7623 | 0.7294 | 0.7741 |
+| Tech (not decided here: amendment 4) | 685 | 9 | 0.8343 | 0.6187 to 0.9839 | 0.8415 | 0.8345 | 0.8411 |
+| All five pooled | 6,063 | 998 | 0.8293 | 0.8176 to 0.8407 | 0.8104 | 0.7904 | 0.8173 |
+
+Differences (paired bootstrap): v5 minus v4 baseline; v5 minus v4 refit without Bank Rate.
+
+- Construction: +0.0336 (+0.0177 to +0.0495); +0.0099 (&minus;0.0007 to +0.0196)
+- Information and communication: +0.0164 (&minus;0.0080 to +0.0421); +0.0209 (&minus;0.0037 to +0.0532)
+- Professional services: +0.0361 (+0.0228 to +0.0493); +0.0130 (+0.0038 to +0.0225)
+- Wholesale and retail: +0.0643 (+0.0451 to +0.0840); +0.0196 (+0.0071 to +0.0317)
+
+Share of failures among the 10% of rows each model rates riskiest (v5 / v4 baseline): construction 34.2% / 29.2%, information and communication 60.6% / 66.7%, professional services 41.1% / 34.4%, wholesale and retail 32.0% / 21.9%.
+Other secondary outcomes (v5, by sector): AUC reweighted to the register 0.758, 0.898, 0.850, 0.860; 24-month outcome 0.768, 0.849, 0.850, 0.756 (same order). Calibration deciles are in `results/results_v5.json`.
+
+Rule: on the four sectors this run decides (amendment 6), both versions pass in all four (low end above 0.60 and AUC at least the v4
+baseline's), a tie, so the version without Bank Rate ships for construction, information and communication, professional services
+and wholesale and retail. Counting the tech row as the code first did, the Bank Rate version passed in 5 and the other in 4 (tech
+0.8343 against 0.8345 on 9 failed rows), and the Bank Rate version would have shipped. Tech keeps its early fit. Information and
+communication's test holds only 33 failed rows, so its range is wide. Cut-offs (70th and 90th percentiles of the training rows'
+scores) come from the shipped model. On the site since 20 December 2026; v4 scores a company in these sectors when its filing lacks
+the electronic details v5 needs, and wholesale and retail is then not rated.
+
 ## v5, early tech result (pre-registered in `v5/PREREGISTRATION_v5.md`, amendments 4 and 5; run 17 December 2026)
 
 Fit once on tech training rows (v5's tech training companies and v4's tech training and validation rows, all re-read with

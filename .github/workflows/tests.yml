@@ -20,7 +20,7 @@ jobs:
         with: { node-version: "22" }
       - run: pip install lxml playwright && python -m playwright install --with-deps chromium
       - name: Browser engine matches Python on 400 companies
-        run: cd model && node parity.js && node parity_tech.js
+        run: cd model && node parity.js && node parity_tech.js && node parity_v5.js
       - name: Split grants files match the single file
         run: node tests/test_iuk_shards.mjs
       - name: Accounts readers (Python and worker)
@@ -28,4 +28,4 @@ jobs:
       - name: Filing deadlines
         run: python tests/test_v4_deadlines.py
       - name: Check page in a browser
-        run: python tests/test_lookup_clears_form.py && python tests/test_lookup_loading.py && python tests/test_figures_render.py && python tests/test_watchlist.py && python tests/test_public_record.py && python tests/test_validation.py && python tests/test_check_page_scores.py --check && python3 tests/test_check_page_v5tech.py && python3 tests/test_audit_fixes.py
+        run: python tests/test_lookup_clears_form.py && python tests/test_lookup_loading.py && python tests/test_figures_render.py && python tests/test_watchlist.py && python tests/test_public_record.py && python tests/test_validation.py && python tests/test_check_page_scores.py --check && python3 tests/test_check_page_v5tech.py && python3 tests/test_audit_fixes.py && python3 tests/test_check_page_v5final.py
