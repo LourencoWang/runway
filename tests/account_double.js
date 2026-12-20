@@ -4,7 +4,8 @@
 (function () {
   const ls = window.localStorage, KEY = "test-ra-rows";
   const rows = () => JSON.parse(ls.getItem(KEY) || "[]"), put = r => ls.setItem(KEY, JSON.stringify(r));
-  const user = () => { const e = ls.getItem("test-ra-user"); return e ? { id: "00000000-0000-0000-0000-000000000001", email: e } : null; };
+  // "test-ra-down" set: the sign-in library couldn't load (offline), so nobody shows as signed in and unavailable() is true
+  const user = () => { const e = ls.getItem("test-ra-user"); return e && !ls.getItem("test-ra-down") ? { id: "00000000-0000-0000-0000-000000000001", email: e } : null; };
   const calls = window.__RA_CALLS = [], subs = [];
   const log = (m, a) => calls.push([m, JSON.parse(JSON.stringify(a === undefined ? null : a))]);
   const need = () => { if (!user()) throw new Error("not signed in"); };
@@ -14,6 +15,7 @@
     ready: Promise.resolve(),
     user,
     onChange(cb) { subs.push(cb); },
+    unavailable() { return !!ls.getItem("test-ra-down"); },
     openSignIn(reason) { log("openSignIn", reason); window.__RA_SIGNIN = reason || ""; },
     signInWithGoogle() {}, signInWithEmail() { return Promise.resolve(); },
     signOut() { ls.removeItem("test-ra-user"); subs.forEach(f => f(null)); return Promise.resolve(); },

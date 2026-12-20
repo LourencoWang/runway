@@ -96,6 +96,10 @@ ul.cos{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .edit .full{grid-column:1/-1}
 .empty{color:var(--soft);border:1px dashed var(--line);border-radius:14px;padding:16px;margin:0}
 .signedout{max-width:60ch}
+.acctbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:-12px 0 24px;font-size:15px;color:var(--soft)}
+.acctbar b{font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+.acctbar a,.acctbar button.link{display:inline-flex;align-items:center;min-height:32px;color:var(--ink)}
+button.link[aria-disabled=true]{color:var(--soft);cursor:default;text-decoration:none}
 .signedout p{color:#d6d6d1}
 footer{border-top:1px solid var(--line);padding:32px 0 40px;color:var(--soft);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
@@ -111,7 +115,7 @@ footer .links a{display:inline-block;padding:6px 0}
   <div class="navr"><a id="acctLink" class="acct" href="/account.html">Sign in</a><a class="pill hidem" href="/check.html">Check<span class="pl"> a company</span></a></div></div></nav>
 <main id="main">
 <h1>My <em>companies</em></h1>
-<p class="lede">The companies you deal with, their risk band and what has changed. Scores are worked out again each time you open this page.</p>
+<p class="lede">The companies you deal with, their risk band and what has changed. RunwayCheck checks each one once a day; press Refresh to check one now.</p>
 <p class="msg box" id="msg" role="status" aria-live="polite"></p>
 
 <section id="out" class="signedout" hidden aria-labelledby="outH">
@@ -123,6 +127,7 @@ footer .links a{display:inline-block;padding:6px 0}
 <p id="loading" class="note">Loading your companies...</p>
 
 <div id="app" hidden>
+  <p class="acctbar" id="acctBar"><span>Signed in as <b id="who"></b></span><a href="/account.html" id="acctPage">Account<span class="vh">: email alerts, download or delete your data</span></a><button type="button" class="link" id="signOut">Sign out</button></p>
   <section class="panel" id="move" hidden aria-labelledby="moveH">
     <h2 id="moveH">Move your saved watchlist?</h2>
     <p class="note" id="moveTxt"></p>
@@ -178,6 +183,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const fmtDate = RS.fmtDate;
 const pounds = v => "£" + Number(v).toLocaleString("en-GB", { minimumFractionDigits: Number(v) % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const DEFAULT_GROUPS = ["Clients", "Suppliers", "Job offers"];
+const MAX_OWED = 1e10;   // the most an amount owed can be, as the database and assets/account.js allow (£10 billion)
 const RANK = { Low: 0, Medium: 1, High: 2 };
 const bandWords = b => b === "High" ? "Higher risk" : b === "Medium" ? "Medium risk" : b === "Low" ? "Low risk" : "Not rated";
 const bandColour = b => b === "High" ? "var(--brick)" : b === "Medium" ? "var(--amber)" : b === "Low" ? "var(--calm)" : "var(--soft)";
@@ -191,18 +197,40 @@ let ROWS = [], GROUP = "Clients", EXTRA_GROUPS = [], OPEN = null;
 try { EXTRA_GROUPS = JSON.parse(localStorage.getItem("runway-groups") || "[]").filter(g => typeof g === "string"); } catch (e) {}
 const saveGroups = () => { try { localStorage.setItem("runway-groups", JSON.stringify(EXTRA_GROUPS)); } catch (e) {} };
 
-// ---- live scores: one lookup per company, at most 4 at a time, kept for this browser session
+// ---- scores. Each company first shows the result of RunwayCheck's daily check (last_state, saved by the alert job). A live
+// lookup can cost Companies House about 6 requests, and the site shares 600 every 5 minutes with every visitor, so a visit
+// only refreshes a few: those never checked or checked over a day ago, oldest first, at most AUTO_MAX per visit, two at a
+// time with a pause. "Refresh" checks one now. Live results are kept for this browser session.
+const AUTO_MAX = 25, LANES = 2, PAUSE_MS = 600, STALE_MS = 30 * 3600e3;
 const CKEY = "runway-mycos-live-v1";
 let CACHE = {}; try { CACHE = JSON.parse(sessionStorage.getItem(CKEY) || "{}") || {}; } catch (e) {}
-const LIVE = new Map();   // number -> { state: "loading" | "ok" | "error", r }
+const LIVE = new Map();   // number -> { state: "loading" | "ok" | "error", r }  (r: the last live result, kept while refreshing)
 for (const [n, v] of Object.entries(CACHE)) if (v && v.r) LIVE.set(n, { state: "ok", r: v.r });
-const QUEUE = []; let RUNNING = 0;
-function want(n) { if (LIVE.has(n)) return; LIVE.set(n, { state: "loading" }); QUEUE.push(n); pump(); }
+const QUEUE = []; let RUNNING = 0, AUTO_LEFT = AUTO_MAX; const AUTO_TRIED = new Set();
+const msOf = iso => { const t = Date.parse(iso || ""); return Number.isNaN(t) ? 0 : t; };
+function checkedAt(row) {   // when this company was last checked, by the daily check or live here (ms, 0 = never)
+  const L = LIVE.get(row.company_number);
+  return Math.max(msOf(row.last_state && row.last_state.checked_at), L && L.r ? msOf(L.r.checked_at) : 0);
+}
+function want(n, now) {
+  const L = LIVE.get(n); if (L && L.state === "loading") return;
+  LIVE.set(n, { state: "loading", r: L && L.r }); if (now) QUEUE.unshift(n); else QUEUE.push(n); pump();
+}
 function pump() {
-  while (RUNNING < 4 && QUEUE.length) {
+  while (RUNNING < LANES && QUEUE.length) {
     const n = QUEUE.shift(); RUNNING++;
-    check(n).finally(() => { RUNNING--; pump(); });
+    check(n).finally(() => setTimeout(() => { RUNNING--; pump(); }, PAUSE_MS));
   }
+}
+// the few that are due a refresh on this visit (never checked or over a day old, oldest first)
+function planRefresh() {
+  const due = ROWS.filter(r => !AUTO_TRIED.has(r.company_number) && Date.now() - checkedAt(r) > STALE_MS).sort((a, b) => checkedAt(a) - checkedAt(b));
+  for (const r of due.slice(0, AUTO_LEFT)) { AUTO_TRIED.add(r.company_number); AUTO_LEFT--; want(r.company_number); drawRow(r.company_number); }
+}
+function useLookup(n, d) {
+  const r = RS.fromLookup(d, { data: DS });
+  LIVE.set(n, { state: "ok", r }); CACHE[n] = { r }; try { sessionStorage.setItem(CKEY, JSON.stringify(CACHE)); } catch (e) {}
+  return r;
 }
 async function check(n) {
   try {
@@ -210,21 +238,30 @@ async function check(n) {
     const d = await res.json();
     if (!res.ok || d.error || !d.company) throw new Error(d.error || "lookup");
     await DS.load(d.company.number, d.company.name);
-    const r = RS.fromLookup(d, { data: DS });
-    LIVE.set(n, { state: "ok", r }); CACHE[n] = { r }; try { sessionStorage.setItem(CKEY, JSON.stringify(CACHE)); } catch (e) {}
+    const r = useLookup(n, d);
     const row = ROWS.find(x => x.company_number === n);
     if (row && !row.name && r.name) { row.name = r.name; try { await RA().update(n, { name: r.name }); } catch (e) {} }   // imported without a name
-  } catch (e) { LIVE.set(n, { state: "error" }); }
+  } catch (e) { const L = LIVE.get(n); LIVE.set(n, { state: "error", r: L && L.r }); }
   drawRow(n); drawRisk();
 }
 
-// ---- what each company looks like now (live) or at the daily check (last_state)
+// ---- what each company looks like now: the newest of the live result and the daily check (last_state)
 function view(row) {
-  const L = LIVE.get(row.company_number), S = row.last_state || null;
-  const r = L && L.state === "ok" ? L.r : null;
-  const src = r || S;
-  return { live: r, last: S, loading: L && L.state === "loading", failed: L && L.state === "error",
-           band: src ? (src.rated ? src.band : null) : undefined, src };
+  const L = LIVE.get(row.company_number), S = row.last_state && row.last_state.checked_at ? row.last_state : null;
+  const r = L && L.r ? L.r : null;
+  const live = r && (!S || msOf(r.checked_at) >= msOf(S.checked_at)) ? r : null;
+  const src = live || S;
+  return { live, last: S, loading: !!L && L.state === "loading", failed: !!L && L.state === "error",
+           band: src ? (src.rated ? src.band : null) : undefined, src, at: src ? msOf(src.checked_at) : 0 };
+}
+function ago(ms) {
+  const m = Math.round((Date.now() - ms) / 6e4);
+  if (m < 2) return "just now";
+  if (m < 60) return `${m} minutes ago`;
+  const h = Math.round(m / 60);
+  if (h < 24) return h === 1 ? "an hour ago" : `${h} hours ago`;
+  const d = Math.round(h / 24);
+  return d <= 1 ? "yesterday" : d < 14 ? `${d} days ago` : `on ${fmtDate(new Date(ms).toISOString().slice(0, 10))}`;
 }
 function change(v) {   // better or worse than at the last daily check
   if (!v.live || !v.last || !v.last.checked_at) return null;
@@ -239,10 +276,8 @@ function rowSummary(row) {
   const v = view(row), n = row.company_number, name = row.name || (v.src && v.src.name) || n;
   const href = `check.html?company=${encodeURIComponent(n)}`;
   let band, sub = "";
-  if (v.band === undefined) { band = v.loading ? "Checking..." : v.failed ? "Couldn't check" : "Not checked yet"; }
-  else band = bandWords(v.band);
-  if (v.live) sub = `checked ${timeOf(v.live.checked_at)}`; else if (v.last && v.last.checked_at) sub = `last checked ${fmtDate(String(v.last.checked_at).slice(0, 10))}`;
-  if (v.failed && v.last) sub = `lookup failed; ${sub}`;
+  if (v.band === undefined) { band = v.loading ? "Checking..." : v.failed ? "Couldn't check" : "Not checked yet"; if (!v.loading) sub = v.failed ? "press Refresh to try again" : "the daily check will look at it, or press Refresh"; }
+  else { band = bandWords(v.band); sub = v.loading ? "updating..." : `checked ${ago(v.at)}`; if (v.failed) sub = `couldn't update; ${sub}`; }
   const facts = [], s = v.src;
   if (s) {
     const ch = change(v); if (ch) facts.push([ch.cls, ch.t]);
@@ -262,7 +297,7 @@ function rowSummary(row) {
     <p class="band" style="margin:0;color:${bandColour(v.band)}">${esc(band)}${sub ? `<small>${esc(sub)}</small>` : ""}</p></div>
     ${facts.length ? `<ul class="facts">${facts.map(([c, t]) => `<li${c ? ` class="${c}"` : ""}>${esc(t)}</li>`).join("")}</ul>` : ""}${why}
     ${mine ? `<p class="mine">${mine}</p>` : ""}
-    <div class="coact"><a href="${href}">Full result</a><button type="button" class="link" data-edit="${esc(n)}" aria-expanded="${OPEN === n}" aria-controls="ed-${esc(n)}">Edit${OPEN === n ? "ing" : ""}<span class="vh"> ${esc(name)}</span></button></div>`;
+    <div class="coact"><a href="${href}">Full result</a><button type="button" class="link" data-refresh="${esc(n)}"${v.loading ? ` aria-disabled="true"` : ""}>${v.loading ? "Checking now" : "Refresh"}<span class="vh"> ${esc(name)}</span></button><button type="button" class="link" data-edit="${esc(n)}" aria-expanded="${OPEN === n}" aria-controls="ed-${esc(n)}">Edit${OPEN === n ? "ing" : ""}<span class="vh"> ${esc(name)}</span></button></div>`;
 }
 function groupsAll() {
   const g = [...DEFAULT_GROUPS];
@@ -280,7 +315,8 @@ function editForm(row) {
 }
 function drawRow(n) {
   const li = $("co-" + n), row = ROWS.find(x => x.company_number === n); if (!li || !row) return;
-  const sum = li.querySelector(".sum"), had = sum.contains(document.activeElement) ? (document.activeElement.dataset.edit ? "[data-edit]" : "a") : null;
+  const sum = li.querySelector(".sum"), ae = document.activeElement;
+  const had = sum.contains(ae) ? (ae.dataset.edit ? "[data-edit]" : ae.dataset.refresh ? "[data-refresh]" : "a") : null;
   sum.innerHTML = rowSummary(row);
   if (had) sum.querySelector(had).focus();   // a score arriving doesn't move the keyboard focus
 }
@@ -298,8 +334,8 @@ function drawList() {
   const total = ROWS.length;
   $("listMeta").textContent = `${rows.length} ${rows.length === 1 ? "company" : "companies"} in this group, ${total} in all (up to 300)`;
   $("cos").innerHTML = rows.length ? rows.map(r => `<li class="co" id="co-${esc(r.company_number)}"><div class="sum">${rowSummary(r)}</div>${editForm(r)}</li>`).join("")
-    : `<li><p class="empty">No companies in ${esc(GROUP)} yet. Add one above, or import a list.</p></li>`;
-  for (const r of ROWS) want(r.company_number);
+    : `<li><p class="empty">No companies in ${esc(GROUP)} yet. Add one above, or import a list.${DEFAULT_GROUPS.includes(GROUP) ? "" : " Until a company is in it, this group is kept only in this browser."}</p></li>`;
+  planRefresh();
   drawRisk();
 }
 function drawRisk() {
@@ -323,11 +359,19 @@ async function load() {
 }
 function show() {
   const ra = RA(), u = ra && ra.user();
+  const down = !ra || (!u && typeof ra.unavailable === "function" && ra.unavailable());   // the sign-in code couldn't load
   $("loading").hidden = true;
-  $("out").hidden = !!u; $("app").hidden = !u;
-  if (!ra) say("Sign-in isn't available right now. Try again in a minute.");
-  if (u) load();
+  $("out").hidden = !!u || down; $("app").hidden = !u;
+  if (down) say("Sign-in isn't available right now, so your companies can't be shown. Check your internet connection and try again in a minute.");
+  else if (/^Sign-in isn't available/.test($("msg").textContent)) say("");
+  if (u) { $("who").textContent = u.email || "your account"; load(); }
 }
+$("signOut").addEventListener("click", async () => {
+  const b = $("signOut"); b.disabled = true;
+  try { await RA().signOut(); } catch (e) {}
+  b.disabled = false; ROWS = []; LIVE.clear(); CACHE = {}; try { sessionStorage.removeItem(CKEY); } catch (e) {}
+  say("You're signed out. Your list is kept for next time."); show(); $("msg").setAttribute("tabindex", "-1"); $("msg").focus();
+});
 $("signIn").addEventListener("click", () => { const ra = RA(); if (ra) ra.openSignIn("Sign in to see My companies"); else say("Sign-in isn't available right now. Try again in a minute."); });
 (async () => {
   const ra = RA();
@@ -368,7 +412,7 @@ $("newGrp").addEventListener("submit", e => {
   e.preventDefault(); const g = cleanGroup($("grpName").value);
   if (!g) { say("Type a name for the group."); $("grpName").focus(); return; }
   if (!groupsAll().includes(g)) { EXTRA_GROUPS.push(g); saveGroups(); }
-  GROUP = g; $("newGrp").hidden = true; drawList(); say(`Group ${g} is ready: add companies to it below.`);
+  GROUP = g; $("newGrp").hidden = true; drawList(); say(`Group ${g} is ready: add companies to it below. Until a company is in it, the group is kept only in this browser.`);
   $("groups").querySelector(`[data-grp="${CSS.escape(g)}"]`).focus();
 });
 $("grpCancel").addEventListener("click", () => { $("newGrp").hidden = true; $("grpAdd").focus(); });
@@ -384,16 +428,20 @@ $("renGrp").addEventListener("submit", async e => {
     $("groups").querySelector(`[data-grp="${CSS.escape(g)}"]`).focus();
   } catch (err) { say("Couldn't rename the group. Try again in a minute."); drawList(); }
 });
-$("renCancel").addEventListener("click", () => { $("renGrp").hidden = true; });
+$("renCancel").addEventListener("click", () => { $("renGrp").hidden = true; $("grpRen").focus(); });
+$("newGrp").addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); $("newGrp").hidden = true; $("grpAdd").focus(); } });
+$("renGrp").addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); $("renGrp").hidden = true; const b = $("grpRen") || $("grpAdd"); b.focus(); } });
 
 // ---- add a company, by number or by name
-async function addOne(number, name) {
+async function addOne(number, name, d) {   // d: the lookup already made for it, if any (saves a second one)
   const n = normNum(number);
   if (ROWS.some(r => r.company_number === n)) { say(`${name || n} is already in My companies.`); return; }
   if (ROWS.length >= 300) { say("My companies holds up to 300 companies. Remove one to add another."); return; }
   try {
     await RA().add({ company_number: n, name: name || null, grp: GROUP });
     ROWS.push({ company_number: n, name: name || null, grp: GROUP, note: null, amount_owed: null, last_state: null });
+    AUTO_TRIED.add(n);
+    if (d) { try { await DS.load(d.company.number, d.company.name); useLookup(n, d); } catch (e) { want(n, true); } } else want(n, true);
     $("addRes").innerHTML = ""; $("addQ").value = "";
     drawList(); say(`Added ${name || n} to ${GROUP}.`); $("addQ").focus();
   } catch (e) { say(/duplicate|already|23505|unique/i.test(String(e && (e.message || e.code) || e)) ? `${name || n} is already in My companies.` : "Couldn't add it. Try again in a minute."); }
@@ -408,7 +456,7 @@ $("addF").addEventListener("submit", async e => {
       say(`Looking up ${normNum(q)}...`);
       const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(normNum(q))}&history=0&v=7`), d = await r.json();
       if (!r.ok || d.error || !d.company) { say(d.error || "No company with that number. Check it and try again."); return; }
-      await addOne(d.company.number, d.company.name);
+      await addOne(d.company.number, d.company.name, d);
     } else {
       say(`Searching Companies House for "${q}"...`);
       const r = await fetch(`${LOOKUP_URL}/search?q=${encodeURIComponent(q)}`), d = await r.json();
@@ -426,6 +474,7 @@ $("addRes").addEventListener("click", e => { const b = e.target.closest(".pick")
 // ---- edit, move, remove
 $("cos").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.refresh) { if (b.getAttribute("aria-disabled") !== "true") want(b.dataset.refresh, true); drawRow(b.dataset.refresh); return; }
   if (b.dataset.edit) { OPEN = OPEN === b.dataset.edit ? null : b.dataset.edit; const n = b.dataset.edit; drawList(); if (OPEN) $("g-" + n).focus(); else $("co-" + n).querySelector("[data-edit]").focus(); return; }
   if (b.dataset.close) { const n = b.dataset.close; OPEN = null; drawList(); $("co-" + n).querySelector("[data-edit]").focus(); return; }
   if (b.dataset.remove) {
@@ -435,19 +484,28 @@ $("cos").addEventListener("click", async e => {
     catch (err) { $("em-" + n).textContent = "Couldn't remove it. Try again."; }
   }
 });
+$("cos").addEventListener("keydown", e => {
+  const f = e.target.closest("form.edit"); if (!f || e.key !== "Escape") return;
+  e.preventDefault(); const n = f.dataset.n; OPEN = null; drawList(); $("co-" + n).querySelector("[data-edit]").focus();
+});
 $("cos").addEventListener("submit", async e => {
   const f = e.target.closest("form.edit"); if (!f) return; e.preventDefault();
   const n = f.dataset.n, row = ROWS.find(r => r.company_number === n); if (!row) return;
   const grp = $("g-" + n).value, rawA = $("a-" + n).value.trim(), note = $("t-" + n).value.slice(0, 1000).trim();
   let amount = null;
-  if (rawA) { const v = RS.parse(rawA); if (v === "" || Number.isNaN(v) || v < 0 || v >= 1e12) { $("em-" + n).textContent = "Type the amount in pounds, like 1,200 or 1200.50."; $("a-" + n).focus(); return; } amount = Math.round(v * 100) / 100; }
+  if (rawA) {
+    const v = RS.parse(rawA);
+    if (v === "" || Number.isNaN(v) || v < 0) { $("em-" + n).textContent = "Type the amount in pounds, like 1,200 or 1200.50."; $("a-" + n).focus(); return; }
+    if (v > MAX_OWED) { $("em-" + n).textContent = "The most you can enter is £10 billion (10,000,000,000)."; $("a-" + n).focus(); return; }
+    amount = Math.round(v * 100) / 100;
+  }
   try {
     await RA().update(n, { grp, note: note || null, amount_owed: amount });
     Object.assign(row, { grp, note: note || null, amount_owed: amount }); OPEN = null;
     const moved = grp !== GROUP; drawList();
     say(moved ? `Saved, and moved ${row.name || n} to ${grp}.` : `Saved ${row.name || n}.`);
     if (!moved) $("co-" + n).querySelector("[data-edit]").focus(); else $("listH").setAttribute("tabindex", "-1"), $("listH").focus();
-  } catch (err) { $("em-" + n).textContent = "Couldn't save. Try again in a minute."; }
+  } catch (err) { $("em-" + n).textContent = err && err.runway && err.code !== "other" && err.code !== "offline" ? err.message : "Couldn't save. Try again in a minute."; }
 });
 
 // ---- import a CSV list
@@ -465,17 +523,36 @@ function csvRows(text) {
   if (f !== "" || row.length) { row.push(f); rows.push(row); }
   return rows.map(r => r.map(x => x.trim())).filter(r => r.some(x => x !== ""));
 }
+// a header cell in plain lower-case words: "Reg. No" -> "reg no", "company_number" -> "company number"
+const headWords = x => String(x || "").toLowerCase().replace(/[_\-.:#()\/]+/g, " ").replace(/\s+/g, " ").trim();
+// which header column holds the company numbers: the clearest name first ("company number", "reg no", "CRN"...), never a
+// name, phone or VAT column
+function numColumn(h) {
+  const not = x => /name|phone|tel|vat|tax|post|zip|account no|bank|sort/.test(x);
+  const tests = [
+    x => /^(company|co|companies house) (registration |registered |reg )?(number|no|num)$/.test(x),
+    x => /^(crn|reg|reg no|reg number|registration|registration no|registration number|registered number|registered no|company reg|company reg no|company registration)$/.test(x),
+    x => /\b(company|registration|registered|reg) ?(number|no|num)\b|\bcrn\b/.test(x),
+    x => /\bnumber\b|\bregistration\b/.test(x),
+    x => x === "company",
+  ];
+  for (const t of tests) { const k = h.findIndex(x => !not(x) && t(x)); if (k >= 0) return k; }
+  return -1;
+}
 function readList(text) {
   const all = csvRows(text), probs = [], out = [];
   if (!all.length) return { out, probs: ["The list is empty."] };
-  const h = all[0].map(x => x.toLowerCase());
-  const isHead = !all[0].some(x => validNum(normNum(x))) && h.some(x => /number|crn|registration|company/.test(x));
+  const h = all[0].map(headWords);
+  const noNums = !all[0].some(x => validNum(normNum(x)));
+  if (noNums && numColumn(h) < 0 && h.some(x => /name|group|owed|amount|balance|company/.test(x)))
+    return { out, probs: ["Couldn't find a column of company numbers. Head it company_number (or Company number, Reg no, CRN), or put the numbers in the first column without a header."] };
+  const isHead = noNums && numColumn(h) >= 0;
   let col = { num: 0, name: 1, grp: 2, amt: 3 }, start = 0;
   if (isHead) {
     start = 1;
     const find = re => h.findIndex(re);
-    col = { num: find(x => /number|crn|registration/.test(x) || x === "company"), name: find(x => /name/.test(x)), grp: find(x => /group|category|grp/.test(x)), amt: find(x => /owed|owing|amount|balance|outstanding|debt/.test(x)) };
-    if (col.num < 0) return { out, probs: ["Couldn't find a column of company numbers. Name it company_number, or put the numbers in the first column."] };
+    const num = numColumn(h);
+    col = { num, name: find((x, k) => k !== num && /name/.test(x)), grp: find((x, k) => k !== num && /group|category|grp/.test(x)), amt: find((x, k) => k !== num && /owed|owing|amount|balance|outstanding|debt/.test(x)) };
   }
   const seen = new Set(ROWS.map(r => r.company_number)), here = new Set();
   all.slice(start).forEach((r, k) => {
@@ -484,7 +561,12 @@ function readList(text) {
     if (here.has(n)) { probs.push(`Row ${line}: ${n} is in the list twice. Added once.`); return; }
     here.add(n);
     const o = { company_number: n, name: col.name >= 0 && r[col.name] ? r[col.name].slice(0, 160) : null, grp: col.grp >= 0 && cleanGroup(r[col.grp]) ? cleanGroup(r[col.grp]) : GROUP, amount_owed: null, already: seen.has(n) };
-    if (col.amt >= 0 && r[col.amt]) { const v = RS.parse(r[col.amt]); if (v === "" || Number.isNaN(v) || v < 0 || v >= 1e12) probs.push(`Row ${line}: the amount owed "${r[col.amt].slice(0, 20)}" isn't an amount in pounds, so it was left blank.`); else o.amount_owed = Math.round(v * 100) / 100; }
+    if (col.amt >= 0 && r[col.amt]) {
+      const v = RS.parse(r[col.amt]);
+      if (v === "" || Number.isNaN(v) || v < 0) probs.push(`Row ${line}: the amount owed "${r[col.amt].slice(0, 20)}" isn't an amount in pounds, so it was left blank.`);
+      else if (v > MAX_OWED) probs.push(`Row ${line}: the amount owed "${r[col.amt].slice(0, 20)}" is over £10 billion, the most RunwayCheck can save, so it was left blank.`);
+      else o.amount_owed = Math.round(v * 100) / 100;
+    }
     out.push(o);
   });
   return { out, probs };
@@ -521,7 +603,11 @@ $("impOut").addEventListener("click", async e => {
     for (const g of new Set(rows.map(o => o.grp))) if (!groupsAll().includes(g)) { EXTRA_GROUPS.push(g); saveGroups(); }
     IMPORT = []; $("impOut").innerHTML = ""; $("impText").value = ""; $("impFile").value = "";
     const added = res && res.added !== undefined ? res.added : rows.length;
-    drawList(); say(`Added ${added} ${added === 1 ? "company" : "companies"}${res && res.skipped ? `; ${res.skipped} skipped (already here or over the limit)` : ""}.`);
+    const why = [];
+    if (res && res.duplicates) why.push(`${res.duplicates} already here`);
+    if (res && res.capped) why.push(`${res.capped} over the limit of 300`);
+    if (res && res.invalid) why.push(`${res.invalid} that couldn't be saved`);
+    drawList(); say(`Added ${added} ${added === 1 ? "company" : "companies"}${res && res.skipped ? `; ${res.skipped} skipped (${why.length ? why.join(", ") : "already here or over the limit of 300"})` : ""}.`);
     $("listH").setAttribute("tabindex", "-1"); $("listH").focus();
   } catch (err) { b.disabled = false; say("Couldn't add them. Try again in a minute."); }
 });
