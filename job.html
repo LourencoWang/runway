@@ -345,7 +345,7 @@ async function run(text) {
       if (res && res.number) {
         await lookup(res.number, seq);
         const page = RunwayResolve.foundOnText(res.found_on);
-        if (seq === SEQ && !$("result").hidden) say(esc(`Found from the website you pasted${page ? ` (the number was on ${page})` : ""}. Check this is the company you meant.`));
+        if (seq === SEQ && !$("result").hidden) say(esc(res.mismatch ? `Careful: this company's number is on the website you pasted${page ? ` (on ${page})` : ""}, but its name doesn't match the website, so it may be a partner or a different company. Check it's the one you meant, or search by the company's name.` : `Found from the website you pasted${page ? ` (the number was on ${page})` : ""}. Check this is the company you meant.`));
         return;
       }
       if (res && res.choices) return showPicks(res.choices, res.query, "From the LinkedIn address:");

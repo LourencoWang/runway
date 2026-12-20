@@ -30,7 +30,7 @@
     } catch (e) {
       return { error: "RunwayCheck's lookup service didn't answer. Try again in a minute, or search by the company's name." };
     }
-    if (r.ok && d && d.number) return { number: d.number, name: d.name || null, found_on: d.found_on || null };
+    if (r.ok && d && d.number) return { number: d.number, name: d.name || null, found_on: d.found_on || null, mismatch: !!d.mismatch };
     if (r.ok && d && Array.isArray(d.choices)) {
       if (!d.choices.length) return { error: "No UK company matched the name in that LinkedIn address. Search by the company's name instead." };
       return { choices: d.choices, query: d.query || "", more: !!d.more };

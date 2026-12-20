@@ -679,7 +679,7 @@ export function findNumbers(text) {
   for (const m of text.matchAll(NUMBER_WORDS)) {
     const after = text.slice(m.index + m[0].length, m.index + m[0].length + 90);
     const hit = after.match(/(?<![A-Za-z0-9])((?:SC|NI|OC|SO|NC|R0)\s?\d{6}|\d{8})(?![A-Za-z0-9])/i)
-      || (() => { const k = after.match(/^[\s:.#,\-\u2013|()a-z]{0,25}?(?<!\d)(\d{7})(?!\d)/i); return k ? [k[0], k[1]] : null; })();
+      || (() => { const k = after.match(/^[\s:.#,\-\u2013|()a-z]{0,25}?(?<!\d)(\d{6,7})(?!\d)/i); return k ? [k[0], k[1]] : null; })();   // large companies often drop the leading zeros (M&S: 214436)
     if (!hit) continue;
     const n = normalise(hit[1].replace(/\s/g, ""));
     if (n && !out.includes(n)) out.push(n);
@@ -693,6 +693,22 @@ function sameSiteLinks(html, base) {
     try { const u = new URL(href, base); if (u.hostname === base.hostname && /^https?:$/.test(u.protocol)) links.push(u); } catch (e) {}
   }
   return links;
+}
+// The words in a website's address that name the business: acme.example.co.uk -> ["acme", "example"]
+export function siteWords(u) {
+  const parts = u.hostname.toLowerCase().split(".").filter(x => x && x !== "www");
+  const tld = new Set(["uk", "co", "org", "com", "net", "ltd", "plc", "me", "io", "ai", "app", "dev", "biz", "info", "eu", "gb", "scot", "wales", "london", "shop", "store", "online", "tech", "digital", "agency", "studio"]);
+  while (parts.length > 1 && tld.has(parts[parts.length - 1])) parts.pop();
+  return parts.filter(x => !tld.has(x) && !["shop", "store", "uk", "en", "m", "app"].includes(x)).map(x => x.replace(/[^a-z0-9]/g, "")).filter(x => x.length >= 3);
+}
+// Does a company's name match the website? "MARKS AND SPENCER P.L.C." matches marksandspencer.com; "ACME WIDGETS LTD" matches acme.example.co.uk
+export function nameMatchesSite(name, labels) {
+  if (!name || !labels.length) return false;
+  const words = name.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]/g, " ").split(/\s+/)
+    .filter(w => w && !["limited", "ltd", "plc", "llp", "the", "uk", "group", "holdings", "company", "co", "services", "trading"].includes(w));
+  if (!words.length) return false;
+  const compact = words.join(""), first = words[0];
+  return labels.some(l => compact.includes(l) || l.includes(compact) || (first.length >= 3 && l.startsWith(first)) || (l.length >= 4 && words.some(w => w.length >= 4 && (l.includes(w) || w.includes(l)))));
 }
 export async function resolve(target, key, opts = {}) {
   const timeoutMs = opts.timeoutMs || RESOLVE_TIMEOUT;
@@ -708,13 +724,21 @@ export async function resolve(target, key, opts = {}) {
     } catch (e) { return { status: 502, body: { error: "Companies House didn't answer. Try again in a minute." } }; }
   }
   const tried = [];
+  // A site often shows other companies' numbers too (a charity partner, a payment provider). Each number found is checked at
+  // Companies House; one whose name matches the website's address is the answer. If none matches, the first real company is
+  // returned with mismatch: true, so the page can warn that it may be a different company.
+  const labels = siteWords(u);
+  const seen = new Set(), candidates = [];
   const confirm = async nums => {
-    for (const n of nums.slice(0, 3)) {
+    for (const n of nums.filter(x => !seen.has(x)).slice(0, 3)) {
+      seen.add(n);
       const r = await ch(`/company/${n}`, key);
       if (r.status === 404) continue;
       if (!r.ok) throw new Error("profile " + r.status);
       const p = await r.json();
-      return { number: n, name: p.company_name || null, status: p.company_status || null };
+      const c = { number: n, name: p.company_name || null, status: p.company_status || null };
+      if (nameMatchesSite(c.name, labels)) return c;
+      if (candidates.length < 3) candidates.push(c);
     }
     return null;
   };
@@ -728,6 +752,7 @@ export async function resolve(target, key, opts = {}) {
     tried.push(home.url.toString());
     let found = await confirm(findNumbers(pageText(home.html)));
     if (found) return { status: 200, body: { ...found, found_on: home.url.toString() } };
+    let firstOn = candidates.length ? home.url.toString() : null;
     // the contact, about, privacy and terms pages: the site's own links to them if it has any, else the usual addresses
     const links = sameSiteLinks(home.html, home.url);
     const pages = RESOLVE_PAGES.map(w => links.find(l => new RegExp(`^/${w}`, "i").test(l.pathname)) || new URL(`/${w}`, home.url))
@@ -738,7 +763,9 @@ export async function resolve(target, key, opts = {}) {
       tried.push(g.url.toString());
       found = await confirm(findNumbers(pageText(g.html)));
       if (found) return { status: 200, body: { ...found, found_on: g.url.toString() } };
+      if (!firstOn && candidates.length) firstOn = g.url.toString();
     }
+    if (candidates.length) return { status: 200, body: { ...candidates[0], found_on: firstOn, mismatch: true } };
   } catch (e) { return { status: 502, body: { error: "Companies House didn't answer. Try again in a minute." } }; }
   return { status: 404, body: { error: "RunwayCheck couldn't find a company number on that website. Search by the company's name instead.", site: u.hostname } };
 }

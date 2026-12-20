@@ -2,7 +2,7 @@
 // web and a fake Companies House, no network. Also checks that the daily alert job's requests (X-Runway-Job: alerts) are
 // not written to the usage log, and that /health answers without touching Companies House.
 // Run from the repo root: node tests/test_worker_resolve.mjs
-import worker, { resolve, findNumbers, pageText, safeUrl, slugWords } from "../worker/worker.js";
+import worker, { resolve, findNumbers, pageText, safeUrl, slugWords, siteWords, nameMatchesSite } from "../worker/worker.js";
 
 const KNOWN = { "01234567": "ACME WIDGETS LIMITED", SC123456: "THISTLE TECH LTD", "00098765": "OLD FIRM LIMITED" };
 const html = (body, type = "text/html; charset=utf-8", extra = {}) => new Response(body, { status: 200, headers: { "Content-Type": type, ...extra } });
@@ -211,6 +211,26 @@ check(safeUrl("Example.CO.UK/path?x=1").toString() === "https://example.co.uk/pa
   rows.length = 0;
   res = await call("/visit?p=%2F", "https://evil.example");
   check(res.status === 403 && rows.length === 0, "other websites can't send visits");
+}
+// 12. A site that also shows another company's number (a charity partner): the one matching the site's name wins; if none
+// matches, the first real company comes back with mismatch: true. Numbers written without leading zeros are read.
+{
+  check(JSON.stringify(findNumbers(pageText("Marks and Spencer plc. Registered in England and Wales. Registered number 214436."))) === '["00214436"]', "a 6-digit number without leading zeros is read");
+  check(nameMatchesSite("MARKS AND SPENCER P.L.C.", siteWords(new URL("https://www.marksandspencer.com"))) && !nameMatchesSite("YOUNG MINDS TRADING LTD", siteWords(new URL("https://www.marksandspencer.com"))), "names are matched against the website's address");
+  const profiles = { "01111111": "YOUNG MINDS TRADING LTD", "00214436": "MARKS AND SPENCER P.L.C." };
+  const mk = (homeHtml, contactHtml) => async (url) => {
+    const u = String(url);
+    if (u.includes("/company/")) { const n = u.split("/company/")[1].split(/[/?]/)[0]; return profiles[n] ? new Response(JSON.stringify({ company_name: profiles[n], company_status: "active" }), { status: 200 }) : new Response("{}", { status: 404 }); }
+    if (u.includes("/contact")) return new Response(contactHtml, { status: 200, headers: { "Content-Type": "text/html" } });
+    if (/^https:\/\/(www\.)?marksandspencer\.com\/?$/.test(u)) return new Response(homeHtml, { status: 200, headers: { "Content-Type": "text/html" } });
+    return new Response("not here", { status: 404, headers: { "Content-Type": "text/html" } });
+  };
+  globalThis.fetch = mk("<p>Shop</p>", "<p>Our charity partner Young Minds Trading Ltd, company number 01111111.</p><footer>Marks and Spencer plc, registered number 214436</footer>");
+  let r = await resolve("https://www.marksandspencer.com", "k", { timeoutMs: 2000 });
+  check(r.status === 200 && r.body.number === "00214436" && !r.body.mismatch, "the company matching the website wins over a partner's number: " + JSON.stringify(r.body));
+  globalThis.fetch = mk("<p>Shop</p>", "<p>Our charity partner Young Minds Trading Ltd, company number 01111111.</p>");
+  r = await resolve("https://www.marksandspencer.com", "k", { timeoutMs: 2000 });
+  check(r.status === 200 && r.body.number === "01111111" && r.body.mismatch === true, "only a partner's number: returned with mismatch, so the page warns: " + JSON.stringify(r.body));
 }
 console.log(bad.length ? "FAIL: " + bad.length + " problem(s)" : "PASS");
 process.exit(bad.length ? 1 : 0);

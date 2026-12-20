@@ -1213,7 +1213,7 @@ async function lookupCompany() {
     const res = await RunwayResolve.fromText(q, LOOKUP_URL);
     if (seq !== LOOKUP_SEQ) return;
     PENDING = false; $("cnGo").disabled = false; document.body.classList.remove("busy");
-    if (res && res.number) { FOUND_ON = { number: res.number, page: RunwayResolve.foundOnText(res.found_on) }; $("cn").value = res.number; return lookupCompany(); }
+    if (res && res.number) { FOUND_ON = { number: res.number, page: RunwayResolve.foundOnText(res.found_on), mismatch: !!res.mismatch }; $("cn").value = res.number; return lookupCompany(); }
     if (res && res.choices) { $("cn").value = res.query; return searchName(res.query, seq); }
     if (!RunwayResolve.isExplicitUrl(q)) return searchName(q, seq);   // a name with a dot in it ("E.ON", "Booking.com"): search for it by name
     return failed((res && res.error) || "That link didn't lead to a company. Search by the company's name instead.");
@@ -1264,7 +1264,7 @@ async function lookupCompany() {
     if (d.company.status && d.company.status !== "active") parts.push("The score describes its last accounts, not its current state.");
     if (SHARED_ON && SHARED_ON < todayISO() && String(d.company.number).replace(/^0+/, "") === SHARED0.replace(/^0+/, "")) parts.push(`This link was shared on ${fmtDate(SHARED_ON)}. RunwayCheck works the score out again whenever a link is opened, so it can differ from what was shown that day.`);
     SHARED_ON = null;
-    if (FOUND_ON && String(d.company.number).replace(/^0+/, "") === String(FOUND_ON.number).replace(/^0+/, "")) parts.push(`Found from the website you pasted${FOUND_ON.page ? ` (the number was on ${FOUND_ON.page})` : ""}. Check this is the company you meant.`);
+    if (FOUND_ON && String(d.company.number).replace(/^0+/, "") === String(FOUND_ON.number).replace(/^0+/, "")) parts.push(FOUND_ON.mismatch ? `Careful: this company's number is on the website you pasted${FOUND_ON.page ? ` (on ${FOUND_ON.page})` : ""}, but its name doesn't match the website, so it may be a partner or a different company. Check it's the one you meant, or search by the company's name.` : `Found from the website you pasted${FOUND_ON.page ? ` (the number was on ${FOUND_ON.page})` : ""}. Check this is the company you meant.`);
     FOUND_ON = null;
     if (!d.balanceSheet) parts.unshift("No score yet: the balance sheet couldn't be read automatically, so type the figures in from the accounts below.");
     // the routine part (where the figures came from, what to check) folds away, so on a phone the score comes into view first;

@@ -17,6 +17,7 @@ SEEN = []
 def route(r):
     u = r.request.url; SEEN.append(u)
     if "/resolve?" in u:
+        if "partner.example" in u: return r.fulfill(status=200, content_type="application/json", headers=H, body=json.dumps({"number": "41000004", "name": "SOME CHARITY LTD", "found_on": "https://partner.example/contact", "mismatch": True}))
         if "url=E.ON" in u: return r.fulfill(status=200, content_type="application/json", headers=H, body=json.dumps({"error": "RunwayCheck couldn't open that website."}))
         if "nowhere.example" in u: return r.fulfill(status=200, content_type="application/json", headers=H, body=json.dumps({"error": "That website doesn't show a UK company number."}))
         if "linkedin" in u:
@@ -56,6 +57,9 @@ with sync_playwright() as p:
     SEEN.clear(); pg.fill("#cn", "www.nowhere.example"); pg.click("#cnGo"); pg.wait_for_timeout(1200)
     check("doesn't show a UK company number" in pg.inner_text("#cnMsg") and not any("/lookup?" in u for u in SEEN), "a link with no company says so")
     check(not pg.is_disabled("#cnGo"), "the Look up button works again afterwards")
+    # a website whose number belongs to a different company (a charity partner): a clear warning
+    pg.fill("#cn", "https://partner.example"); pg.click("#cnGo"); pg.wait_for_timeout(2000)
+    check("Careful:" in pg.inner_text("#cnMsg") and "doesn't match the website" in pg.inner_text("#cnMsg"), "a number whose company doesn't match the website gets a clear warning")
     # a company name with a dot in it ("E.ON") that isn't a website: falls back to a name search instead of an error
     SEEN.clear(); pg.fill("#cn", "E.ON"); pg.click("#cnGo"); pg.wait_for_timeout(1500)
     check(any("/resolve?" in u for u in SEEN) and any("/search?q=E.ON" in u for u in SEEN), "a dotted name that isn't a website is searched by name")
