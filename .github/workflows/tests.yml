@@ -1,6 +1,6 @@
 # Runs every check of the website and model on each push, and weekly: the browser engine against Python (parity), the split
 # grants files, the accounts readers, filing deadlines, and the real check page in a headless browser (scores and bands
-# must match tests/fixtures/check_page_scores.json).
+# must match tests/fixtures/check_page_scores.json), and accounts: sign-in, the account page and the database script.
 name: tests
 on:
   push:
@@ -29,3 +29,5 @@ jobs:
         run: python tests/test_v4_deadlines.py
       - name: Check page in a browser
         run: python tests/test_lookup_clears_form.py && python tests/test_lookup_loading.py && python tests/test_figures_render.py && python tests/test_watchlist.py && python tests/test_public_record.py && python tests/test_validation.py && python tests/test_check_page_scores.py --check && python3 tests/test_check_page_v5tech.py && python3 tests/test_audit_fixes.py && python3 tests/test_check_page_v5final.py && python3 tests/test_redesign.py
+      - name: Accounts (sign-in, header link, account page; Supabase faked) and the accounts database script (local Postgres)
+        run: npm install --no-save @supabase/supabase-js@2.49.4 && python tests/test_accounts.py && python tests/test_accounts_sql.py

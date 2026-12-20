@@ -5,7 +5,7 @@ Run from the repo root: python3 tests/test_accessibility.py"""
 import json, os, sys
 from playwright.sync_api import sync_playwright
 AXE = open(os.environ.get("AXE", "node_modules/axe-core/axe.min.js")).read()
-PAGES = ["index.html", "check.html", "accuracy.html", "faq.html", "warning-signs.html", "privacy.html", "terms.html"]
+PAGES = ["index.html", "check.html", "accuracy.html", "faq.html", "warning-signs.html", "privacy.html", "terms.html", "account.html"]
 H = {"Access-Control-Allow-Origin": "*"}
 CO = {"company": {"name": "TEST COMPANY LTD", "number": "11111111", "status": "active", "sics": ["62012"], "accountsDue": "2027-09-30"},
       "filing": {"madeUp": "2025-12-31", "filed": "2026-06-30", "incorporated": "2017-08-21", "kind": "full", "prevDaysLate": 0,

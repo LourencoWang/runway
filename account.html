@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your account | Runway</title>
+<meta name="description" content="Sign in to Runway to save companies, keep notes on them and get an email when something changes. Free, and no password.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://runwaycheck.co.uk/account.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%3Crect%20width=%2248%22%20height=%2248%22%20rx=%2212%22%20fill=%22%23000%22/%3E%3Cpath%20d=%27M37.59%2017.66%20A15%2015%200%201%201%2030.34%2010.41%27%20stroke=%27%23f5f5f2%27%20stroke-width=%278%27%20fill=%27none%27/%3E%3Ccircle%20cx=%2734.61%27%20cy=%2713.39%27%20r=%274.8%27%20fill=%27%234169e1%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=DM+Serif+Display:ital@1&display=swap"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet"></noscript>
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#f5f5f2;--soft:#adada7;--line:#262626;--card:#0e0e0e;--light:#ffd479;--accent:#4169e1;--calm:#4cc96a;--brick:#ff5a45}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-underline-offset:4px;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--light);outline-offset:3px}
+.wrap{width:min(1180px,100% - 48px);margin:0 auto}
+nav{position:sticky;top:0;z-index:3;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:600 22px Manrope,sans-serif;letter-spacing:-.04em;text-decoration:none}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 22px;border-radius:999px;background:var(--ink);color:#000;font:500 15px Manrope,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.pill.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px #5a5a55}
+.pill.ghost:hover{box-shadow:inset 0 0 0 1px var(--soft)}
+.pill[disabled]{opacity:.6;cursor:progress}
+main{width:min(760px,100% - 48px);margin:0 auto;padding:clamp(48px,8vw,96px) 0 72px}
+.crumb{font-size:14px;color:var(--soft);margin:0 0 18px}.crumb a{color:var(--soft)}
+h1{font-weight:300;font-size:clamp(40px,6vw,64px);line-height:1.02;letter-spacing:-.045em;margin:0 0 18px}
+h1 em{font-family:"DM Serif Display",Georgia,serif;font-weight:400;color:var(--accent);letter-spacing:-.02em}
+.lede{color:var(--soft);font-size:19px;margin:0 0 32px}
+h2{font-weight:500;font-size:22px;letter-spacing:-.02em;line-height:1.3;margin:0 0 10px}
+p,li{color:#d6d6d1}
+ul{padding-left:1.2em}li{margin:6px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin:0 0 20px}
+.box > :last-child{margin-bottom:0}
+.note{font-size:15px;color:var(--soft)}
+.signin{display:grid;gap:14px;max-width:420px}
+.signin label{display:block;font-size:14px;margin:0 0 6px;color:var(--ink)}
+.signin input{width:100%;height:48px;padding:0 14px;border:1px solid #5a5a55;border-radius:10px;background:#000;color:var(--ink);font:16px Manrope,sans-serif}
+.signin input:focus{outline:2px solid var(--light);outline-offset:1px}
+.signin input[aria-invalid=true]{border-color:#ff7a68}
+.signin .pill{width:100%}
+.or{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:13px;margin:0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.msg{margin:0;font-size:15px;color:var(--ink)}
+.msg:empty{display:none}
+.msg.err{color:#ff9d8f}
+.msg.ok{padding:12px 14px;border:1px solid #2f5f3a;border-radius:10px;background:#0d1a10}
+.who{font-size:17px;margin:0 0 16px;overflow-wrap:anywhere}
+.who strong{font-weight:600;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0;margin:0 0 10px;font-weight:500;font-size:22px;letter-spacing:-.02em;color:var(--ink)}
+.check{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.check:first-of-type{border-top:0}
+.check input{width:22px;height:22px;margin:3px 0 0;accent-color:var(--accent)}
+.check label{color:var(--ink);cursor:pointer}
+.check .note{display:block;margin-top:2px}
+.saved{min-height:1.5em;margin:6px 0 0;font-size:14px;color:var(--soft)}
+.saved:empty{min-height:0;margin:0}
+.saved.err{color:#ff9d8f}
+.danger{color:#ff8a7a;box-shadow:inset 0 0 0 1px #8a3a30;background:transparent}
+.danger:hover{box-shadow:inset 0 0 0 1px #ff8a7a}
+.danger.solid{background:#c0392b;color:#fff;box-shadow:none}
+.confirm{margin-top:16px;padding:18px;border:1px solid #8a3a30;border-radius:12px;background:#1a0b09}
+.confirm h3{margin:0 0 8px;font-size:18px;font-weight:600}
+.confirm p{margin:0 0 14px}
+body.checking #out{display:none}
+#checkingMsg{display:none}
+body.checking #checkingMsg{display:block}
+footer{border-top:1px solid var(--line);padding:32px 0 40px;color:var(--soft);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+footer a{color:var(--soft)}
+footer .links{display:flex;gap:18px;flex-wrap:wrap}
+footer .links a{display:inline-block;padding:6px 0}
+</style></head>
+<body>
+<script>try { if (localStorage.getItem("sb-jtorhkxtvifowpegpmya-auth-token") || /access_token=/.test(location.hash)) document.body.classList.add("checking"); } catch (e) {}</script>
+<nav><div class="wrap"><a class="logo" href="/" aria-label="Runway home"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="7.5" fill="none"/><circle cx="34.61" cy="13.39" r="4.4" fill="#4169e1"/></svg>runway</a><a id="acctLink" class="acct" href="/account.html">Sign in</a><a class="pill" href="/check.html">Check a company</a></div></nav>
+<script src="assets/account.js"></script>
+<main id="main">
+<p class="crumb"><a href="/">Runway</a> / Account</p>
+<p id="checkingMsg" class="lede" role="status">Checking whether you're signed in…</p>
+
+<div id="out">
+  <h1>Keep an eye on <em>companies</em></h1>
+  <p class="lede">A free Runway account saves the companies you care about and tells you when something changes. There's no password: sign in with Google or a link we email you.</p>
+  <div class="box">
+    <h2>What an account gives you</h2>
+    <ul>
+      <li><strong>One list of companies</strong>, up to 300, in groups such as clients or suppliers.</li>
+      <li><strong>Notes</strong> on each one, and how much it owes you, if anything.</li>
+      <li><strong>An email when something changes</strong>: a new risk band, new or late accounts, a notice in The Gazette, or a director leaving.</li>
+      <li><strong>A weekly summary</strong>, if you'd like one.</li>
+      <li>The same list on <strong>any device</strong> you sign in on.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h2 id="signinH">Sign in or make an account</h2>
+    <p class="note">The same steps do both. If you haven't used Runway with this email before, an account is made for you.</p>
+    <div class="signin">
+      <button type="button" class="pill" id="google">Continue with Google</button>
+      <p class="or">or</p>
+      <form id="emailForm" novalidate>
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required aria-describedby="outMsg">
+        <button type="submit" class="pill ghost" id="send" style="margin-top:10px">Email me a sign-in link</button>
+      </form>
+      <p class="msg" id="outMsg" role="status" aria-live="polite"></p>
+    </div>
+    <noscript><p class="msg err">Signing in needs JavaScript turned on.</p></noscript>
+  </div>
+  <p class="note">For your account, Runway stores your email address, when you signed in, the companies you save with your notes, your alert settings and the alerts it has sent you. You can download it or delete it all at any time from this page. <a href="/privacy.html">Privacy policy</a></p>
+</div>
+
+<div id="in" hidden>
+  <h1>Your <em>account</em></h1>
+  <p class="who">Signed in as <strong id="whoEmail"></strong></p>
+  <p><a class="pill" href="/companies.html">Go to My companies</a></p>
+
+  <div class="box">
+    <fieldset id="prefs">
+      <legend>Email alerts</legend>
+      <div class="check"><input type="checkbox" id="emailAlerts" aria-describedby="emailAlertsHint"><label for="emailAlerts">Email me when something changes at a company I've saved
+        <span class="note" id="emailAlertsHint">For example a new risk band, new or late accounts, a notice in The Gazette or a director leaving.</span></label></div>
+      <div class="check"><input type="checkbox" id="weeklyDigest" aria-describedby="weeklyDigestHint"><label for="weeklyDigest">Send me a weekly summary
+        <span class="note" id="weeklyDigestHint">Once a week, how each saved company stands, even if nothing changed.</span></label></div>
+    </fieldset>
+    <p class="saved" id="prefsMsg" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="box">
+    <h2>Your data</h2>
+    <p>Download everything Runway stores about you: your email address, saved companies, notes, alert settings and alerts.</p>
+    <div class="row"><button type="button" class="pill ghost" id="download">Download my data</button></div>
+    <p class="saved" id="dlMsg" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="box">
+    <h2>Sign out or delete</h2>
+    <p>Signing out keeps your list for next time. Deleting your account removes everything for good.</p>
+    <div class="row"><button type="button" class="pill ghost" id="signout">Sign out</button><button type="button" class="pill danger" id="delete" aria-expanded="false" aria-controls="confirm">Delete my account</button></div>
+    <div class="confirm" id="confirm" hidden>
+      <h3 id="confirmH" tabindex="-1">Delete your account?</h3>
+      <p>This deletes your account, every company you've saved, your notes, your alert settings and your alert history. It can't be undone. If you might want them later, download your data first.</p>
+      <div class="row"><button type="button" class="pill danger solid" id="confirmYes">Yes, delete everything</button><button type="button" class="pill ghost" id="confirmNo">Cancel</button></div>
+    </div>
+    <p class="saved" id="delMsg" role="status" aria-live="polite"></p>
+  </div>
+</div>
+</main>
+<footer><div class="wrap"><span>Runway is not affiliated with Companies House or any credit reference agency.</span>
+<span class="links"><a href="/warning-signs.html">Warning signs</a><a href="/faq.html">FAQ</a><a href="/accuracy.html">Accuracy</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="https://www.linkedin.com/in/lourencowang">Contact</a></span></div></footer>
+<script>
+(function () {
+  var A = window.RunwayAccount, $ = function (id) { return document.getElementById(id); };
+  function say(el, text, kind) { el.className = el.className.replace(/\s*\b(err|ok)\b/g, "") + (kind ? " " + kind : ""); el.textContent = text || ""; }
+  var outMsg = $("outMsg"), email = $("email");
+  var EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+
+  $("google").addEventListener("click", function () {
+    var b = this; b.disabled = true; say(outMsg, "Taking you to Google…");
+    A.signInWithGoogle().catch(function (e) { b.disabled = false; say(outMsg, e.message, "err"); });
+  });
+  email.addEventListener("input", function () { email.removeAttribute("aria-invalid"); if (/\berr\b/.test(outMsg.className)) say(outMsg, ""); });
+  $("emailForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = email.value.trim(), b = $("send");
+    if (!EMAIL_RE.test(v)) { email.setAttribute("aria-invalid", "true"); say(outMsg, v ? "That email address doesn't look right. Check it and try again." : "Type your email address first.", "err"); email.focus(); return; }
+    b.disabled = true; say(outMsg, "Sending…");
+    A.signInWithEmail(v).then(function () {
+      b.disabled = false;
+      say(outMsg, "Check your inbox. We've sent a sign-in link to " + v + ". Open it to sign in. It can take a minute or two to arrive; if it doesn't, look in your spam folder.", "ok");
+    }, function (err) { b.disabled = false; if (err.code === "email") email.setAttribute("aria-invalid", "true"); say(outMsg, err.message, "err"); });
+  });
+
+  var ea = $("emailAlerts"), wd = $("weeklyDigest"), prefsMsg = $("prefsMsg"), loadedFor = null;
+  function loadPrefs() {
+    ea.disabled = wd.disabled = true; say(prefsMsg, "Loading your settings…");
+    A.prefs().then(function (p) { ea.checked = p.email_alerts; wd.checked = p.weekly_digest; ea.disabled = wd.disabled = false; say(prefsMsg, ""); },
+                   function (e) { say(prefsMsg, e.message, "err"); });
+  }
+  function savePrefs(box) {
+    var before = !box.checked;
+    ea.disabled = wd.disabled = true; say(prefsMsg, "Saving…");
+    A.setPrefs({ email_alerts: ea.checked, weekly_digest: wd.checked }).then(function (p) {
+      ea.checked = p.email_alerts; wd.checked = p.weekly_digest; ea.disabled = wd.disabled = false;
+      say(prefsMsg, "Saved. " + (p.email_alerts ? "Alerts are on" : "Alerts are off") + ", weekly summary " + (p.weekly_digest ? "on." : "off."));
+      box.focus();
+    }, function (e) { box.checked = before; ea.disabled = wd.disabled = false; say(prefsMsg, e.message, "err"); box.focus(); });
+  }
+  ea.addEventListener("change", function () { savePrefs(ea); });
+  wd.addEventListener("change", function () { savePrefs(wd); });
+
+  $("download").addEventListener("click", function () {
+    var b = this, m = $("dlMsg"); b.disabled = true; say(m, "Getting your data…");
+    A.downloadData().then(function () { b.disabled = false; say(m, "Downloaded. Look in your downloads folder for a file starting runway-my-data."); },
+                          function (e) { b.disabled = false; say(m, e.message, "err"); });
+  });
+  $("signout").addEventListener("click", function () {
+    var b = this; b.disabled = true;
+    A.signOut().then(function () { b.disabled = false; });
+  });
+  var del = $("delete"), conf = $("confirm"), delMsg = $("delMsg");
+  function closeConfirm(focusBack) { conf.hidden = true; del.setAttribute("aria-expanded", "false"); if (focusBack) del.focus(); }
+  del.addEventListener("click", function () {
+    var open = conf.hidden; conf.hidden = !open; del.setAttribute("aria-expanded", String(open));
+    if (open) { say(delMsg, ""); $("confirmH").focus(); }
+  });
+  $("confirmNo").addEventListener("click", function () { closeConfirm(true); });
+  conf.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); closeConfirm(true); } });
+  $("confirmYes").addEventListener("click", function () {
+    var b = this; b.disabled = true; say(delMsg, "Deleting your account…");
+    A.deleteAccount().then(function () {
+      b.disabled = false; closeConfirm(false);
+      say(outMsg, "Your account and everything in it have been deleted.", "ok");
+      $("signinH").scrollIntoView(); outMsg.setAttribute("tabindex", "-1"); outMsg.focus();
+    }, function (e) { b.disabled = false; say(delMsg, e.message, "err"); });
+  });
+
+  function render(u) {
+    document.body.classList.remove("checking");
+    $("out").hidden = !!u; $("in").hidden = !u;
+    if (u) {
+      $("whoEmail").textContent = u.email || "your account";
+      if (loadedFor !== u.id) { loadedFor = u.id; loadPrefs(); }
+    } else { loadedFor = null; closeConfirm(false); }
+  }
+  A.onChange(render);
+})();
+</script>
+</body></html>
