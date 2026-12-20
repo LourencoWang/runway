@@ -35,7 +35,7 @@ def axe(pg, where):
 with sync_playwright() as p:
     b = p.chromium.launch()
     for w, h in ((1280, 900), (390, 844)):
-        ctx = b.new_context(viewport={"width": w, "height": h}); pg = ctx.new_page()
+        ctx = b.new_context(viewport={"width": w, "height": h}); ctx.add_init_script("window.RUNWAY_ACCOUNTS_PREVIEW = true"); pg = ctx.new_page()
         def route(r):
             u = r.request.url
             if u.startswith("file://"): return r.continue_()
@@ -61,7 +61,7 @@ with sync_playwright() as p:
         pg.evaluate("scrollTo(0, 0)")   # the sticky side menu over scrolled content is a known false alarm for target size
         axe(pg, f"check.html portfolio check {w}px")
         ctx.close()
-        ctx = b.new_context(viewport={"width": w, "height": h}); pg = ctx.new_page()
+        ctx = b.new_context(viewport={"width": w, "height": h}); ctx.add_init_script("window.RUNWAY_ACCOUNTS_PREVIEW = true"); pg = ctx.new_page()
         ctx.route("**/*", lambda r: r.fulfill(status=200, content_type="application/javascript", body=DOUBLE) if r.request.url.endswith("/assets/account.js") else route(r))
         ctx.add_init_script(SIGNED_IN)
         pg.goto("file://" + os.path.abspath("companies.html")); pg.wait_for_timeout(1500)

@@ -83,6 +83,7 @@ class FakeSupabase:
 
 def new_page(b, fake, signed_in=False, width=1280, height=860):
     ctx = b.new_context(viewport={"width": width, "height": height}, accept_downloads=True)
+    ctx.add_init_script("window.RUNWAY_ACCOUNTS_PREVIEW = true")   # accounts are switched off on the live site until launch
     errs = []; cdn = []
     def lib(r): cdn.append(r.request.url); r.fulfill(status=200, content_type="application/javascript", body=LIB_JS)
     ctx.route(CDN, lib)

@@ -28,6 +28,23 @@
 (function () {
   "use strict";
   if (window.RunwayAccount) return;
+  // Accounts, My companies and email alerts are built but switched off until launch. Set ACCOUNTS_ON to true to turn them
+  // on everywhere (tests set window.RUNWAY_ACCOUNTS_PREVIEW to try them). While off, nothing loads, nothing is stored, the
+  // header's Sign in link and the check page's Save button are hidden, and the account pages say they are coming soon.
+  var ACCOUNTS_ON = false;
+  if (!ACCOUNTS_ON && window.RUNWAY_ACCOUNTS_PREVIEW !== true) {
+    var off = document.createElement("style");
+    off.textContent = "#acctLink,a.acct,#saveBar{display:none!important}";
+    (document.head || document.documentElement).appendChild(off);
+    if (/\/(account|companies)\.html$/.test(location.pathname)) {
+      var soon = function () {
+        var m = document.querySelector("main"); if (!m) return;
+        m.innerHTML = '<div class="wrap" style="padding:64px 0"><h1>Accounts are coming soon</h1><p>Saving companies and email alerts aren\u2019t switched on yet. You can still <a href="/check.html">check any company</a> without an account.</p></div>';
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", soon); else soon();
+    }
+    return;
+  }
 
   var SB_URL = "https://jtorhkxtvifowpegpmya.supabase.co";
   var SB_KEY = "sb_publishable_nEN1YHETm4sHe4heqrdkOA_aq-_rebT";   // public by design: row-level security protects the data

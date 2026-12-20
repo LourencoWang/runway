@@ -16,6 +16,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   alerts:
+    # switched off until accounts launch: set the repository variable ALERTS_ON to true (Settings > Secrets and variables > Actions > Variables)
+    if: vars.ALERTS_ON == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:

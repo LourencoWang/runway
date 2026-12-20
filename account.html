@@ -152,6 +152,7 @@ footer .links a{display:inline-block;padding:6px 0}
 <script>
 (function () {
   var A = window.RunwayAccount, $ = function (id) { return document.getElementById(id); };
+  if (!A) return;   // accounts switched off (or the sign-in code is missing): the page says so instead
   function say(el, text, kind) { el.className = el.className.replace(/\s*\b(err|ok)\b/g, "") + (kind ? " " + kind : ""); el.textContent = text || ""; }
   var outMsg = $("outMsg"), email = $("email");
   var EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
