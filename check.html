@@ -1316,7 +1316,7 @@ async function lookupCompany() {
   PENDING = true; $("cnGo").disabled = true; $("cnMsg").textContent = `Looking up ${q.toUpperCase()} at Companies House...`; document.body.classList.add("busy"); document.body.classList.remove("picking", "failed");
   document.querySelectorAll("input.filled").forEach(x => x.classList.remove("filled"));
   try {
-    const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(q)}&v=6`);
+    const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(q)}&v=7`);
     const d = await r.json();
     if (seq !== LOOKUP_SEQ) return;
     if (!r.ok || d.error) { failed(d.error || "The lookup didn't work. Try again, or type the figures in."); return; }
@@ -1485,7 +1485,7 @@ $("batchGo").addEventListener("click", async () => {
     $("batchMsg").textContent = `Checking ${k + 1} of ${nums.length}...`;
     let row = { number: nums[k], name: "", madeUp: "", status: "", risk: null, band: "", worry: "", caution: "", record: "", recordLevel: "" };
     try {
-      const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(nums[k])}&history=0&v=6`);
+      const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(nums[k])}&history=0&v=7`);
       const d = await r.json();
       if (!r.ok || d.error) row.worry = d.error || "Lookup failed";
       else {
