@@ -1,10 +1,10 @@
-# Checks every three hours that runwaycheck.co.uk and its lookup service answer. Uses only a CORS preflight on the lookup
+# Checks every hour that runwaycheck.co.uk and its lookup service answer. Uses only a CORS preflight on the lookup
 # service, so it makes no Companies House requests and adds nothing to the usage log. If anything fails it opens (or
 # updates) one GitHub issue labelled "site-down", which emails the repo owner; it closes the issue when everything is back.
 name: uptime
 on:
   schedule:
-    - cron: "23 */3 * * *"
+    - cron: "23 * * * *"
   workflow_dispatch:
 permissions:
   issues: write
@@ -19,13 +19,20 @@ jobs:
         id: check
         run: |
           fail=""
-          for u in / /check.html /accuracy.html /faq.html /model/site_model.js /model/engine.js /assets/data/iuk/c52.json; do
+          for u in / /check.html /job.html /status.html /accuracy.html /faq.html /model/site_model.js /model/engine.js /assets/data/iuk/c52.json; do
             code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "https://runwaycheck.co.uk$u"); echo "$u $code"
             [ "$code" = "200" ] || fail="$fail\n- https://runwaycheck.co.uk$u answered $code"
           done
           code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -X OPTIONS -H "Origin: https://runwaycheck.co.uk" "https://api.runwaycheck.co.uk/lookup?company=06759752"); echo "lookup preflight $code"
           [ "$code" = "204" ] || fail="$fail\n- the lookup service (api.runwaycheck.co.uk) answered $code to a preflight (expected 204)"
           printf "%b" "$fail" > fail.txt
+      # Pages that are still being built: a missing one only shows a warning in the run, never an issue
+      - name: Check newer pages (warning only)
+        run: |
+          for u in /companies.html /account.html; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "https://runwaycheck.co.uk$u"); echo "$u $code"
+            [ "$code" = "200" ] || echo "::warning::https://runwaycheck.co.uk$u answered $code (not live yet?)"
+          done
       - name: Open, update or close the site-down issue
         run: |
           gh label create site-down --color B60205 --description "Opened by the uptime check" -R "$GITHUB_REPOSITORY" 2>/dev/null || true

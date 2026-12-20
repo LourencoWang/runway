@@ -31,3 +31,18 @@ The reader was checked against the notebook's Python reader on four sample docum
 `company.office` (registered office postcode, whether it is "care of" someone, and the date of the last AD01 move) and
 `company.strikeOff` (latest GAZ1 or GAZ1(A) date, whether voluntary, and the date it was stopped, if it was) feed the check
 page's "On the public record" panel. They are not model inputs. Cached answers moved to a new key (`v6`).
+
+## Website and LinkedIn links, health check, alert job (December 2026)
+
+- `GET /resolve?url=...` finds the UK company behind a pasted link. For a website it reads the home page and, only if the
+  number isn't there, the contact, about, privacy and terms pages (8 seconds and 1 MB a page, http and https only, standard
+  ports, no IP addresses or local names, at most 3 redirects, each checked), looks for a company number next to words like
+  "Company number" or "Registered in England", and returns it only once Companies House confirms it exists:
+  `{ number, name, status, found_on }`. For a LinkedIn company page it never contacts LinkedIn: the address
+  (`linkedin.com/company/<name>`) becomes a name search, returned as `{ from: "linkedin", query, choices }`.
+  Successful answers are cached for a day. It is logged as kind `resolve` with only the site's address: run the last two
+  statements of `supabase.sql` once (until then it is logged as a search).
+- `GET /health` answers `{ ok: true }` with no Companies House request and no log row. The status page uses it.
+- Requests with the header `X-Runway-Job: alerts` (the daily alert job) are not written to the usage log. Browsers can't
+  send that header to the Worker, because its CORS answer doesn't allow it.
+- `company.confirmationDue` and `company.confirmationOverdue` (from the profile) are new, for the job offer page.
