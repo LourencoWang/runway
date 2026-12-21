@@ -39,7 +39,7 @@ with sync_playwright() as p:
     check("Scored " in vis and "by RunwayCheck version 5" in vis and "accounts filed 20 Jul 2026" in vis, "date and version stamp in view")
     check("AUC" not in vis and "More about this score" in vis, "figures and caveats folded away")
     pg.click("#ov details.more summary"); pg.wait_for_timeout(200)
-    check("AUC 0.78" in pg.inner_text("#score"), "the figures are there when opened")
+    check("AUC 0.77" in pg.inner_text("#score"), "the figures are there when opened (construction: version 5.1)")
     msg = pg.inner_text("#cnMsg")
     check("This link was shared on 1 Dec 2026" in msg, "a shared link opened later says when it was shared")
     check("company=41000001" in pg.url and "on=" not in pg.url, "the address bar drops the shared date")

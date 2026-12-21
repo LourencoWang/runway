@@ -489,7 +489,7 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
 <div class="loader" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="5" fill="none"/><circle cx="34.61" cy="13.39" r="3.6" fill="#4169e1"/></svg></div>
 <div class="note cnmsg" id="cnMsg" aria-live="polite"></div>
 <div class="dash">
-  <aside class="side" id="side" aria-label="Sections"><a href="#ov" data-sec="ov">Overview</a><a href="#healthP" data-sec="healthP">Financial health</a><a href="#evP" data-sec="evP">Evidence<span id="cEv"></span></a><a href="#drivers" data-sec="drivers">Score drivers<span id="cDrv"></span></a><a href="#bsP" data-sec="bsP">Balance sheet</a><a href="#nums" data-sec="nums">Ratios<span id="cRat"></span></a><a href="#filingP" data-sec="filingP">Filing record<span id="cFil"></span></a><a href="#trend" data-sec="trend">Score history</a><a href="#figures" data-sec="figures">Your figures</a><a href="#batch" data-sec="batch">Portfolio check</a><p class="model">Model v5 for every rated sector; v4 when a filing can't be read electronically. Accuracy for the company's sector is shown with each result.</p></aside>
+  <aside class="side" id="side" aria-label="Sections"><a href="#ov" data-sec="ov">Overview</a><a href="#healthP" data-sec="healthP">Financial health</a><a href="#evP" data-sec="evP">Evidence<span id="cEv"></span></a><a href="#drivers" data-sec="drivers">Score drivers<span id="cDrv"></span></a><a href="#bsP" data-sec="bsP">Balance sheet</a><a href="#nums" data-sec="nums">Ratios<span id="cRat"></span></a><a href="#filingP" data-sec="filingP">Filing record<span id="cFil"></span></a><a href="#trend" data-sec="trend">Score history</a><a href="#figures" data-sec="figures">Your figures</a><a href="#batch" data-sec="batch">Portfolio check</a><p class="model">Model v5 for every rated sector (v5.1 for construction and for wholesale and retail); v4 when a filing can't be read electronically. Accuracy for the company's sector is shown with each result.</p></aside>
   <div class="dmain" id="tool">
     <div class="stick-sentinel" id="sentinel" aria-hidden="true"></div>
     <section class="pn alerts" id="alerts" hidden aria-labelledby="alertsH"><div class="ph"><h2 id="alertsH">On the public record</h2><span class="pm" id="alertsMeta"></span></div><div class="pb" id="alertsBody"></div></section>
@@ -584,12 +584,13 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
       <div><b>Get in touch</b><p><a href="https://www.linkedin.com/in/lourencowang">Message me on LinkedIn</a></p></div>
       <nav class="flinks" aria-label="About RunwayCheck"><a href="/warning-signs.html">Warning signs</a><a href="/job.html">Check a job offer</a><a href="/faq.html">FAQ</a><a href="/accuracy.html">Accuracy</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/status.html">Service status</a><a href="https://github.com/LourencoWang/runway">Code on GitHub</a></nav>
     </div>
-    <div class="base"><span>RunwayCheck is not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Model v5 for every rated sector (v4 when a filing can't be read electronically), updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
+    <div class="base"><span>RunwayCheck is not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Model v5 for every rated sector (v5.1 for construction and for wholesale and retail; v4 when a filing can't be read electronically), updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
   </div>
 </footer>
 <script src="model/site_model.js"></script>
 <script src="model/site_model_tech.js"></script>
 <script src="model/site_model_v5.js"></script>
+<script src="model/site_model_v51.js"></script>
 <script src="model/engine.js"></script>
 <script src="assets/data/benchmarks.js"></script>
 <script src="assets/score-core.js"></script>
@@ -599,7 +600,7 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
 // The rating logic (which model scores a company, the inputs it gets, when there is no rating) lives in assets/score-core.js,
 // shared with My companies and the alert job. Inputs without their own v5 facts take the looked-up company's, if it's the one shown.
 const RS = RunwayScore, RSC = RS.create(null, { fallbackV5: i => { const X = liveExtra(); return X && X.v5 && X.filed === i.filed ? X.v5 : null; } });
-const { E4, E5, EV, V5_SECTOR, MS, v5Of, v5Read, hasV5, modelFor, E, v5Only } = RSC;
+const { E4, E5, EV, V5_SECTOR, V51_SECTOR, MS, v5Of, v5Read, hasV5, modelFor, E, v5Only } = RSC;
 const DS = RS.dataStore();   // the grants and Gazette files this page has loaded
 
 
@@ -816,6 +817,8 @@ function accuracyLine(s, m, age) {
   if (s === "tech" && m === 5) { const t = MODEL_TECH.sectors.tech.test, e = MODEL_TECH.early_tech;
     return `Accuracy for tech companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${t.n.toLocaleString("en-GB")} young tech companies it had never seen, set up 2020 to 2022. The previous model scored ${MODEL_TECH.v4_as_on_site ? MODEL_TECH.v4_as_on_site[0].toFixed(2) : e.auc_v4_baseline[0].toFixed(2)} on the same companies.`; }
   if (s === "tech") return "Accuracy for tech companies: AUC 0.73 on 2,021 it had never seen (first-look test of the previous model). This model scored 0.77 on the same companies, a test set that had been used before.";
+  if (m === 5 && V51_SECTOR(s)) { const t = MS(s).test;
+    return `Accuracy for ${SECTOR_NAMES[s]} companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${t.n.toLocaleString("en-GB")} it had never seen. Version 5, which it replaced, scored ${t.auc_v5[0].toFixed(2)} on the same companies.`; }
   if (m === 5) { const t = MODEL_V5.sectors[s].test;
     return `Accuracy for ${SECTOR_NAMES[s]} companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${t.n.toLocaleString("en-GB")} it had never seen. The previous version, retrained on the same data, scored ${t.auc_v4[0].toFixed(2)} on the same companies.`; }
   return `Accuracy for ${SECTOR_NAMES[s]} companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${MODEL.sectors[s].test.n.toLocaleString("en-GB")} it had never seen.`;
@@ -831,9 +834,9 @@ function reliability(s, m, age) {
   const n = Math.round(a[0] * 10), who = s === "tech" && m === 5 ? "young tech company" : `${SECTOR_NAMES[s]} company`;
   return `<p class="rely">How reliable: shown one ${who} that failed and one that didn't, RunwayCheck picks the failing one about ${n} times in 10. A coin flip would get 5.</p>`;
 }
-const stampLine = (r, i, X) => `Scored ${fmtDate(todayISO())} by RunwayCheck version ${r.model}${X ? "" : ", from figures typed in"}${i.filed ? `, using accounts filed ${fmtDate(i.filed)}` : ""}.`;
+const stampLine = (r, i, X) => `Scored ${fmtDate(todayISO())} by RunwayCheck version ${r.version || r.model}${X ? "" : ", from figures typed in"}${i.filed ? `, using accounts filed ${fmtDate(i.filed)}` : ""}.`;
 function notCovered(s) {
-  if (v5Only(s)) return `RunwayCheck rates ${SECTOR_NAMES[s]} companies only with version 5, which needs details read from the company's electronic accounts at Companies House. Those weren't available here (typed-in figures, or accounts filed as a PDF or on paper), and the older version 4 wasn't accurate enough for this sector when it was tested.`;
+  if (v5Only(s)) return `RunwayCheck rates ${SECTOR_NAMES[s]} companies only with version ${V51_SECTOR(s) ? "5.1" : "5"}, which needs details read from the company's electronic accounts at Companies House. Those weren't available here (typed-in figures, or accounts filed as a PDF or on paper), and the older version 4 wasn't accurate enough for this sector when it was tested.`;
   if (s === "wholesale_retail") { const a = AUC(s, 4); return `RunwayCheck doesn't rate wholesale and retail companies. It was tested on ${MODEL.sectors[s].test.n.toLocaleString("en-GB")} of them and scored AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}), below the bar set before the test: the low end of the range had to be above 0.60.`; }
   if (s === "real_estate") return "RunwayCheck doesn't rate real estate companies: they weren't part of the tests, so there's no evidence it works for them.";
   return `RunwayCheck rates ${RATED_LIST}, the sectors it was tested on. This company is outside them, so there's no rating.`;
@@ -1381,7 +1384,7 @@ async function finishPendingSave() {
 }
 addEventListener("beforeprint", () => {
   const ht = document.querySelector(".howto"); ht.dataset.was = ht.open; ht.open = true; document.querySelectorAll("details.more").forEach(d => { d.open = true; });
-  $("printhead").textContent = `RunwayCheck report, made ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} at ${location.origin}${location.pathname}. Model v5 for every rated sector, v4 when a filing can't be read electronically. Not financial advice.`;
+  $("printhead").textContent = `RunwayCheck report, made ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} at ${location.origin}${location.pathname}. Model v5 for every rated sector (v5.1 for construction and for wholesale and retail), v4 when a filing can't be read electronically. Not financial advice.`;
 });
 addEventListener("afterprint", () => { const ht = document.querySelector(".howto"); ht.open = ht.dataset.was === "true"; });
 

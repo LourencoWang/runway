@@ -116,7 +116,8 @@ const SOURCES = [
     } },
   ...[["v4", "Model version 4", "model/site_model.js", "Rates a company when its accounts can't be read electronically."],
       ["v5t", "Model version 5, tech", "model/site_model_tech.js", "Rates tech companies."],
-      ["v5", "Model version 5, other sectors", "model/site_model_v5.js", "Rates information and communication, construction, professional services, and wholesale and retail."]]
+      ["v5", "Model version 5, other sectors", "model/site_model_v5.js", "Rates information and communication, and professional services."],
+      ["v51", "Model version 5.1", "model/site_model_v51.js", "Rates construction, and wholesale and retail."]]
     .map(([id, name, path, what]) => ({ id, name, how: `${what} A model only changes after it has been tested; see <a href="/accuracy.html">how RunwayCheck was tested</a>.`, model: true,
       check: async () => {
         // the version is near the start of the file, so only the first few kilobytes are fetched

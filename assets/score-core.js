@@ -245,9 +245,10 @@ const WHY = {
 
 // ---- the models: which one scores a company, and the combined engine the check page uses
 function globalModels() {
-  /* global MODEL, MODEL_TECH, MODEL_V5, LEVERS, RunwayEngine */
+  /* global MODEL, MODEL_TECH, MODEL_V5, MODEL_V51, LEVERS, RunwayEngine */
   return { MODEL: typeof MODEL !== "undefined" ? MODEL : undefined, MODEL_TECH: typeof MODEL_TECH !== "undefined" ? MODEL_TECH : undefined,
-           MODEL_V5: typeof MODEL_V5 !== "undefined" ? MODEL_V5 : undefined, LEVERS: typeof LEVERS !== "undefined" ? LEVERS : undefined,
+           MODEL_V5: typeof MODEL_V5 !== "undefined" ? MODEL_V5 : undefined, MODEL_V51: typeof MODEL_V51 !== "undefined" ? MODEL_V51 : undefined,
+           LEVERS: typeof LEVERS !== "undefined" ? LEVERS : undefined,
            RunwayEngine: typeof RunwayEngine !== "undefined" ? RunwayEngine : undefined };
 }
 // Node: the same files the browser loads (model/site_model*.js), read into a sandbox
@@ -255,18 +256,18 @@ function loadModels(dir) {
   const fs = require("fs"), path = require("path"), vm = require("vm");
   const d = dir || path.join(__dirname, "..", "model"), ctx = {};
   vm.createContext(ctx);
-  for (const f of ["site_model.js", "site_model_tech.js", "site_model_v5.js"]) {
+  for (const f of ["site_model.js", "site_model_tech.js", "site_model_v5.js", "site_model_v51.js"]) {
     const p = path.join(d, f); if (!fs.existsSync(p)) continue;
-    vm.runInContext(fs.readFileSync(p, "utf8") + "\n;for (const k of ['MODEL','LEVERS','MODEL_TECH','MODEL_V5']) { try { this[k] = eval(k); } catch (e) {} }", ctx);
+    vm.runInContext(fs.readFileSync(p, "utf8") + "\n;for (const k of ['MODEL','LEVERS','MODEL_TECH','MODEL_V5','MODEL_V51']) { try { this[k] = eval(k); } catch (e) {} }", ctx);
   }
-  return { MODEL: ctx.MODEL, LEVERS: ctx.LEVERS, MODEL_TECH: ctx.MODEL_TECH, MODEL_V5: ctx.MODEL_V5, RunwayEngine: require(path.join(d, "engine.js")) };
+  return { MODEL: ctx.MODEL, LEVERS: ctx.LEVERS, MODEL_TECH: ctx.MODEL_TECH, MODEL_V5: ctx.MODEL_V5, MODEL_V51: ctx.MODEL_V51, RunwayEngine: require(path.join(d, "engine.js")) };
 }
 
 // create(models, {fallbackV5}): the engines. fallbackV5(i) gives the v5 facts for inputs that don't carry their own (the check
 // page passes the company it looked up); without it, inputs without v5 facts have none.
 function create(models, opts) {
   const M = models || (NODE ? loadModels() : globalModels());
-  const { MODEL, MODEL_TECH, MODEL_V5, LEVERS } = M, RE = M.RunwayEngine || globalModels().RunwayEngine;
+  const { MODEL, MODEL_TECH, MODEL_V5, MODEL_V51, LEVERS } = M, RE = M.RunwayEngine || globalModels().RunwayEngine;
   const fallbackV5 = (opts && opts.fallbackV5) || (() => null);
   const E4 = RE(MODEL, LEVERS);
   // v5 scores tech companies (it passed the early tech result, v5 amendments 4 and 5); every other sector keeps v4
@@ -274,7 +275,12 @@ function create(models, opts) {
   // v5's final run (v5 amendment 6) scores the other sectors that passed it, wholesale and retail among them; v4 stays as the fallback
   const EV = MODEL_V5 ? RE(MODEL_V5, LEVERS) : null;
   const V5_SECTOR = s => !!(EV && s !== "tech" && EV.covered(s));
-  const MS = s => (E5 && s === "tech" ? MODEL_TECH : V5_SECTOR(s) ? MODEL_V5 : MODEL).sectors[s];   // the figures of the model that scores this sector
+  // v5.1 (v5_1/PREREGISTRATION_v5_1.md) replaces v5 in the sectors that passed its test (construction, wholesale and retail);
+  // it needs the same electronic details as v5, so the fallback when they're missing is unchanged. It counts as model 5 everywhere
+  // (bands, accuracy, wording); r.version says which one scored ("5.1")
+  const EV51 = MODEL_V51 && EV ? RE(MODEL_V51, LEVERS) : null;
+  const V51_SECTOR = s => !!(EV51 && V5_SECTOR(s) && EV51.covered(s));
+  const MS = s => (E5 && s === "tech" ? MODEL_TECH : V51_SECTOR(s) ? MODEL_V51 : V5_SECTOR(s) ? MODEL_V5 : MODEL).sectors[s];   // the figures of the model that scores this sector
   // v5 needs the facts behind its new inputs, read from the accounts' electronic filing (filing.v5 with read: true); without them
   // (typed-in figures, accounts filed on paper or as a PDF, an older saved lookup) a tech company is scored by v4 instead, because
   // v5 never learned what those inputs being absent means: with them blanked it rates companies riskier (v5/missing_facts_check.js)
@@ -285,7 +291,8 @@ function create(models, opts) {
   const modelFor = i => hasV5(i.sector) && v5Read(i) ? 5 : 4;
   const E = { ...E4,
     covered: (s, i) => E4.covered(s) || (V5_SECTOR(s) && (i === undefined || v5Read(i))),   // without i: rated at least sometimes
-    score: i => { const m = modelFor(i), r = (m === 5 ? (i.sector === "tech" ? E5 : EV) : E4).score(i); if (r) r.model = m; return r; } };
+    score: i => { const m = modelFor(i), v51 = m === 5 && V51_SECTOR(i.sector);
+      const r = (m === 5 ? (i.sector === "tech" ? E5 : v51 ? EV51 : EV) : E4).score(i); if (r) { r.model = m; r.version = v51 ? "5.1" : String(m); } return r; } };
   const v5Only = s => V5_SECTOR(s) && !E4.covered(s);
   // the short reason a sector isn't rated (portfolio check, My companies)
   const notRatedShort = s => v5Only(s) ? `Not rated: ${SECTOR_NAMES[s]} is rated only from accounts filed electronically` : `Not rated: ${SECTOR_NAMES[s] === "other" ? "outside the sectors RunwayCheck covers" : SECTOR_NAMES[s] + " isn't covered"}`;
@@ -363,7 +370,7 @@ function create(models, opts) {
     return out;
   }
   const XD_currency = X => !!(X && X.currency && X.currency !== "GBP");
-  return { E, E4, E5, EV, V5_SECTOR, MS, v5Of, v5Read, hasV5, modelFor, v5Only, notRatedShort, withV4, rate, formFrom, fromLookup, models: M };
+  return { E, E4, E5, EV, EV51, V5_SECTOR, V51_SECTOR, MS, v5Of, v5Read, hasV5, modelFor, v5Only, notRatedShort, withV4, rate, formFrom, fromLookup, models: M };
 }
 
 // RunwayScore.fromLookup(lookupJson, {models, today, data | iuk + gazette}): one call, engines made once per set of models

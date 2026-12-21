@@ -140,7 +140,7 @@ function ageWords(iso) {
 
 // ---- The score, from RunwayCheck's shared scoring code (assets/score-core.js), loaded only once a company is looked up.
 // If any of it is missing, the page still works and links to the full result on the check page instead.
-const SCORE_SCRIPTS = ["model/site_model.js", "model/site_model_tech.js", "model/site_model_v5.js", "model/engine.js", "assets/score-core.js"];
+const SCORE_SCRIPTS = ["model/site_model.js", "model/site_model_tech.js", "model/site_model_v5.js", "model/site_model_v51.js", "model/engine.js", "assets/score-core.js"];
 let SCORE_P = null;
 const addScript = src => new Promise(res => { const s = document.createElement("script"); s.src = src; s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s); });
 function loadScore() {

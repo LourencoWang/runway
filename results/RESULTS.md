@@ -2,6 +2,47 @@
 
 All figures are copied from the notebook outputs. AUC intervals are 95% stratified bootstrap intervals (2,000 resamples, seed 42); differences use a paired bootstrap on the same companies. A difference is called significant only if its interval excludes zero.
 
+## v5.1 (pre-registered in `v5_1/PREREGISTRATION_v5_1.md`; collected 20 to 21 December, trained and tested once 21 December 2026)
+
+What changed from v5: the AA01 fix (a change-of-accounting-date form had been read as accounts) applied to v5's training companies
+(10,536 training companies' records replaced), and the new inputs blanked together for a random 1 in 5 training rows (11,502 rows, 19.9%).
+Training: 57,897 rows, 36,721 companies, 4,245 failed. Test: a fresh sample no version had used, 6,968 rows, 3,069 companies, 509 failed.
+Kaggle runs: collection versions 27 and 28, training version 29 (scriptVersionId 385885362), export version 30.
+
+AA01 fix, v5's training companies: failed observations kept before and after the fix: tech 8 to 10, information and communication 67 to 74,
+professional services 528 to 568 (construction and wholesale and retail are in the run's log).
+
+### Test (run once): AUC with 95% range (2,000 company resamples), v5.1 against v5 as on the site, same rows
+
+| Sector | Companies | Failed | v5.1 | v5 | Difference | Ships |
+|---|---|---|---|---|---|---|
+| Construction | 1,041 | 257 | 0.767 (0.739 to 0.793) | 0.767 (0.738 to 0.793) | +0.000 (-0.005 to +0.005) | yes |
+| Wholesale and retail | 1,009 | 245 | 0.774 (0.746 to 0.802) | 0.771 (0.741 to 0.799) | +0.004 (-0.001 to +0.009) | yes |
+| Information and communication | 524 | 7 | 0.794 (0.593 to 0.929) | 0.801 (0.599 to 0.942) | -0.007 (-0.023 to +0.011) | not decided (under 50 failed) |
+| Professional services | 495 | 0 | none | none | none | not decided (no failures) |
+| All four | 3,069 | 509 | 0.815 (0.797 to 0.831) | 0.814 (0.797 to 0.831) | +0.001 (-0.003 to +0.004) | |
+
+### Secondary (reported in full, as pre-registered)
+
+| | Construction | Wholesale and retail | Info. and comm. | Professional | All four |
+|---|---|---|---|---|---|
+| Mean absolute score change, new inputs blanked: v5.1 / v5 | 0.087 / 0.137 | 0.090 / 0.136 | 0.067 / 0.082 | 0.071 / 0.084 | 0.082 / 0.119 |
+| Share changing band when blanked: v5.1 / v5 | 20.4% / 30.2% | 22.4% / 30.3% | 12.8% / 17.1% | 13.3% / 15.0% | |
+| AUC with new inputs blanked: v5.1 / v5 | 0.752 / 0.727 | 0.743 / 0.721 | 0.791 / 0.799 | none | 0.796 / 0.779 |
+| Failures caught in the riskiest 10%: v5.1 / v5 | 31.1% / 31.1% | 28.2% / 28.2% | 28.6% / 57.1% | none | 37.3% / 36.5% |
+| AUC reweighted to the universe (v5.1) | 0.631 | 0.527 | 0.858 | none | 0.699 |
+| AUC, 24-month outcome (v5.1) | 0.755 | 0.756 | 0.770 | none | 0.802 |
+
+Scoring without electronic details: the bar was a mean absolute change under 0.03 when blanked; 0.087 and 0.090, so not met. Typed-in
+figures and unreadable accounts keep the fallback (version 4 in construction, no rating in wholesale and retail).
+
+### On the website (21 December 2026)
+
+v5.1 (`model/site_model_v51.js`) scores construction and wholesale and retail when the accounts' electronic details were read; v5 keeps
+information and communication and professional services; tech is unchanged. Cut-offs: each sector's 70th and 90th percentiles of the
+training rows' v5.1 scores (construction 0.606 / 0.780, wholesale and retail 0.605 / 0.769). The export reproduced every test score
+exactly (max difference 0.0) and the browser engine matches Python on 160 test companies (`model/parity_v51.js`).
+
 ## v5, final run (pre-registered in `v5/PREREGISTRATION_v5.md`, amendments 1 to 6; run 20 December 2026)
 
 Fit once on every sector's training rows filed to 2022 (checked on 2023), refit on rows filed to 2023, scored once on the test

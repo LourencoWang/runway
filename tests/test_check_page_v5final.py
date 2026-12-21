@@ -1,4 +1,4 @@
-# v5 amendment 6: the final run's model scores construction, information and communication, professional services and
+# v5 amendment 6, then v5.1 (21 Dec 2026, construction and wholesale and retail): the final run's model scores construction, information and communication, professional services and
 # wholesale and retail when the lookup carries the facts behind v5's new inputs (filing.v5 with read: true). Without them,
 # the first three fall back to v4 (saying so) and wholesale and retail, which v4 couldn't rate, gets no rating. Expected
 # scores come from the browser engine run directly in Node. Run from the repo root: python3 tests/test_check_page_v5final.py
@@ -22,7 +22,7 @@ node = """const fs=require("fs"),RE=require("%s/model/engine.js"),L=JSON.parse(f
 const b={fixed:1000,current:50000,debtors:10000,cash:40000,credShort:30000,credLong:5000,equity:16000,reserve:-9000,cashPrior:60000,madeUp:"2025-12-31",
 filed:"2026-06-30",incorporated:"2016-03-01",kind:"small",prevDaysLate:0,daysLate:0,tm01:0,mr01:0,sh01:1,confLate:0,ad01:0,gaz1:0,aud:0,dsWithdrawn:0,
 sh01Dates:[],nDirectors:1};
-const V=RE(JSON.parse(fs.readFileSync("%s/model/model_v5.json")),L), F=RE(JSON.parse(fs.readFileSync("%s/model/model.json")),L), v5=%s;
+const V=RE(JSON.parse(fs.readFileSync("%s/model/model_v51.json")),L), F=RE(JSON.parse(fs.readFileSync("%s/model/model.json")),L), v5=%s;
 console.log(JSON.stringify({c5:V.score({...b,sector:"construction",v5,petitions:0}).risk.toFixed(2), c4:F.score({...b,sector:"construction"}).risk.toFixed(2),
   w5:V.score({...b,sector:"wholesale_retail",v5,petitions:0}).risk.toFixed(2)}));""" % (ROOT, ROOT, ROOT, ROOT, json.dumps(V5))
 want = json.loads(subprocess.run(["node", "-e", node], capture_output=True, text=True, check=True).stdout)
@@ -38,10 +38,10 @@ with sync_playwright() as p:
     def look(num):
         pg.fill("#cn", num); pg.click("#cnGo"); pg.wait_for_function("!document.querySelector('#cnGo').disabled"); pg.wait_for_timeout(1500)
         return pg.inner_text("#bigScore"), pg.inner_text("#band"), pg.text_content("#score"), pg.inner_text("#cnMsg")
-    for num, score, words in (("10000001", want["c5"], "retrained on the same data"), ("20000002", want["c4"], "Scored by version 4: the newer model"),
-                              ("30000003", want["c4"], "Scored by version 4: the newer model"), ("40000004", want["w5"], "wholesale and retail companies: AUC 0.79")):
+    for num, score, words in (("10000001", want["c5"], "Version 5, which it replaced"), ("20000002", want["c4"], "Scored by version 4: the newer model"),
+                              ("30000003", want["c4"], "Scored by version 4: the newer model"), ("40000004", want["w5"], "wholesale and retail companies: AUC 0.77")):
         got, band, txt, msg = look(num)
-        ok = got == score and words in txt and band.split(" ")[0] in ("Low", "Medium", "Higher")
+        ok = got == score and words in txt and band.split(" ")[0] in ("Low", "Medium", "Higher") and (num[0] not in "14" or "RunwayCheck version 5.1" in txt)
         print(num, "score", got, "expected", score, "| band", band, "| wording found:", words in txt)
         if not ok: bad.append(num)
     for num in ("50000005", "60000006"):   # wholesale without the electronic details: no rating, and the reason
