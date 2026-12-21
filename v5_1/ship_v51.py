@@ -10,6 +10,8 @@ assert site["version"] == "5.1" and len(site["ensembles"]) == 3 and site["max_wa
 assert site["variant"] == "without_bank_rate" and not {"bank_rate", "bank_rate_chg"} & set(site["features"])
 assert sorted(site["ship_sectors"]) == sorted(R["ship_sectors"]) and site["ship_sectors"] and "tech" not in site["ship_sectors"]
 assert not R["scores_without_electronic_details"], "v5.1 scores only filings with electronic details, like v5"
+for s in site["ship_sectors"]:   # the AUC weighted to the real mix of companies (incl. ones that close quietly), shown on result pages
+    site["sectors"][s]["test"]["auc_universe"] = R["test_secondary"][s]["auc_v51_reweighted_to_universe"]
 for s in site["ship_sectors"]:
     t, p = site["sectors"][s]["test"], R["test_primary"][s]
     assert R["ship_detail"][s] and t["auc"] == p["auc_v51"] and p["failed"] >= 50 and p["auc_v51"][1] > 0.60 and p["auc_v51"][0] >= p["auc_v5"][0] - 0.01, s

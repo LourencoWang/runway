@@ -587,13 +587,13 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
     <div class="base"><span>RunwayCheck is not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Model v5 for every rated sector (v5.1 for construction and for wholesale and retail; v4 when a filing can't be read electronically), updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
   </div>
 </footer>
-<script src="model/site_model.js?v=51"></script>
-<script src="model/site_model_tech.js?v=51"></script>
-<script src="model/site_model_v5.js?v=51"></script>
-<script src="model/site_model_v51.js?v=51"></script>
-<script src="model/engine.js?v=51"></script>
+<script src="model/site_model.js?v=52"></script>
+<script src="model/site_model_tech.js?v=52"></script>
+<script src="model/site_model_v5.js?v=52"></script>
+<script src="model/site_model_v51.js?v=52"></script>
+<script src="model/engine.js?v=52"></script>
 <script src="assets/data/benchmarks.js"></script>
-<script src="assets/score-core.js?v=51"></script>
+<script src="assets/score-core.js?v=52"></script>
 <script src="assets/resolve.js"></script>
 <script>
 {
@@ -711,7 +711,7 @@ function drawDash(i, r) {
   $("bsTbl").innerHTML = bs.map(([a, v, sub]) => { const x = n(v); return `<tr><td${sub ? ' class="sub"' : ""}>${a}</td><td class="n${x !== null && x < 0 ? " neg" : ""}">${x === null ? '<span style="color:var(--soft)">n/a</span>' : money(x)}</td></tr>`; }).join("");
   $("bsMeta").textContent = i.madeUp ? fmtDate(i.madeUp) : "";
   { const st = MS(i.sector) || MS("tech"), sn = SECTOR_NAMES[MODEL.sectors[i.sector] ? i.sector : "tech"];
-    const pop = popOf(i.sector), train = st && st.n_train ? `the ${st.n_train.toLocaleString("en-GB")} ${sn} companies RunwayCheck was trained on (accounts filed 2012 to 2023), ${Math.round(100 * st.failed_train / st.n_train)}% of which became insolvent within a year: a sample rich in failures, not every company on the register` : "";
+    const pop = popOf(i.sector), train = st && st.n_train ? `the ${st.n_train.toLocaleString("en-GB")} sets of ${sn} companies' accounts RunwayCheck was trained on (filed 2012 to 2023), ${Math.round(100 * st.failed_train / st.n_train)}% of them followed by insolvency within a year: a sample rich in failures, not every company on the register` : "";
     $("typNote").textContent = pop ? `Typical balance-sheet figures are the middle value among ${pop.companies.toLocaleString("en-GB")} active ${sn} companies' latest accounts filed at Companies House between ${fmtDate(POP.archive_days[0])} and ${fmtDate(POP.archive_days[1])}.${train ? ` Riskiest quarter, and typical filing figures, come from ${train}.` : ""}`
       : train ? `Typical and riskiest quarter come from ${train}.` : ""; }
   { const ta = (n(i.fixed) || 0) + (n(i.current) || 0), eq = n(i.equity), cs = n(i.credShort);
@@ -818,7 +818,7 @@ function accuracyLine(s, m, age) {
     return `Accuracy for tech companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${t.n.toLocaleString("en-GB")} young tech companies it had never seen, set up 2020 to 2022. The previous model scored ${MODEL_TECH.v4_as_on_site ? MODEL_TECH.v4_as_on_site[0].toFixed(2) : e.auc_v4_baseline[0].toFixed(2)} on the same companies.`; }
   if (s === "tech") return "Accuracy for tech companies: AUC 0.73 on 2,021 it had never seen (first-look test of the previous model). This model scored 0.77 on the same companies, a test set that had been used before.";
   if (m === 5 && V51_SECTOR(s)) { const t = MS(s).test;
-    return `Accuracy for ${SECTOR_NAMES[s]} companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${t.n.toLocaleString("en-GB")} it had never seen. Version 5, which it replaced, scored ${t.auc_v5[0].toFixed(2)} on the same companies.`; }
+    return `Accuracy for ${SECTOR_NAMES[s]} companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${t.n.toLocaleString("en-GB")} it had never seen. Version 5, which it replaced, scored ${t.auc_v5[0].toFixed(2)} on the same companies.${typeof t.auc_universe === "number" ? ` Weighted to match the real mix of companies, including ones that close down quietly, it scored ${t.auc_universe.toFixed(2)}.` : ""}`; }
   if (m === 5) { const t = MODEL_V5.sectors[s].test;
     return `Accuracy for ${SECTOR_NAMES[s]} companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${t.n.toLocaleString("en-GB")} it had never seen. The previous version, retrained on the same data, scored ${t.auc_v4[0].toFixed(2)} on the same companies.`; }
   return `Accuracy for ${SECTOR_NAMES[s]} companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${MODEL.sectors[s].test.n.toLocaleString("en-GB")} it had never seen.`;
@@ -831,8 +831,10 @@ const plainLead = band => band === "High" ? "Its accounts and filing record shar
 function reliability(s, m, age) {
   const a = AUC(s, m); if (!a) return "";
   if (s === "tech" && m === 5 && Number.isFinite(age) && age > V5_TESTED_AGE) return `<p class="rely">How reliable: RunwayCheck hasn't been tested on tech companies this old, so there's no accuracy figure for this one.</p>`;
-  const n = Math.round(a[0] * 10), who = s === "tech" && m === 5 ? "young tech company" : `${SECTOR_NAMES[s]} company`;
-  return `<p class="rely">How reliable: shown one ${who} that failed and one that didn't, RunwayCheck picks the failing one about ${n} times in 10. A coin flip would get 5.</p>`;
+  const n = Math.round(a[0] * 100), who = s === "tech" && m === 5 ? "young tech company" : `${SECTOR_NAMES[s]} company`;
+  const u = m === 5 && V51_SECTOR(s) ? MS(s).test.auc_universe : null;   // v5.1's test weighted to the real mix of companies
+  const real = typeof u === "number" ? ` That was on a test group rich in failures: on a realistic mix of companies, including ones that close down quietly, it ranked them much less well (${u.toFixed(2)}, where 0.50 is a coin flip), so treat this rating with extra caution.` : "";
+  return `<p class="rely">How reliable: shown one ${who} that failed and one that didn't, RunwayCheck picks the failing one about ${n} times in 100. A coin flip would get 50.${real}</p>`;
 }
 const stampLine = (r, i, X) => `Scored ${fmtDate(todayISO())} by RunwayCheck version ${r.version || r.model}${X ? "" : ", from figures typed in"}${i.filed ? `, using accounts filed ${fmtDate(i.filed)}` : ""}.`;
 function notCovered(s) {
