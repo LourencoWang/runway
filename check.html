@@ -587,13 +587,13 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
     <div class="base"><span>RunwayCheck is not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Model v5 for every rated sector (v5.1 for construction and for wholesale and retail; v4 when a filing can't be read electronically), updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
   </div>
 </footer>
-<script src="model/site_model.js?v=52"></script>
-<script src="model/site_model_tech.js?v=52"></script>
-<script src="model/site_model_v5.js?v=52"></script>
-<script src="model/site_model_v51.js?v=52"></script>
-<script src="model/engine.js?v=52"></script>
+<script src="model/site_model.js?v=53"></script>
+<script src="model/site_model_tech.js?v=53"></script>
+<script src="model/site_model_v5.js?v=53"></script>
+<script src="model/site_model_v51.js?v=53"></script>
+<script src="model/engine.js?v=53"></script>
 <script src="assets/data/benchmarks.js"></script>
-<script src="assets/score-core.js?v=52"></script>
+<script src="assets/score-core.js?v=53"></script>
 <script src="assets/resolve.js"></script>
 <script>
 {
@@ -836,7 +836,7 @@ function reliability(s, m, age) {
   const real = typeof u === "number" ? ` That was on a test group rich in failures: on a realistic mix of companies, including ones that close down quietly, it ranked them much less well (${u.toFixed(2)}, where 0.50 is a coin flip), so treat this rating with extra caution.` : "";
   return `<p class="rely">How reliable: shown one ${who} that failed and one that didn't, RunwayCheck picks the failing one about ${n} times in 100. A coin flip would get 50.${real}</p>`;
 }
-const stampLine = (r, i, X) => `Scored ${fmtDate(todayISO())} by RunwayCheck version ${r.version || r.model}${X ? "" : ", from figures typed in"}${i.filed ? `, using accounts filed ${fmtDate(i.filed)}` : ""}.`;
+const stampLine = (r, i, X) => `Scored ${fmtDate(todayISO())} by RunwayCheck version ${r.version || r.model}${!X ? ", from figures typed in" : SRC.edited ? ", from figures you edited, not the filed accounts" : ""}${i.filed ? `, using accounts filed ${fmtDate(i.filed)}` : ""}.`;
 function notCovered(s) {
   if (v5Only(s)) return `RunwayCheck rates ${SECTOR_NAMES[s]} companies only with version ${V51_SECTOR(s) ? "5.1" : "5"}, which needs details read from the company's electronic accounts at Companies House. Those weren't available here (typed-in figures, or accounts filed as a PDF or on paper), and the older version 4 wasn't accurate enough for this sector when it was tested.`;
   if (s === "wholesale_retail") { const a = AUC(s, 4); return `RunwayCheck doesn't rate wholesale and retail companies. It was tested on ${MODEL.sectors[s].test.n.toLocaleString("en-GB")} of them and scored AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}), below the bar set before the test: the low end of the range had to be above 0.60.`; }
@@ -1001,7 +1001,15 @@ function filingWhy(i) {
 // The scored window: the model predicts failure within 12 months of the accounts being FILED. Shows the window as dates,
 // where today falls in it, when the next accounts are due, and what has been filed since (as dated facts, not warnings).
 const SINCE_TEXT = { accounts: "Newer accounts filed (not read)", charge: "New charge registered (secured borrowing)", "director-left": "A director left",
-  shares: "New shares issued", office: "Registered office changed", "strike-off": "Compulsory strike-off proposed", "strike-off-voluntary": "Directors applied to close it (voluntary strike-off)" };
+  shares: "New shares issued", office: "Registered office changed", "strike-off": "Compulsory strike-off proposed", "strike-off-voluntary": "Directors applied to close it (voluntary strike-off)",
+  "strike-off-stopped": "Strike-off stopped (usually once missing filings came in)", "strike-off-withdrawn": "Directors withdrew their application to close it" };
+// the "since" list plus a stopped strike-off (DISS40, DISS16(SOAS) or DS02), which the lookup reports in strikeOff.stopped
+function sinceList(X) {
+  const L = (Array.isArray(X.since) ? X.since : []).filter((e, k, A) => A.findIndex(o => o.kind === e.kind && o.date === e.date) === k).slice();
+  const so = X.strikeOff;
+  if (so && so.stopped && so.stopped > (X.filed || "")) L.push({ kind: so.voluntary ? "strike-off-withdrawn" : "strike-off-stopped", date: so.stopped });
+  return L.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+}
 function windowInfo(filed) {
   if (!filed) return null;
   const end = addMonths(filed, 12), today = todayISO(), m = Math.max(0, (new Date(today) - new Date(filed)) / (864e5 * 30.44));
@@ -1020,7 +1028,7 @@ function drawWindow(i) {
   if (!rated) {   // no score on this page: say when the accounts were filed, and nothing about a score's window or accuracy
     let u = `<p>Latest accounts filed ${esc(fmtDate(w.filed))}. A score would cover the 12 months to ${esc(fmtDate(w.end))}.</p>`;
     if (X && (X.accountsDue || X.accountsOverdue)) u += `<p>${X.accountsDue ? `Next accounts due ${esc(fmtDate(X.accountsDue))}.` : ""}${X.accountsOverdue ? ' <b style="color:var(--brick)">Accounts are overdue.</b>' : ""}</p>`;
-    if (X && Array.isArray(X.since) && X.since.length) u += `<p class="soft">Filed at Companies House since these accounts:</p><ul>${X.since.filter((e, k, A) => A.findIndex(o => o.kind === e.kind && o.date === e.date) === k).slice(0, 8).map(e => `<li><b>${esc(fmtDate(e.date))}</b> ${esc(SINCE_TEXT[e.kind] || e.kind)}</li>`).join("")}</ul>`;
+    if (X && sinceList(X).length) u += `<p class="soft">Filed at Companies House since these accounts:</p><ul>${sinceList(X).map(e => `<li><b>${esc(fmtDate(e.date))}</b> ${esc(SINCE_TEXT[e.kind] || e.kind)}</li>`).join("")}</ul>`;
     box.innerHTML = svg + u; box.hidden = false; return;
   }
   let t = `<p>Scored on accounts filed ${esc(fmtDate(w.filed))}. The score covers the 12 months to ${esc(fmtDate(w.end))}.`;
@@ -1028,7 +1036,7 @@ function drawWindow(i) {
   if (w.state === "ended") t += !X ? " The scored year has ended. Treat this score as background until newer accounts are filed." : active ? " The scored year has ended and the company is still on the register. Treat this score as background until newer accounts are filed." : " The scored year has ended.";
   t += "</p>";
   if (X && (X.accountsDue || X.accountsOverdue)) t += `<p>${X.accountsDue ? `Next accounts due ${esc(fmtDate(X.accountsDue))}.` : ""}${X.accountsOverdue ? ' <b style="color:var(--brick)">Accounts are overdue.</b>' : ""}</p>`;
-  if (X && Array.isArray(X.since)) t += X.since.length ? `<p class="soft">Filed at Companies House since these accounts:</p><ul>${X.since.filter((e, k, A) => A.findIndex(o => o.kind === e.kind && o.date === e.date) === k).slice(0, 8).map(e => `<li><b>${esc(fmtDate(e.date))}</b> ${esc(SINCE_TEXT[e.kind] || e.kind)}</li>`).join("")}</ul>` : `<p class="soft">Nothing filed since these accounts that RunwayCheck tracks (new charges, director departures, share issues, office changes, strike-off notices).</p>`;
+  if (X && Array.isArray(X.since)) t += sinceList(X).length ? `<p class="soft">Filed at Companies House since these accounts:</p><ul>${sinceList(X).map(e => `<li><b>${esc(fmtDate(e.date))}</b> ${esc(SINCE_TEXT[e.kind] || e.kind)}</li>`).join("")}</ul>` : `<p class="soft">Nothing filed since these accounts that RunwayCheck tracks (new charges, director departures, share issues, office changes, strike-off notices).</p>`;
   box.innerHTML = svg + t; box.hidden = false;
 }
 function render() {
@@ -1079,13 +1087,16 @@ function render() {
   const ownNote = +pp.i.equity < 0 ? " If most of what it owes is to its own investors or parent company (shareholder loans, convertible notes), those debts are rarely called in, so the real risk may be lower than this score suggests. The notes to the accounts usually say who the money is owed to; RunwayCheck can't tell from the figures." : "";
   const sevNote = r.severe && r.band !== "High" ? `<p class="sevnote">The model ranks it ${r.band.toLowerCase()}, but the accounts also show serious warning signs, checked separately from the score. See What's driving it.</p>` : "";
   // the result in plain words first; the figures and caveats behind it in "More about this score" (redesign, Dec 2026)
-  $("score").innerHTML = `<b class="lead">${esc(plainLead(r.band))}</b>${sevNote}${reliability(r.sector, r.model, ageAtFiling(i))}<span class="stamp">${esc(stampLine(r, i, X))}</span>${X ? ' <span class="wrong">Run this company and think RunwayCheck read something wrong? <a href="https://www.linkedin.com/in/lourencowang" target="_blank" rel="noopener">Message us on LinkedIn</a> and we\'ll check it.</span>' : ""}<details class="more"><summary>More about this score</summary><small>${r.model === 4 ? esc(bandEvidence(r.band, r.sector, r.model)) + " " : ""}${esc(survivorLine(r.band, r.sector, r.model))} Score ${fmtRisk(r.risk, r.S)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${ownNote}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector, r.model, ageAtFiling(i))}${hasV5(r.sector) && r.model === 4 ? ` Scored by version 4: the newer ${r.sector === "tech" ? "tech " : ""}model needs details read from the electronic accounts at Companies House, and these weren't available.` : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small></details>`;
+  const flagged = r.band === "Low" && r.cards.length ? ` ${r.cards.length === 1 ? "One signal is" : "Some signals are"} still flagged under What's driving it.` : "";
+  $("score").innerHTML = `<b class="lead">${esc(plainLead(r.band) + flagged)}</b>${sevNote}${reliability(r.sector, r.model, ageAtFiling(i))}<span class="stamp">${esc(stampLine(r, i, X))}</span>${X ? ' <span class="wrong">Run this company and think RunwayCheck read something wrong? <a href="https://www.linkedin.com/in/lourencowang" target="_blank" rel="noopener">Message us on LinkedIn</a> and we\'ll check it.</span>' : ""}<details class="more"><summary>More about this score</summary><small>${r.model === 4 ? esc(bandEvidence(r.band, r.sector, r.model)) + " " : ""}${esc(survivorLine(r.band, r.sector, r.model))} Score ${fmtRisk(r.risk, r.S)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${ownNote}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector, r.model, ageAtFiling(i))}${hasV5(r.sector) && r.model === 4 ? ` Scored by version 4: the newer ${r.sector === "tech" ? "tech " : ""}model needs details read from the electronic accounts at Companies House, and these weren't available.` : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small></details>`;
   $("duty").hidden = !r.severe;
   if (TREND && TREND.length) {
-    const pts = [...TREND, { madeUp: i.madeUp, risk: r.risk, band: r.band, now: true }];
+    const edited = SRC.kind === "company" && SRC.edited;   // edited figures aren't the filed accounts: shown apart, not counted in the trend
+    const pts = [...TREND, { madeUp: i.madeUp, risk: r.risk, band: r.band, now: true, edited }];
     $("trend").hidden = false;
-    $("trendPts").innerHTML = pts.map(p => `<span class="pt${p.now ? " now" : ""}">Accounts to ${esc(fmtDate(p.madeUp))}<b style="color:${tone(p.band)}">${p.band} ${fmtRisk(p.risk, r.S)}</b></span>`).join("");
-    const rs = pts.map(p => p.risk), up = rs.every((v, k) => k === 0 || v > rs[k - 1]), down = rs.every((v, k) => k === 0 || v < rs[k - 1]);
+    $("trendPts").innerHTML = pts.map(p => `<span class="pt${p.now ? " now" : ""}">${p.edited ? "Your edited figures" : `Accounts to ${esc(fmtDate(p.madeUp))}`}<b style="color:${tone(p.band)}">${p.band} ${fmtRisk(p.risk, r.S)}</b></span>`).join("");
+    // "every year" only when each step moves by more than 0.02 (0.94, 0.94, 0.92 is about the same, not falling every year)
+    const rs = pts.map(p => p.risk), up = rs.every((v, k) => k === 0 || v > rs[k - 1] + 0.02), down = rs.every((v, k) => k === 0 || v < rs[k - 1] - 0.02);
     const prev = TREND[TREND.length - 1], d = r.risk - prev.risk;
     const mo = (a, b) => (new Date(b) - new Date(a)) / (864e5 * 30.44);
     const gaps = pts.some((p, k) => k > 0 && p.madeUp && pts[k - 1].madeUp && mo(pts[k - 1].madeUp, p.madeUp) > 15);   // a year (or more) of accounts missing in between
@@ -1093,6 +1104,7 @@ function render() {
     let note = !gaps && up && rs.length > 2 ? "Riskier every year." : !gaps && down && rs.length > 2 ? "Less risky every year." : Math.abs(d) < 0.03 ? `About the same as ${vs}.` : d > 0 ? `Riskier than ${vs}.` : `Less risky than ${vs}.`;
     if (gaps) { const iv = pts.map((p, k) => k > 0 && p.madeUp && pts[k - 1].madeUp && mo(pts[k - 1].madeUp, p.madeUp) > 15 ? `${fmtDate(pts[k - 1].madeUp)} and ${fmtDate(p.madeUp)}` : null).filter(Boolean);
       note += ` Accounts between ${iv.join("; and between ")} couldn't be read automatically, so they're missing here.`; }
+    if (edited) note = `The last point uses figures you edited, so it isn't compared with the filed accounts. Undo your edits (look the company up again) to see the trend.`;
     $("trendNote").textContent = note;
   } else $("trend").hidden = true;
   const rwTitle = r.runway.state === "noCash" ? ": no cash left" : r.runway.state === "burn" ? `: about ${r.runway.months < 1 ? "under 1 month" : Math.round(r.runway.months) + (Math.round(r.runway.months) === 1 ? " month" : " months")}${i.madeUp ? ` from ${fmtDate(i.madeUp)}` : ""}` : "";
