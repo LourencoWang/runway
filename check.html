@@ -473,6 +473,7 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
 .pickmore{margin:10px 0 0;min-height:36px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:#121212;color:var(--ink);font:500 13.5px Manrope,sans-serif;cursor:pointer}
 .picknote{margin:12px 0 0;font-size:13px;color:var(--soft)}.picknote a{color:inherit}
 </style><style>.logo svg{flex:none}@media (max-width:600px){.logo{gap:7px}nav a.logo svg,a.logo svg{width:42px!important;height:42px!important;margin:-4px;margin-right:-3px}.tbar a.logo svg{width:36px!important;height:36px!important}}</style>
+<style>.scanname{display:block;font-size:20px;font-weight:500;color:var(--ink);margin-bottom:6px}.scanline{display:block;max-width:46ch;margin:0 auto 20px}.scantrack{display:block;width:min(320px,80%);height:3px;margin:0 auto 12px;background:var(--line);border-radius:2px;overflow:hidden}.scantrack i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}.scanstep{display:block;font-size:13px;min-height:1.6em}.scanskip{margin-top:14px;min-height:44px;padding:0 6px;background:none;border:0;color:var(--soft);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}</style>
 </head>
 <body class="term">
 <header class="tbar">
@@ -928,7 +929,8 @@ function showSrc() {
     const ST = { liquidation: "Now in liquidation.", administration: "Now in administration.", dissolved: "Now dissolved.", receivership: "Now in receivership.", "voluntary-arrangement": "Now in a voluntary arrangement." };
     const st = SRC.status && SRC.status !== "active" ? " " + (ST[SRC.status] || `Now listed as ${esc(String(SRC.status).replace(/-/g, " "))}.`) : "";
     const link = EXTRA && EXTRA.accountsLink && EXTRA.number === SRC.number ? ` <a href="${esc(EXTRA.accountsLink)}" target="_blank" rel="noopener">Open the filed accounts</a> to check any figure.` : "";
-    t = `${SRC.edited ? "Figures from Companies House, edited by you." : "Figures from Companies House."}${SRC.madeUp ? ` Accounts made up to ${fmtDate(SRC.madeUp)}.` : ""}${st}${link}`;
+    if (EXTRA && EXTRA.scan && EXTRA.number === SRC.number && !SRC.edited) t = `Figures read from a scanned PDF. Accounts made up to ${fmtDate(SRC.madeUp)}.${st}${EXTRA.accountsLink ? ` <a href="${esc(EXTRA.accountsLink)}" target="_blank" rel="noopener">Open the filed accounts</a>, page ${EXTRA.scan.page}, to check any figure.` : ""}`;
+    else t = `${SRC.edited ? "Figures from Companies House, edited by you." : "Figures from Companies House."}${SRC.madeUp ? ` Accounts made up to ${fmtDate(SRC.madeUp)}.` : ""}${st}${link}`;
   }
   $("src").innerHTML = t;
   $("copyLink").hidden = !(SRC.kind === "company" && !SRC.edited);
@@ -1091,6 +1093,13 @@ function render() {
   if (st.state === "dormant") {   // the company filed accounts for a dormant company: it did no business, so there is nothing to rate
     last = null; $("band").textContent = "Not rated"; $("band").style.color = "var(--soft)";
     $("score").innerHTML = "<b>Dormant accounts.</b><small>The company filed accounts for a dormant company: it reported no business in the year, so there is nothing for RunwayCheck to rate. If it starts trading, its next accounts can be scored.</small>";
+    $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = "";
+    $("miniBand").textContent = "Not"; $("miniBand").style.color = "var(--soft)"; $("miniScore").textContent = "rated";
+    drawStrip(); drawDash(i, null); save(); return;
+  }
+  if (XD && XD.scan && (+i.fixed || 0) + (+i.current || 0) > BIG) {   // read from a PDF, but far bigger than the companies the model learned from
+    last = null; $("band").textContent = "Not rated"; $("band").style.color = "var(--soft)";
+    $("score").innerHTML = "<b>Too big for this model.</b><small>RunwayCheck learned mostly from small companies, so a score for one this size would be a guess. Its figures and filing record are below.</small>";
     $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = "";
     $("miniBand").textContent = "Not"; $("miniBand").style.color = "var(--soft)"; $("miniScore").textContent = "rated";
     drawStrip(); drawDash(i, null); save(); return;
@@ -1265,6 +1274,29 @@ async function searchName(q, seq = ++LOOKUP_SEQ) {
   } catch (e) { if (seq === LOOKUP_SEQ) failed("RunwayCheck's lookup service didn't answer. Try again in a minute, or use the company number."); }
   finally { if (seq === LOOKUP_SEQ) { PENDING = false; $("cnGo").disabled = false; document.body.classList.remove("busy"); } }
 }
+// Accounts filed only as a PDF: the balance sheet is read here, in the visitor's own browser (assets/pdf-reader.js). It gives
+// figures only when they add up; otherwise the boxes stay empty to be typed in.
+const BIG = 27e6;   // the law's limit for a medium-sized company's balance sheet total; the model learned from smaller ones
+let SKIP_SCAN = null;
+const isScan = d => !d.balanceSheet && d.filing && !d.filing.dormant && (d.notes || []).some(t => /filed as a PDF or on paper/.test(t));
+async function readScan(d, seq) {
+  if (!isScan(d)) return null;
+  const say = (step, pct) => { if (seq !== LOOKUP_SEQ) return; $("scanStep").textContent = step; $("scanBar").style.width = pct + "%"; };
+  $("cnMsg").innerHTML = `<b class="scanname">${esc(d.company.name)}</b><span class="scanline">Its accounts are only available as a scanned PDF, so RunwayCheck is reading them now. This can take up to a minute.</span><span class="scantrack"><i id="scanBar"></i></span><span class="scanstep" id="scanStep"></span><button type="button" class="scanskip" id="scanSkip">Skip and type the figures in</button>`;
+  const skipped = new Promise(ok => { SKIP_SCAN = () => ok({ ok: false, skipped: true }); }); $("scanSkip").addEventListener("click", () => SKIP_SCAN());
+  say("Getting the accounts from Companies House", 6);
+  const work = (async () => {
+    if (!window.RunwayPdf) await new Promise((ok, no) => { const t = document.createElement("script"); t.src = "assets/pdf-reader.js?v=9"; t.onload = ok; t.onerror = no; document.head.appendChild(t); });
+    const r = await fetch(`${LOOKUP_URL}/accounts-pdf?company=${encodeURIComponent(d.company.number)}`); if (!r.ok) return { ok: false };
+    const madeUp = r.headers.get("X-Made-Up"); if (madeUp && madeUp !== d.filing.madeUp) return { ok: false };
+    say("Opening the scan", 14);
+    return RunwayPdf.readPdf(new Uint8Array(await r.arrayBuffer()), { madeUp: d.filing.madeUp, lib: window.SCAN_LIB, onProgress: m => { const k = m.match(/page (\d+) of (\d+)/); if (k) say(`Looking for the balance sheet: page ${k[1]} of ${k[2]}`, 18 + 60 * k[1] / k[2]); } });
+  })().catch(() => ({ ok: false }));
+  const x = await Promise.race([work, skipped, new Promise(ok => setTimeout(() => ok({ ok: false, slow: true }), 150000))]);
+  if (seq !== LOOKUP_SEQ || !x || !x.ok) return x;
+  d.balanceSheet = { ...x.balanceSheet, currency: x.currency }; d.notes = (d.notes || []).filter(t => !/filed as a PDF or on paper/.test(t));
+  return { ok: true, page: x.page, pages: x.pages };
+}
 async function lookupCompany() {
   const q = $("cn").value.trim(); if (!q) { $("cnMsg").textContent = "Type a company name or its 8-character number first."; $("cn").focus(); return; }
   const seq = ++LOOKUP_SEQ;   // a slower, older lookup can never overwrite a newer action
@@ -1289,6 +1321,7 @@ async function lookupCompany() {
     if (!r.ok || d.error) { failed(d.error || "The lookup didn't work. Try again, or type the figures in."); return; }
     await Promise.all([loadIUK(d.company.number, d.company.name), loadGazette(d.company.number, d.company.name)]);
     if (seq !== LOOKUP_SEQ) return;
+    const pdf = await readScan(d, seq); if (seq !== LOOKUP_SEQ) return;
     const set = (id, v) => { if (v === null || v === undefined) return; $(id).value = v; $(id).classList.add("filled"); };
     // start every company from a clean form, so nothing from a previous company, an example or a saved session survives
     for (const id of [...MONEY, "madeUp", "filed", "incorporated", "prevDaysLate", ...COUNTS]) $(id).value = "";
@@ -1297,7 +1330,7 @@ async function lookupCompany() {
     if (d.balanceSheet) { for (const id of MONEY) set(id, d.balanceSheet[id] === null ? null : money(d.balanceSheet[id])); }
     $("goingConcern").value = "unknown";
     const sec = E.sectorOf(d.company.sics) || "other"; $("sector").value = sec; $("sector").classList.add("filled");
-    EXTRA = extrasFrom(d, d.filing, d.balanceSheet);
+    EXTRA = extrasFrom(d, d.filing, d.balanceSheet); EXTRA.scan = pdf && pdf.ok ? pdf : null;
     $("counts").open = COUNTS.filter(id => id !== "prevDaysLate").some(id => +($(id).value || 0) > 0);
     document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false"));
     const madeUp = d.filing && d.filing.madeUp;
@@ -1327,10 +1360,10 @@ async function lookupCompany() {
     SHARED_ON = null;
     if (FOUND_ON && String(d.company.number).replace(/^0+/, "") === String(FOUND_ON.number).replace(/^0+/, "")) parts.push(FOUND_ON.mismatch ? `Careful: this company's number is on the website you pasted${FOUND_ON.page ? ` (on ${FOUND_ON.page})` : ""}, but its name doesn't match the website, so it may be a partner or a different company. Check it's the one you meant, or search by the company's name.` : `Found from the website you pasted${FOUND_ON.page ? ` (the number was on ${FOUND_ON.page})` : ""}. Check this is the company you meant.`);
     FOUND_ON = null;
-    if (!d.balanceSheet) parts.unshift("No score yet: the balance sheet couldn't be read automatically, so type the figures in from the accounts below.");
+    if (!d.balanceSheet) parts.unshift(pdf ? `No score yet: ${pdf.skipped ? "you skipped reading the scanned accounts" : "the scanned accounts couldn't be read with confidence, so RunwayCheck isn't guessing"}. Type the figures in below from the filed accounts.` : "No score yet: the balance sheet couldn't be read automatically, so type the figures in from the accounts below.");
     // the routine part (where the figures came from, what to check) folds away, so on a phone the score comes into view first;
     // anything specific to this company (old accounts, its status, accounts that couldn't be read) stays in sight
-    const routine = parts.splice(d.balanceSheet ? 0 : 1, todo.length ? 4 : 3);   // (a missing balance sheet's note goes first and stays)
+    const routine = parts.splice(d.balanceSheet ? 0 : 1, todo.length ? 4 : 3); if (pdf && pdf.ok) parts.unshift(`Read from a scanned PDF (page ${pdf.page} of ${pdf.pages}). The figures add up, but check them against the filed accounts before relying on them.`);   // (a missing balance sheet's note goes first and stays)
     $("cnMsg").innerHTML = `${parts.length ? `<span class="msgkey">${esc(parts.join(" "))}</span> ` : ""}<details class="msgmore"><summary>Filled in from Companies House: check the figures</summary>${esc(routine.join(" "))}</details>`;
     $("f").classList.remove("folded");   // always show the filled-in figures
     render();
