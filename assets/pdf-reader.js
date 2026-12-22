@@ -7,7 +7,7 @@
 "use strict";
 const CDN = "https://cdn.jsdelivr.net/npm/";
 const LIB = { pdf: CDN + "pdfjs-dist@4.10.38/build/pdf.min.mjs", pdfWorker: CDN + "pdfjs-dist@4.10.38/build/pdf.worker.min.mjs", wasm: CDN + "pdfjs-dist@4.10.38/",
-  tess: CDN + "tesseract.js@7.0.0/dist/tesseract.min.js", tessWorker: CDN + "tesseract.js@7.0.0/dist/worker.min.js", core: CDN + "tesseract.js-core@7.0.0", lang: CDN + "@tesseract.js-data/eng@1.0.0/4.0.0_best_int" };
+  tess: CDN + "tesseract.js@7.0.0/dist/tesseract.min.js", tessWorker: CDN + "tesseract.js@7.0.0/dist/worker.min.js", core: CDN + "tesseract.js-core@7.0.0", lang: CDN + "@tesseract.js-data/eng@1.0.0/4.0.0_best_int", quick: "https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@4.1.0" };
 
 // ---- numbers as printed in accounts: 1,234  (1,234)  -  £1,234  1.234 (a comma misread)  {1,234) (a bracket misread)
 function number(t) {
@@ -43,8 +43,16 @@ const KEYS = [/balance sheet|statement of financial position/, /fixed assets|non
 // how much a page looks like a balance sheet: 0 to 6, needs figures too
 function pageScore(text) { const s = String(text).toLowerCase().replace(/\s+/g, " "); const n = (s.match(/\d{1,3}[.,]\d{3}|\(\d+\)|\b\d{3}\b/g) || []).length; return n < 5 ? 0 : KEYS.filter(k => k.test(s)).length; }
 
+// The columns can be split between the two years in more than one plausible way (each year may have an inner column of
+// parts and an outer one of totals). Each way is tried; only one whose figures check each other is accepted.
 function parseBalanceSheet(words, opts) {
-  const o = opts || {}, L = lines(words), H = L.h, all = L.map(l => l.w.map(w => w.t).join(" ")).join("\n"), low = all.toLowerCase();
+  const L = lines(words), first = parseWith(words, L, opts || {}, null); if (first.ok) return first;
+  let best = first; const g = r => Object.values(r.checks).filter(Boolean).length - Object.values(r.checks).filter(v => !v).length;
+  for (const m of first.splits) { const r = parseWith(words, L, opts || {}, m); if (r.ok) return r; if (g(r) > g(best)) best = r; }
+  return best;
+}
+function parseWith(words, L, o, split) {
+  const H = L.h, all = L.map(l => l.w.map(w => w.t).join(" ")).join("\n"), low = all.toLowerCase();
   const width = Math.max(...words.map(w => w.x1), 1);
   // ---- which columns belong to which year
   const yr = o.madeUp ? +o.madeUp.slice(0, 4) : null; let head = null;
@@ -52,6 +60,11 @@ function parseBalanceSheet(words, opts) {
     if (ys.length >= 2) { const a = ys[0], b = ys[ys.length - 1]; if (a.y !== b.y && Math.abs(a.y - b.y) <= 2 && (!yr || [a.y, b.y].includes(yr))) { head = { a, b }; break; } } }
   let mid = Infinity, curLeft = true, left = width * 0.35;
   if (head) { const ca = (head.a.w.x0 + head.a.w.x1) / 2, cb = (head.b.w.x0 + head.b.w.x1) / 2; mid = (ca + cb) / 2; curLeft = head.a.y > head.b.y; }
+  // where columns of figures end (figures are lined up on the right)
+  const ends = []; for (const l of L) for (const w of l.w) if (w.x0 > left && /\d[.,]?\d{2}/.test(w.t) && number(w.t) !== null && !/^20\d\d$/.test(w.t)) { const e = ends.find(c => Math.abs(c.x - w.x1) < 1.3 * H); if (e) { e.x += (w.x1 - e.x) / ++e.n; } else ends.push({ x: w.x1, n: 1 }); }
+  const cols = ends.filter(e => e.n > 1).sort((a, b) => a.x - b.x), splits = []; for (let k = 1; k < cols.length; k++) splits.push((cols[k - 1].x + cols[k].x) / 2);
+  splits.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid));
+  const byEnd = split !== null; if (byEnd) mid = split;
   // ---- pounds, thousands or millions, from the headings above the figures
   const top = [], rows = []; let started = false;
   let unit = 1, currency = "GBP";
@@ -68,11 +81,11 @@ function parseBalanceSheet(words, opts) {
       if (v !== null && w.x0 > left * (isDash ? 1.25 : 1) && !(noteX !== null && Math.abs(cx - noteX) < 2.2 * H && Math.abs(v) < 100)) nums.push({ v, x: w.x1, cx, t: w.t }); else lab.push(w.t); }
     // a lone small number left of bigger ones is a note number
     while (nums.length > 1 && Math.abs(nums[0].v) < 40 && !/[,.(]/.test(nums[0].t) && nums[0].v !== 0 && nums.slice(1).some(n => Math.abs(n.v) >= 100)) lab.push(nums.shift().t);
-    const A = nums.filter(n => n.cx < mid), B = nums.filter(n => n.cx >= mid), c = head ? (curLeft ? A : B) : nums.slice(0, 1), p = head ? (curLeft ? B : A) : nums.slice(1, 2);
+    const at = n => byEnd ? n.x : n.cx, A = nums.filter(n => at(n) < mid), B = nums.filter(n => at(n) >= mid), c = head ? (curLeft ? A : B) : nums.slice(0, 1), p = head ? (curLeft ? B : A) : nums.slice(1, 2);
     rows.push({ label: lab.join(" ").toLowerCase().replace(/[^a-z&/()'\- ]/g, " ").replace(/\s+/g, " ").trim(), cur: c.map(n => n.v), prev: p.map(n => n.v), y: l.c });
   }
   // ---- walk down the page
-  const f = {}, pr = {}, items = { fixed: [], current: [] }, blank = { fixed: [], current: [] }; let sec = null, before = "", beforeAt = -9;
+  const f = {}, pr = {}, items = { fixed: [], current: [], credShort: [], credLong: [] }, blank = { fixed: [], current: [] }; let sec = null, before = "", beforeAt = -9;
   const last = a => a.length ? a[a.length - 1] : null;
   const put = (k, r, how) => { const v = last(r.cur), q = last(r.prev); if (!(k in f) && v !== null) f[k] = how ? how(v) : v; if (!(k in pr) && q !== null) pr[k] = how ? how(q) : q; };
   const abs = Math.abs;
@@ -89,10 +102,10 @@ function parseBalanceSheet(words, opts) {
     else if (t(/total current liabilit/)) { put("credShort", r, abs); sec = "after"; }
     else if (t(/total non.?current liabilit/)) { put("credLong", r, abs); }
     else if (t(/total liabilit/) && !/equity/.test(s)) { put("tl", r, abs); }
-    else if (t(/creditors.*(within|less than) (one|1)|due within one year|within one year/) && !/debtor/.test(s)) { put("credShort", r, abs); sec = has ? "after" : "credShort"; }
-    else if (t(/creditors.*after|(after|more than) (more than )?(one|1) year/) && !/debtor/.test(s)) { put("credLong", r, abs); sec = has ? "after" : "credLong"; }
+    else if (t(/creditors.*(within|less than) (one|1)|due within one year|within one year/) && !/debtor/.test(s)) { put("credShort", r, abs); sec = "credShort"; }
+    else if (t(/creditors.*after|(after|more than) (more than )?(one|1) year/) && !/debtor/.test(s)) { put("credLong", r, abs); sec = "credLong"; }
     else if (t(/provisions? for|^provisions?|deferred tax(ation)?( liabilit)?|pension (liab|scheme|def)|defined benefit/) && sec !== "current" && sec !== "fixed") { const v = last(r.cur); if (v !== null) f.provisions = (f.provisions || 0) + abs(v); sec = has ? "after" : "prov"; }
-    else if (t(/accruals and deferred income/) && sec === "after") { const v = last(r.cur); if (v !== null) f.provisions = (f.provisions || 0) + abs(v); }
+    else if (t(/accruals and deferred income/) && (sec === "after" || sec === "credLong")) { const v = last(r.cur); if (v !== null) f.provisions = (f.provisions || 0) + abs(v); }
     else if (t(/net (assets|liabilit|\(?liab|\(?assets)/)) { put("net", r, net(/net .*/)); sec = "equity"; }
     else if (/^capital and reserves$/.test(own) && !has) sec = "equity";
     else if (t(/total (shareholders?|members?|equity)|shareholders?.{0,3} ?(funds|deficit|equity)|members.{0,3} (funds|interests)|equity shareholders|total equity|capital employed|^capital and reserves$/)) { if (!/attributable/.test(own)) put("equity", r, net(/deficit/)); }
@@ -112,62 +125,73 @@ function parseBalanceSheet(words, opts) {
       if (own.replace(/[^a-z]/g, "").length < 3 && !(/[a-z]{4}/.test(s) && beforeAt === idx - 1)) blank[sec].push(v);
       else if (!/total|^(fixed|non.?current|current) assets/.test(own)) items[sec].push(r.cur[0]);
     }
-    if (has && sec === "credShort" && !hit && own.replace(/[^a-z]/g, "").length < 3) put("credShort", r, abs);
+    if (has && (sec === "credShort" || sec === "credLong") && !/total assets|net current|accruals and def|provision/.test(own)) items[sec].push(abs(last(r.cur)));
   });
-  // ---- fill gaps from the rest of the page, and remember which figures were worked out rather than read
-  const near = (a, b) => abs(a - b) <= Math.max(3, abs(b) * 0.002), sum = a => a.reduce((x, y) => x + y, 0), derived = {};
-  const fill = (k, vals) => { if (k in f) return; for (const [v, d] of vals) if (v !== null && v !== undefined && Number.isFinite(v)) { f[k] = v; if (d) derived[k] = d; return; } };
-  const pick = sc => { const it = items[sc], b = blank[sc].filter(v => v > 0), t = sum(it); return b.find(v => near(t, v)) ?? null; };
-  fill("fixed", [[pick("fixed"), null]]); fill("current", [[pick("current"), null]]);
-  fill("net", [["equity" in f ? f.equity : null, "equity"]]);
-  fill("fixed", [["talcl" in f && "nca" in f ? f.talcl - f.nca : null, "talcl"], ["ta" in f && "current" in f ? f.ta - f.current : null, "ta"], [items.fixed.length ? sum(items.fixed) : null, "items"], [/fixed assets|non.?current assets|tangible/.test(low) ? null : 0, "none"]]);
-  fill("current", [[items.current.length ? sum(items.current) : null, "items"], ["nca" in f && "credShort" in f ? f.nca + f.credShort : null, "nca"], ["ta" in f && "fixed" in f ? f.ta - f.fixed : null, "ta"]]);
-  fill("credShort", [["nca" in f && "current" in f ? f.current - f.nca : null, "nca"]]);
-  if (!("credLong" in f) && "tl" in f && "credShort" in f) { f.credLong = f.tl - f.credShort; derived.credLong = "tl"; }
-  if (!("credLong" in f)) f.credLong = 0; if (!("provisions" in f)) f.provisions = 0;
-  if ("tl" in f && "credShort" in f && near(f.credShort + f.credLong, f.tl)) f.provisions = 0;   // "total non-current liabilities" already holds them
-  // ---- the figures must check each other
-  const need = ["fixed", "current", "credShort", "net"].every(k => k in f), why = [], checks = {};
-  if (need) {
-    let gap = f.fixed + f.current - f.credShort - f.credLong - f.provisions - f.net;
-    if (!near(gap + f.net, f.net) && f.provisions && near(gap + f.provisions + f.net, f.net)) { f.provisions = 0; gap = 0; }
-    checks.adds = near(gap + f.net, f.net) || abs(gap) <= 3;
-    if ("equity" in f && derived.net !== "equity") checks.equity = near(f.equity, f.net);
-    if ("nca" in f && derived.current !== "nca" && derived.credShort !== "nca") checks.nca = near(f.current - f.credShort, f.nca);
-    if ("talcl" in f && derived.fixed !== "talcl") checks.talcl = near(f.fixed + f.current - f.credShort, f.talcl);
-    if ("ta" in f && derived.fixed !== "ta" && derived.current !== "ta") checks.ta = near(f.fixed + f.current, f.ta);
-    if (derived.fixed !== "items" && items.fixed.length > 1) { if (near(sum(items.fixed), f.fixed)) checks.fixedItems = true; }
-    if (derived.current !== "items" && items.current.length > 1) { if (near(sum(items.current), f.current)) checks.currentItems = true; }
-  }
-  const good = Object.values(checks).filter(Boolean).length, wrong = Object.entries(checks).filter(([, v]) => !v).map(([k]) => k), worked = Object.keys(derived).filter(k => derived[k] !== "none").length;
+  // ---- several figures on the page can be the one wanted (a line, a subtotal, a total under a repeated heading). Every
+  // candidate is tried, and the set that satisfies the balance sheet's own sums wins. "d" marks a figure worked out from others.
+  const near = (a, b) => abs(a - b) <= 2, sum = a => a.reduce((x, y) => x + y, 0), derived = {};
+  const C = { fixed: [], current: [], credShort: [], credLong: [], provisions: [] };
+  const add = (k, v, d) => { if (v === null || v === undefined || !Number.isFinite(v)) return; const h = C[k].find(c => c.v === v); if (h) { if (!d) h.d = null; } else C[k].push({ v, d: d || null }); };
+  add("fixed", f.fixed); blank.fixed.forEach(v => add("fixed", v)); if (items.fixed.length) { add("fixed", sum(items.fixed), "items"); if (items.fixed.length === 1) add("fixed", items.fixed[0]); }
+  add("current", f.current); blank.current.forEach(v => add("current", v)); if (items.current.length) { add("current", sum(items.current), "items"); if (items.current.length === 1) add("current", items.current[0]); }
+  add("credShort", f.credShort); items.credShort.forEach(v => add("credShort", v)); if (items.credShort.length > 1) add("credShort", sum(items.credShort), "items");
+  add("credLong", f.credLong); items.credLong.forEach(v => add("credLong", v)); if (items.credLong.length > 1) add("credLong", sum(items.credLong), "items");
+  if ("tl" in f && "credShort" in f) add("credLong", f.tl - f.credShort, "tl");
+  if ("talcl" in f && "nca" in f) add("fixed", f.talcl - f.nca, "talcl"); if ("ta" in f && "current" in f) add("fixed", f.ta - f.current, "ta");
+  if ("ta" in f && "fixed" in f) add("current", f.ta - f.fixed, "ta"); if ("nca" in f && "credShort" in f) add("current", f.nca + f.credShort, "nca");
+  if ("nca" in f && "current" in f) add("credShort", f.current - f.nca, "nca");
+  if (!/fixed assets|non.?current assets|tangible/.test(low)) add("fixed", 0);
+  add("credLong", 0); add("provisions", f.provisions); add("provisions", 0);
+  if (!("net" in f) && "equity" in f) { f.net = f.equity; derived.net = "equity"; }
+  const test = (a, c, l, g, p) => { const q = {}; q.adds = near(a.v + c.v - l.v - g.v - p.v, f.net);
+    if ("equity" in f && derived.net !== "equity") q.equity = near(f.equity, f.net);
+    if ("nca" in f && c.d !== "nca" && l.d !== "nca") q.nca = near(c.v - l.v, f.nca);
+    if ("talcl" in f && a.d !== "talcl") q.talcl = near(a.v + c.v - l.v, f.talcl);
+    if ("ta" in f && a.d !== "ta" && c.d !== "ta") q.ta = near(a.v + c.v, f.ta);
+    if ("tl" in f && g.d !== "tl") q.tl = near(l.v + g.v + p.v, f.tl) || near(l.v + g.v, f.tl);
+    if (!a.d && items.fixed.length > 1 && near(sum(items.fixed), a.v)) q.fixedItems = true;
+    if (!c.d && items.current.length > 1 && near(sum(items.current), c.v)) q.currentItems = true;
+    if (!l.d && items.credShort.length > 2 && items.credShort.some((v, k) => k > 0 && v === l.v && near(sum(items.credShort.slice(0, k)), v))) q.credItems = true;
+    return q; };
+  const need = C.fixed.length && C.current.length && C.credShort.length && "net" in f, why = []; let checks = {}, top1 = -99, win = null;
+  if (need) for (const a of C.fixed) for (const c of C.current) for (const l of C.credShort) for (const g of C.credLong) for (const p of C.provisions) {
+    const q = test(a, c, l, g, p), t = Object.values(q), sc = (q.adds ? 10 : 0) + t.filter(Boolean).length - 3 * t.filter(v => !v).length - [a, c, l, g].filter(z => z.d).length;
+    if (sc > top1) { top1 = sc; checks = q; win = { a, c, l, g, p }; } }
+  if (win) { for (const [k, z] of [["fixed", win.a], ["current", win.c], ["credShort", win.l], ["credLong", win.g], ["provisions", win.p]]) { f[k] = z.v; if (z.d) derived[k] = z.d; } }
+  const good = Object.values(checks).filter(Boolean).length, wrong = Object.entries(checks).filter(([, v]) => !v).map(([k]) => k), worked = Object.keys(derived).length;
   if (!need) why.push("not every main figure was found"); if (need && !checks.adds) why.push("the figures don't add up"); if (wrong.length) why.push("these don't agree: " + wrong.join(", "));
   if (yr && !head) why.push("the year columns weren't found"); if (good < 2 + worked) why.push("too few cross-checks");
+  // current assets and short-term debts must both be read off the page and agree with a third figure: a pair worked out from
+  // each other can mix two years and still add up
+  if (win && [win.c, win.l].some(z => z.d && z.d !== "items")) why.push("current assets or short-term debts weren't read directly");
+  if (win && !(checks.nca || (checks.ta && checks.tl))) why.push("nothing on the page confirms current assets and short-term debts");
+  if (win && items.current.length > 1 && !checks.currentItems) why.push("the lines under current assets don't add up to their total");
   const parts = ["stocks", "debtors", "cash"].filter(k => k in f);
   if (need && sum(parts.map(k => f[k])) > f.current * 1.02 + 1) { why.push("current assets don't cover their parts"); }
   const ok = !why.length, bs = {};
   for (const [k, from] of [["fixed", "fixed"], ["current", "current"], ["stocks", "stocks"], ["debtors", "debtors"], ["cash", "cash"], ["credShort", "credShort"], ["credLong", "credLong"], ["provisions", "provisions"], ["equity", "net"], ["reserve", "reserve"]]) bs[k] = from in f ? f[from] * unit : null;
   bs.cashPrior = "cash" in pr ? pr.cash * unit : null;
-  return { ok, why, balanceSheet: bs, unit, currency, checks, derived, rows, text: all };
+  return { ok, why, splits, balanceSheet: bs, unit, currency, checks, derived, rows, text: all };
 }
 
 // ---- the browser half
 const load = src => new Promise((y, n) => { const s = document.createElement("script"); s.src = src; s.onload = y; s.onerror = () => n(new Error("couldn't load " + src)); document.head.appendChild(s); });
 const wordsOf = d => { const o = []; for (const b of d.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) for (const w of l.words || []) o.push({ t: w.text, x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1, conf: w.confidence }); return o; };
-let POOL = null;
-async function pool(lib) {
-  if (POOL) return POOL;
-  POOL = (async () => { if (typeof Tesseract === "undefined") await load(lib.tess);
-    const n = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
-    return Promise.all(Array.from({ length: n }, async () => { const w = await Tesseract.createWorker("eng", 1, { workerPath: lib.tessWorker, corePath: lib.core, langPath: lib.lang }); await w.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" }); return w; })); })();
-  try { return await POOL; } catch (e) { POOL = null; throw e; }
+// two sets of readers: a quick one that only looks at the top of each page for its title, a careful one for the balance sheet
+const POOLS = {};
+function pool(lib, kind) {
+  return POOLS[kind] || (POOLS[kind] = (async () => { if (typeof Tesseract === "undefined") await load(lib.tess);
+    const n = kind === "quick" ? Math.max(2, Math.min(6, (navigator.hardwareConcurrency || 4) - 2)) : 2;
+    return Promise.all(Array.from({ length: n }, async () => { const w = await Tesseract.createWorker("eng", 1, { workerPath: lib.tessWorker, corePath: lib.core, langPath: kind === "quick" ? lib.quick : lib.lang, gzip: kind !== "quick", cachePath: "runway-" + kind, cacheMethod: "write" }); await w.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" }); return w; })); })().catch(e => { delete POOLS[kind]; throw e; }));
 }
+const TITLE = /balance\s*sheet|statement of (consolidated |company )?financial position|(consolidated|group|company) financial position/i, NOT_TITLE = /notes to the|contents|independent auditor|directors.? report|strategic report|statement of changes|cash ?flow/i;
 async function readPdf(bytes, opts) {
   const o = opts || {}, lib = { ...LIB, ...(o.lib || {}) }, say = o.onProgress || (() => {}), t0 = performance.now(), maxPages = o.maxPages || 80;
   const pdfjs = await import(lib.pdf); pdfjs.GlobalWorkerOptions.workerSrc = lib.pdfWorker;
   if (/^https?:/.test(lib.pdfWorker) && new URL(lib.pdfWorker).origin !== location.origin) pdfjs.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([`import "${lib.pdfWorker}";`], { type: "text/javascript" }));
   const pdf = await pdfjs.getDocument({ data: bytes, isEvalSupported: false }).promise, N = Math.min(pdf.numPages, maxPages);
   const /* "print" drawing doesn't wait for the screen, so reading carries on when the visitor looks at another tab */
-  draw = async (k, dpi) => { const pg = await pdf.getPage(k), v = pg.getViewport({ scale: dpi / 72 }), c = document.createElement("canvas"); c.width = v.width; c.height = v.height; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: v, intent: "print" }).promise; pg.cleanup(); return c; };
+  draw = async (k, dpi, part) => { const pg = await pdf.getPage(k), v = pg.getViewport({ scale: dpi / 72 }), c = document.createElement("canvas"); c.width = v.width; c.height = v.height * (part || 1); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: v, intent: "print" }).promise; pg.cleanup(); return c; };
   const out = { pages: pdf.numPages, scanned: true, page: null, ms: 0, tried: [] }, done = r => { out.ms = Math.round(performance.now() - t0); return r ? { ...r, ...out } : { ok: false, why: [out.why0 || "no balance sheet page was found"], ...out }; };
   // some PDFs carry real text: use it, no picture reading needed
   const texts = [];
@@ -176,12 +200,15 @@ async function readPdf(bytes, opts) {
   const hasText = texts.filter(t => t.length > 40).length > N / 2; let best = null;
   const attempt = (words, k) => { const r = parseBalanceSheet(words, o); out.tried.push([k, r.ok, r.why.join("; ")]); if (r.ok) { out.page = k; return r; } if (!best || Object.values(r.checks).filter(Boolean).length > Object.values(best.r.checks).filter(Boolean).length) best = { r, k }; return null; };
   if (hasText) { out.scanned = false; for (let k = 1; k <= N; k++) if (pageScore(texts[k - 1].map(w => w.t).join(" ")) >= 5) { const r = attempt(texts[k - 1], k); if (r) return done(r); } if (best) { out.page = best.k; return done(best.r); } return done(null); }
-  // scans: a quick, rough read of each page to find the balance sheet, then a careful read of that page
-  say("Reading the scanned accounts"); const W = await pool(lib); let next = 1, stop = null; const found = [];
-  const careful = async (w, k) => { let r = null; for (const dpi of [250, 330]) { const { data } = await w.recognize(await draw(k, dpi), {}, { text: true, blocks: true }); r = attempt(wordsOf(data), k); if (r) return r; } return null; };
-  await Promise.all(W.map(async w => { while (next <= N && !stop) { const k = next++; say(`Looking for the balance sheet: page ${k} of ${pdf.numPages}`); const { data } = await w.recognize(await draw(k, 90), {}, { text: true }); const sc = pageScore(data.text); if (sc >= 4) { found.push([k, sc]); if (sc >= 5 && !stop) { const r = await careful(w, k); if (r && !stop) stop = r; } } } }));
+  // scans: read just the top of every page to find the balance sheet by its title, and read that page with care
+  say("Reading the scanned accounts"); const Q = await pool(lib, "quick"); let W = pool(lib, "careful"), next = 1, stop = null; const full = new Set();
+  const careful = async k => { if (full.has(k) || stop) return; full.add(k); const w = (await W)[full.size % 2]; for (const dpi of [220, 300]) { const { data } = await w.recognize(await draw(k, dpi), {}, { text: true, blocks: true }); if (stop) return; if (pageScore(data.text) < 4) return; const r = attempt(wordsOf(data), k); if (r) { stop = r; return; } } };
+  const jobs = [];
+  await Promise.all(Q.map(async w => { while (next <= N && !stop) { const k = next++; say(`Looking for the balance sheet: page ${k} of ${pdf.numPages}`); const { data } = await w.recognize(await draw(k, 100, 0.3), {}, { text: true }); if (TITLE.test(data.text) && !NOT_TITLE.test(data.text.slice(0, 250))) jobs.push(careful(k)); } }));
+  out.searchMs = Math.round(performance.now() - t0); await Promise.all(jobs); if (stop) return done(stop);
+  // no luck by title: short accounts get every page read in full
+  if (N <= 16) for (let k = 1; k <= N && !stop; k++) await careful(k);
   if (stop) return done(stop);
-  for (const [k, sc] of found.sort((a, b) => b[1] - a[1] || a[0] - b[0])) if (sc < 5) { const r = await careful(W[0], k); if (r) return done(r); }
   if (best) { out.page = best.k; return done(best.r); }
   return done(null);
 }
