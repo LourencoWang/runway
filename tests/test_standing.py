@@ -1,5 +1,5 @@
 # What is said first about a rating (audit, 22 Dec 2026): bad news since the accounts outranks a calm score, an expired or
-# out-of-scope rating is shown in grey, a going concern mention is shown, and a worrying score always gets a reason.
+# out-of-scope rating says so, a going concern mention is shown, and a worrying score always gets a reason.
 import copy, functools, http.server, json, sys, threading
 from playwright.sync_api import sync_playwright
 bad = []
@@ -34,9 +34,9 @@ with sync_playwright() as p:
         return pg.inner_text("#band"), pg.inner_text("#score"), pg.evaluate("document.getElementById('band').style.color"), pg.inner_text("#win")
     t = go("70000101"); check(t[0] == "Serious warning" and "petition to wind it up" in t[1] and "matters more than the score" in t[1], "a petition since the accounts outranks a Low score")
     check("come through" not in t[3], "no 'come through' line beside a petition")
-    t = go("70000102"); check(t[0] == "Low risk" and t[2] == "var(--soft)" and "Weak evidence" in t[1] and "ended on" in t[1] and "times in 100" not in t[1], "expired and older than the training companies: grey, no borrowed accuracy")
+    t = go("70000102"); check(t[0] == "Low risk" and "Weak evidence" in t[1] and "ended on" in t[1] and "times in 100" not in t[1], "expired and older than the training companies: says so, no borrowed accuracy")
     t = go("70000103"); check("going concern" in t[1] and "accounts are overdue" in t[1] and t[0] == "Low risk", "going concern mention and overdue accounts are said beside the band")
-    t = go("70000105"); check(t[0] == "Low risk" and t[2] != "var(--soft)" and "Weak" not in t[1] and "going concern" not in t[1] and "come through" in t[3], "a quiet company is unchanged")
+    t = go("70000105"); check(t[0] == "Low risk" and "Weak" not in t[1] and "going concern" not in t[1] and "come through" in t[3], "a quiet company is unchanged")
     w = pg.evaluate("""() => { const last = __t.last(), r = { band: "High", sector: "tech", S: last.S, raw: { ...last.raw, employees: 3 }, sv: Object.fromEntries(Object.keys(last.sv).map(k => [k, 0])) }; r.sv.employees = 1; return __t.push(r); }""")
     check("Staff: 3 employees" in w and "No single warning sign" in w, "a worrying score driven by staff numbers says so")
     check(not errs, f"no page errors {errs}"); b.close()

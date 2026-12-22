@@ -694,7 +694,7 @@ function drawDash(i, r) {
   if (!r) $("hzn").textContent = "12 months from filing";
   try { drawHealth(i); drawEvidence(i, r); } catch (e) { console.error(e); }
   $("stripMeta").textContent = r ? `${SECTOR_NAMES[r.sector]} cut-offs ${cutTxt(r.S.medium, r.risk)} and ${cutTxt(r.S.high, r.risk)}` : "";
-  $("bigScore").textContent = r ? fmtRisk(r.risk, r.S) : "-"; $("bigScore").style.color = !r ? "var(--soft)" : (() => { const t = standing(i, r, liveExtra()); return t.weak.length || (t.news && r.band !== "High") ? "var(--soft)" : tone(r.band); })();
+  $("bigScore").textContent = r ? fmtRisk(r.risk, r.S) : "-"; $("bigScore").style.color = !r ? "var(--soft)" : (() => { const t = standing(i, r, liveExtra()); return t.news ? "var(--brick)" : tone(r.band); })();
   const T = SX(i).risk_quarter, M = TYP(i.sector), raw = r ? r.raw : {};
   const bad = (x, v) => { const t = T[x]; return !!t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); };
   const cur = n(i.current), cl = n(i.credShort), cash = n(i.cash), cp = n(i.cashPrior), eq = n(i.equity);
@@ -1027,8 +1027,8 @@ function sinceList(X) {
   return L.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
 }
 // How far this rating can be trusted, and what has happened since (audit, 22 Dec 2026). The score itself never changes: these
-// decide how boldly the band is shown and what is said first.
-// weak: reasons the band is shown in grey. news: a petition, order or appointment published since the accounts were filed.
+// decide what is said first.
+// weak: reasons to treat the band as background, said beside it. news: a petition, order or appointment published since the accounts were filed.
 function standing(i, r, X) {
   const weak = [], n = v => (v === "" || v === null || v === undefined || Number.isNaN(+v)) ? 0 : +v, ta = n(i.fixed) + n(i.current);
   const end = i.filed ? addMonths(i.filed, 12) : "";
@@ -1108,8 +1108,8 @@ function render() {
     drawStrip(); drawDash(i, null); save(); return;
   }
   const pp = st.pp, X = liveExtra(); const r = st.r; last = r;
-  const ST = standing(i, r, X), hot = ST.news && r.band !== "High", grey = !hot && ST.weak.length > 0; r.quiet = hot || grey;
-  $("band").textContent = hot ? "Serious warning" : RS.bandLabel({ state: "scored", band: r.band }); $("band").style.color = hot ? "var(--brick)" : grey ? "var(--soft)" : tone(r.band);
+  const ST = standing(i, r, X), hot = ST.news && r.band !== "High"; r.hot = !!hot;
+  $("band").textContent = hot ? "Serious warning" : RS.bandLabel({ state: "scored", band: r.band }); $("band").style.color = hot ? "var(--brick)" : tone(r.band);
   // balance sheet and filing measures that were missing (the model has its own learned handling for each)
   const miss = r.missing.filter(x => CORE.includes(x)).length;
   // The model predicts failure within 12 months of the accounts being FILED, not 12 months from today
@@ -1163,7 +1163,7 @@ function render() {
   if (imb) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">Caution: the balance sheet doesn't quite add up (assets minus liabilities is £${Math.round(imb.implied).toLocaleString("en-GB")}, shareholders' funds £${Math.round(imb.equity).toLocaleString("en-GB")}), so treat this rating with care.</p>`);
   if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { zeroCash: "There was no cash at bank at the year-end. There's no earlier cash figure showing it fell, so RunwayCheck can't tell whether the company has been burning cash.", noCash: "There was no cash at bank at the year-end.", burn: runwayNote(i, rw), flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
   $("ratios").tBodies[0].innerHTML = SHOWN.map(x => { const t = r.S.risk_quarter[x]; const v = r.raw[x]; const bad = t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); return `<tr class="${bad ? "flag" : ""}"><td>${NAMES[x]}</td><td class="n">${fmtF(x, v)}</td><td class="n">${fmtF(x, TYP(r.sector)[x])}</td><td class="n">${t ? t.dir + " " + fmtF(x, t.value) : ""}</td></tr>`; }).join("");
-  $("miniBand").textContent = hot ? "Warning" : r.band; $("miniBand").style.color = hot ? "var(--brick)" : grey ? "var(--soft)" : tone(r.band); $("miniScore").textContent = r.band === "High" ? "top 10%" : r.band === "Medium" ? "top 30%" : "bottom 70%"; $("mini").setAttribute("aria-label", `Back to the result: ${r.band} risk, score ${fmtRisk(r.risk, r.S)}`);
+  $("miniBand").textContent = hot ? "Warning" : r.band; $("miniBand").style.color = hot ? "var(--brick)" : tone(r.band); $("miniScore").textContent = r.band === "High" ? "top 10%" : r.band === "Medium" ? "top 30%" : "bottom 70%"; $("mini").setAttribute("aria-label", `Back to the result: ${r.band} risk, score ${fmtRisk(r.risk, r.S)}`);
   drawStrip(); drawDash(pp.i, r); save();
 }
 
@@ -1198,7 +1198,7 @@ function drawStrip() {
   }
   lab.forEach(([t], j) => { g += `<text x="${f(xs[j])}" y="${cy + H0 + 27}" text-anchor="middle" fill="#9a9a94">${t}</text>`; });
   if (last) {
-    const x = Math.max(L + 12, Math.min(R - 8, X(v))), r = 7 * half(x) / H0 + 2, c = last.quiet ? "var(--soft)" : tone(last.band);
+    const x = Math.max(L + 12, Math.min(R - 8, X(v))), r = 7 * half(x) / H0 + 2, c = last.hot ? "var(--brick)" : tone(last.band);
     g += `<circle cx="${f(x)}" cy="${cy}" r="${f(r * 2.3)}" fill="${c}" opacity=".16"/><circle cx="${f(x)}" cy="${cy}" r="${f(r * 1.5)}" fill="${c}" opacity=".22"/><circle cx="${f(x)}" cy="${cy}" r="${f(r)}" fill="${c}"/>`;
   }
   s.innerHTML = g;
@@ -1534,7 +1534,7 @@ $("batchGo").addEventListener("click", async () => {
     const ch = changesFor(row); if (ch) row.changed = ch.list.join("; ") || "no change";
     BATCH.push(row);
     const tr = document.createElement("tr"); tr.dataset.n = row.number;
-    tr.innerHTML = `<td>${esc(row.name || row.number)}<br><span class="tag">${esc(row.number)}</span></td><td>${row.madeUp ? esc(fmtDate(row.madeUp)) : ""}</td><td>${esc(row.status)}</td><td class="n">${row.risk === null ? "" : row.risk.toFixed(2)}</td><td style="color:${row.band ? (/weak evidence/.test(row.caution) ? "var(--soft)" : tone(row.band)) : "inherit"}">${esc(row.band)}</td><td>${ch ? (ch.list.length ? `<b class="chg">Changed since ${esc(fmtDate(ch.since))}: ${esc(ch.list.join("; "))}.</b><br>` : `<span class="tag nochg">No change since ${esc(fmtDate(ch.since))}</span><br>`) : ""}${row.record ? `<b style="color:${row.recordLevel === "severe" ? "var(--brick)" : "var(--amber)"}">On the public record: ${esc(row.record)}.</b><br>` : ""}${esc(row.worry)}${row.caution ? `<br><span class="tag" style="color:var(--amber)">Caution: ${esc(row.caution)}</span>` : ""}</td>`;
+    tr.innerHTML = `<td>${esc(row.name || row.number)}<br><span class="tag">${esc(row.number)}</span></td><td>${row.madeUp ? esc(fmtDate(row.madeUp)) : ""}</td><td>${esc(row.status)}</td><td class="n">${row.risk === null ? "" : row.risk.toFixed(2)}</td><td style="color:${row.band ? tone(row.band) : "inherit"}">${esc(row.band)}</td><td>${ch ? (ch.list.length ? `<b class="chg">Changed since ${esc(fmtDate(ch.since))}: ${esc(ch.list.join("; "))}.</b><br>` : `<span class="tag nochg">No change since ${esc(fmtDate(ch.since))}</span><br>`) : ""}${row.record ? `<b style="color:${row.recordLevel === "severe" ? "var(--brick)" : "var(--amber)"}">On the public record: ${esc(row.record)}.</b><br>` : ""}${esc(row.worry)}${row.caution ? `<br><span class="tag" style="color:var(--amber)">Caution: ${esc(row.caution)}</span>` : ""}</td>`;
     tb.appendChild(tr);
     if (k < nums.length - 1) await sleep(1500);
   }
