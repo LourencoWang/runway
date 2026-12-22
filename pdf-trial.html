@@ -2,7 +2,7 @@
 <style>body{font:14px/1.45 system-ui,sans-serif;background:#0b0b0b;color:#eee;margin:20px}textarea{width:100%;height:70px;background:#151515;color:#eee;border:1px solid #444}button{padding:8px 14px;margin:8px 8px 8px 0}pre{white-space:pre-wrap;margin:0}canvas{max-width:100%;background:#fff}a{color:#9ec5ff}</style></head><body>
 <h1>PDF reading trial</h1><p>A temporary test page: reads the balance sheet from accounts filed as a PDF. Figures here may be wrong. Not a rating.</p>
 <label for="n">Company numbers</label><textarea id="n"></textarea><button id="go">Read them</button><label><input type="checkbox" id="show"> show the page read</label><p id="msg" role="status"></p><pre id="out"></pre><div id="pics"></div>
-<script src="assets/pdf-reader.js?v=5"></script><script type="module">
+<script src="assets/pdf-reader.js?v=6"></script><script type="module">
 const $ = i => document.getElementById(i), API = "https://api.runwaycheck.co.uk", q = new URLSearchParams(location.search);
 const lib = q.get("lib") === "local" ? JSON.parse(sessionStorage.getItem("lib") || "{}") : {};
 async function go() {
