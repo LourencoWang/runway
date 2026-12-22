@@ -66,11 +66,12 @@ function parseWith(words, L, o, split) {
   splits.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid));
   const byEnd = split !== null; if (byEnd) mid = split;
   // ---- pounds, thousands or millions, from the headings above the figures
-  const top = [], rows = []; let started = false;
-  let unit = 1, currency = "GBP";
-  const heads = L.slice(0, Math.max(4, L.findIndex(l => l.w.filter(w => w.x0 > left && number(w.t) !== null && /\d[.,]\d{3}|\d{3}/.test(w.t) && !/20\d\d/.test(w.t)).length >= 1) + 1)).map(l => l.w.map(w => w.t).join(" ")).join(" \n ");
+  const rows = []; let unit = null, currency = "GBP";
+  const lineText = l => l.w.map(w => w.t).join(" "), bodyAt = L.findIndex(l => /^\W*(fixed|non.?current|current|tangible|intangible|called up share capital not) ?(assets|paid)?/i.test(lineText(l)) && !/liabilit/i.test(lineText(l)));
+  const heads = L.slice(0, bodyAt > 0 ? bodyAt : Math.max(6, Math.round(L.length * 0.3))).map(lineText).join(" \n ");
   if (/(^|\s)[£€$EFf]?\s?[^\w\s,.]{0,2}(000|O00|0O0)[’'`]?s?(?=\s|$)|thousands/i.test(heads)) unit = 1000;
   else if (/(^|\s)[£€$]\s?m(illion)?s?(?=\s|$)|in millions/i.test(heads)) unit = 1e6;
+  else if (/(^|\s)[£€$](?=\s|$)|(^|\s)GBP(?=\s|$)/.test(heads)) unit = 1;   // a bare pound sign over the figures
   if (/(^|\s)(US)?\$/.test(heads) && !/£/.test(heads)) currency = "USD"; else if (/€/.test(heads) && !/£/.test(heads)) currency = "EUR";
   // ---- rows: a label, then this year's figures and last year's
   let noteX = null;
@@ -82,13 +83,15 @@ function parseWith(words, L, o, split) {
     // a lone small number left of bigger ones is a note number
     while (nums.length > 1 && Math.abs(nums[0].v) < 40 && !/[,.(]/.test(nums[0].t) && nums[0].v !== 0 && nums.slice(1).some(n => Math.abs(n.v) >= 100)) lab.push(nums.shift().t);
     const at = n => byEnd ? n.x : n.cx, A = nums.filter(n => at(n) < mid), B = nums.filter(n => at(n) >= mid), c = head ? (curLeft ? A : B) : nums.slice(0, 1), p = head ? (curLeft ? B : A) : nums.slice(1, 2);
-    rows.push({ label: lab.join(" ").toLowerCase().replace(/[^a-z&/()'\- ]/g, " ").replace(/\s+/g, " ").trim(), cur: c.map(n => n.v), prev: p.map(n => n.v), y: l.c });
+    rows.push({ label: lab.join(" ").toLowerCase().replace(/[^a-z&/()'\- ]/g, " ").replace(/\s+/g, " ").replace(/^[^a-z]+/, "").trim(), cur: c.map(n => n.v), prev: p.map(n => n.v), y: l.c });
   }
   // ---- walk down the page
   const f = {}, pr = {}, items = { fixed: [], current: [], credShort: [], credLong: [] }, blank = { fixed: [], current: [] }; let sec = null, before = "", beforeAt = -9;
   const last = a => a.length ? a[a.length - 1] : null;
   const put = (k, r, how) => { const v = last(r.cur), q = last(r.prev); if (!(k in f) && v !== null) f[k] = how ? how(v) : v; if (!(k in pr) && q !== null) pr[k] = how ? how(q) : q; };
   const abs = Math.abs;
+  // several lines of the same kind (cash, and cash held with restrictions) are added together
+  const more = (k, r) => { if (!r.cur.length && !r.prev.length) return; const v = r.cur.length ? r.cur[0] : null, q = r.prev.length ? r.prev[0] : null; if (v !== null) f[k] = (f[k] || 0) + v; if (q !== null) pr[k] = (pr[k] || 0) + q; };
   rows.forEach((r, idx) => {
     const own = r.label, s = (idx - beforeAt <= 2 && !r.done ? before + " " : "") + own, has = r.cur.length > 0, t = re => re.test(own) || (has && re.test(s));
     const net = re => { const mt = (own.match(re) || s.match(re) || [""])[0]; return v => /liabilit|deficit/.test(mt) && !/asset/.test(mt) && v > 0 ? -v : v; };
@@ -104,6 +107,7 @@ function parseWith(words, L, o, split) {
     else if (t(/total liabilit/) && !/equity/.test(s)) { put("tl", r, abs); }
     else if (t(/creditors.*(within|less than) (one|1)|due within one year|within one year/) && !/debtor/.test(s)) { put("credShort", r, abs); sec = "credShort"; }
     else if (t(/creditors.*after|(after|more than) (more than )?(one|1) year/) && !/debtor/.test(s)) { put("credLong", r, abs); sec = "credLong"; }
+    else if (has && sec === "credShort" && /^provisions?/.test(own)) { /* a line of short-term debts, counted below */ }
     else if (t(/provisions? for|^provisions?|deferred tax(ation)?( liabilit)?|pension (liab|scheme|def)|defined benefit/) && sec !== "current" && sec !== "fixed") { const v = last(r.cur); if (v !== null) f.provisions = (f.provisions || 0) + abs(v); sec = has ? "after" : "prov"; }
     else if (t(/accruals and deferred income/) && (sec === "after" || sec === "credLong")) { const v = last(r.cur); if (v !== null) f.provisions = (f.provisions || 0) + abs(v); }
     else if (t(/net (assets|liabilit|\(?liab|\(?assets)/)) { put("net", r, net(/net .*/)); sec = "equity"; }
@@ -116,8 +120,8 @@ function parseWith(words, L, o, split) {
     else if (/^current liabilit/.test(own)) { sec = "credShort"; if (has) put("credShort", r, abs); }
     else if (/^non.?current liabilit/.test(own)) { sec = "credLong"; if (has) put("credLong", r, abs); }
     else if (sec === "current" && t(/^stocks?|^inventor|work in progress/)) put("stocks", r);
-    else if (sec === "current" && t(/debtors|receivable/)) { if (!/after|more than one/.test(s)) put("debtors", r); }
-    else if (sec === "current" && t(/cash/)) put("cash", r);
+    else if (sec === "current" && t(/debtors|receivable/)) { if (!/after|more than one/.test(s)) more("debtors", r); }
+    else if (sec === "current" && t(/cash/)) more("cash", r);
     else hit = false;
     if (has) { r.done = true; beforeAt = -9; }
     if (has && (sec === "fixed" || sec === "current")) {
@@ -125,7 +129,7 @@ function parseWith(words, L, o, split) {
       if (own.replace(/[^a-z]/g, "").length < 3 && !(/[a-z]{4}/.test(s) && beforeAt === idx - 1)) blank[sec].push(v);
       else if (!/total|^(fixed|non.?current|current) assets/.test(own)) items[sec].push(r.cur[0]);
     }
-    if (has && (sec === "credShort" || sec === "credLong") && !/total assets|net current|accruals and def|provision/.test(own)) items[sec].push(abs(last(r.cur)));
+    if (has && (sec === "credShort" || sec === "credLong") && !/total assets|net current|accruals and def/.test(own) && !(sec === "credLong" && /provision/.test(own))) items[sec].push(abs(last(r.cur)));
   });
   // ---- several figures on the page can be the one wanted (a line, a subtotal, a total under a repeated heading). Every
   // candidate is tried, and the set that satisfies the balance sheet's own sums wins. "d" marks a figure worked out from others.
@@ -160,6 +164,7 @@ function parseWith(words, L, o, split) {
   if (win) { for (const [k, z] of [["fixed", win.a], ["current", win.c], ["credShort", win.l], ["credLong", win.g], ["provisions", win.p]]) { f[k] = z.v; if (z.d) derived[k] = z.d; } }
   const good = Object.values(checks).filter(Boolean).length, wrong = Object.entries(checks).filter(([, v]) => !v).map(([k]) => k), worked = Object.keys(derived).length;
   if (!need) why.push("not every main figure was found"); if (need && !checks.adds) why.push("the figures don't add up"); if (wrong.length) why.push("these don't agree: " + wrong.join(", "));
+  if (unit === null) why.push("the page doesn't say whether figures are pounds or thousands");
   if (yr && !head) why.push("the year columns weren't found"); if (good < 2 + worked) why.push("too few cross-checks");
   // current assets and short-term debts must both be read off the page and agree with a third figure: a pair worked out from
   // each other can mix two years and still add up
@@ -169,8 +174,8 @@ function parseWith(words, L, o, split) {
   const parts = ["stocks", "debtors", "cash"].filter(k => k in f);
   if (need && sum(parts.map(k => f[k])) > f.current * 1.02 + 1) { why.push("current assets don't cover their parts"); }
   const ok = !why.length, bs = {};
-  for (const [k, from] of [["fixed", "fixed"], ["current", "current"], ["stocks", "stocks"], ["debtors", "debtors"], ["cash", "cash"], ["credShort", "credShort"], ["credLong", "credLong"], ["provisions", "provisions"], ["equity", "net"], ["reserve", "reserve"]]) bs[k] = from in f ? f[from] * unit : null;
-  bs.cashPrior = "cash" in pr ? pr.cash * unit : null;
+  for (const [k, from] of [["fixed", "fixed"], ["current", "current"], ["stocks", "stocks"], ["debtors", "debtors"], ["cash", "cash"], ["credShort", "credShort"], ["credLong", "credLong"], ["provisions", "provisions"], ["equity", "net"], ["reserve", "reserve"]]) bs[k] = from in f ? f[from] * (unit || 1) : null;
+  bs.cashPrior = "cash" in pr ? pr.cash * (unit || 1) : null;
   return { ok, why, splits, balanceSheet: bs, unit, currency, checks, derived, rows, text: all };
 }
 
@@ -186,7 +191,7 @@ function pool(lib, kind) {
 }
 const TITLE = /balance\s*sheet|statement of (consolidated |company )?financial position|(consolidated|group|company) financial position/i, NOT_TITLE = /notes to the|contents|independent auditor|directors.? report|strategic report|statement of changes|cash ?flow/i;
 async function readPdf(bytes, opts) {
-  const o = opts || {}, lib = { ...LIB, ...(o.lib || {}) }, say = o.onProgress || (() => {}), t0 = performance.now(), maxPages = o.maxPages || 80;
+  const o = opts || {}, lib = { ...LIB, ...(o.lib || {}) }, say = o.onProgress || (() => {}), t0 = performance.now(), maxPages = o.maxPages || 160;
   const pdfjs = await import(lib.pdf); pdfjs.GlobalWorkerOptions.workerSrc = lib.pdfWorker;
   if (/^https?:/.test(lib.pdfWorker) && new URL(lib.pdfWorker).origin !== location.origin) pdfjs.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([`import "${lib.pdfWorker}";`], { type: "text/javascript" }));
   const pdf = await pdfjs.getDocument({ data: bytes, isEvalSupported: false }).promise, N = Math.min(pdf.numPages, maxPages);

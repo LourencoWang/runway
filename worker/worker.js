@@ -85,8 +85,8 @@ const app = {
     // round: a copy without history can't answer a request that needs it.) X-Runway-Cache says whether Companies House
     // was asked (miss) or not (hit); the alert job uses it to pause only after lookups that cost Companies House requests.
     const withHistory = url.searchParams.get("history") !== "0";
-    const fullKey = new Request(`https://runway-lookup.cache/v11/${number}`);
-    const cacheKey = withHistory ? fullKey : new Request(`https://runway-lookup.cache/v11/${number}/nohistory`);
+    const fullKey = new Request(`https://runway-lookup.cache/v12/${number}`);
+    const cacheKey = withHistory ? fullKey : new Request(`https://runway-lookup.cache/v12/${number}/nohistory`);
     const cache = caches.default;
     const hit = await cache.match(cacheKey);
     if (hit) return withHeaders(hit, { ...cors, "X-Runway-Cache": "hit" });
@@ -220,7 +220,8 @@ export async function lookup(number, key, withHistory = true) {
   // Which accounts to read and score: real accounts only. A change of accounting date (AA01) sits in the same category and
   // carries a "made up date", but it is a one-page form, not accounts (audit, 20 Dec 2026). Latest = latest balance sheet
   // date; an amended set for the same date filed later replaces the original.
-  const real = accts.filter(a => !NOT_ACCOUNTS.includes(a.type)).sort((a, b) => (b.madeUp - a.madeUp) || (b.filed - a.filed));
+  // A balance sheet date after the filing date is a typing slip on the register (Tesco Stores 00519500 has one in 2073).
+  const real = accts.filter(a => !NOT_ACCOUNTS.includes(a.type) && a.madeUp <= a.filed).sort((a, b) => (b.madeUp - a.madeUp) || (b.filed - a.filed));
   const aa01 = filings.filter(f => f.type === "AA01" && f.date).map(f => day(f.date));
   const notes = [];
   const company = { number, name: profile.company_name, status: profile.company_status, incorporated: profile.date_of_creation || null,
@@ -266,7 +267,7 @@ const MAX_PDF_BYTES = 30 * 1024 * 1024;
 export async function accountsPdf(number, key) {
   const r = must(await ch(`/company/${number}/filing-history?category=accounts&items_per_page=100`, key), "filings");
   if (!r.ok) return json({ error: "No company with that number on Companies House." }, 404);
-  const real = ((await r.json()).items || []).filter(f => !NOT_ACCOUNTS.includes(f.type) && f.date && f.description_values && f.description_values.made_up_date && f.links && f.links.document_metadata)
+  const real = ((await r.json()).items || []).filter(f => !NOT_ACCOUNTS.includes(f.type) && f.date && f.description_values && f.description_values.made_up_date && f.links && f.links.document_metadata && f.description_values.made_up_date.slice(0, 10) <= f.date.slice(0, 10))
     .sort((a, b) => b.description_values.made_up_date.localeCompare(a.description_values.made_up_date) || b.date.localeCompare(a.date));   // the same accounts the lookup reads
   if (!real.length) return json({ error: "No accounts filed yet." }, 404);
   const m = must(await ch(real[0].links.document_metadata, key), "accounts"), meta = m.ok ? await m.json() : null, pdf = meta && meta.resources && meta.resources["application/pdf"];
