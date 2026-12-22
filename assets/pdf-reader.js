@@ -172,7 +172,7 @@ function parseWith(words, L, o, split) {
     else if (t(/total (shareholders?|members?|equity)|shareholders?.{0,3} ?(funds|deficit|equity)|members.{0,3} (funds|interests)|equity shareholders|total equity|capital employed|^capital and reserves$/)) { if (!/attributable/.test(own)) put("equity", r, net(/deficit/)); }
     else if (t(/^capital and reserves|^equity$|^reserves$/) && !has) sec = "equity";
     else if (t(/profit (and|&) loss|p ?& ?l|retained (earnings|profit|loss)|accumulated (loss|deficit|profit)|income and expenditure|revenue reserve/)) { if (sec === "equity" || !sec) put("reserve", r); }
-    else if (has && /^prepayments (and|&) accrued/.test(own) && (sec !== "current" || rows.some((q, j) => j < idx && /^current assets/.test(q.label) && q.cur.length))) f.prepaid = last(r.cur);
+    else if (has && /^prepayments (and|&) accrued/.test(own) && (sec !== "current" || blank.current.length || rows.some((q, j) => j < idx && /^current assets/.test(q.label) && q.cur.length))) f.prepaid = last(r.cur);
     else if (/^(fixed|non.?current) assets/.test(own)) { sec = "fixed"; if (has) { put("fixed", r); } }
     else if (/^current assets/.test(own)) { sec = "current"; if (has) put("current", r); }
     else if (/^current liabilit/.test(own)) { sec = "credShort"; if (has) put("credShort", r, abs); }
