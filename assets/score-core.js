@@ -353,7 +353,7 @@ function create(models, opts) {
       status: c.status || null, gazette: null, directors_active: null, director_left: null, charges_outstanding: null, main_worry: null, checked_at: new Date().toISOString() };
     if (rr.state === "scored") {
       const r = rr.r; out.band = r.band; out.score = r.risk; out.score_text = fmtRisk(r.risk, r.S); out.model = r.model;
-      out.main_worry = r.cards.length ? (r.cards.find(k => k.kind === "rule") || r.cards[0]).label : "Nothing stands out";
+      out.main_worry = r.cards.length ? (r.cards.find(k => k.kind === "rule") || r.cards[0]).label : r.band === "Low" ? "Nothing stands out" : "No single cause: several smaller signals";
     } else out.why_not_rated = rr.state === "uncovered" ? notRatedShort(i.sector) : rr.state === "dormant" ? WHY.dormant
       : rr.state === "waiting" ? (bs ? WHY.missing : !f ? WHY.noAccounts : WHY.noBalanceSheet)
       : XD_currency(X) && rr.blockers.length === 1 ? WHY.currency(X.currency) : WHY.blocked(rr.blockers[0]);

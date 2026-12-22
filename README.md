@@ -51,7 +51,7 @@ Scoring runs in the browser, and nothing a visitor types is sent anywhere. The o
 
 ## Version 5
 
-Version 5 adds companies of every status (including those that closed without insolvency), staff numbers, tax owed, year-on-year trends, going-concern warnings, filing habits and winding-up petitions. For tech it passed its [pre-registered](v5/PREREGISTRATION_v5.md) test on fresh companies and went live on 17 December 2026; the other sectors move only if they pass the same test. Studies so far: [calibration and real-world failure rates](results/calibration_study.md), [model ideas](results/model_ideas_study.md), [public contracts](results/contracts_study.md).
+Version 5 adds companies of every status (including those that closed without insolvency), staff numbers, tax owed, year-on-year trends and filing habits. (Going-concern warnings and petitions were offered to the model too, but it barely uses them; the site shows them as separate warnings.) For tech it passed its [pre-registered](v5/PREREGISTRATION_v5.md) test on fresh companies and went live on 17 December 2026; the other sectors move only if they pass the same test. Studies so far: [calibration and real-world failure rates](results/calibration_study.md), [model ideas](results/model_ideas_study.md), [public contracts](results/contracts_study.md).
 
 ## Earlier versions
 

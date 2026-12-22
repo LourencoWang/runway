@@ -140,7 +140,7 @@ function ageWords(iso) {
 
 // ---- The score, from RunwayCheck's shared scoring code (assets/score-core.js), loaded only once a company is looked up.
 // If any of it is missing, the page still works and links to the full result on the check page instead.
-const SCORE_SCRIPTS = ["model/site_model.js?v=52", "model/site_model_tech.js?v=52", "model/site_model_v5.js?v=52", "model/site_model_v51.js?v=52", "model/engine.js?v=52", "assets/score-core.js?v=52"];
+const SCORE_SCRIPTS = ["model/site_model.js?v=53", "model/site_model_tech.js?v=53", "model/site_model_v5.js?v=53", "model/site_model_v51.js?v=53", "model/engine.js?v=53", "assets/score-core.js?v=54"];
 let SCORE_P = null;
 const addScript = src => new Promise(res => { const s = document.createElement("script"); s.src = src; s.onload = () => res(true); s.onerror = () => res(false); document.head.appendChild(s); });
 function loadScore() {
@@ -257,6 +257,10 @@ function facts(d, score, notices) {
     if (f.confLate > 0) late = true;
     fl.push(f.confLate > 0 ? `${esc(plural(f.confLate, "confirmation statement was", "confirmation statements were"))} filed late in the two years before its last accounts.` : "No confirmation statements were filed late in the two years before its last accounts.");
   }
+  // a strike-off proposed for missing filings in the last two years means something was late, even if it's filed now
+  const soAny = c.strikeOff && !c.strikeOff.voluntary && c.strikeOff.proposed && daysSince(c.strikeOff.proposed) <= 731;
+  if (d.filing && f.gaz1 > 0) { late = true; fl.push(`Companies House proposed striking it off ${f.gaz1 === 1 ? "once" : `${esc(String(f.gaz1))} times`} in the two years before its last accounts, usually a sign of missed filings.`); }
+  if (soAny) { late = true; fl.push(`Companies House proposed striking it off for missing filings on ${esc(fmtDate(c.strikeOff.proposed))}${c.strikeOff.stopped ? `, then stopped on ${esc(fmtDate(c.strikeOff.stopped))}` : ""}.`); }
   out.push({ h: "Keeping up with filings", t: late ? tag("ask", "Late") : fl.length ? tag("ok", "On time") : tag("none", "Not shown"), p: fl.join(" ") || "Companies House shows no filings for it yet." });
   if (late) asks.push("Some filings were late. Is the finance side well staffed?");
   // Gazette and strike-off
@@ -271,6 +275,10 @@ function facts(d, score, notices) {
       items.push({ level: n.byName && t[0] === "serious" ? "ask" : t[0], text: (n.byName ? "Possibly this company (matched on its name only): " + t[1].charAt(0).toLowerCase() + t[1].slice(1) : t[1]) + `, ${fmtDate(n.date)}`, n });
     }
     if (soLive) items.push({ level: "ask", text: so.voluntary ? `Its directors applied to close it, ${fmtDate(so.proposed)}` : `Companies House proposed striking it off (usually for missing filings), ${fmtDate(so.proposed)}` });
+    // strike-off notices in the last two years that were later stopped still say filings were missed at the time
+    const gzDates = [...new Set([...(Array.isArray(c.since) ? c.since.filter(e => e.kind === "strike-off").map(e => e.date) : []),
+      ...(so && !so.voluntary && so.proposed ? [so.proposed] : [])])].filter(dd => daysSince(dd) <= 731 && !(soLive && dd === so.proposed)).sort();
+    if (gzDates.length) items.push({ level: "ask", text: `Companies House proposed striking it off for missing filings ${gzDates.length === 1 ? `on ${fmtDate(gzDates[0])}` : `${gzDates.length} times (${gzDates.map(fmtDate).join(" and ")})`}, then stopped${so && so.stopped ? ` (most recently ${fmtDate(so.stopped)})` : ""}, usually once the missing filings came in` });
     const worst = items.some(i => i.level === "serious") ? "serious" : items.some(i => i.level === "ask") ? "ask" : "ok";
     const since = GZ_META && GZ_META.from ? ` since ${fmtDate(GZ_META.from)}` : "";
     out.push({ h: "Notices in The Gazette", t: worst === "serious" ? tag("serious", "Serious") : worst === "ask" ? tag("ask", "Worth checking") : tag("ok", items.length ? "For information" : "None"),

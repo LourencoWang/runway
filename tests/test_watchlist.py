@@ -52,7 +52,7 @@ with sync_playwright() as p:
     check(all(x["at"] != "2026-12-01" for x in later["items"]) and later["items"][0]["status"] == "liquidation", "after the check, the snapshot moves to today")
     run(); check(pg.inner_text("#batchTbl").count("No change since") == 2, "checking again straight away: no change on either")
     csv = pg.evaluate("""() => new Promise(res => { const o = URL.createObjectURL; URL.createObjectURL = blob => { blob.text().then(res); URL.createObjectURL = o; return 'blob:x'; }; document.querySelector('#batchCsv').click(); })""")
-    check(csv.splitlines()[0].endswith("changed_since_last_check") and csv.count("no change") == 2, "CSV has the change column")
+    check(csv.splitlines()[0].endswith("changed_since_last_check,model_version") and csv.count("no change") == 2, "CSV has the change column")
     pg.fill("#batchIn", "11111111, 22222222, 33333333"); run()
     check(pg.is_visible("#watchSave") and pg.inner_text("#watchSave") == "Save these as my watchlist", "a different list can replace the watchlist")
     check("No change" not in pg.inner_text("#batchTbl tr[data-n='33333333']"), "an unwatched company gets no change note")

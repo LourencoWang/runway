@@ -1,0 +1,54 @@
+# Tests the PDF accounts reader on many real filings (pdf_lab/README.md). Started by hand only.
+name: pdf-lab
+on:
+  workflow_dispatch:
+    inputs:
+      marked: { description: "Companies with an answer sheet", default: "16" }
+      pdfonly: { description: "PDF-only companies", default: "16" }
+      skip: { description: "Skip this many (already done)", default: "0" }
+      minutes: { description: "Minutes per part", default: "30" }
+      parts: { description: "JSON list of parts", default: "[0,1]" }
+permissions: { contents: write }
+concurrency: pdf-lab
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p work/archive
+          for n in $(gh api "repos/$GITHUB_REPOSITORY/releases/tags/accounts-archive" --jq '.assets[].name' | grep '^accounts-'); do gh release download accounts-archive -p "$n" -D work/archive; done
+          python3 pdf_lab/make_list.py work ${{ inputs.marked }} ${{ inputs.pdfonly }} $(echo '${{ inputs.parts }}' | python3 -c 'import json,sys;print(len(json.load(sys.stdin)))') ${{ inputs.skip }}
+      - uses: actions/upload-artifact@v4
+        with: { name: lists, path: work/lists }
+  read:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy: { fail-fast: false, matrix: { part: "${{ fromJSON(inputs.parts) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with: { name: lists, path: lists }
+      - run: python pdf_lab/run.py lists/${{ matrix.part }}.json out-${{ matrix.part }}.jsonl ${{ inputs.minutes }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "out-${{ matrix.part }}", path: "out-${{ matrix.part }}.jsonl" }
+  save:
+    needs: read
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "out-*", path: res, merge-multiple: true }
+      - run: |
+          python3 pdf_lab/mark.py res/*.jsonl --group practice || true
+          cat res/*.jsonl | gzip -9 > /tmp/run.jsonl.gz
+          git config user.name "runway-data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch origin pdf-lab-data 2>/dev/null; then git checkout -f -B pdf-lab-data FETCH_HEAD; else git checkout --orphan pdf-lab-data; git rm -rfq .; fi
+          cp /tmp/run.jsonl.gz "run-$(date -u +%Y%m%d-%H%M).jsonl.gz"; git add run-*.jsonl.gz; git commit -qm "PDF lab results $(date -u +%Y-%m-%dT%H:%M)"; git push -q origin pdf-lab-data

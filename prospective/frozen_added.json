@@ -1,0 +1,2008 @@
+{
+"chosen_on": "2026-12-22",
+"register_snapshot": "BasicCompanyDataAsOneFile-2026-12-15.zip",
+"size": 500,
+"rule": "active private limited companies in the sectors rated since the first group was chosen ['wholesale_retail']; the 500 with the lowest SHA-256 of 'runway-frozen|' + company number",
+"companies": [
+{
+"company_number": "10475454",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "03832853",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16577341",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16508824",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17535130",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17266546",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC805740",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14599361",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17442459",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10205102",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17064061",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "06540439",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13450916",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "05716909",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17569942",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16993242",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10643517",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17206645",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13902474",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "07788451",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12357325",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "08211585",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "11589932",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17303523",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17274339",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC741768",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17395896",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "06413790",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14955391",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15149630",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13175106",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12228224",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "05014714",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17552368",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16681235",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15782232",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "09511312",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16530623",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14246106",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "11849475",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16657383",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "08238832",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17285480",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10226070",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "03742743",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17053729",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12682977",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16781507",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "05867614",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17501141",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16775178",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14243194",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15837152",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17406960",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15233728",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "00907279",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15587173",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10650634",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17002798",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16174139",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16483154",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "08540387",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15846053",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17560742",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "02082350",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16644240",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16944811",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "04712424",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC868497",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17517891",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17559866",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16925596",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14000567",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17337414",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16532961",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16999624",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13816812",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15739267",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13202004",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13502013",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15452441",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17616094",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "04792814",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "NI729124",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17323857",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17612964",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "07108163",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15425001",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15727536",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "07440859",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10447857",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13247716",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17565576",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15043907",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15306591",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16631243",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "NI710442",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15749180",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14805260",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15798386",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12680075",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "11614073",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "08153974",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "04286576",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16965137",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "04654880",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12306825",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "07925920",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17388757",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "04514868",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17397883",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12746126",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15620833",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17177323",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12421228",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC483301",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17509670",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC825201",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13220398",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "03956547",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15813451",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15536436",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10002503",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15582732",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17223170",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12731757",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14115661",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13889645",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13463537",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16973513",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15536456",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10998243",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16682162",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "08936734",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12542464",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14606636",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12280507",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14728065",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "09022480",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "07370074",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16261605",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14501393",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "00466190",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17276687",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "06224411",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10924856",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17158559",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14012776",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "07589027",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "06139174",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16580594",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "11376076",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17548261",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15387558",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16999934",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10492337",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16509608",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "04499473",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16793205",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "09620146",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14484060",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14399047",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10904132",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17266221",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14432144",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17567843",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "06700208",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16312631",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "04462551",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17207206",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "05078571",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17361736",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "NI043271",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17485870",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC907170",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17400765",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "11599853",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14733620",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13796507",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16643959",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17008233",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15156564",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15633939",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "11404143",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "08261936",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC708116",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10860253",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17103162",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16139977",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15936791",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16341613",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17194581",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16862122",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15111194",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "04176532",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "08035616",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16353164",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "11998449",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "07809781",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15039708",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14597518",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16520488",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16849643",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "08659345",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17412136",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10763067",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16818286",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13787961",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16310613",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14525132",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16150562",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "05580279",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "04813931",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "01507589",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17242162",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16693838",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13605819",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17631803",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17138057",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15398620",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16699528",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "00011136",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13838246",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15842075",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "09305867",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "09580425",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "04185242",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17592078",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17303512",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16192216",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10816464",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17304000",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15669557",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "03640380",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17335722",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "11412355",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "04066994",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16393043",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "09818910",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17422234",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17101303",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14169067",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16871355",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14524730",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16561397",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15460471",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "02727398",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15988605",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17462030",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14469817",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12778442",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "09966871",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17592907",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14679134",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC475327",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17554931",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17540627",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10403653",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17097839",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16461509",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15948088",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17079732",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14405528",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12621532",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12292911",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "11208110",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17417051",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13870326",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17290505",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17400278",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14535074",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17447188",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17634887",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "11657572",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "05407881",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "01930579",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16807653",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15179367",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "02444764",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "11925265",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "05835710",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17052068",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12388244",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12163140",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC880530",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "00537855",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12810622",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16050628",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12548171",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14594131",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "05320034",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16500150",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "06078417",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14413645",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "07482298",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13550235",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17529067",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16410654",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17303648",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17626278",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16250136",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "01567551",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17575821",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14475501",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17360876",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "11104665",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17089477",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16665004",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "06775478",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17503509",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15537518",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16662212",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12332038",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16587821",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "11520942",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "05351859",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "02661123",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16762050",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17267130",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC825121",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12963504",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16593817",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15301789",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "06898255",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16939042",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16912061",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17335243",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16902877",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12072701",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13651774",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16369088",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC881303",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15295819",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17353677",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "00084087",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC861517",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15998786",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17634524",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC430456",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17172280",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "11447990",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC789776",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "03241806",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17524632",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13807624",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15540518",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "09080933",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC725492",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16358485",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13364081",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17626557",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16431184",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14199221",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17404828",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC877407",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "NI638518",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16155832",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16945751",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14632530",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16218135",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "07626587",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "09844834",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16961031",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "03286267",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17557567",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "00985399",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15458473",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10382096",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15717565",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "09866969",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16546495",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17525674",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16476771",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC795239",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13008456",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17633417",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13829586",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "NI651752",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16407924",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16391247",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16241683",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "09922990",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14773129",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "07487690",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16158531",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "05567526",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16240206",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "08948578",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12589346",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "08114337",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16771221",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10756131",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17253939",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16799006",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15671236",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "06823646",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14522331",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13545642",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16318335",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17392515",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16583018",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16370156",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10745252",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14302447",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14066946",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "05654053",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC722365",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17095223",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15283514",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "03922975",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14560757",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15061133",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "08560274",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17037260",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16859354",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13862323",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15591588",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "06579073",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16731277",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16609555",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14803508",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17610828",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "04600119",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12689326",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17547166",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16726244",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12674360",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC488179",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "09003667",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "11609227",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17259541",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "04491955",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16736241",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "08581722",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12663455",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14077189",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "03262349",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17591216",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17322953",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13481826",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12271173",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17606146",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17519887",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14938867",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12991460",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13122957",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "09329117",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "03180419",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17160788",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15581976",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "06844168",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "11834219",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17605954",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17351045",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "08702841",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16660821",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17254207",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15302923",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16100592",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16877360",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC902600",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "13927318",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17186709",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15199852",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12836853",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "08255597",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "04096860",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "SC770370",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "04064327",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "04863217",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "NI685470",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "09259669",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14688540",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16161769",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17430521",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10574941",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16753050",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16861433",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15585047",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "16814141",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17548951",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17323726",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "14539795",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17202770",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12456130",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12375595",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15534801",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "12806267",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "11625356",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15709434",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "08112095",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "10375636",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17250468",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "05010464",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "15710736",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "06384857",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "09334400",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "07831728",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "17144182",
+"sector": "wholesale_retail"
+},
+{
+"company_number": "02574131",
+"sector": "wholesale_retail"
+}
+]
+}

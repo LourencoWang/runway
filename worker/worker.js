@@ -69,6 +69,12 @@ const app = {
       if (out.status === 200) ctx.waitUntil(caches.default.put(rk, res.clone()));
       return withHeaders(res, cors);
     }
+    if (url.pathname === "/accounts-pdf") {   // the latest accounts as Companies House's own PDF, for the reader in the browser (assets/pdf-reader.js)
+      const n = normalise(url.searchParams.get("company"));
+      if (!n) return json({ error: "Enter an 8-character company number, like 01234567 or SC123456." }, 400, cors);
+      try { return withHeaders(await accountsPdf(n, env.CH_API_KEY), { ...cors, "Access-Control-Expose-Headers": "X-Made-Up, X-Filed" }); }
+      catch (e) { return json({ error: "Companies House didn't answer. Try again in a minute." }, 503, cors); }
+    }
     if (url.pathname !== "/lookup") return json({ error: "Not found" }, 404, cors);
     const number = normalise(url.searchParams.get("company"));
     if (!number) return json({ error: "Enter an 8-character company number, like 01234567 or SC123456." }, 400, cors);
@@ -79,8 +85,8 @@ const app = {
     // round: a copy without history can't answer a request that needs it.) X-Runway-Cache says whether Companies House
     // was asked (miss) or not (hit); the alert job uses it to pause only after lookups that cost Companies House requests.
     const withHistory = url.searchParams.get("history") !== "0";
-    const fullKey = new Request(`https://runway-lookup.cache/v10/${number}`);
-    const cacheKey = withHistory ? fullKey : new Request(`https://runway-lookup.cache/v10/${number}/nohistory`);
+    const fullKey = new Request(`https://runway-lookup.cache/v12/${number}`);
+    const cacheKey = withHistory ? fullKey : new Request(`https://runway-lookup.cache/v12/${number}/nohistory`);
     const cache = caches.default;
     const hit = await cache.match(cacheKey);
     if (hit) return withHeaders(hit, { ...cors, "X-Runway-Cache": "hit" });
@@ -93,12 +99,12 @@ const app = {
 
     try {
       const result = await lookup(number, env.CH_API_KEY, withHistory);
-      const res = json(result, result.error ? 404 : 200);
-      if (!result.error) ctx.waitUntil(cache.put(cacheKey, res.clone()));
+      const res = json(result, result.error ? 404 : 200, result.partial ? { "Cache-Control": "no-store" } : {});
+      if (!result.error && !result.partial) ctx.waitUntil(cache.put(cacheKey, res.clone()));
       return withHeaders(res, { ...cors, "X-Runway-Cache": "miss" });
     } catch (e) {
       // Say whose side the problem is on: Companies House not answering, or RunwayCheck failing to finish the lookup
-      const chDown = /^profile /.test((e && e.message) || "");
+      const chDown = /^(profile|companies-house) /.test((e && e.message) || "");
       return json({ error: chDown ? "Companies House didn't answer. Try again in a minute."
         : "RunwayCheck couldn't finish reading this company's filings. This happens with some very large companies. Try again later." }, 502, cors);
     }
@@ -144,7 +150,20 @@ function withHeaders(res, headers) {
   return r;
 }
 
+// Companies House sometimes refuses or drops a request (busy, or too many at once). That must never be read as an answer about
+// the company: until 22 Dec 2026 a failed request for the accounts was shown as "filed as a PDF or on paper" and kept for a day.
+// So a busy answer is asked again once, and must() turns one that still fails into an error, which is never cached.
+const BUSY = s => s === 429 || s >= 500;
+const pause = ms => new Promise(r => setTimeout(r, ms));
 async function ch(path, key, accept) {
+  let r;
+  try { r = await chOnce(path, key, accept); } catch (e) { r = null; }
+  if (r && !BUSY(r.status)) return r;
+  await pause(600);
+  return chOnce(path, key, accept);
+}
+const must = (r, what) => { if (BUSY(r.status) || r.status === 401 || r.status === 403) throw new Error(`companies-house ${what} ${r.status}`); return r; };
+async function chOnce(path, key, accept) {
   const r = await fetch(path.startsWith("http") ? path : API + path, {
     headers: { Authorization: "Basic " + btoa(key + ":"), ...(accept ? { Accept: accept } : {}) }, redirect: "manual",
   });
@@ -185,6 +204,7 @@ export async function lookup(number, key, withHistory = true) {
   let filings = [];
   for (let start = 0; start < 500; start += 100) {
     const r = await ch(`/company/${number}/filing-history?items_per_page=100&start_index=${start}`, key);
+    must(r, "filings");   // half a filing history would change the score, so it is an error, not a shorter list
     if (!r.ok) break;
     const page = await r.json();
     filings = filings.concat(page.items || []);
@@ -200,7 +220,8 @@ export async function lookup(number, key, withHistory = true) {
   // Which accounts to read and score: real accounts only. A change of accounting date (AA01) sits in the same category and
   // carries a "made up date", but it is a one-page form, not accounts (audit, 20 Dec 2026). Latest = latest balance sheet
   // date; an amended set for the same date filed later replaces the original.
-  const real = accts.filter(a => !NOT_ACCOUNTS.includes(a.type)).sort((a, b) => (b.madeUp - a.madeUp) || (b.filed - a.filed));
+  // A balance sheet date after the filing date is a typing slip on the register (Tesco Stores 00519500 has one in 2073).
+  const real = accts.filter(a => !NOT_ACCOUNTS.includes(a.type) && a.madeUp <= a.filed).sort((a, b) => (b.madeUp - a.madeUp) || (b.filed - a.filed));
   const aa01 = filings.filter(f => f.type === "AA01" && f.date).map(f => day(f.date));
   const notes = [];
   const company = { number, name: profile.company_name, status: profile.company_status, incorporated: profile.date_of_creation || null,
@@ -215,9 +236,9 @@ export async function lookup(number, key, withHistory = true) {
   const created = day(company.incorporated);
   if (company.status !== "active") notes.push(`Companies House lists this company as ${String(company.status).replace(/-/g, " ")}.`);
   // Directors and charges: if Companies House is slow on a very large company, carry on without them rather than fail
-  let people;
-  try { people = await peopleOf(number, key); } catch (e) { people = { directors: null, charges: null }; }
-  if (!real.length) return { company, filing: null, balanceSheet: null, notes: [...notes, "No accounts found in the filing history."], history: [], people };
+  let people, partial = false;   // partial: something is missing only because Companies House didn't answer, so don't keep it for a day
+  try { people = await peopleOf(number, key); if (!people.directors || !people.charges) partial = true; } catch (e) { people = { directors: null, charges: null }; partial = true; }
+  if (!real.length) return { company, filing: null, balanceSheet: null, notes: [...notes, "No accounts found in the filing history."], history: [], people, ...(partial ? { partial: true } : {}) };
 
   const a = real[0];
   company.accountsLink = a.tid ? `https://find-and-update.company-information.service.gov.uk/company/${number}/filing-history/${a.tid}/document?format=pdf&download=0` : null;
@@ -237,10 +258,24 @@ export async function lookup(number, key, withHistory = true) {
       try {
         const snap = await snapshot(b, accts, filings, company, key, created, aa01);
         if (snap.balanceSheet) history.push({ filing: snap.filing, balanceSheet: snap.balanceSheet });
-      } catch (e) { break; }
+      } catch (e) { partial = true; break; }
     }
   }
-  return { company, filing: latest.filing, balanceSheet: latest.balanceSheet, notes, history, people };
+  return { company, filing: latest.filing, balanceSheet: latest.balanceSheet, notes, history, people, ...(partial ? { partial: true } : {}) };
+}
+const MAX_PDF_BYTES = 30 * 1024 * 1024;
+export async function accountsPdf(number, key) {
+  const r = must(await ch(`/company/${number}/filing-history?category=accounts&items_per_page=100`, key), "filings");
+  if (!r.ok) return json({ error: "No company with that number on Companies House." }, 404);
+  const real = ((await r.json()).items || []).filter(f => !NOT_ACCOUNTS.includes(f.type) && f.date && f.description_values && f.description_values.made_up_date && f.links && f.links.document_metadata && f.description_values.made_up_date.slice(0, 10) <= f.date.slice(0, 10))
+    .sort((a, b) => b.description_values.made_up_date.localeCompare(a.description_values.made_up_date) || b.date.localeCompare(a.date));   // the same accounts the lookup reads
+  if (!real.length) return json({ error: "No accounts filed yet." }, 404);
+  const m = must(await ch(real[0].links.document_metadata, key), "accounts"), meta = m.ok ? await m.json() : null, pdf = meta && meta.resources && meta.resources["application/pdf"];
+  if (!pdf || !meta.links || !meta.links.document) return json({ error: "Companies House has no PDF of these accounts." }, 404);
+  if (Number(pdf.content_length || 0) > MAX_PDF_BYTES) return json({ error: "These accounts are too large to read." }, 413);
+  const d = must(await ch(meta.links.document, key, "application/pdf"), "document");
+  if (!d.ok) return json({ error: "Companies House couldn't open these accounts." }, 404);
+  return new Response(d.body, { status: 200, headers: { "Content-Type": "application/pdf", "Cache-Control": `public, max-age=${CACHE_SECONDS}`, "X-Made-Up": real[0].description_values.made_up_date.slice(0, 10), "X-Filed": real[0].date.slice(0, 10) } });
 }
 // Filings in the "accounts" category that are not accounts: AA01 changes the accounting date (it has a "made up date"
 // but no balance sheet).
@@ -331,7 +366,7 @@ async function snapshot(a, accts, filings, company, key, created, aa01) {
 
   let balanceSheet = null, note = null, facts = null;
   if (a.meta) {
-    const mr = await ch(a.meta, key);
+    const mr = must(await ch(a.meta, key), "accounts");
     const meta = mr.ok ? await mr.json() : null;
     const xhtml = meta && meta.resources && meta.resources["application/xhtml+xml"];
     if (xhtml && meta.links && meta.links.document) {
@@ -340,13 +375,14 @@ async function snapshot(a, accts, filings, company, key, created, aa01) {
       const size = Number(xhtml.content_length || 0);
       if (size > MAX_DOC_BYTES) note = "The latest accounts are too large for RunwayCheck to read in one go (usual for big groups), so the balance sheet wasn't read. Type the figures in from the accounts.";
       else {
+        const dr = must(await ch(meta.links.document, key, "application/xhtml+xml"), "document");
         try {
-          const dr = await ch(meta.links.document, key, "application/xhtml+xml");
           if (dr.ok) { facts = parseIxbrl(await dr.text()); balanceSheet = balanceSheetFrom(facts, iso(a.madeUp)); }
         } catch (e) { facts = null; balanceSheet = null; }
         if (!balanceSheet) note = "The latest accounts are tagged but the balance sheet couldn't be read. Type the figures in from the accounts.";
       }
-    } else note = "The latest accounts were filed as a PDF or on paper, without the tagged figures RunwayCheck reads, so the balance sheet can't be read automatically. Type the figures in from the accounts.";
+    } else if (!meta) note = "Companies House lists the latest accounts but the file couldn't be opened, so the balance sheet wasn't read. Type the figures in from the accounts.";
+    else note = "The latest accounts were filed as a PDF or on paper, without the tagged figures RunwayCheck reads, so the balance sheet can't be read automatically. Type the figures in from the accounts.";
   }
   filing.v5 = v5Raw(a, accts, aa01, facts, balanceSheet);
   return { filing, balanceSheet, note };
@@ -582,8 +618,9 @@ export async function searchCompanies(q, start, key) {
   const r = await ch(`/search/companies?q=${encodeURIComponent(q)}&items_per_page=20&start_index=${start}`, key);
   if (!r.ok) throw new Error("search " + r.status);
   const d = await r.json();
-  const items = (d.items || []).map(it => ({ number: it.company_number, name: it.title, status: it.company_status, created: it.date_of_creation || null, address: it.address_snippet || "" }));
-  return { items, more: start + items.length < Math.min(d.total_results || 0, 220) };
+  // registered societies and the like (IP03778R) have numbers a lookup can't open, so they are left out of the list
+  const items = (d.items || []).filter(it => normalise(it.company_number)).map(it => ({ number: it.company_number, name: it.title, status: it.company_status, created: it.date_of_creation || null, address: it.address_snippet || "" }));
+  return { items, more: start + (d.items || []).length < Math.min(d.total_results || 0, 220) };
 }
 
 // ---------------------------------------------------------------------------------------------- website or LinkedIn link
