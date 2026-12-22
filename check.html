@@ -1280,7 +1280,7 @@ const BIG = 27e6;   // the law's limit for a medium-sized company's balance shee
 let SKIP_SCAN = null;
 const isScan = d => !d.balanceSheet && d.filing && !d.filing.dormant && (d.notes || []).some(t => /filed as a PDF or on paper/.test(t));
 async function readScan(d, seq) {
-  if (!isScan(d)) return null;
+  const sec = E.sectorOf(d.company.sics); if (!isScan(d) || !(E.covered(sec, {}) || v5Only(sec))) return null;   // no wait for a sector that isn't rated
   const say = (step, pct) => { if (seq !== LOOKUP_SEQ) return; $("scanStep").textContent = step; $("scanBar").style.width = pct + "%"; };
   $("cnMsg").innerHTML = `<b class="scanname">${esc(d.company.name)}</b><span class="scanline">Its accounts are only available as a scanned PDF, so RunwayCheck is reading them now. This can take up to a minute.</span><span class="scantrack"><i id="scanBar"></i></span><span class="scanstep" id="scanStep"></span><button type="button" class="scanskip" id="scanSkip">Skip and type the figures in</button>`;
   const skipped = new Promise(ok => { SKIP_SCAN = () => ok({ ok: false, skipped: true }); }); $("scanSkip").addEventListener("click", () => SKIP_SCAN());
@@ -1294,7 +1294,7 @@ async function readScan(d, seq) {
   })().catch(() => ({ ok: false }));
   const x = await Promise.race([work, skipped, new Promise(ok => setTimeout(() => ok({ ok: false, slow: true }), 150000))]);
   if (seq !== LOOKUP_SEQ || !x || !x.ok) return x;
-  d.balanceSheet = { ...x.balanceSheet, currency: x.currency }; d.notes = (d.notes || []).filter(t => !/filed as a PDF or on paper/.test(t));
+  d.balanceSheet = { ...x.balanceSheet, currency: x.currency, group: /consolidated|group (balance|statement)/i.test(String(x.text || "").slice(0, 600)) }; d.notes = (d.notes || []).filter(t => !/filed as a PDF or on paper/.test(t));
   return { ok: true, page: x.page, pages: x.pages };
 }
 async function lookupCompany() {

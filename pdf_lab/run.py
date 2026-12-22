@@ -22,7 +22,7 @@ with sync_playwright() as p:
         t0 = time.time()
         if pg is None or i % 25 == 0:   # a fresh page now and then keeps memory down
             if pg: pg.close()
-            pg = b.new_page(); pg.goto(f"{SITE}/pdf-trial.html", wait_until="load"); pg.set_default_timeout(300000)
+            pg = b.new_page(); pg.goto(f"{SITE}/faq.html", wait_until="load"); pg.add_script_tag(url=f"{SITE}/assets/pdf-reader.js?v=9"); pg.set_default_timeout(300000)
         try: r = pg.evaluate(JS, {"n": t["company"]})
         except Exception as e: r = {"err": "page " + str(e)[:120]}; pg = None
         r["words"] = tidy(r.get("words")); out.write(json.dumps({**t, "r": r}) + "\n"); out.flush(); done += 1
