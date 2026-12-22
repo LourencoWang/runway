@@ -19,7 +19,7 @@ def mk(sic, num, inc="2018-05-01", filed="2026-06-30", **k):
     x = copy.deepcopy(G[sic]); c, f = x["company"], x["filing"]
     c.update(number=num, name=f"TEST {num} LTD", status=k.get("status", "active"), insolvencyHistory=False, strikeOff=None, since=[], incorporated=inc, accountsOverdue=k.get("over", False), accountsDue="2030-01-01")
     f.update(filed=filed, madeUp=k.get("madeUp", "2025-12-31"), incorporated=inc); f["v5"].update(gc_mu=k.get("gc", 0), gc_heading=0); x["history"] = []; return x
-C = {"70000101": mk("62012", "70000101"), "70000102": mk("58210", "70000102", "1994-06-14", "2024-07-01", madeUp="2024-03-31"), "70000103": mk("62012", "70000103", gc=1, over=True), "70000105": mk("62012", "70000105")}
+C = {"70000101": mk("62012", "70000101"), "70000102": mk("58210", "70000102", "1994-06-14", "2024-07-01", madeUp="2024-03-31"), "70000103": mk("62012", "70000103", gc=1, over=True), "70000105": mk("62012", "70000105"), "70000106": mk("62012", "70000106", status="administration")}
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1280, "height": 900}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.clock.install(time="2026-12-22T12:00:00Z")
@@ -37,6 +37,7 @@ with sync_playwright() as p:
     t = go("70000102"); check(t[0] == "Low risk" and "Weak evidence" in t[1] and "ended on" in t[1] and "times in 100" not in t[1], "expired and older than the training companies: says so, no borrowed accuracy")
     t = go("70000103"); check("going concern" in t[1] and "accounts are overdue" in t[1] and t[0] == "Low risk", "going concern mention and overdue accounts are said beside the band")
     t = go("70000105"); check(t[0] == "Low risk" and "Weak" not in t[1] and "going concern" not in t[1] and "come through" in t[3], "a quiet company is unchanged")
+    t = go("70000106"); check(t[0] == "Serious warning" and "is in administration" in t[1] and "Medium" not in t[0], "a company already in administration never shows a green Low")
     w = pg.evaluate("""() => { const last = __t.last(), r = { band: "High", sector: "tech", S: last.S, raw: { ...last.raw, employees: 3 }, sv: Object.fromEntries(Object.keys(last.sv).map(k => [k, 0])) }; r.sv.employees = 1; return __t.push(r); }""")
     check("Staff: 3 employees" in w and "No single warning sign" in w, "a worrying score driven by staff numbers says so")
     check(not errs, f"no page errors {errs}"); b.close()

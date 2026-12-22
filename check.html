@@ -1040,7 +1040,9 @@ function standing(i, r, X) {
   if (ta > 0 && ta < MODEL.min_total_assets) weak.push(`the company is smaller than any RunwayCheck learned from`);
   const active = !X || !X.status || X.status === "active", rec = X ? publicRecord(X) || [] : [];
   const since = rec.filter(o => o.date && i.filed && o.date > i.filed);
-  const news = active ? since.find(o => o.level === "severe") || null : null;
+  // a company already in administration, liquidation and so on never shows a green or amber headline (22 Dec 2026)
+  const FAILED = ["liquidation", "administration", "receivership", "insolvency-proceedings", "voluntary-arrangement"], gone = !active && FAILED.includes(String(X.status).replace(/ /g, "-"));
+  const news = since.find(o => o.level === "severe") || (gone ? { head: `The company ${STATUS_PHRASE[X.status] || STATUS_PHRASE[String(X.status).replace(/-/g, " ")] || "has failed"}`, date: "" } : null);
   const minor = [];
   if (active && X && X.accountsOverdue) minor.push("its next accounts are overdue");
   const so = active && since.find(o => o.level === "warn" && /striking it off|applied to close it/.test(o.head));
@@ -1135,7 +1137,7 @@ function render() {
   // the result in plain words first; the figures and caveats behind it in "More about this score" (redesign, Dec 2026)
   const flagged = r.band === "Low" && r.cards.length ? ` ${r.cards.length === 1 ? "One signal is" : "Some signals are"} still flagged under What's driving it.` : "";
   const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
-  const newsNote = ST.news ? `<p class="sevnote"><b>${esc(ST.news.head)}, ${esc(fmtDate(ST.news.date))}.</b> ${hot ? `That matters more than the score, which ranked it ${r.band.toLowerCase()} on its accounts alone, before this happened.` : "This was after the accounts were filed, so the score doesn't include it."}</p>` : "";
+  const newsNote = ST.news ? `<p class="sevnote"><b>${esc(ST.news.head)}${ST.news.date ? ", " + esc(fmtDate(ST.news.date)) : ""}.</b> ${hot ? `That matters more than the score, which ranked it ${r.band.toLowerCase()} on its last accounts alone.` : "This was after the accounts were filed, so the score doesn't include it."}</p>` : "";
   const minorNote = ST.minor.length ? `<p class="sevnote">Since these accounts: ${esc(list(ST.minor))}. The score doesn't include this.</p>` : "";
   const gcNote = ST.gc ? `<p class="sevnote">The accounts mention a material uncertainty about whether the company can keep going (a "going concern" warning). Read that note before relying on this rating. The score gives it little or no weight.</p>` : "";
   const weakNote = ST.weak.length ? `<p class="weak"><b>Weak evidence:</b> ${esc(list(ST.weak))}. Treat this rating as background only.</p>` : "";
