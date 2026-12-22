@@ -166,7 +166,8 @@ async function readPdf(bytes, opts) {
   const pdfjs = await import(lib.pdf); pdfjs.GlobalWorkerOptions.workerSrc = lib.pdfWorker;
   if (/^https?:/.test(lib.pdfWorker) && new URL(lib.pdfWorker).origin !== location.origin) pdfjs.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([`import "${lib.pdfWorker}";`], { type: "text/javascript" }));
   const pdf = await pdfjs.getDocument({ data: bytes, isEvalSupported: false }).promise, N = Math.min(pdf.numPages, maxPages);
-  const draw = async (k, dpi) => { const pg = await pdf.getPage(k), v = pg.getViewport({ scale: dpi / 72 }), c = document.createElement("canvas"); c.width = v.width; c.height = v.height; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: v }).promise; return c; };
+  const /* "print" drawing doesn't wait for the screen, so reading carries on when the visitor looks at another tab */
+  draw = async (k, dpi) => { const pg = await pdf.getPage(k), v = pg.getViewport({ scale: dpi / 72 }), c = document.createElement("canvas"); c.width = v.width; c.height = v.height; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: v, intent: "print" }).promise; pg.cleanup(); return c; };
   const out = { pages: pdf.numPages, scanned: true, page: null, ms: 0, tried: [] }, done = r => { out.ms = Math.round(performance.now() - t0); return r ? { ...r, ...out } : { ok: false, why: [out.why0 || "no balance sheet page was found"], ...out }; };
   // some PDFs carry real text: use it, no picture reading needed
   const texts = [];
@@ -178,7 +179,7 @@ async function readPdf(bytes, opts) {
   // scans: a quick, rough read of each page to find the balance sheet, then a careful read of that page
   say("Reading the scanned accounts"); const W = await pool(lib); let next = 1, stop = null; const found = [];
   const careful = async (w, k) => { let r = null; for (const dpi of [250, 330]) { const { data } = await w.recognize(await draw(k, dpi), {}, { text: true, blocks: true }); r = attempt(wordsOf(data), k); if (r) return r; } return null; };
-  await Promise.all(W.map(async w => { while (next <= N && !stop) { const k = next++; say(`Looking for the balance sheet: page ${k} of ${pdf.numPages}`); const { data } = await w.recognize(await draw(k, 110), {}, { text: true }); const sc = pageScore(data.text); if (sc >= 4) { found.push([k, sc]); if (sc >= 5 && !stop) { const r = await careful(w, k); if (r && !stop) stop = r; } } } }));
+  await Promise.all(W.map(async w => { while (next <= N && !stop) { const k = next++; say(`Looking for the balance sheet: page ${k} of ${pdf.numPages}`); const { data } = await w.recognize(await draw(k, 90), {}, { text: true }); const sc = pageScore(data.text); if (sc >= 4) { found.push([k, sc]); if (sc >= 5 && !stop) { const r = await careful(w, k); if (r && !stop) stop = r; } } } }));
   if (stop) return done(stop);
   for (const [k, sc] of found.sort((a, b) => b[1] - a[1] || a[0] - b[0])) if (sc < 5) { const r = await careful(W[0], k); if (r) return done(r); }
   if (best) { out.page = best.k; return done(best.r); }
