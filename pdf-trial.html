@@ -1,0 +1,26 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex,nofollow"><title>PDF reading trial | RunwayCheck</title>
+<style>body{font:14px/1.45 system-ui,sans-serif;background:#0b0b0b;color:#eee;margin:20px}textarea{width:100%;height:70px;background:#151515;color:#eee;border:1px solid #444}button{padding:8px 14px;margin:8px 8px 8px 0}pre{white-space:pre-wrap;margin:0}canvas{max-width:100%;background:#fff}a{color:#9ec5ff}</style></head><body>
+<h1>PDF reading trial</h1><p>A temporary test page: reads the balance sheet from accounts filed as a PDF. Figures here may be wrong. Not a rating.</p>
+<label for="n">Company numbers</label><textarea id="n"></textarea><button id="go">Read them</button><label><input type="checkbox" id="show"> show the page read</label><p id="msg" role="status"></p><pre id="out"></pre><div id="pics"></div>
+<script src="assets/pdf-reader.js?v=1"></script><script type="module">
+const $ = i => document.getElementById(i), API = "https://api.runwaycheck.co.uk", q = new URLSearchParams(location.search);
+const lib = q.get("lib") === "local" ? JSON.parse(sessionStorage.getItem("lib") || "{}") : {};
+async function go() {
+  const ns = $("n").value.toUpperCase().split(/[\s,;]+/).filter(Boolean).slice(0, 25); $("out").textContent = ""; $("pics").innerHTML = ""; $("go").disabled = true;
+  for (const [i, n] of ns.entries()) {
+    let line; const t0 = performance.now();
+    try {
+      $("msg").textContent = `${i + 1} of ${ns.length}: ${n}, getting the PDF`;
+      const r = await fetch(`${API}/accounts-pdf?company=${n}`); if (!r.ok) throw new Error((await r.json()).error);
+      const madeUp = r.headers.get("X-Made-Up"), b = new Uint8Array(await r.arrayBuffer()), keep = b.slice(), t1 = performance.now();
+      const x = await RunwayPdf.readPdf(b, { madeUp, lib, onProgress: m => { $("msg").textContent = `${i + 1} of ${ns.length}: ${n}, ${m}`; } }), s = x.balanceSheet || {};
+      line = `${n} ${x.ok ? "OK" : "NO"} ${madeUp} p${x.page}/${x.pages} ${x.scanned ? "scan" : "text"} ${Math.round((t1 - t0) / 1000)}+${Math.round(x.ms / 1000)}s x${x.unit || "?"} FA ${s.fixed} CA ${s.current} St ${s.stocks} De ${s.debtors} Ca ${s.cash} CL ${s.credShort} LT ${s.credLong} Pr ${s.provisions} NA ${s.equity} Re ${s.reserve} CaP ${s.cashPrior} | ${x.why.join("; ")} | ${Object.entries(x.checks || {}).map(([k, v]) => k + (v ? "+" : "-")).join(" ")} | ${JSON.stringify(x.derived || {})}`;
+      if ($("show").checked && x.page) { const lb = { ...RunwayPdf.LIB, ...lib }, pj = await import(lb.pdf), d = await pj.getDocument({ data: keep }).promise, pg = await d.getPage(x.page), v = pg.getViewport({ scale: 1.5 }), c = document.createElement("canvas"); c.width = v.width; c.height = v.height; await pg.render({ canvasContext: c.getContext("2d"), viewport: v }).promise; const h = document.createElement("p"); h.textContent = n; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Page for " + n); $("pics").append(h, c); if (!x.ok && x.rows) { const pr = document.createElement("pre"); pr.textContent = x.rows.map(a => `${a.label} | ${a.cur} | ${a.prev}`).join("\n"); $("pics").append(pr); } }
+    } catch (e) { line = `${n} ERR ${e && e.message}`; }
+    $("out").textContent += line + "\n";
+  }
+  $("msg").textContent = "Finished"; $("go").disabled = false;
+}
+$("go").addEventListener("click", go);
+if (q.get("n")) { $("n").value = q.get("n"); $("show").checked = q.get("show") === "1"; go(); }
+</script></body></html>

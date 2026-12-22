@@ -69,6 +69,12 @@ const app = {
       if (out.status === 200) ctx.waitUntil(caches.default.put(rk, res.clone()));
       return withHeaders(res, cors);
     }
+    if (url.pathname === "/accounts-pdf") {   // the latest accounts as Companies House's own PDF, for the reader in the browser (assets/pdf-reader.js)
+      const n = normalise(url.searchParams.get("company"));
+      if (!n) return json({ error: "Enter an 8-character company number, like 01234567 or SC123456." }, 400, cors);
+      try { return withHeaders(await accountsPdf(n, env.CH_API_KEY), { ...cors, "Access-Control-Expose-Headers": "X-Made-Up, X-Filed" }); }
+      catch (e) { return json({ error: "Companies House didn't answer. Try again in a minute." }, 503, cors); }
+    }
     if (url.pathname !== "/lookup") return json({ error: "Not found" }, 404, cors);
     const number = normalise(url.searchParams.get("company"));
     if (!number) return json({ error: "Enter an 8-character company number, like 01234567 or SC123456." }, 400, cors);
@@ -255,6 +261,20 @@ export async function lookup(number, key, withHistory = true) {
     }
   }
   return { company, filing: latest.filing, balanceSheet: latest.balanceSheet, notes, history, people, ...(partial ? { partial: true } : {}) };
+}
+const MAX_PDF_BYTES = 30 * 1024 * 1024;
+export async function accountsPdf(number, key) {
+  const r = must(await ch(`/company/${number}/filing-history?category=accounts&items_per_page=100`, key), "filings");
+  if (!r.ok) return json({ error: "No company with that number on Companies House." }, 404);
+  const real = ((await r.json()).items || []).filter(f => !NOT_ACCOUNTS.includes(f.type) && f.date && f.description_values && f.description_values.made_up_date && f.links && f.links.document_metadata)
+    .sort((a, b) => b.description_values.made_up_date.localeCompare(a.description_values.made_up_date) || b.date.localeCompare(a.date));   // the same accounts the lookup reads
+  if (!real.length) return json({ error: "No accounts filed yet." }, 404);
+  const m = must(await ch(real[0].links.document_metadata, key), "accounts"), meta = m.ok ? await m.json() : null, pdf = meta && meta.resources && meta.resources["application/pdf"];
+  if (!pdf || !meta.links || !meta.links.document) return json({ error: "Companies House has no PDF of these accounts." }, 404);
+  if (Number(pdf.content_length || 0) > MAX_PDF_BYTES) return json({ error: "These accounts are too large to read." }, 413);
+  const d = must(await ch(meta.links.document, key, "application/pdf"), "document");
+  if (!d.ok) return json({ error: "Companies House couldn't open these accounts." }, 404);
+  return new Response(d.body, { status: 200, headers: { "Content-Type": "application/pdf", "Cache-Control": `public, max-age=${CACHE_SECONDS}`, "X-Made-Up": real[0].description_values.made_up_date.slice(0, 10), "X-Filed": real[0].date.slice(0, 10) } });
 }
 // Filings in the "accounts" category that are not accounts: AA01 changes the accounting date (it has a "made up date"
 // but no balance sheet).
