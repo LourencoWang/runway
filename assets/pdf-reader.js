@@ -18,6 +18,7 @@ function number(t) {
   if (/^(nil|nif)$/i.test(s)) return 0;
   if (/^[\dOolISB.,]+$/.test(s) && /\d/.test(s)) s = s.replace(/[Oo]/g, "0").replace(/[lI]/g, "1");
   if (/^\d{1,3}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, "");
+  else if (/^\d{1,3}(,\d{3})*\.\d{1,2}$/.test(s)) return (neg ? -1 : 1) * Number(s.replace(/,/g, ""));   // 1,234.5 in accounts shown in millions
   if (!/^\d+$/.test(s)) return null;
   return (neg ? -1 : 1) * Number(s);
 }
@@ -61,7 +62,7 @@ function parseWith(words, L, o, split) {
   let mid = Infinity, curLeft = true, left = width * 0.35;
   if (head) { const ca = (head.a.w.x0 + head.a.w.x1) / 2, cb = (head.b.w.x0 + head.b.w.x1) / 2; mid = (ca + cb) / 2; curLeft = head.a.y > head.b.y; }
   // where columns of figures end (figures are lined up on the right)
-  const ends = []; for (const l of L) for (const w of l.w) if (w.x0 > left && /\d[.,]?\d{2}/.test(w.t) && number(w.t) !== null && !/^20\d\d$/.test(w.t)) { const e = ends.find(c => Math.abs(c.x - w.x1) < 1.3 * H); if (e) { e.x += (w.x1 - e.x) / ++e.n; } else ends.push({ x: w.x1, n: 1 }); }
+  const ends = []; for (const l of L) for (const w of l.w) if (w.x0 > left && /\d[.,]?\d/.test(w.t) && number(w.t) !== null && !/^20\d\d$/.test(w.t)) { const e = ends.find(c => Math.abs(c.x - w.x1) < 1.3 * H); if (e) { e.x += (w.x1 - e.x) / ++e.n; } else ends.push({ x: w.x1, n: 1 }); }
   const cols = ends.filter(e => e.n > 1).sort((a, b) => a.x - b.x), splits = []; for (let k = 1; k < cols.length; k++) splits.push((cols[k - 1].x + cols[k].x) / 2);
   splits.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid));
   const byEnd = split !== null; if (byEnd) mid = split;
@@ -83,7 +84,7 @@ function parseWith(words, L, o, split) {
     // a lone small number left of bigger ones is a note number
     while (nums.length > 1 && Math.abs(nums[0].v) < 40 && !/[,.(]/.test(nums[0].t) && nums[0].v !== 0 && nums.slice(1).some(n => Math.abs(n.v) >= 100)) lab.push(nums.shift().t);
     const at = n => byEnd ? n.x : n.cx, A = nums.filter(n => at(n) < mid), B = nums.filter(n => at(n) >= mid), c = head ? (curLeft ? A : B) : nums.slice(0, 1), p = head ? (curLeft ? B : A) : nums.slice(1, 2);
-    rows.push({ label: lab.join(" ").toLowerCase().replace(/[^a-z&/()'\- ]/g, " ").replace(/\s+/g, " ").replace(/^[^a-z]+/, "").trim(), cur: c.map(n => n.v), prev: p.map(n => n.v), y: l.c });
+    rows.push({ label: lab.join(" ").toLowerCase().replace(/[^a-z&/()'\- ]/g, " ").replace(/\s+/g, " ").replace(/^[^a-z]+/, "").replace(/^([a-z]{1,2} )+(?=[a-z-]{4})/, "").trim(), cur: c.map(n => n.v), prev: p.map(n => n.v), y: l.c });
   }
   // ---- walk down the page
   const f = {}, pr = {}, items = { fixed: [], current: [], credShort: [], credLong: [] }, blank = { fixed: [], current: [] }; let sec = null, before = "", beforeAt = -9;
@@ -104,7 +105,7 @@ function parseWith(words, L, o, split) {
     else if (t(/total assets/)) { put("ta", r); sec = null; }
     else if (t(/total current liabilit/)) { put("credShort", r, abs); sec = "after"; }
     else if (t(/total non.?current liabilit/)) { put("credLong", r, abs); }
-    else if (t(/total liabilit/) && !/equity/.test(s)) { put("tl", r, abs); }
+    else if (t(/total (liab|habil|hab)/) && !/equity/.test(s)) { put("tl", r, abs); }
     else if (t(/creditors.*(within|less than) (one|1)|due within one year|within one year/) && !/debtor/.test(s)) { put("credShort", r, abs); sec = "credShort"; }
     else if (t(/creditors.*after|(after|more than) (more than )?(one|1) year/) && !/debtor/.test(s)) { put("credLong", r, abs); sec = "credLong"; }
     else if (has && sec === "credShort" && /^provisions?/.test(own)) { /* a line of short-term debts, counted below */ }
@@ -133,7 +134,7 @@ function parseWith(words, L, o, split) {
   });
   // ---- several figures on the page can be the one wanted (a line, a subtotal, a total under a repeated heading). Every
   // candidate is tried, and the set that satisfies the balance sheet's own sums wins. "d" marks a figure worked out from others.
-  const near = (a, b) => abs(a - b) <= 2, sum = a => a.reduce((x, y) => x + y, 0), derived = {};
+  const tol = rows.some(r => [...r.cur, ...r.prev].some(v => v % 1)) ? 0.25 : 2, near = (a, b) => abs(a - b) <= tol, sum = a => a.reduce((x, y) => x + y, 0), derived = {};
   const C = { fixed: [], current: [], credShort: [], credLong: [], provisions: [] };
   const add = (k, v, d) => { if (v === null || v === undefined || !Number.isFinite(v)) return; const h = C[k].find(c => c.v === v); if (h) { if (!d) h.d = null; } else C[k].push({ v, d: d || null }); };
   add("fixed", f.fixed); blank.fixed.forEach(v => add("fixed", v)); if (items.fixed.length) { add("fixed", sum(items.fixed), "items"); if (items.fixed.length === 1) add("fixed", items.fixed[0]); }
@@ -169,7 +170,7 @@ function parseWith(words, L, o, split) {
   // current assets and short-term debts must both be read off the page and agree with a third figure: a pair worked out from
   // each other can mix two years and still add up
   if (win && [win.c, win.l].some(z => z.d && z.d !== "items")) why.push("current assets or short-term debts weren't read directly");
-  if (win && !(checks.nca || (checks.ta && checks.tl))) why.push("nothing on the page confirms current assets and short-term debts");
+  if (win && !(checks.nca || (checks.ta && (checks.tl || checks.credItems)))) why.push("nothing on the page confirms current assets and short-term debts");
   if (win && items.current.length > 1 && !checks.currentItems) why.push("the lines under current assets don't add up to their total");
   const parts = ["stocks", "debtors", "cash"].filter(k => k in f);
   if (need && sum(parts.map(k => f[k])) > f.current * 1.02 + 1) { why.push("current assets don't cover their parts"); }
@@ -209,7 +210,7 @@ async function readPdf(bytes, opts) {
   say("Reading the scanned accounts"); const Q = await pool(lib, "quick"); let W = pool(lib, "careful"), next = 1, stop = null; const full = new Set();
   const careful = async k => { if (full.has(k) || stop) return; full.add(k); const w = (await W)[full.size % 2]; for (const dpi of [220, 300]) { const { data } = await w.recognize(await draw(k, dpi), {}, { text: true, blocks: true }); if (stop) return; if (pageScore(data.text) < 4) return; const r = attempt(wordsOf(data), k); if (r) { stop = r; return; } } };
   const jobs = [];
-  await Promise.all(Q.map(async w => { while (next <= N && !stop) { const k = next++; say(`Looking for the balance sheet: page ${k} of ${pdf.numPages}`); const { data } = await w.recognize(await draw(k, 100, 0.3), {}, { text: true }); if (TITLE.test(data.text) && !NOT_TITLE.test(data.text.slice(0, 250))) jobs.push(careful(k)); } }));
+  await Promise.all(Q.map(async w => { while (next <= N && !stop) { const k = next++; say(`Looking for the balance sheet: page ${k} of ${pdf.numPages}`); const { data } = await w.recognize(await draw(k, 100, 0.4), {}, { text: true }); if (TITLE.test(data.text) && !NOT_TITLE.test(data.text.slice(0, 250))) jobs.push(careful(k)); } }));
   out.searchMs = Math.round(performance.now() - t0); await Promise.all(jobs); if (stop) return done(stop);
   // no luck by title: short accounts get every page read in full
   if (N <= 16) for (let k = 1; k <= N && !stop; k++) await careful(k);
