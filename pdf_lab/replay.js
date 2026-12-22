@@ -1,0 +1,10 @@
+// runs the reader's logic again over saved words; prints misses. node replay.js [practice|exam] [filter]
+const fs=require('fs'),P=require('/home/claude/fix/assets/pdf-reader.js'),g=process.argv[2]||'practice',flt=process.argv[3],show=+process.argv[4]||0;
+const K={current:['CurrentAssets'],equity:['NetAssetsLiabilities','Equity'],cash:['CashBankOnHand','CashBankInHand','CashCashEquivalents'],nca:['NetCurrentAssetsLiabilities'],talcl:['TotalAssetsLessCurrentLiabilities']};
+const C={},W={},wrong=[];let shown=0;
+for(const f of fs.readdirSync('/home/claude/labx'))for(const l of fs.readFileSync('/home/claude/labx/'+f,'utf8').trim().split('\n')){const t=JSON.parse(l),r=t.r;if(t.group!==g)continue;const k=t.set==='marked'?'marked':t.category,c=C[k]||(C[k]={tried:0,read:0,right:0,wrong:0});
+ if(r.err||r.err2)continue;if(t.set==='marked'&&r.madeUp!==t.made_up)continue;c.tried++;let x=null,best=null;
+ for(const p of r.words||[]){const q=P.parseBalanceSheet(p.words.map(w=>({t:w[0],x0:w[1],y0:w[2],x1:w[3],y1:w[4]})),{madeUp:r.madeUp});if(q.ok){x=q;break}if(!best||Object.values(q.checks).filter(Boolean).length>Object.values(best.checks).filter(Boolean).length)best=q}
+ if(!x){const w=best?best.why.join('; '):'no page';W[w]=(W[w]||0)+1;if(flt&&w.includes(flt)&&shown<show){shown++;console.log('\n##',t.company,k,r.madeUp,w,JSON.stringify(best&&best.checks),best&&best.unit);if(best)for(const q of best.rows)console.log('  ',q.label.slice(0,70),'|',q.cur+'','|',q.prev+'');else console.log(JSON.stringify(r.tops))}continue}
+ c.read++;if(t.set==='marked'){const b={...x.balanceSheet};b.nca=b.current+(b.prepaid||0)-b.credShort;b.talcl=b.fixed+b.nca;const m=[];for(const q in K){const n=K[q].find(n=>n in t.facts);if(n&&b[q]!==null&&Math.abs(Math.abs(t.facts[n])-Math.abs(b[q]))>Math.max(2,1.01*x.unit))m.push([q,t.facts[n],b[q]])}if(m.length){c.wrong++;wrong.push([t.company,JSON.stringify(m)])}else c.right++}}
+for(const k in C)console.log(k,JSON.stringify(C[k]),Math.round(100*C[k].read/C[k].tried)+'%');console.log(Object.entries(W).sort((a,b)=>b[1]-a[1]).slice(0,14).map(a=>a[1]+' '+a[0]).join('\n'));console.log('WRONG',wrong.slice(0,20));

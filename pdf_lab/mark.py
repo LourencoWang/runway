@@ -14,7 +14,7 @@ for f in files:
         if not r["ok"]: c["refused"] += 1; continue
         c["read"] += 1
         if t["set"] == "marked":
-            b = {**r["bs"]}; b["nca"] = (b["current"] or 0) - (b["credShort"] or 0); b["talcl"] = (b["fixed"] or 0) + b["nca"]; miss = []
+            b = {**r["bs"]}; b["nca"] = (b["current"] or 0) + (b.get("prepaid") or 0) - (b["credShort"] or 0); b["talcl"] = (b["fixed"] or 0) + b["nca"]; miss = []
             for q, names in KEYS.items():
                 v = next((t["facts"][n] for n in names if n in t["facts"]), None)
                 if v is not None and b.get(q) is not None and abs(abs(v) - abs(b[q])) > max(2, 1.01 * (r["unit"] or 1)): miss.append((q, v, b[q]))
