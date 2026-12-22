@@ -171,7 +171,7 @@ check(safeUrl("Example.CO.UK/path?x=1").toString() === "https://example.co.uk/pa
   };
   const full = { company: { number: "01234567", name: "ACME WIDGETS LIMITED", status: "active" }, filing: { madeUp: "2025-12-31" }, balanceSheet: { cash: 1 }, notes: [],
                  history: [{ filing: { madeUp: "2024-12-31" }, balanceSheet: { cash: 2 } }], people: { directors: [], charges: [] } };
-  store.set("https://runway-lookup.cache/v10/01234567", new Response(JSON.stringify(full), { status: 200, headers: { "Content-Type": "application/json" } }));
+  store.set("https://runway-lookup.cache/v11/01234567", new Response(JSON.stringify(full), { status: 200, headers: { "Content-Type": "application/json" } }));
   let res = await call("/lookup?company=01234567&history=0&v=7", { "X-Runway-Job": "alerts" });
   let d = await res.json();
   check(res.status === 200 && web.calls.length === 0 && res.headers.get("X-Runway-Cache") === "hit" && d.company.name === "ACME WIDGETS LIMITED" && d.balanceSheet.cash === 1
@@ -179,7 +179,7 @@ check(safeUrl("Example.CO.UK/path?x=1").toString() === "https://example.co.uk/pa
   res = await call("/lookup?company=01234567&v=7"); d = await res.json();
   check(res.status === 200 && web.calls.length === 0 && res.headers.get("X-Runway-Cache") === "hit" && d.history.length === 1, "the full lookup still comes from its own cache, with its history");
   res = await call("/lookup?company=00098765&history=0&v=7"); d = await res.json();
-  check(res.headers.get("X-Runway-Cache") === "miss" && web.calls.length > 0 && store.has("https://runway-lookup.cache/v10/00098765/nohistory"), "an uncached lookup asks Companies House and says miss");
+  check(res.headers.get("X-Runway-Cache") === "miss" && web.calls.length > 0 && store.has("https://runway-lookup.cache/v11/00098765/nohistory"), "an uncached lookup asks Companies House and says miss");
   const n = web.calls.length;
   res = await call("/lookup?company=00098765&v=7"); d = await res.json();
   check(web.calls.length > n && res.headers.get("X-Runway-Cache") === "miss", "a full lookup is not answered from a copy without history");

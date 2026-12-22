@@ -1474,7 +1474,7 @@ $("batchGo").addEventListener("click", async () => {
           if (d.filing.dormant) row.worry = RS.WHY.dormant;
           else if (bl.length) row.worry = RS.WHY.blocked(bl[0]);
           else {
-            const x = E.score(withV4(prep(inp).i, extrasFrom(d, d.filing, d.balanceSheet))); row.risk = x.risk; row.band = x.band; row.evidence = bandEvidence(x.band, sec, x.model); row.worry = x.cards.length ? (x.cards.find(c => c.kind === "rule") || x.cards[0]).label : "Nothing stands out";   // a balance-sheet warning (such as negative equity) outranks the model's drivers
+            const x = E.score(withV4(prep(inp).i, extrasFrom(d, d.filing, d.balanceSheet))); row.risk = x.risk; row.band = x.band; row.version = x.version + (x.model === 5 && sec === "tech" ? "-tech" : ""); row.evidence = bandEvidence(x.band, sec, x.model); row.worry = x.cards.length ? (x.cards.find(c => c.kind === "rule") || x.cards[0]).label : "Nothing stands out";   // a balance-sheet warning (such as negative equity) outranks the model's drivers
             const cav = [];
             if (stale(row.madeUp, d.company.accountsDue)) cav.push("accounts over 18 months old and newer ones were due, so the score may be out of date");
             if (row.status && row.status !== "active") cav.push(`historical score: the company ${STATUS_PHRASE[row.status] ? STATUS_PHRASE[row.status].replace(/^is /, "is now ").replace(/^has /, "now has ") : "is now " + row.status}`);
@@ -1508,8 +1508,8 @@ $("batchTbl").addEventListener("click", e => { const tr = e.target.closest("tr[d
 $("batchCsv").addEventListener("click", () => {
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const win = b => windowInfo(b.filed);
-  const csv = ["company_number,name,accounts_made_up_to,accounts_filed,months_since_filing,scored_window_ends,accounts_overdue,status,score,band,what_the_band_means,public_record,main_worry,caution,changed_since_last_check",
-    ...BATCH.map(b => [b.number, b.name, b.madeUp, b.filed || "", win(b) ? win(b).months : "", win(b) ? win(b).end : "", b.overdue || "", b.status, b.risk === null ? "" : b.risk.toFixed(3), b.band, b.evidence || "", b.record || "", b.worry, b.caution, b.changed || ""].map(q).join(","))].join("\n");
+  const csv = ["company_number,name,accounts_made_up_to,accounts_filed,months_since_filing,scored_window_ends,accounts_overdue,status,score,band,what_the_band_means,public_record,main_worry,caution,changed_since_last_check,model_version",
+    ...BATCH.map(b => [b.number, b.name, b.madeUp, b.filed || "", win(b) ? win(b).months : "", win(b) ? win(b).end : "", b.overdue || "", b.status, b.risk === null ? "" : b.risk.toFixed(3), b.band, b.evidence || "", b.record || "", b.worry, b.caution, b.changed || "", b.version || ""].map(q).join(","))].join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "runway-batch.csv"; a.click();
 });
 

@@ -24,7 +24,7 @@ jobs:
       - name: Split grants files match the single file
         run: node tests/test_iuk_shards.mjs
       - name: Accounts readers (Python and worker)
-        run: python tests/test_reader_golden.py && node tests/test_reader_golden.mjs && node tests/test_worker_reader.mjs && node tests/test_worker_aa01.mjs && node tests/test_worker_resolve.mjs && python tests/test_reader_fi.py && node tests/test_reader_fi.mjs
+        run: python tests/test_reader_golden.py && node tests/test_reader_golden.mjs && node tests/test_worker_reader.mjs && node tests/test_worker_aa01.mjs && node tests/test_worker_resolve.mjs && node tests/test_worker_busy.mjs && python tests/test_reader_fi.py && node tests/test_reader_fi.mjs
       - name: Filing deadlines
         run: python tests/test_v4_deadlines.py
       - name: Shared rating logic (assets/score-core.js) matches the check page
