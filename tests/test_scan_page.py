@@ -59,6 +59,6 @@ with sync_playwright() as p:
     # Portfolio check reads PDFs too, and a company read before is not fetched again
     pg.evaluate("a => { window.RunwayPdf = { readPdf: () => Promise.resolve(a) }; }", CASES["11111111"][1]); before = asked.count("11111111")
     pg.evaluate("a => { window.RunwayPdf = { readPdf: () => Promise.resolve(a) }; }", CASES["11111111"][1]); pg.fill("#batchIn", "11111111, 44444444, 88888888"); pg.click("#batchGo"); pg.wait_for_function("document.querySelectorAll('#batchTbl tbody tr').length === 3 && !document.getElementById('batchGo').disabled", timeout=30000)
-    t = pg.inner_text("#batchTbl"); assert "Medium" in t or "Low" in t or "High" in t, t; assert "too big" in t and ("Weak profit" in t or "Heavy debts" in t or "Little cash" in t or "Cash fell" in t or "Accounts filed" in t) and asked.count("11111111") == before, (t, asked)
+    t = pg.inner_text("#batchTbl"); assert "Medium" in t or "Low" in t or "High" in t, t; assert "too big" in t and ("Weak profit" in t or "Heavy debts" in t or "Little cash" in t or "Cash fell" in t or "Accounts took" in t) and asked.count("11111111") == before, (t, asked)
     assert not errs, errs
     print("scanned accounts: read, refused, skipped, too big, dollars, unrated sector, retail and big companies all behave")
