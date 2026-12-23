@@ -1099,7 +1099,7 @@ function render() {
     $("miniBand").textContent = "Not"; $("miniBand").style.color = "var(--soft)"; $("miniScore").textContent = "rated";
     drawStrip(); drawDash(i, null); save(); return;
   }
-  if (XD && XD.scan && (+i.fixed || 0) + (+i.current || 0) > BIG) {   // read from a PDF, but far bigger than the companies the model learned from
+  if (XD && XD.scan && (!XD.currency || XD.currency === "GBP") && (+i.fixed || 0) + (+i.current || 0) > BIG) {   // read from a PDF, but far bigger than the companies the model learned from
     last = null; $("band").textContent = "Not rated"; $("band").style.color = "var(--soft)";
     $("score").innerHTML = "<b>Too big for this model.</b><small>RunwayCheck learned mostly from small companies, so a score for one this size would be a guess. Its figures and filing record are below.</small>";
     $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = "";
@@ -1343,7 +1343,7 @@ async function lookupCompany() {
     if (!E.covered(sec, latest)) {   // nothing to type in: the company can't be rated, so say that first and only
       const sics = d.company.sics || [], code = sics.length ? ` (SIC code${sics.length > 1 ? "s" : ""} ${sics.join(", ")})` : "";
       $("cnMsg").textContent = !sics.length ? `${d.company.name}: Companies House lists no SIC code for it, so RunwayCheck can't tell its sector and can't rate it. Its filing record is shown below.`
-        : v5Only(sec) ? `${d.company.name} is in ${SECTOR_NAMES[sec]}${code}. RunwayCheck rates this sector only from accounts filed electronically, with the details its newer model needs, and these accounts weren't${d.filing ? "" : " found"}. Its filing record is shown below.`
+        : v5Only(sec) ? `${d.company.name} is in ${SECTOR_NAMES[sec]}${code}. RunwayCheck rates this sector only from accounts filed electronically, with the details its newer model needs, and these accounts weren't${d.filing ? "" : " found"}. ${pdf && pdf.ok ? `Its figures, read from a scanned PDF (page ${pdf.page} of ${pdf.pages}), and its filing record are shown below: check them against the filed accounts.` : "Its filing record is shown below."}`
         : sec === "wholesale_retail" ? `${d.company.name} is in wholesale and retail${code}, which RunwayCheck doesn't rate: the model wasn't accurate enough there when it was tested. Its filing record is shown below.`
         : sec === "real_estate" ? `${d.company.name} is in real estate${code}, which RunwayCheck doesn't rate: it was left out before testing. Its filing record is shown below.`
         : `${d.company.name}${code} is outside the sectors RunwayCheck rates: ${RATED_LIST.replace(/ companies$/, "")}. Its filing record is shown below.`;

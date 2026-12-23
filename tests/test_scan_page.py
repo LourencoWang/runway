@@ -8,7 +8,7 @@ def look(n, sic): return {"company": {"name": "SCAN CO LTD", "number": n, "statu
     "filing": {"madeUp": "2026-03-31", "filed": "2026-11-20", "incorporated": "2018-08-21", "kind": "full", "prevDaysLate": 0, "tm01": 0, "mr01": 0, "sh01": 0, "confLate": 0, "ad01": 0, "gaz1": 0, "aud": 0, "dsWithdrawn": 0}}
 def ok(**k): return {"ok": True, "balanceSheet": {**BS, **k.pop("bs", {})}, "currency": "GBP", "page": 5, "pages": 12, "text": "Balance sheet", **k}
 CASES = {"11111111": ("43320", ok()), "22222222": ("43320", {"ok": False}), "33333333": ("43320", "never"), "44444444": ("43320", ok(bs={"fixed": 3e7})),
-         "55555555": ("43320", ok(currency="USD")), "66666666": ("86210", "forbidden"), "77777777": ("47710", ok())}
+         "55555555": ("43320", ok(currency="USD", bs={"fixed": 3e7})), "66666666": ("86210", "forbidden"), "77777777": ("47710", ok())}
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1280, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     asked = []
@@ -27,8 +27,8 @@ with sync_playwright() as p:
     band, score, msg, src = go("22222222"); assert band == "Waiting" and "isn't guessing" in msg and pg.input_value("#cash") == "", (band, msg)
     band, score, msg, src = go("33333333"); assert band == "Waiting" and "you skipped" in msg, (band, msg)
     band, score, msg, src = go("44444444"); assert band == "Not rated" and "Too big" in score and pg.input_value("#fixed") == "30,000,000", (band, score)
-    band, score, msg, src = go("55555555"); assert "risk" not in band.lower() or "High" not in band and "Low" not in band and "Medium" not in band, (band, score)
+    band, score, msg, src = go("55555555"); assert band == "Check the figures" and "USD" in score, (band, score)
     band, score, msg, src = go("66666666"); assert band == "Not rated" and "66666666" not in asked, (band, asked)
-    band, score, msg, src = go("77777777"); assert band == "Not rated" and pg.input_value("#cash") == "64,341", (band, msg)
+    band, score, msg, src = go("77777777"); assert band == "Not rated" and pg.input_value("#cash") == "64,341" and "scanned PDF" in msg, (band, msg)
     assert not errs, errs
     print("scanned accounts: read, refused, skipped, too big, dollars, unrated sector and retail all behave")
