@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          gh run download 51376208188 -n try -D /tmp/try
+          python3 big/try/lookups.py
           git config user.name "runway-data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin pdf-lab-data; git checkout -f -B pdf-lab-data FETCH_HEAD
-          gzip -9c /tmp/try/try.jsonl > big-try.jsonl.gz; git add big-try.jsonl.gz; git commit -qm "Big companies: end-to-end check"; git push -q origin pdf-lab-data
+          gzip -9c /tmp/lookups.jsonl > big-lookups.jsonl.gz; git add big-lookups.jsonl.gz; git commit -qm "Big companies: end-to-end check"; git push -q origin pdf-lab-data
