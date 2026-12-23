@@ -598,7 +598,7 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
 <script src="model/big.js?v=1"></script>
 <script src="model/engine.js?v=53"></script>
 <script src="assets/data/benchmarks.js"></script>
-<script src="assets/score-core.js?v=56"></script>
+<script src="assets/score-core.js?v=57"></script>
 <script src="assets/scan.js?v=4"></script>
 <script src="assets/resolve.js"></script>
 <script>
@@ -813,10 +813,7 @@ function drawAlerts() {
 }
 const extrasFrom = RS.extrasFrom;
 const AUC = (s, m) => { const S = m === 4 ? MODEL.sectors[s] : MS(s), t = S && S.test; return t ? t.auc : null; };   // m: the model that scored it
-// Two decimals, unless rounding would make a score look level with (or past) a band cut-off: GOLLM SC801607 showed
-// "0.39 Low" beside a cut-off of "0.39" (audit, 20 Dec 2026). Then three decimals.
-// a cut-off with as many decimals as the score needs to be told apart from it
-const cutTxt = (c, v) => { for (let d = 2; d < 5; d++) if (v.toFixed(d) !== c.toFixed(d)) return c.toFixed(d); return c.toFixed(5); };
+const cutTxt = c => c.toFixed(2);
 const fmtRisk = RS.fmtRisk;
 // Version 5's 0.83 was measured only on tech companies set up 2020 to 2022, so at most about 6 years old when they filed
 // (audit, 20 Dec 2026: it was printed on 15-year-old companies). Older companies get no borrowed accuracy figure.
@@ -1594,7 +1591,7 @@ $("batchCsv").addEventListener("click", () => {
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const win = b => windowInfo(b.filed);
   const csv = ["company_number,name,accounts_made_up_to,accounts_filed,months_since_filing,scored_window_ends,accounts_overdue,status,score,band,what_the_band_means,public_record,main_worry,caution,changed_since_last_check,model_version",
-    ...BATCH.map(b => [b.number, b.name, b.madeUp, b.filed || "", win(b) ? win(b).months : "", win(b) ? win(b).end : "", b.overdue || "", b.status, b.risk === null ? "" : b.risk.toFixed(3), b.band, b.evidence || "", b.record || "", b.worry, b.caution, b.changed || "", b.version || ""].map(q).join(","))].join("\n");
+    ...BATCH.map(b => [b.number, b.name, b.madeUp, b.filed || "", win(b) ? win(b).months : "", win(b) ? win(b).end : "", b.overdue || "", b.status, b.risk === null ? "" : b.risk.toFixed(2), b.band, b.evidence || "", b.record || "", b.worry, b.caution, b.changed || "", b.version || ""].map(q).join(","))].join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "runway-batch.csv"; a.click();
 });
 

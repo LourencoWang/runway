@@ -27,16 +27,9 @@ const parse = s => {
   if (!/^(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$/.test(s)) return NaN;
   const v = Number(s.replace(/,/g, "")); return neg ? -v : v;
 };
-// A score with two decimals, unless rounding would make it look level with (or past) a band cut-off: GOLLM SC801607 showed
-// "0.39 Low" beside a cut-off of "0.39" (audit, 20 Dec 2026). Then three decimals.
-function fmtRisk(v, S) {
-  const cuts = S ? [S.medium, S.high].filter(c => typeof c === "number") : [];
-  for (let d = 2; d < 5; d++) {
-    const t = v.toFixed(d);
-    if (!cuts.some(c => t === c.toFixed(d) || (v < c) !== (+t < c))) return t;
-  }
-  return v.toFixed(5);
-}
+// A score, always with two decimals (the owner's choice, 23 Dec 2026). One very close to a cut-off can look level with it; the
+// risk level beside it is worked out from the full score.
+const fmtRisk = v => v.toFixed(2);
 const money = v => v === null || v === undefined ? "" : (v < 0 ? `(${Math.round(-v).toLocaleString("en-GB")})` : Math.round(v).toLocaleString("en-GB"));
 
 const MONEY = ["fixed","current","stocks","debtors","cash","credShort","credLong","provisions","equity","reserve","cashPrior"];

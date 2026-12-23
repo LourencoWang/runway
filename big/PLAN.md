@@ -80,3 +80,7 @@ With the levels set on practice (High: the riskiest 10% of going companies; Medi
 Limits: failed companies whose newest accounts were over a year old, or whose PDF couldn't be read, aren't in the test. Going companies were
 picked partly for still being fine today. The real chance of failing can't be read from the score. Profit and turnover are read without
 a cross-check. Finance, property and public bodies were left out.
+
+**On the website from 23 December 2026**, after the owner saw it. Companies that file electronically are scored from those figures. On 91 practice
+companies whose accounts exist both ways, the average score difference was 0.035 and 83 kept the same level. Group accounts are
+always read from the PDF, because their tagged figures are often the parent company's alone. This use of electronic figures was decided after the test.
