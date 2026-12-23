@@ -30,17 +30,22 @@ with zipfile.ZipFile(z) as zf:
         cat = r[ix["Accounts.AccountCategory"]].strip(); d = r[ix["Accounts.LastMadeUpDate"]].split("/")
         if cat not in ("FULL", "GROUP", "MEDIUM", "AUDIT EXEMPTION SUBSIDIARY") or len(d) != 3: continue
         made = "-".join(reversed(d))
-        if made < "2025-03-31" or not s0 or s0[:2] in ("64", "65", "66", "68", "84", "94") or s0 in ("74990", "98000", "99999"): continue
-        key = (cat, made[:7], s0[0]); row = {"company": num, "set": "big", "category": cat, "month": made[:7], "ind": s0[0], "sics": sics, "sector": sec, "inc": inc, "reg_status": r[ix["CompanyStatus"]].strip()}
+        if made < "2023-06-30" or not s0 or s0[:2] in ("64", "65", "66", "68", "84", "94") or s0 in ("74990", "98000", "99999"): continue
+        key = (cat, s0[0]); row = {"company": num, "set": "big", "category": cat, "month": made[:7], "ind": s0[0], "sics": sics, "sector": sec, "inc": inc, "reg_status": r[ix["CompanyStatus"]].strip()}
         nn = {norm_name(r[k]) for k in [ix["CompanyName"], *prevn] if r[k].strip()}; byname = [x for n in nn if len(n) > 5 for x in GN.get(n, [])]
         if byname and row["reg_status"] == "Active" and max(x[1] for x in byname) < "2026-09-01": byname = [("?", "")]   # an old notice for an active company is probably a namesake: use it for neither side
         f = sorted(x[1] for x in G.get(num, []) + byname if x[0] in FAIL)
-        if f and f[0] > made: fails.append({**row, "y": 1, "fail": f[0]})
-        elif num not in G and not byname and row["reg_status"] == "Active": pools[key].append(row)
+        if f and f[0] >= "2025-01-01" and inc < str(int(f[0][:4]) - 2) + f[0][4:]: fails.append({**row, "y": 1, "fail": f[0]})
+        elif num not in G and not byname and row["reg_status"] == "Active" and made >= "2025-01-01": pools[key].append(row)
 os.remove(z); todo, used = [], set()
-for f in sorted(fails, key=lambda x: h(x["company"])):
-    todo.append({**f, "match": f["company"]}); c = [p for p in sorted(pools[(f["category"], f["month"], f["ind"])], key=lambda x: h(x["company"])) if p["company"] not in used][:5]
-    for p in c: used.add(p["company"]); todo.append({**p, "y": 0, "fail": None, "match": f["company"]})
+CAP, NC = int(os.environ.get("CAP", "600")), int(os.environ.get("CONTROLS", "3"))
+for f in sorted(fails, key=lambda x: h(x["company"]))[:CAP]:
+    todo.append({**f, "match": f["company"], "before": f["fail"]}); c = []
+    for p in sorted(pools[(f["category"], f["ind"])], key=lambda x: h(f["company"] + x["company"], "ctrl|")):
+        if p["company"] in used or p["inc"] >= str(int(f["fail"][:4]) - 2) + f["fail"][4:]: continue
+        c.append(p)
+        if len(c) == NC: break
+    for p in c: used.add(p["company"]); todo.append({**p, "y": 0, "fail": None, "match": f["company"], "before": f["fail"]})
 print("failed", len(fails), "with matches", len(todo), collections.Counter((t["category"], t["y"]) for t in todo))
 marked = {}
 for p in sorted(glob.glob(f"{WORK}/archive/*.jsonl.gz")):

@@ -3,7 +3,7 @@
 import json, os, re, sys, time
 from playwright.sync_api import sync_playwright
 todo = json.load(open(sys.argv[1])); out = open(sys.argv[2], "w"); end = time.time() + 60 * float(sys.argv[3]); SITE = os.environ.get("RUNWAY_SITE", "https://runwaycheck.co.uk")
-JS = """async ({ n }) => { let r; try { r = await fetch('https://api.runwaycheck.co.uk/accounts-pdf?company=' + n); } catch (e) { return { err: 'network' }; }
+JS = """async ({ n, before }) => { let r; try { r = await fetch('https://api.runwaycheck.co.uk/accounts-pdf?company=' + n + (before ? '&before=' + before : '')); } catch (e) { return { err: 'network' }; }
   if (!r.ok) return { err: (await r.json()).error, status: r.status }; const filed = r.headers.get('X-Filed'), madeUp = r.headers.get('X-Made-Up'), b = new Uint8Array(await r.arrayBuffer());
   const x = await Promise.race([RunwayPdf.readPdf(b, { madeUp, keep: true, maxPages: 120, extras: EXTRAS }), new Promise((_, n) => setTimeout(() => n(new Error('too slow')), 300000))]).catch(e => ({ err2: String(e && e.message) }));
   return { madeUp, filed, bytes: b.length, ok: !!x.ok, why: x.why, page: x.page, pages: x.pages, scanned: x.scanned, ms: x.ms, unit: x.unit, currency: x.currency, bs: x.balanceSheet, checks: x.checks, derived: x.derived, extra: x.extra, words: x.words, tops: x.ok ? undefined : x.tops, err2: x.err2 }; }"""
@@ -23,8 +23,8 @@ with sync_playwright() as p:
         t0 = time.time()
         if pg is None or i % 25 == 0:   # a fresh page now and then keeps memory down
             if pg: pg.close()
-            pg = b.new_page(); pg.goto(f"{SITE}/faq.html", wait_until="load"); pg.add_script_tag(url=f"{SITE}/assets/pdf-reader.js?v=10"); pg.set_default_timeout(330000)
-        try: r = pg.evaluate(JS, {"n": t["company"]})
+            pg = b.new_page(); pg.goto(f"{SITE}/faq.html", wait_until="load"); pg.add_script_tag(url=f"{SITE}/assets/pdf-reader.js?v=12"); pg.set_default_timeout(330000)
+        try: r = pg.evaluate(JS, {"n": t["company"], "before": t.get("before")})
         except Exception as e: r = {"err": "page " + str(e)[:120]}; pg = None
         if r.get("extra"): r["extra"]["pl"] = tidy(r["extra"].get("pl"))
         r["words"] = tidy(r.get("words")); out.write(json.dumps({**t, "r": r}) + "\n"); out.flush(); done += 1

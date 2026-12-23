@@ -36,3 +36,17 @@ Nothing goes on the website without the owner seeing it first.
 failed companies. Notices that give no number are now matched on the company's present or previous name, and accounts of type
 "audit exemption subsidiary" are included. If the test still holds fewer than 40 big failed companies, the rule above stands: no big
 company is scored, and the result is reported as a first look only.
+
+**Result of the first collection (23 December 2026).** 84 failed and 396 going companies were read, only 15 of the failed ones big and in
+the test. Under the rule above that is too few, so the test was not opened. Practice group only: AUC 0.72 for the model on big
+companies (22 failed), 0.82 for equity / assets alone.
+
+**Amendment 2 (23 December 2026, test still unopened).** The lookup service can now fetch the accounts a company had on file at an earlier
+date. So: failures come from January 2025 onwards (a random 600 by hash), the accounts used are the newest filed **before the first
+insolvency notice**, and each failed company gets 3 going companies of the same accounts type and industry, judged on the newest
+accounts *they* had filed before **that same date**. Only accounts filed in the 12 months before that date count, for both. Going
+companies are Active today with no notice. This replaces matching on the month of accounts. The start date for accounts no longer
+applies. Inputs, test split (by the same hash), and the rule for offering it are unchanged, and because equity / assets alone did so well in
+practice, a second candidate is fixed now: the same ridge model using only equity / assets, liabilities / assets, accumulated
+profit / assets, current ratio and cash / short-term debt. Whichever of the two does better in cross-validation on practice is the one
+tested, once.

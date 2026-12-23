@@ -3,9 +3,9 @@ name: big-study
 on:
   workflow_dispatch:
     inputs:
-      parts: { description: "JSON list of parts", default: "[0,1,2,3,4,5,6,7,8,9,10,11]" }
-      marked: { description: "Electronic filers to compare", default: "600" }
-      minutes: { description: "Minutes per part", default: "240" }
+      parts: { description: "JSON list of parts", default: "[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]" }
+      marked: { description: "Electronic filers to compare", default: "0" }
+      minutes: { description: "Minutes per part", default: "300" }
 permissions: { contents: write }
 concurrency: pdf-lab
 jobs:
