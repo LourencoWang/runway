@@ -123,7 +123,7 @@ function parseWith(words, L, o, split) {
     const inCol = n => cols.some(c => Math.abs(c.x - n.x) < 1.3 * H), small = n => Math.abs(n.v) < 40 && n.v !== 0 && !/[,.(]/.test(n.t);
     if (cols.length) { while (nums.length && small(nums[0]) && !inCol(nums[0])) lab.push(nums.shift().t); }
     else while (nums.length > 1 && small(nums[0]) && nums.slice(1).some(n => Math.abs(n.v) >= 100)) lab.push(nums.shift().t);
-    const at = n => byEnd ? n.x : n.cx, A = nums.filter(n => at(n) < mid), B = nums.filter(n => at(n) >= mid), c = head ? (curLeft ? A : B) : solo ? nums : nums.slice(0, 1), p = head ? (curLeft ? B : A) : solo ? [] : nums.slice(1, 2);
+    const at = n => byEnd ? n.x : n.cx, A = nums.filter(n => at(n) < mid), B = nums.filter(n => at(n) >= mid), now = o.swap ? !curLeft : curLeft, c = head ? (now ? A : B) : solo ? nums : nums.slice(0, 1), p = head ? (now ? B : A) : solo ? [] : nums.slice(1, 2);
     rows.push({ label: lab.join(" ").toLowerCase().replace(/[^a-z&/()'\- ]/g, " ").replace(/\s+/g, " ").replace(/^[^a-z]+/, "").replace(/^([a-z]{1,2} )+(?=[a-z-]{4})/, "").replace(/[a-z]{5,}/g, known).replace(/\bduc\b|\bduo\b/g, "due").replace(/\bonc\b|\bono\b/g, "one").replace(/\b(vear|ycar|yoar|vcar|yearr)\b/g, "year").replace(/\bcarnings\b/g, "earnings").replace(/\b(asscts|assots|asseis)\b/g, "assets").replace(/\b(ner|nct|nel)\b(?= (current|assets|liab))/g, "net").trim(), cur: c.map(n => n.v), prev: p.map(n => n.v), y: l.c });
   }
   rows.forEach((r, i) => { const n = rows[i + 1]; if (n && /less( current)?$/.test(r.label) && /^(current )?liabilit/.test(n.label) && n.cur.length && ![...r.cur, ...r.prev].some(v => v)) { r.cur = []; r.prev = []; } });

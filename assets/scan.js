@@ -3,7 +3,7 @@
 // when they add up. Results are kept in this browser, so a company's PDF is read once per set of accounts. One PDF at a time.
 (function () {
 "use strict";
-const READER = "assets/pdf-reader.js?v=10", KEY = "runway-scans-v10", KEEP = 80, NOTE = /filed as a PDF or on paper/;
+const READER = "assets/pdf-reader.js?v=11", KEY = "runway-scans-v11", KEEP = 80, NOTE = /filed as a PDF or on paper/;
 let last = Promise.resolve();
 const store = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } };
 function keep(id, v) { try { const s = store(); s[id] = { ...v, at: Date.now() }; const k = Object.keys(s).sort((a, b) => s[b].at - s[a].at); for (const x of k.slice(KEEP)) delete s[x]; localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
@@ -28,7 +28,8 @@ async function read(d, o) {
   last = turn;
   const x = await Promise.race([turn, stop]); ended = true;
   if (!x || !x.ok) return x || { ok: false };
-  const v = { bs: { ...x.balanceSheet, currency: x.currency || "GBP", group: /consolidated|group (balance|statement)/i.test(String(x.text || "").slice(0, 600)) }, page: x.page, pages: x.pages };
+  const b = { ...x.balanceSheet }; if (b.prepaid && b.current !== null) b.current += b.prepaid; delete b.prepaid;   // as the model's own reader counts prepayments shown on their own line
+  const v = { bs: { ...b, currency: x.currency || "GBP", group: /consolidated|group (balance|statement)/i.test(String(x.text || "").slice(0, 600)) }, page: x.page, pages: x.pages };
   keep(idOf(d), v); return use(d, v);
 }
 window.RunwayScan = { is, cached, read, has: n => Object.keys(store()).some(k => k.startsWith(n + "|")) };
