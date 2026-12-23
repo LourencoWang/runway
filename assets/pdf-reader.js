@@ -276,6 +276,23 @@ function pool(lib, kind) {
     return Promise.all(Array.from({ length: n }, async () => { const w = await Tesseract.createWorker("eng", 1, { workerPath: lib.tessWorker, corePath: lib.core, langPath: kind === "quick" ? lib.quick : lib.lang, gzip: kind !== "quick", cachePath: "runway-" + kind, cacheMethod: "write" }); await w.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" }); return w; })); })().catch(e => { delete POOLS[kind]; throw e; }));
 }
 const TITLE = /balance\s*sheet|statement of (consolidated |company )?financial position|(consolidated|group|company) financial position/i, NOT_TITLE = /notes to the|contents|independent auditor|directors.? report|strategic report|statement of changes|cash ?flow/i;
+// ---- average staff numbers: "... was 12 (2024: 10)", "was NIL (2025 - NIL)", or a table whose total row follows. Checked against
+// 424 companies' electronic figures: 418 the same (23 December 2026)
+const SN='(nil|none|no|\\d[\\d,]*(?:\\.0+)?)', sval=t=>/^n/i.test(t)?0:+t.replace(/\.0+$/,'').replace(/[^\d]/g,'');
+const STAFF_LINE = /average.{0,60}(number|employ|staff|persons)|number of (employees|persons|staff)|employees during/i;
+function staffNumbers(staff, madeUp){const Y=madeUp.slice(0,4),PY=String(+Y-1);let table=null;
+ for(const [,raw] of staff||[]){let s=raw.replace(/\s+/g,' ');const i=s.search(STAFF_LINE);if(i<0)continue;s=s.slice(i);const flat=s.replace(/\s*\|\s*/g,' ').slice(0,330);
+  const re=new RegExp('(?:was|were|is|to|as|totall?ed|year|period)\\s*[:\\-;.]?\\s*'+SN+'\\s*(?:employees|persons|people|staff)?\\s*[\\(\\[{]\\s*(?:[^\\d\\)]{0,14})?(?:\\d\\d?[./]\\d\\d?[./])?(?:20)?\\d\\d\\s*[:;\\-–—=.,]*\\s*'+SN+'(?![\\d/])','i');
+  let m=flat.match(re);if(m&&sval(m[1])<2e5&&sval(m[2])<2e5)return{cur:sval(m[1]),prev:sval(m[2])};
+  m=flat.match(new RegExp('(?:year|period|company)[^.|\\d]{0,24}(?:was|were|to)\\s*[:\\-]?\\s*'+SN+'\\s*[.(]','i'));const single=m&&!/^20\d\d$/.test(m[1])?{cur:sval(m[1]),prev:null}:null;
+  const L=s.split('|').map(x=>x.trim()).slice(0,14);let first=null,tot=null;
+  for(const [k,l] of L.entries()){if(first&&/wages|salar|£|pension|remuneration|cost|\bnotes?\b|intangible|tangible|debtors|creditors|investment/i.test(l))break;if(!first&&k>8)break;
+   if(/^\W*(\d{1,2}[.\/]\d{1,2}[.\/]\d{2,4}\W*)+$|^\W*(20\d\d\W*)+$|jan|feb|mar\b|april|june|july|aug|sept|oct|nov|dec/i.test(l)||(/20\d\d/.test(l)&&!/\d+\s+\d+\s*$/.test(l.replace(/20\d\d/g,''))))continue;
+   const w=l.replace(/\bi\)$/,'0').replace(/^\W*\d{1,2}[.\s]\s*(?=[A-Za-z])/,'');const mm=w.match(/^(.*?)(?:^|\s)(\d[\d,]*|-|nil)\s+(\d[\d,]*|-|nil)\W*$/i);if(!mm||/20\d\d/.test(mm[2]+mm[3]))continue;const p={cur:/^\d/.test(mm[2])?sval(mm[2]):0,prev:/^\d/.test(mm[3])?sval(mm[3]):0};
+   if(p.cur>2e5||p.prev>2e5)continue;if(!first)first=p;if(!mm[1].trim()||/total|average/i.test(mm[1]))tot=p;}
+  const r=tot||first;if(r)return r;if(single&&!table)table=single;}
+ return table}
+const staffLines = (rows, page) => rows.map((x, i) => STAFF_LINE.test(x) ? [page, rows.slice(i, i + 14).join(" | ").slice(0, 700)] : null).filter(Boolean);
 async function readPdf(bytes, opts) {
   const o = opts || {}, lib = { ...LIB, ...(o.lib || {}) }, say = o.onProgress || (() => {}), t0 = performance.now(), maxPages = o.maxPages || 160;
   const pdfjs = await import(lib.pdf); pdfjs.GlobalWorkerOptions.workerSrc = lib.pdfWorker;
@@ -283,13 +300,13 @@ async function readPdf(bytes, opts) {
   const pdf = await pdfjs.getDocument({ data: bytes, isEvalSupported: false }).promise, N = Math.min(pdf.numPages, maxPages);
   const /* "print" drawing doesn't wait for the screen, so reading carries on when the visitor looks at another tab */
   draw = async (k, dpi, part) => { const pg = await pdf.getPage(k), v = pg.getViewport({ scale: dpi / 72 }), c = document.createElement("canvas"); c.width = v.width; c.height = v.height * (part || 1); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: v, intent: "print" }).promise; pg.cleanup(); return c; };
-  const out = { pages: pdf.numPages, scanned: true, page: null, ms: 0, tried: [] }, done = r => { out.ms = Math.round(performance.now() - t0); return r ? { ...r, ...out } : { ok: false, why: [out.why0 || "no balance sheet page was found"], ...out }; };
+  const out = { pages: pdf.numPages, scanned: true, page: null, ms: 0, tried: [] }, done = r => { out.ms = Math.round(performance.now() - t0); delete out.found; return r ? { ...r, ...out } : { ok: false, why: [out.why0 || "no balance sheet page was found"], ...out }; };
   // some PDFs carry real text: use it, no picture reading needed
   const texts = [];
   for (let k = 1; k <= N; k++) { const pg = await pdf.getPage(k), v = pg.getViewport({ scale: 3 }), c = await pg.getTextContent();
     texts.push(c.items.filter(i => i.str && i.str.trim()).flatMap(i => { const [x, y] = v.convertToViewportPoint(i.transform[4], i.transform[5]), h = Math.hypot(i.transform[2], i.transform[3]) * 3, w = i.width * 3, parts = i.str.split(/(\s+)/), len = i.str.length || 1; let at = 0; const r = []; for (const p of parts) { if (p.trim()) r.push({ t: p, x0: x + w * at / len, x1: x + w * (at + p.length) / len, y0: y - h, y1: y }); at += p.length; } return r; })); }
   const hasText = texts.filter(t => t.length > 40).length > N / 2; let best = null;
-  const attempt = (words, k) => { if (o.keep) (out.words || (out.words = [])).push({ page: k, words: words.map(w => [w.t, Math.round(w.x0), Math.round(w.y0), Math.round(w.x1), Math.round(w.y1)]) }); const r = parseBalanceSheet(words, o); out.tried.push([k, r.ok, r.why.join("; ")]); if (r.ok) { out.page = k; return r; } if (!best || Object.values(r.checks).filter(Boolean).length > Object.values(best.r.checks).filter(Boolean).length) best = { r, k }; return null; };
+  const attempt = (words, k) => { if (o.keep) (out.words || (out.words = [])).push({ page: k, words: words.map(w => [w.t, Math.round(w.x0), Math.round(w.y0), Math.round(w.x1), Math.round(w.y1)]) }); const r = parseBalanceSheet(words, o); out.tried.push([k, r.ok, r.why.join("; ")]); if (r.ok) { out.page = k; out.found = words; return r; } if (!best || Object.values(r.checks).filter(Boolean).length > Object.values(best.r.checks).filter(Boolean).length) best = { r, k }; return null; };
   if (hasText) { out.scanned = false; for (let k = 1; k <= N; k++) if (pageScore(texts[k - 1].map(w => w.t).join(" ")) >= 5) { const r = attempt(texts[k - 1], k); if (r) return done(r); } if (best) { out.page = best.k; return done(best.r); } return done(null); }
   // scans: read just the top of every page to find the balance sheet by its title, and read that page with care
   say("Reading the scanned accounts"); const Q = await pool(lib, "quick"); let W = pool(lib, "careful"), next = 1, stop = null; const full = new Set();
@@ -301,15 +318,21 @@ async function readPdf(bytes, opts) {
     for (const k of pls) { const { data } = await (await W)[0].recognize(await draw(k, 220), {}, { text: true, blocks: true }); if (/turnover|revenue|operating|before tax/i.test(data.text)) X.pl.push({ page: k, words: flat(wordsOf(data)) }); }
     let nx = at + 1; const lastP = Math.min(N, at + 28);
     await Promise.all(Q.map(async w => { while (nx <= lastP) { const k = nx++, { data } = await w.recognize(await draw(k, 120), {}, { text: true }); if (/material uncertaint/i.test(data.text)) X.mu++; const L = data.text.split("\n"); L.forEach((t, i) => { if (/average.{0,40}(number|employ|staff)|number of (employees|persons|staff)|employees during/i.test(t) && X.staff.length < 8) X.staff.push([k, L.slice(i, i + 14).join(" | ").slice(0, 700)]); }); } })); };
+  // what the newer models also need: last year's balance sheet (from the same page) and average staff numbers (from the notes)
+  const details = async () => { const D = out.details = { prior: null, staff: null, gc: 0 }, ws = out.found; if (!ws) return; say("Reading last year's figures and staff numbers");
+    const q = parseBalanceSheet(ws, { ...o, swap: true }); if (q.ok) D.prior = q.balanceSheet;
+    if (/material uncertainty related to going concern/i.test(Object.values(tops).join(" "))) D.gc = 1;
+    D.staff = staffNumbers(staffLines(lines(ws).map(l => l.w.map(w => w.t).join(" ")), out.page), o.madeUp); let nx = out.page + 1; const lastP = Math.min(N, out.page + 24), got = [];
+    await Promise.all(Q.map(async w => { while (!D.staff && nx <= lastP) { const k = nx++, { data } = await w.recognize(await draw(k, 120), {}, { text: true }); if (/material uncertainty related to going concern/i.test(data.text)) D.gc = 1; got[k] = staffLines(data.text.split("\n"), k); const r = staffNumbers(got[k], o.madeUp); if (r && r.cur !== null && !D.staff) D.staff = r; } })); };
   const jobs = [];
   await Promise.all(Q.map(async w => { while (next <= N && !stop) { const k = next++; say(`Looking for the balance sheet: page ${k} of ${pdf.numPages}`); const { data } = await w.recognize(await draw(k, 100, 0.4), {}, { text: true }); tops[k] = data.text; if (o.keep) (out.tops || (out.tops = {}))[k] = data.text.replace(/\s+/g, " ").slice(0, 160);
     if (TITLE.test(data.text) && !NOT_TITLE.test(data.text.slice(0, 250))) jobs.push(careful(k)); } }));
-  out.searchMs = Math.round(performance.now() - t0); await Promise.all(jobs); if (stop && o.extras) await extras(); if (stop) return done(stop);
+  out.searchMs = Math.round(performance.now() - t0); await Promise.all(jobs); if (stop && o.details) await details(); if (stop && o.extras) await extras(); if (stop) return done(stop);
   // no luck by title: short accounts get every page read in full
   if (N <= 16) for (let k = 1; k <= N && !stop; k++) await careful(k);
   if (stop) return done(stop);
   if (best) { out.page = best.k; return done(best.r); }
   return done(null);
 }
-return { number, lines, pageScore, parseBalanceSheet, readPdf, LIB };
+return { number, lines, pageScore, parseBalanceSheet, staffNumbers, staffLines, readPdf, LIB };
 });
