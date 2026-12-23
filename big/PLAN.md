@@ -31,3 +31,8 @@ result is still published.
 
 **What it can't show.** The real chance of failing: failed companies are far more common here than in life. Any score would be a ranking.
 Nothing goes on the website without the owner seeing it first.
+
+**Amendment 1 (23 December 2026, before any accounts were read for the test).** Matching notices by company number alone found only 62
+failed companies. Notices that give no number are now matched on the company's present or previous name, and accounts of type
+"audit exemption subsidiary" are included. If the test still holds fewer than 40 big failed companies, the rule above stands: no big
+company is scored, and the result is reported as a first look only.
