@@ -45,3 +45,7 @@ wasn't logged at all until this correction. From the next log on, every line nam
 `pick.py` chooses the day's companies, `score.py` checks them on the website, `seal.py` fingerprints the logs,
 `.github/workflows/prospective-log.yml` runs all three every day. `v5/sector_map.py` works out each company's sector from
 Companies House's free monthly company data.
+
+**Change of 23 December 2026.** Some filing software marks staff numbers "divide by 100", so 2 people read as 0.02. From today's
+fix, the lookup service takes the number as printed. Scores recorded before then used the wrong staff number for roughly 1 in 8
+companies that file electronically; they are left as recorded.

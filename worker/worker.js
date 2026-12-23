@@ -85,8 +85,8 @@ const app = {
     // round: a copy without history can't answer a request that needs it.) X-Runway-Cache says whether Companies House
     // was asked (miss) or not (hit); the alert job uses it to pause only after lookups that cost Companies House requests.
     const withHistory = url.searchParams.get("history") !== "0";
-    const fullKey = new Request(`https://runway-lookup.cache/v12/${number}`);
-    const cacheKey = withHistory ? fullKey : new Request(`https://runway-lookup.cache/v12/${number}/nohistory`);
+    const fullKey = new Request(`https://runway-lookup.cache/v13/${number}`);
+    const cacheKey = withHistory ? fullKey : new Request(`https://runway-lookup.cache/v13/${number}/nohistory`);
     const cache = caches.default;
     const hit = await cache.match(cacheKey);
     if (hit) return withHeaders(hit, { ...cors, "X-Runway-Cache": "hit" });
@@ -416,8 +416,10 @@ export function parseIxbrl(doc) {
   for (const m of doc.matchAll(/<(?:[\w-]+:)?nonFraction\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:[\w-]+:)?nonFraction>)/gi)) {
     const tag = m[1], name = (attr(tag, "name") || "").split(":").pop(), ref = attr(tag, "contextRef");
     if (!(ref in ctx)) continue;
-    const v = num(tag, text(m[2] || ""));
+    let v = num(tag, text(m[2] || ""));
     if (v === null) continue;
+    // some filing software marks staff numbers "divide by 100": 2 people would read as 0.02. Take the number as printed (23 Dec 2026)
+    if (XPAT.employees.test(name) && Number(attr(tag, "scale") || 0) < 0) v *= 10 ** -Number(attr(tag, "scale")), v = Math.round(v * 100) / 100;
     const [d, dims, isInst] = ctx[ref];
     const xk = Object.keys(XPAT).find(k => XPAT[k].test(name));   // v5: facts the balance sheet reader ignores (read_extra)
     if (xk) { const k = xk + "|" + d, old = xv[k]; if (!old || (old[1] && !dims)) xv[k] = [v, dims]; }

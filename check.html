@@ -492,7 +492,7 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
 <div class="loader" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M37.59 17.66 A15 15 0 1 1 30.34 10.41" stroke="#f5f5f2" stroke-width="5" fill="none"/><circle cx="34.61" cy="13.39" r="3.6" fill="#4169e1"/></svg></div>
 <div class="note cnmsg" id="cnMsg" aria-live="polite"></div>
 <div class="dash">
-  <aside class="side" id="side" aria-label="Sections"><a href="#ov" data-sec="ov">Overview</a><a href="#healthP" data-sec="healthP">Financial health</a><a href="#evP" data-sec="evP">Evidence<span id="cEv"></span></a><a href="#drivers" data-sec="drivers">Score drivers<span id="cDrv"></span></a><a href="#bsP" data-sec="bsP">Balance sheet</a><a href="#nums" data-sec="nums">Ratios<span id="cRat"></span></a><a href="#filingP" data-sec="filingP">Filing record<span id="cFil"></span></a><a href="#trend" data-sec="trend">Score history</a><a href="#figures" data-sec="figures">Your figures</a><a href="#batch" data-sec="batch">Portfolio check</a><p class="model">Model v5 for every rated sector (v5.1 for construction and for wholesale and retail); v4 when a filing can't be read electronically. Accuracy for the company's sector is shown with each result.</p></aside>
+  <aside class="side" id="side" aria-label="Sections"><a href="#ov" data-sec="ov">Overview</a><a href="#healthP" data-sec="healthP">Financial health</a><a href="#evP" data-sec="evP">Evidence<span id="cEv"></span></a><a href="#drivers" data-sec="drivers">Score drivers<span id="cDrv"></span></a><a href="#bsP" data-sec="bsP">Balance sheet</a><a href="#nums" data-sec="nums">Ratios<span id="cRat"></span></a><a href="#filingP" data-sec="filingP">Filing record<span id="cFil"></span></a><a href="#trend" data-sec="trend">Score history</a><a href="#figures" data-sec="figures">Your figures</a><a href="#batch" data-sec="batch">Portfolio check</a><p class="model">Model v5 for every rated sector (v5.1 for construction and for wholesale and retail); v4 when its details can't be read. Accuracy for the company's sector is shown with each result.</p></aside>
   <div class="dmain" id="tool">
     <div class="stick-sentinel" id="sentinel" aria-hidden="true"></div>
     <section class="pn alerts" id="alerts" hidden aria-labelledby="alertsH"><div class="ph"><h2 id="alertsH">On the public record</h2><span class="pm" id="alertsMeta"></span></div><div class="pb" id="alertsBody"></div></section>
@@ -587,7 +587,7 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
       <div><b>Get in touch</b><p><a href="https://www.linkedin.com/in/lourencowang">Message me on LinkedIn</a></p></div>
       <nav class="flinks" aria-label="About RunwayCheck"><a href="/warning-signs.html">Warning signs</a><a href="/job.html">Check a job offer</a><a href="/faq.html">FAQ</a><a href="/accuracy.html">Accuracy</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/status.html">Service status</a><a href="https://github.com/LourencoWang/runway">Code on GitHub</a></nav>
     </div>
-    <div class="base"><span>RunwayCheck is not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Model v5 for every rated sector (v5.1 for construction and for wholesale and retail; v4 when a filing can't be read electronically), updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
+    <div class="base"><span>RunwayCheck is not affiliated with Companies House or any credit reference agency. Scores are statistical rankings, not financial advice. Contains public sector information licensed under the Open Government Licence v3.0.</span><span>Model v5 for every rated sector (v5.1 for construction and for wholesale and retail; v4 when its details can't be read), updated December 2026 (<a href="https://github.com/LourencoWang/runway/commits/main" target="_blank" rel="noopener">changes</a>).</span></div>
   </div>
 </footer>
 <script src="model/site_model.js?v=53"></script>
@@ -1463,7 +1463,7 @@ async function finishPendingSave() {
 }
 addEventListener("beforeprint", () => {
   const ht = document.querySelector(".howto"); ht.dataset.was = ht.open; ht.open = true; document.querySelectorAll("details.more").forEach(d => { d.open = true; });
-  $("printhead").textContent = `RunwayCheck report, made ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} at ${location.origin}${location.pathname}. Model v5 for every rated sector (v5.1 for construction and for wholesale and retail), v4 when a filing can't be read electronically. Not financial advice.`;
+  $("printhead").textContent = `RunwayCheck report, made ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} at ${location.origin}${location.pathname}. Model v5 for every rated sector (v5.1 for construction and for wholesale and retail), v4 when its details can't be read. Not financial advice.`;
 });
 addEventListener("afterprint", () => { const ht = document.querySelector(".howto"); ht.open = ht.dataset.was === "true"; });
 
