@@ -594,27 +594,33 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
 <script src="model/site_model_tech.js?v=53"></script>
 <script src="model/site_model_v5.js?v=53"></script>
 <script src="model/site_model_v51.js?v=53"></script>
+<script src="model/site_model_big.js?v=1"></script>
+<script src="model/big.js?v=1"></script>
 <script src="model/engine.js?v=53"></script>
 <script src="assets/data/benchmarks.js"></script>
-<script src="assets/score-core.js?v=55"></script>
-<script src="assets/scan.js?v=3"></script>
+<script src="assets/score-core.js?v=56"></script>
+<script src="assets/scan.js?v=4"></script>
 <script src="assets/resolve.js"></script>
 <script>
 {
 // The rating logic (which model scores a company, the inputs it gets, when there is no rating) lives in assets/score-core.js,
 // shared with My companies and the alert job. Inputs without their own v5 facts take the looked-up company's, if it's the one shown.
-const RS = RunwayScore, RSC = RS.create(null, { fallbackV5: i => { const X = liveExtra(); return X && X.v5 && X.filed === i.filed ? X.v5 : null; } });
+const RS = RunwayScore, RSC = RS.create(null, { fallbackV5: i => { const X = liveExtra(); return X && X.v5 && X.filed === i.filed ? X.v5 : null; },
+  fallbackBig: i => { const X = liveExtra(); return X && X.big && X.filed === i.filed ? X.big : null; } });
 const { E4, E5, EV, V5_SECTOR, V51_SECTOR, MS, v5Of, v5Read, hasV5, modelFor, E, v5Only } = RSC;
 const DS = RS.dataStore();   // the grants and Gazette files this page has loaded
 
 
 // ---- financial health (balance sheet only, plain rules) and evidence quality (what the result rests on)
-const SX = i => MS(i.sector) || MS("tech");   // the company's sector's training figures
+const isBig = i => modelFor(i) === 6, BIG_S = RSC.BIG_S;   // scored by the big-company model
+const SX = i => isBig(i) ? BIG_S : MS(i.sector) || MS("tech");   // the company's sector's training figures
 // "Typical" figures shown on the page: the middle values of ordinary companies' latest accounts (assets/data/benchmarks.js,
 // built from the accounts archive) where there are enough, otherwise the training sample's. Display only: never used in the score.
 const POP = typeof BENCH !== "undefined" && BENCH && BENCH.sectors ? BENCH : null;
 const popOf = sec => POP && POP.sectors[MODEL.sectors[sec] ? sec : "tech"];
 const TYP = sec => { const p = popOf(sec); return { ...(MS(sec) || MS("tech")).median, ...(p ? Object.fromEntries(Object.entries(p.median).filter(([, v]) => v !== null)) : {}) }; };
+const TYPI = i => isBig(i) ? BIG_S.median : TYP(i.sector);
+const shownFor = r => r.big ? r.S.shown : SHOWN;
 function drawHealth(i) {
   const n = v => (v === "" || v === null || v === undefined || Number.isNaN(+v)) ? null : +v;
   const cur = n(i.current), cl = n(i.credShort), eq = n(i.equity), cash = n(i.cash), cp = n(i.cashPrior);
@@ -623,7 +629,7 @@ function drawHealth(i) {
   const G = "var(--calm)", A = "var(--amber)", B = "var(--brick)";
   const rows = [];
   const cr = cl > 0 ? cur / cl : Infinity;
-  rows.push(["Liquidity", cl > 0 ? `Current assets cover short-term debt ${cr.toFixed(2)}x (typical for ${SECTOR_NAMES[MODEL.sectors[i.sector] ? i.sector : "tech"]} ${TYP(i.sector).X4.toFixed(2)}x)` : "No short-term debt reported, so there's no ratio to compare", cl <= 0 ? ["None reported", "var(--soft)"] : cr >= 1.5 ? ["Strong", G] : cr >= 1 ? ["Adequate", A] : ["Weak", B]]);
+  rows.push(["Liquidity", cl > 0 ? `Current assets cover short-term debt ${cr.toFixed(2)}x (typical for ${isBig(i) ? "a big company" : SECTOR_NAMES[MODEL.sectors[i.sector] ? i.sector : "tech"]} ${TYPI(i).X4.toFixed(2)}x)` : "No short-term debt reported, so there's no ratio to compare", cl <= 0 ? ["None reported", "var(--soft)"] : cr >= 1.5 ? ["Strong", G] : cr >= 1 ? ["Adequate", A] : ["Weak", B]]);
   const ea = eq / ta;
   rows.push(["Capital position", eq < 0 ? `Liabilities exceed assets by £${money(-eq)} on the balance sheet. On its own this doesn't mean the company can't pay its debts; shareholder or investor loans often sit here` : `Net assets £${money(eq)}, ${(ea * 100).toFixed(0)}% of total assets`, eq < 0 ? ["Weak", B] : ea < 0.2 ? ["Thin", A] : ["Strong", G]]);
   if (cash !== null && cp !== null && cp > 0) {
@@ -696,9 +702,9 @@ function drawDash(i, r) {
   $("coCells").innerHTML = cells.map(([k, v], x) => `<div><dt>${k}</dt><dd${x === 1 && v !== "-" && v !== "active" ? ' style="color:var(--brick)"' : ""}>${esc(v.charAt(0).toUpperCase() + v.slice(1))}</dd></div>`).join("");
   if (!r) $("hzn").textContent = "12 months from filing";
   try { drawHealth(i); drawEvidence(i, r); } catch (e) { console.error(e); }
-  $("stripMeta").textContent = r ? `${SECTOR_NAMES[r.sector]} cut-offs ${cutTxt(r.S.medium, r.risk)} and ${cutTxt(r.S.high, r.risk)}` : "";
+  $("stripMeta").textContent = r ? `${r.big ? "big company" : SECTOR_NAMES[r.sector]} cut-offs ${cutTxt(r.S.medium, r.risk)} and ${cutTxt(r.S.high, r.risk)}` : "";
   $("bigScore").textContent = r ? fmtRisk(r.risk, r.S) : "-"; $("bigScore").style.color = !r ? "var(--soft)" : (() => { const t = standing(i, r, liveExtra()); return t.news ? "var(--brick)" : tone(r.band); })();
-  const T = SX(i).risk_quarter, M = TYP(i.sector), raw = r ? r.raw : {};
+  const T = SX(i).risk_quarter, M = TYPI(i), raw = r ? r.raw : {};
   const bad = (x, v) => { const t = T[x]; return !!t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); };
   const cur = n(i.current), cl = n(i.credShort), cash = n(i.cash), cp = n(i.cashPrior), eq = n(i.equity);
   const k = [];
@@ -708,7 +714,7 @@ function drawDash(i, r) {
   k.push(["Cash at bank", cash === null ? "n/a" : "£" + money(cash), cash !== null && cp !== null ? (cash >= cp ? `up £${money(cash - cp)} on the year` : `down £${money(cp - cash)} on the year`) : "no earlier figure", cash !== null && cp !== null ? (cash >= cp ? "var(--calm)" : "var(--brick)") : ""]);
   const fx = (x, label) => { const v = raw[x]; k.push([label, Number.isFinite(v) ? fmtF(x, v) : v === Infinity ? "no debt" : "n/a", `typical ${fmtF(x, M[x])}`, bad(x, v) ? "var(--brick)" : ""]); };
   fx("X4", "Current ratio"); fx("X2", "Liabilities / assets");
-  const tm = n(i.tm01); k.push(["Directors or secretaries leaving", tm === null ? "0" : String(tm), `24 months, typical ${fmtF("tm01_24m", M.tm01_24m)}`, tm > 0 ? "var(--amber)" : ""]);
+  const tm = n(i.tm01); k.push(["Directors or secretaries leaving", tm === null ? "0" : String(tm), M.tm01_24m === undefined ? "in the last 24 months" : `24 months, typical ${fmtF("tm01_24m", M.tm01_24m)}`, tm > 0 ? "var(--amber)" : ""]);
   $("kpis").innerHTML = k.map(([a, b, s, c]) => `<div><p class="k">${a}</p><p class="v"${c ? ` style="color:${c}"` : ""}>${esc(b)}</p><p class="s">${esc(s)}</p></div>`).join("");
   const bs = [["Fixed assets", i.fixed], ["Current assets", i.current], ["of which stocks", i.stocks, 1], ["of which debtors", i.debtors, 1], ["of which cash", i.cash, 1],
     ["Creditors due within a year", i.credShort], ["Creditors due after a year", i.credLong], ["Provisions", i.provisions], ["Net assets", i.equity], ["Profit and loss reserve", i.reserve], ["Cash at previous year-end", i.cashPrior]];
@@ -716,7 +722,7 @@ function drawDash(i, r) {
   $("bsMeta").textContent = i.madeUp ? fmtDate(i.madeUp) : "";
   { const st = MS(i.sector) || MS("tech"), sn = SECTOR_NAMES[MODEL.sectors[i.sector] ? i.sector : "tech"];
     const pop = popOf(i.sector), train = st && st.n_train ? `the ${st.n_train.toLocaleString("en-GB")} sets of ${sn} companies' accounts RunwayCheck was trained on (filed 2012 to 2023), ${Math.round(100 * st.failed_train / st.n_train)}% of them followed by insolvency within a year: a sample rich in failures, not every company on the register` : "";
-    $("typNote").textContent = pop ? `Typical balance-sheet figures are the middle value among ${pop.companies.toLocaleString("en-GB")} active ${sn} companies' latest accounts filed at Companies House between ${fmtDate(POP.archive_days[0])} and ${fmtDate(POP.archive_days[1])}.${train ? ` Riskiest quarter, and typical filing figures, come from ${train}.` : ""}`
+    $("typNote").textContent = isBig(i) ? `Typical is the middle value among the going companies with assets of £7.5 million or more that the big-company model learned from. Riskiest quarter is a quarter of all the big companies it learned from, failed and going.` : pop ? `Typical balance-sheet figures are the middle value among ${pop.companies.toLocaleString("en-GB")} active ${sn} companies' latest accounts filed at Companies House between ${fmtDate(POP.archive_days[0])} and ${fmtDate(POP.archive_days[1])}.${train ? ` Riskiest quarter, and typical filing figures, come from ${train}.` : ""}`
       : train ? `Typical and riskiest quarter come from ${train}.` : ""; }
   { const ta = (n(i.fixed) || 0) + (n(i.current) || 0), eq = n(i.equity), cs = n(i.credShort);
     if (ta > 0 && eq !== null && cs !== null) { const implied = ta - cs - (n(i.credLong) || 0) - (n(i.provisions) || 0), ok = Math.abs(implied - eq) <= Math.max(1000, ta * 0.02);
@@ -738,10 +744,10 @@ function drawDash(i, r) {
     ["Days late, these accounts", Number.isFinite(dl) ? dl : "", "days_late"], ["Days late, previous accounts", i.prevDaysLate, "prev_days_late"]];
   let nf = 0;
   $("filTbl").innerHTML = fil.map(([a, v, x]) => { const val = n(v) ?? 0, b = x && bad(x, val); nf += b ? 1 : 0; return `<tr${b ? ' class="flag"' : ""}><td>${a}</td><td class="n">${val}</td></tr>`; }).join("");
-  const nr = r ? SHOWN.filter(x => bad(x, raw[x])).length : 0, nd = r ? r.cards.length : 0;
+  const nr = r ? shownFor(r).filter(x => bad(x, raw[x])).length : 0, nd = r ? r.cards.length : 0;
   $("cDrv").textContent = nd || ""; $("cRat").textContent = nr || ""; $("cFil").textContent = nf || "";
   $("drvMeta").textContent = r ? (nd ? `${nd} signal${nd > 1 ? "s" : ""}` : "none stand out") : "";
-  $("ratMeta").textContent = r ? `${nr} of ${SHOWN.length} flagged` : "";
+  $("ratMeta").textContent = r ? `${nr} of ${shownFor(r).length} flagged` : "";
 }
 
 const LOOKUP_URL = "https://api.runwaycheck.co.uk";   // the Cloudflare Worker's address, e.g. "https://runway-lookup.example.workers.dev"; the lookup box stays hidden until it is set
@@ -765,6 +771,7 @@ const oneIn = v => "1 in " + sig2(v).toLocaleString("en-GB");
 // the sentence that goes beside the band, everywhere the band goes (page, PDF, shared link, portfolio CSV)
 // BAND_LIFT comes from version 4's test; version 5's tech test was too small to split by band, so a v5 score shows the band alone
 function bandEvidence(band, sec, m) {
+  if (m === 6) return `${band} for a big company.`;
   if (m === 5) return `${band} for its sector.`;
   const L = BAND_LIFT[sec] && BAND_LIFT[sec][band], br = BASE_RATES[sec]; if (!L) return "";
   const [lift, lo, hi] = L, nm = SECTOR_NAMES[sec], Nm = nm[0].toUpperCase() + nm.slice(1), f = v => v < 1 ? v.toFixed(2) : v.toFixed(1);
@@ -775,6 +782,7 @@ function bandEvidence(band, sec, m) {
 }
 // share of test survivors in each band, replacing the old "riskier than 9 in 10", which described the training sample
 function survivorLine(band, sec, m) {
+  if (m === 6) return band === "High" ? "In its test, 51% of the big companies that failed scored High, and 6% of those still going." : band === "Medium" ? "In its test, 32% of the big companies that failed scored Medium, and 17% of those still going." : "In its test, 77% of the big companies still going scored Low, and 17% of those that failed.";
   const L = m !== 5 && BAND_LIFT[sec] && BAND_LIFT[sec][band]; if (!L) return "";
   const pc = Math.round(L[3] * 100);
   return band === "Low" ? `About ${pc} in 100 ${SECTOR_NAMES[sec]} companies that survived the test year scored Low.` : `Only about ${pc} in 100 ${SECTOR_NAMES[sec]} companies that survived the test year scored ${band}.`;
@@ -815,6 +823,7 @@ const fmtRisk = RS.fmtRisk;
 const V5_TESTED_AGE = 6;
 const ageAtFiling = i => i.incorporated && i.filed ? (new Date(i.filed) - new Date(i.incorporated)) / (365.25 * 864e5) : NaN;
 function accuracyLine(s, m, age) {
+  if (m === 6) return `Accuracy for big companies: AUC 0.88 (95% range 0.83 to 0.93) on 339 it had never seen, 53 of which failed. On the companies it learned from, checked fairly, it was 0.80, so the truth is probably between the two. It looks only at the accounts, not at filing history, directors or charges.`;
   const a = AUC(s, m); if (!a) return "";
   if (s === "tech" && m === 5 && Number.isFinite(age) && age > V5_TESTED_AGE) { const t = MODEL_TECH.sectors.tech.test;
     return `Accuracy for a tech company this old is unknown. Version 5 was tested on ${t.n.toLocaleString("en-GB")} young tech companies, set up 2020 to 2022, and scored AUC ${a[0].toFixed(2)} on them. This company was about ${Math.floor(age)} years old when these accounts were filed, older than any in that test, so that figure doesn't apply here.`; }
@@ -829,10 +838,11 @@ function accuracyLine(s, m, age) {
 }
 const RATED_LIST = EV && EV.covered("wholesale_retail") ? "tech, information and communication, construction, professional services, and wholesale and retail companies" : "tech, information and communication, construction and professional services companies";
 // Plain words for the result (redesign, Dec 2026): what the band means, how far to trust it, and when it was worked out
-const plainLead = band => band === "High" ? "Its accounts and filing record share many warning signs with companies that failed within a year. Worth a closer look: most companies rated like this still survive."
+const plainLead = (band, big) => (t => big ? t.replace("Its accounts and filing record share", "Its accounts share").replace("Its accounts and filing record show", "Its accounts show") : t)(band === "High" ? "Its accounts and filing record share many warning signs with companies that failed within a year. Worth a closer look: most companies rated like this still survive."
   : band === "Medium" ? "Its accounts and filing record share some warning signs with companies that failed. Worth keeping an eye on."
-  : "Its accounts and filing record show few of the warning signs seen before companies failed.";
+  : "Its accounts and filing record show few of the warning signs seen before companies failed.");
 function reliability(s, m, age) {
+  if (m === 6) return `<p class="rely">How reliable: shown one big company that failed and one that didn't, RunwayCheck picks the failing one about 80 to 88 times in 100. A coin flip would get 50.</p>`;
   const a = AUC(s, m); if (!a) return "";
   if (s === "tech" && m === 5 && Number.isFinite(age) && age > V5_TESTED_AGE) return `<p class="rely">How reliable: RunwayCheck hasn't been tested on tech companies this old, so there's no accuracy figure for this one.</p>`;
   const n = Math.round(a[0] * 100), who = s === "tech" && m === 5 ? "young tech company" : `${SECTOR_NAMES[s]} company`;
@@ -840,7 +850,7 @@ function reliability(s, m, age) {
   const real = typeof u === "number" ? ` That was on a test group rich in failures: on a realistic mix of companies, including ones that close down quietly, it ranked them much less well (${u.toFixed(2)}, where 0.50 is a coin flip), so treat this rating with extra caution.` : "";
   return `<p class="rely">How reliable: shown one ${who} that failed and one that didn't, RunwayCheck picks the failing one about ${n} times in 100. A coin flip would get 50.${real}</p>`;
 }
-const stampLine = (r, i, X) => `Scored ${fmtDate(todayISO())} by RunwayCheck version ${r.version || r.model}${!X ? ", from figures typed in" : SRC.edited ? ", from figures you edited, not the filed accounts" : ""}${i.filed ? `, using accounts filed ${fmtDate(i.filed)}` : ""}.`;
+const stampLine = (r, i, X) => `Scored ${fmtDate(todayISO())} by ${r.big ? "RunwayCheck's model for big companies, version 1" : `RunwayCheck version ${r.version || r.model}`}${!X ? ", from figures typed in" : SRC.edited ? ", from figures you edited, not the filed accounts" : ""}${i.filed ? `, using accounts filed ${fmtDate(i.filed)}` : ""}.`;
 function notCovered(s) {
   if (v5Only(s)) return `RunwayCheck rates ${SECTOR_NAMES[s]} companies only with version ${V51_SECTOR(s) ? "5.1" : "5"}, which needs details read from the company's electronic accounts at Companies House. Those weren't available here (typed-in figures, or accounts filed as a PDF or on paper), and the older version 4 wasn't accurate enough for this sector when it was tested.`;
   if (s === "wholesale_retail") { const a = AUC(s, 4); return `RunwayCheck doesn't rate wholesale and retail companies. It was tested on ${MODEL.sectors[s].test.n.toLocaleString("en-GB")} of them and scored AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}), below the bar set before the test: the low end of the range had to be above 0.60.`; }
@@ -868,13 +878,14 @@ const DEMO = {number:"06759752"};
 const NAMES = {X2:"Liabilities / assets",X3:"Working capital / assets",X4:"Current assets / short-term debt",X6:"Accumulated profit / assets",X8:"Equity / liabilities",X10:"Equity / assets",X40:"Quick assets / short-term debt",X51:"Short-term debt / assets",
   cash_change:"Change in cash / assets",days_late:"Days late, these accounts",prev_days_late:"Days late, previous accounts",conf_late_24m:"Late confirmation statements",gaz1_24m:"Strike-off notices",
   tm01_24m:"Directors or secretaries leaving",ad01_24m:"Registered office changes",aud_24m:"Auditor changes",mr01_24m:"New charges",ds_withdrawn_24m:"Withdrawn strike-offs",
+  big_cashcl:"Cash / short-term debt",big_prof:"Profit before tax / assets",big_turn:"Sales / assets",big_deq:"Change in net worth / assets",big_dta:"Change in total assets / assets",big_delay:"Days from year-end to filing",
   cash_left_m:"Months of cash left at last year's burn",n_directors:"Directors"};
 const CORE = ["X2","X3","X4","X6","X8","X10","X40","X51","cash_change","days_late","age"];
 const SHOWN = ["X2","X10","X8","X4","X40","X3","X51","X6","cash_change","days_late","prev_days_late","conf_late_24m","gaz1_24m","tm01_24m","ad01_24m","mr01_24m"];
 
 // When no single measure is extreme, say which ones pushed the score up most (r.sv is each input's exact contribution, TreeSHAP)
 function pushList(r) {
-  const M = TYP(r.sector), hi = r.S.hi;
+  const M = r.big ? r.S.median : TYP(r.sector), hi = r.S.hi;
   const say = (x, v) => {
     if (x === "age") return `Company age: ${Math.floor(r.raw.age)} years${r.raw.age > hi.age ? ` (counted as ${Math.round(hi.age)}, the oldest the model learned from)` : ""}. In the companies RunwayCheck learned from, older ones failed more often.`;
     if (x === "acc") return "Files small-company accounts (not micro or full). Companies filing these failed more often in the training data.";
@@ -909,10 +920,10 @@ function pushList(r) {
     if (v < 0.05 || items.length >= 3) break;
         const t = say(x, v); if (t) items.push(t);
   }
-  const flags = SHOWN.some(x => { const t = r.S.risk_quarter[x], v = r.raw[x]; return t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); });
-  return `<p class="empty">${r.band !== "Low" ? "No single warning sign explains this score: it comes from several smaller ones together." : flags ? "None of the flagged ratios below pushed the score up much." : "Nothing is extreme on its own: no measure is in the riskiest quarter of the companies in its sector that the model learned from."}${items.length ? " These pushed the score up the most:" : ""}</p>` + (items.length ? `<ul class="pushes">${items.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : "");
+  const flags = shownFor(r).some(x => { const t = r.S.risk_quarter[x], v = r.raw[x]; return t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); });
+  return `<p class="empty">${r.band !== "Low" ? "No single warning sign explains this score: it comes from several smaller ones together." : flags ? "None of the flagged ratios below pushed the score up much." : `Nothing is extreme on its own: no measure is in the riskiest quarter of the companies ${r.big ? "" : "in its sector "}that the model learned from.`}${items.length ? " These pushed the score up the most:" : ""}</p>` + (items.length ? `<ul class="pushes">${items.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : "");
 }
-const INT = new Set(["days_late","prev_days_late","conf_late_24m","gaz1_24m","tm01_24m","ad01_24m","aud_24m","mr01_24m","ds_withdrawn_24m"]);
+const INT = new Set(["big_delay","days_late","prev_days_late","conf_late_24m","gaz1_24m","tm01_24m","ad01_24m","aud_24m","mr01_24m","ds_withdrawn_24m"]);
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // UK number format only: 12000, 12,000, 12,000.50, £12,000, -12,000 or (12,000). Anything else (12.000,00, 12k, 1,2000)
@@ -1141,9 +1152,10 @@ function render() {
   const newsNote = ST.news ? `<p class="sevnote"><b>${esc(ST.news.head)}${ST.news.date ? ", " + esc(fmtDate(ST.news.date)) : ""}.</b> ${hot ? `That matters more than the score, which ranked it ${r.band.toLowerCase()} on its last accounts alone.` : "This was after the accounts were filed, so the score doesn't include it."}</p>` : "";
   const minorNote = ST.minor.length ? `<p class="sevnote">Since these accounts: ${esc(list(ST.minor))}. The score doesn't include this.</p>` : "";
   const gcNote = ST.gc ? `<p class="sevnote">The accounts mention a material uncertainty about whether the company can keep going (a "going concern" warning). Read that note before relying on this rating. The score gives it little or no weight.</p>` : "";
+  const guarNote = r.big && X && X.kindLabel === "Subsidiary, audit exempt" ? `<p class="sevnote">Its parent company has guaranteed its debts for that year, which is why these accounts weren't audited. The score doesn't count that.</p>` : "";
   const weakNote = ST.weak.length ? `<p class="weak"><b>Weak evidence:</b> ${esc(list(ST.weak))}. Treat this rating as background only.</p>` : "";
   const rely = ST.outside ? `<p class="rely">How reliable: unknown for a company like this. RunwayCheck's test results are for companies closer to the ones it learned from.</p>` : reliability(r.sector, r.model, ageAtFiling(i));
-  $("score").innerHTML = `${newsNote}<b class="lead">${esc(plainLead(r.band) + flagged)}</b>${weakNote}${minorNote}${gcNote}${sevNote}${rely}<span class="stamp">${esc(stampLine(r, i, X))}</span>${X ? ' <span class="wrong">Run this company and think RunwayCheck read something wrong? <a href="https://www.linkedin.com/in/lourencowang" target="_blank" rel="noopener">Message us on LinkedIn</a> and we\'ll check it.</span>' : ""}<details class="more"><summary>More about this score</summary><small>${r.model === 4 ? esc(bandEvidence(r.band, r.sector, r.model)) + " " : ""}${esc(survivorLine(r.band, r.sector, r.model))} Score ${fmtRisk(r.risk, r.S)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${ownNote}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector, r.model, ageAtFiling(i))}${hasV5(r.sector) && r.model === 4 ? ` Scored by version 4: the newer ${r.sector === "tech" ? "tech " : ""}model needs details read from the electronic accounts at Companies House, and these weren't available.` : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small></details>`;
+  $("score").innerHTML = `${newsNote}<b class="lead">${esc(plainLead(r.band, r.big) + flagged)}</b>${weakNote}${minorNote}${gcNote}${sevNote}${guarNote}${rely}<span class="stamp">${esc(stampLine(r, i, X))}</span>${X ? ' <span class="wrong">Run this company and think RunwayCheck read something wrong? <a href="https://www.linkedin.com/in/lourencowang" target="_blank" rel="noopener">Message us on LinkedIn</a> and we\'ll check it.</span>' : ""}<details class="more"><summary>More about this score</summary><small>${r.model === 4 ? esc(bandEvidence(r.band, r.sector, r.model)) + " " : ""}${esc(survivorLine(r.band, r.sector, r.model))} Score ${fmtRisk(r.risk, r.S)} out of 1. This is a ranking, not a chance of failing${r.band === "High" ? ": most companies rated High still don't fail within a year" : ""}.${baseRateLine(r.sector)}${miss ? ` ${miss} measure${miss > 1 ? "s were" : " was"} missing, so the model used what it learned about missing figures.` : ""}${ownNote}${X ? "" : " Typed-in figures don't include directors, charges, share issues or grants, which a lookup reads from Companies House."} ${accuracyLine(r.sector, r.model, ageAtFiling(i))}${hasV5(r.sector) && r.model === 4 ? ` Scored by version 4: the newer ${r.sector === "tech" ? "tech " : ""}model needs details read from the electronic accounts at Companies House, and these weren't available.` : ""}${blank ? " The filing history section is blank, so it counts as no warning signs there; filling it in can raise the score." : ""}</small></details>`;
   $("duty").hidden = !r.severe;
   if (TREND && TREND.length) {
     const edited = SRC.kind === "company" && SRC.edited;   // edited figures aren't the filed accounts: shown apart, not counted in the trend
@@ -1175,7 +1187,7 @@ function render() {
   if (pp.note) $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(pp.note)}</p>`);
   if (imb) $("cards").insertAdjacentHTML("afterbegin", `<p class="note">Caution: the balance sheet doesn't quite add up (assets minus liabilities is £${Math.round(imb.implied).toLocaleString("en-GB")}, shareholders' funds £${Math.round(imb.equity).toLocaleString("en-GB")}), so treat this rating with care.</p>`);
   if (r.runway.state && !r.rules.includes("R01")) { const rw = r.runway; const extra = { zeroCash: "There was no cash at bank at the year-end. There's no earlier cash figure showing it fell, so RunwayCheck can't tell whether the company has been burning cash.", noCash: "There was no cash at bank at the year-end.", burn: runwayNote(i, rw), flat: "Cash was flat over the year, so there's no net burn to measure.", rose: "Cash went up over the year, so there's no burn to measure. A funding round can hide the real burn." }[rw.state]; $("cards").insertAdjacentHTML("beforeend", `<p class="note">${esc(extra)}</p>`); }
-  $("ratios").tBodies[0].innerHTML = SHOWN.map(x => { const t = r.S.risk_quarter[x]; const v = r.raw[x]; const bad = t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); return `<tr class="${bad ? "flag" : ""}"><td>${NAMES[x]}</td><td class="n">${fmtF(x, v)}</td><td class="n">${fmtF(x, TYP(r.sector)[x])}</td><td class="n">${t ? t.dir + " " + fmtF(x, t.value) : ""}</td></tr>`; }).join("");
+  $("ratios").tBodies[0].innerHTML = shownFor(r).map(x => { const t = r.S.risk_quarter[x]; const v = r.raw[x]; const bad = t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); return `<tr class="${bad ? "flag" : ""}"><td>${NAMES[x]}</td><td class="n">${fmtF(x, v)}</td><td class="n">${fmtF(x, (r.big ? r.S.median : TYP(r.sector))[x])}</td><td class="n">${t ? t.dir + " " + fmtF(x, t.value) : ""}</td></tr>`; }).join("");
   $("miniBand").textContent = hot ? "Warning" : r.band; $("miniBand").style.color = hot ? "var(--brick)" : tone(r.band); $("miniScore").textContent = r.band === "High" ? "top 10%" : r.band === "Medium" ? "top 30%" : "bottom 70%"; $("mini").setAttribute("aria-label", `Back to the result: ${r.band} risk, score ${fmtRisk(r.risk, r.S)}`);
   drawStrip(); drawDash(pp.i, r); save();
 }
@@ -1279,7 +1291,7 @@ async function searchName(q, seq = ++LOOKUP_SEQ) {
 }
 // Accounts filed only as a PDF: the balance sheet is read in the visitor's own browser (assets/scan.js). It gives figures only
 // when they add up; otherwise the boxes stay empty to be typed in.
-const rateable = d => { const sec = E.sectorOf(d.company.sics); return E.covered(sec, {}) || v5Only(sec); };   // no wait for a sector that isn't rated
+const rateable = d => { const sec = E.sectorOf(d.company.sics); return E.covered(sec, { big: null }) || v5Only(sec) || RunwayScan.bigKind(d); };   // no wait for a sector that isn't rated
 async function readScan(d, seq) {
   if (!RunwayScan.is(d) || !rateable(d)) return null;
   $("cnMsg").innerHTML = `<b class="scanname">${esc(d.company.name)}</b><span class="scanline">Its accounts are only available as a scanned PDF, so RunwayCheck is reading them now. This can take up to a minute.</span><span class="scantrack"><i id="scanBar"></i></span><span class="scanstep" id="scanStep"></span><button type="button" class="scanskip" id="scanSkip">Skip and type the figures in</button>`;
@@ -1323,8 +1335,8 @@ async function lookupCompany() {
     $("counts").open = COUNTS.filter(id => id !== "prevDaysLate").some(id => +($(id).value || 0) > 0);
     document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false"));
     const madeUp = d.filing && d.filing.madeUp;
-    const latest = { v5: d.filing ? d.filing.v5 : null };
-    TREND = !E.covered(sec, latest) ? null : (d.history || []).filter(h => h.balanceSheet && E.covered(sec, { v5: h.filing.v5 })).map(h => { const hi = { ...prep(inputsFrom(h.filing, h.balanceSheet)).i, sector: sec }; const x = E.score(withV4(hi, extrasFrom(d, h.filing, h.balanceSheet))); return { madeUp: h.filing.madeUp, risk: x.risk, band: x.band }; }).reverse();
+    const latest = { v5: d.filing ? d.filing.v5 : null, big: d.filing && d.filing.big || null };
+    TREND = latest.big || !E.covered(sec, latest) ? null : (d.history || []).filter(h => h.balanceSheet && E.covered(sec, { v5: h.filing.v5 })).map(h => { const hi = { ...prep(inputsFrom(h.filing, h.balanceSheet)).i, sector: sec }; const x = E.score(withV4(hi, extrasFrom(d, h.filing, h.balanceSheet))); return { madeUp: h.filing.madeUp, risk: x.risk, band: x.band }; }).reverse();
     setSrc({ kind: "company", name: d.company.name, number: d.company.number, status: d.company.status, madeUp });
     history.replaceState(null, "", `${location.pathname}?company=${encodeURIComponent(d.company.number)}`);
     if (!E.covered(sec, latest)) {   // nothing to type in: the company can't be rated, so say that first and only
@@ -1333,13 +1345,13 @@ async function lookupCompany() {
         : v5Only(sec) ? `${d.company.name} is in ${SECTOR_NAMES[sec]}${code}. RunwayCheck rates this sector only from accounts filed electronically, with the details its newer model needs, and these accounts weren't${d.filing ? "" : " found"}. ${pdf && pdf.ok ? `Its figures, read from a scanned PDF (page ${pdf.page} of ${pdf.pages}), and its filing record are shown below: check them against the filed accounts.` : "Its filing record is shown below."}`
         : sec === "wholesale_retail" ? `${d.company.name} is in wholesale and retail${code}, which RunwayCheck doesn't rate: the model wasn't accurate enough there when it was tested. Its filing record is shown below.`
         : sec === "real_estate" ? `${d.company.name} is in real estate${code}, which RunwayCheck doesn't rate: it was left out before testing. Its filing record is shown below.`
-        : `${d.company.name}${code} is outside the sectors RunwayCheck rates: ${RATED_LIST.replace(/ companies$/, "")}. Its filing record is shown below.`;
+        : `${d.company.name}${code} is outside the sectors RunwayCheck rates: ${RATED_LIST.replace(/ companies$/, "")}${pdf && pdf.ok ? `, or big companies with assets of £7.5 million or more. Its figures, read from a scanned PDF (page ${pdf.page} of ${pdf.pages}), and its filing record are shown below.` : ". Its filing record is shown below."}`;
       $("f").classList.remove("folded"); render(); return;
     }
     const label = id => document.querySelector(`label[for="${id}"]`).firstChild.textContent.trim().toLowerCase();
     const todo = ["fixed","current","credShort","credLong","equity","reserve","cash","cashPrior"].filter(id => !$(id).value).map(label);
     const parts = [`${d.company.name}: filled in ${d.balanceSheet ? "the balance sheet and the filing record" : "the filing record"}. Green boxes came from Companies House; check them against the accounts.`];
-    parts.push(E.covered(sec, latest) ? `Sector: ${SECTOR_NAMES[sec]}, from its SIC code${(d.company.sics || []).length > 1 ? "s" : ""} ${(d.company.sics || []).join(", ")}.` : (d.company.sics || []).length ? `Its SIC code${d.company.sics.length > 1 ? "s" : ""} (${d.company.sics.join(", ")}) put it outside the sectors RunwayCheck rates.` : "Companies House lists no SIC code for it, so RunwayCheck can't tell its sector.");
+    parts.push(latest.big ? "Scored by the model for big companies: assets of £7.5 million or more, in most industries." : E.covered(sec, latest) ? `Sector: ${SECTOR_NAMES[sec]}, from its SIC code${(d.company.sics || []).length > 1 ? "s" : ""} ${(d.company.sics || []).join(", ")}.` : (d.company.sics || []).length ? `Its SIC code${d.company.sics.length > 1 ? "s" : ""} (${d.company.sics.join(", ")}) put it outside the sectors RunwayCheck rates.` : "Companies House lists no SIC code for it, so RunwayCheck can't tell its sector.");
     if (todo.length) parts.push(`Still to type in from the accounts, if they show it: ${todo.join(", ")}.`);
     parts.push("Set the going concern answer yourself.");
     if (stale(madeUp, d.company.accountsDue)) parts.push(`These accounts are made up to ${fmtDate(madeUp)}, over 18 months ago${d.company.accountsDue ? `, and newer accounts were due by ${fmtDate(d.company.accountsDue)}` : ""}, so the score may be out of date.`);
@@ -1533,13 +1545,13 @@ $("batchGo").addEventListener("click", async () => {
         row.record = pr.filter(o => o.level !== "info").map(o => o.head + (o.date ? ` (${fmtDate(o.date)})` : "")).join("; ");
         row.recordLevel = pr.some(o => o.level === "severe") ? "severe" : row.record ? "warn" : "";
         const sec0 = E.sectorOf(d.company.sics) || "other";
-        if (!E.covered(sec0, { v5: d.filing ? d.filing.v5 : null })) row.worry = RSC.notRatedShort(sec0);
+        if (!E.covered(sec0, { v5: d.filing ? d.filing.v5 : null, big: d.filing && d.filing.big || null })) row.worry = RSC.notRatedShort(sec0);
         else if (d.balanceSheet && d.filing) {
-          const sec = sec0, inp = { ...inputsFrom(d.filing, d.balanceSheet), sector: sec }, bl = blockers(inp);
+          const sec = sec0, inp = { ...inputsFrom(d.filing, d.balanceSheet), sector: sec, big: d.filing.big || null }, bl = blockers(inp);
           if (d.balanceSheet.currency && d.balanceSheet.currency !== "GBP") bl.unshift(`the accounts are in ${d.balanceSheet.currency}, not pounds`);
           if (d.filing.dormant) row.worry = RS.WHY.dormant;
           else if (bl.length) row.worry = RS.WHY.blocked(bl[0]);
-          else if (d.scan && (+inp.fixed || 0) + (+inp.current || 0) > 27e6) row.worry = RS.WHY.tooBig;
+          else if (d.scan && !d.filing.big && (+inp.fixed || 0) + (+inp.current || 0) > 27e6) row.worry = RS.WHY.tooBig;
           else {
             const x = E.score(withV4(prep(inp).i, extrasFrom(d, d.filing, d.balanceSheet))); row.risk = x.risk; row.band = x.band; row.version = x.version + (x.model === 5 && sec === "tech" ? "-tech" : ""); row.evidence = bandEvidence(x.band, sec, x.model); row.worry = x.cards.length ? (x.cards.find(c => c.kind === "rule") || x.cards[0]).label : x.band === "Low" ? "Nothing stands out" : "No single cause: several smaller signals";   // a balance-sheet warning (such as negative equity) outranks the model's drivers
             const cav = [];

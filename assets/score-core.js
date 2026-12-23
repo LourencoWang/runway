@@ -110,7 +110,8 @@ function extrasFrom(d, f, bs) {
            prevNone: !!f && f.prevDaysLate === null, dormant: !!(f && f.dormant), raised: bs && bs.raised !== undefined ? bs.raised : null,
            kindLabel: f && f.kindLabel ? f.kindLabel : null,   // Companies House's own accounts type, for display only
            scan: d.scan || null,   // the figures were read from a scanned PDF (assets/scan.js)
-           v5: f && f.v5 ? f.v5 : null };   // v5: raw material for the new inputs (worker v5Raw); unused by the v4 model
+           v5: f && f.v5 ? f.v5 : null,
+           big: f && f.big ? f.big : null };   // v5: raw material for the new inputs (worker v5Raw); unused by the v4 model
 }
 // Hard checks: figures that can't be right, so no rating is shown until they're fixed
 function blockers(i, boxName = boxNameDefault, todayUTC) {
@@ -267,12 +268,27 @@ function loadModels(dir) {
   return { MODEL: ctx.MODEL, LEVERS: ctx.LEVERS, MODEL_TECH: ctx.MODEL_TECH, MODEL_V5: ctx.MODEL_V5, MODEL_V51: ctx.MODEL_V51, RunwayEngine: require(path.join(d, "engine.js")) };
 }
 
+// the big-company model: made here so assets/scan.js can use it too; null where its files aren't loaded
+const BIG = (() => { try {
+  if (typeof MODEL_BIG !== "undefined" && typeof RunwayBig !== "undefined") return RunwayBig(MODEL_BIG);
+  if (NODE) { const path = require("path"), d = path.join(__dirname, "..", "model"); return require(path.join(d, "big.js"))(new Function(require("fs").readFileSync(path.join(d, "site_model_big.js"), "utf8") + ";return MODEL_BIG")()); }
+} catch (e) {} return null; })();
+// what a big company's score names, and what can be done about it
+const BIG_CARDS = [
+  { id: "B01", inputs: ["lev", "eq", "cl"], label: "Heavy debts for its size", explanation: "Most of what the company owns is matched by what it owes, so there is little to absorb a bad year.", levers: ["Agree longer terms with lenders before any limit is reached", "Ask the owner or parent company to turn loans into shares", "Sell assets the business doesn't need and repay debt"] },
+  { id: "B02", inputs: ["cr", "cashcl", "wc", "cash"], label: "Little cash or short-term assets to cover short-term debts", explanation: "What it owes within a year is large next to its cash and what it could quickly turn into cash. Some companies in a group keep their cash with the parent, so check the notes.", levers: ["Build a 13-week cash forecast and review it weekly", "Chase overdue customers and agree payment plans with suppliers early", "Arrange a committed facility before it's needed"] },
+  { id: "B03", inputs: ["prof"], label: "Weak profit or a loss", explanation: "Profit before tax was low, or a loss, for a company this size. This was one of the strongest signs in the test.", levers: ["Find which contracts, sites or products lose money and fix or stop them", "Set a dated plan to get back to profit, with monthly checks"] },
+  { id: "B04", inputs: ["dcash"], label: "Cash fell sharply", explanation: "Cash at the year-end was well below the year before.", levers: ["Find what drove it: losses, repaying debt or a one-off purchase", "Set a minimum cash level and a plan for when it's reached"] },
+  { id: "B05", inputs: ["delay"], label: "Accounts filed late in the allowed time", explanation: "The accounts took longer to reach Companies House than most big companies' do. Companies under strain, or in talks with lenders or auditors, often take longer.", levers: ["Start the audit earlier and settle open points with the auditor and lenders first"] },
+  { id: "B06", inputs: ["res", "deq", "dta"], label: "Past losses or a shrinking balance sheet", explanation: "Built-up profits are small or negative, or the company's worth fell over the year.", levers: ["Agree any support from the owner or parent company early, in writing"] },
+];
 // create(models, {fallbackV5}): the engines. fallbackV5(i) gives the v5 facts for inputs that don't carry their own (the check
 // page passes the company it looked up); without it, inputs without v5 facts have none.
 function create(models, opts) {
   const M = models || (NODE ? loadModels() : globalModels());
   const { MODEL, MODEL_TECH, MODEL_V5, MODEL_V51, LEVERS } = M, RE = M.RunwayEngine || globalModels().RunwayEngine;
   const fallbackV5 = (opts && opts.fallbackV5) || (() => null);
+  const fallbackBig = (opts && opts.fallbackBig) || (() => null);
   const E4 = RE(MODEL, LEVERS);
   // v5 scores tech companies (it passed the early tech result, v5 amendments 4 and 5); every other sector keeps v4
   const E5 = MODEL_TECH ? RE(MODEL_TECH, LEVERS) : null;
@@ -292,11 +308,35 @@ function create(models, opts) {
   const v5Of = i => { if (!i) return null; if ("v5" in i) return i.v5; return fallbackV5(i); };
   const v5Read = i => { const v = v5Of(i); return !!(v && v.read); };
   const hasV5 = s => (E5 && s === "tech") || V5_SECTOR(s);          // a newer model exists for this sector
-  const modelFor = i => hasV5(i.sector) && v5Read(i) ? 5 : 4;
+  const modelFor = i => bigOf(i) ? 6 : hasV5(i.sector) && v5Read(i) ? 5 : 4;
   const E = { ...E4,
     covered: (s, i) => E4.covered(s) || (V5_SECTOR(s) && (i === undefined || v5Read(i))),   // without i: rated at least sometimes
-    score: i => { const m = modelFor(i), v51 = m === 5 && V51_SECTOR(i.sector);
+    score: i => { const m = hasV5(i.sector) && v5Read(i) ? 5 : 4, v51 = m === 5 && V51_SECTOR(i.sector);
       const r = (m === 5 ? (i.sector === "tech" ? E5 : v51 ? EV51 : EV) : E4).score(i); if (r) { r.model = m; r.version = v51 ? "5.1" : String(m); } return r; } };
+  // Big companies (assets of £7.5 million or more) whose accounts came as a PDF: their own model, tested once (big/PLAN.md), in any
+  // industry it was tested on. The facts it needs (filing.big, from assets/scan.js) exist only for those companies.
+  const bigOf = i => { const b = !BIG || !i ? null : "big" in i ? i.big : fallbackBig(i); return b && (i.fixed === undefined || BIG.assets(i) >= BIG.M.min_assets) ? b : null; };
+  const smallCovered = E.covered, smallScore = E.score;
+  E.covered = (s, i) => !!bigOf(i) || smallCovered(s, i);
+  E.score = i => { const b = bigOf(i); return b ? bigScore(i, b) : smallScore(i); };
+  // the measures shown for these companies, and what is typical for the big companies the model learned from
+  const same = { X2: "lev", X10: "eq", X3: "wc", X51: "cl", X6: "res", cash_change: "dcash", big_cashcl: "cashcl", big_prof: "prof", big_turn: "turn", big_delay: "delay", big_deq: "deq", big_dta: "dta" };
+  const BIG_S = BIG && (() => { const Q = BIG.M.quarter, risk_quarter = { X4: { dir: "below", value: Math.exp(Q.cr.value) } }, median = { X4: Math.exp(Q.cr.median) };
+    for (const k in same) { risk_quarter[k] = Q[same[k]]; median[k] = Q[same[k]].median; }
+    return { medium: BIG.M.medium, high: BIG.M.high, risk_quarter, median, lo: {}, hi: { age: Infinity }, shown: ["X2", "X10", "X4", "X3", "X51", "X6", "cash_change", "big_cashcl", "big_prof", "big_turn", "big_deq", "big_dta", "big_delay"] }; })();
+  function bigScore(i, b) {
+    const r = E4.score(i), x = BIG.score({ ...i, prior: b.prior, turnover: b.turnover, profit: b.profit });
+    Object.assign(r.raw, { big_cashcl: x.x.cashcl, big_prof: x.x.prof, big_turn: x.x.turn, big_delay: x.x.delay, big_deq: x.x.deq, big_dta: x.x.dta });
+    const S = BIG_S;
+    // a group of inputs is named only if together they push the score up and one is in the riskiest quarter, as for small companies
+    const drivers = BIG_CARDS.map(c => { const push = c.inputs.reduce((s, k) => s + x.push[k], 0), k = c.inputs.filter(k => BIG.bad(k, x.x[k])).sort((a, b) => x.push[b] - x.push[a])[0], f = k && (k === "cr" ? "X4" : Object.keys(same).find(z => same[z] === k)); return { ...c, group: c.id, feature: f, value: f ? r.raw[f] : NaN, push }; })
+      .filter(c => c.push > 0.05 && c.feature && !(c.id === "B01" && r.rules.includes("R03"))).sort((a, b) => b.push - a.push).slice(0, 3);
+    // the cash run-out warning is left out: big companies often keep their cash in a group account, so a low balance alone says little
+    const rules = r.rules.filter(k => k !== "R01"), seen = new Set();
+    const cards = [...drivers.map(d => ({ id: d.id, label: d.label, explanation: d.explanation, levers: d.levers, kind: "model", d })), ...rules.map(k => ({ ...LEVERS[k], kind: "rule" }))].map(c => ({ ...c, levers: c.levers.filter(l => !seen.has(l) && seen.add(l)) }));
+    const sv = {}; for (const k in x.push) sv[k === "cr" ? "X4" : Object.keys(same).find(z => same[z] === k) || k] = x.push[k];
+    return { ...r, risk: x.risk, band: x.band, pct: null, S, sv, drivers, rules, missing: [], severe: rules.includes("R02") || rules.includes("R03"), cards, model: 6, version: "Big-1", big: true };
+  }
   const v5Only = s => V5_SECTOR(s) && !E4.covered(s);
   // the short reason a sector isn't rated (portfolio check, My companies)
   const notRatedShort = s => v5Only(s) ? `Not rated: ${SECTOR_NAMES[s]} is rated only from accounts filed electronically` : `Not rated: ${SECTOR_NAMES[s] === "other" ? "outside the sectors RunwayCheck covers" : SECTOR_NAMES[s] + " isn't covered"}`;
@@ -307,6 +347,7 @@ function create(models, opts) {
     if (X) {
       const fd = i.filed ? new Date(i.filed + "T00:00:00Z") : null;
       o.sh01Dates = X.sh01Dates; o.raised = X.raised;
+      if (X.filed === i.filed) o.big = X.big || null;
       if (X.v5 && X.filed === i.filed) { const pc = petitionsFor(X, i.filed, data && data.GZ_DATA); o.v5 = X.v5; o.petitions = pc === null ? NaN : pc; }
       const pe = E.people(X.people, fd); o.nDirectors = pe.n_directors; o.vdLender = pe.vd_lender;
       if (X.periodMonths) o.periodMonths = X.periodMonths;   // the accounts' length, for the cash run-out estimate only
@@ -320,14 +361,14 @@ function create(models, opts) {
   // Returns { state: "uncovered" | "dormant" | "waiting" | "blocked" | "scored", blockers, pp (prep), r (the score) }
   function rate(i, o) {
     const { XD = null, X = null, data = null, boxName, todayUTC } = o || {};
-    if (!E.covered(i.sector, i)) return { state: "uncovered" };
+    if (!E.covered(i.sector, "big" in i || !X ? i : { ...i, big: X.filed === i.filed ? X.big : null })) return { state: "uncovered" };
     if (XD && XD.dormant) return { state: "dormant" };   // the company did no business, so there is nothing to rate
     const needed = ["fixed","current","credShort","equity"].every(k => i[k] !== "" && !Number.isNaN(i[k]));
     if (!needed && !blockers(i, boxName, todayUTC).length) return { state: "waiting" };
     const bl = blockers(i, boxName, todayUTC);
     if (XD && XD.currency && XD.currency !== "GBP") bl.push(currencyBlocker(XD.currency));
     if (bl.length) return { state: "blocked", blockers: bl };
-    if (XD && XD.scan && (+i.fixed || 0) + (+i.current || 0) > SCAN_MAX) return { state: "too_big" };
+    if (XD && XD.scan && !XD.big && (+i.fixed || 0) + (+i.current || 0) > SCAN_MAX) return { state: "too_big" };
     const pp = prep(i), r = E.score(withV4(pp.i, X, data));
     return { state: "scored", pp, r };
   }
@@ -375,7 +416,7 @@ function create(models, opts) {
     return out;
   }
   const XD_currency = X => !!(X && X.currency && X.currency !== "GBP");
-  return { E, E4, E5, EV, EV51, V5_SECTOR, V51_SECTOR, MS, v5Of, v5Read, hasV5, modelFor, v5Only, notRatedShort, withV4, rate, formFrom, fromLookup, models: M };
+  return { BIG_S, bigOf, E, E4, E5, EV, EV51, V5_SECTOR, V51_SECTOR, MS, v5Of, v5Read, hasV5, modelFor, v5Only, notRatedShort, withV4, rate, formFrom, fromLookup, models: M };
 }
 
 // RunwayScore.fromLookup(lookupJson, {models, today, data | iuk + gazette}): one call, engines made once per set of models
@@ -388,7 +429,7 @@ function enginesFor(models) {
 }
 const fromLookup = (d, o) => enginesFor(o && o.models).fromLookup(d, o);
 
-return { create, fromLookup, bandLabel, loadModels, dataStore, publicRecord, petitionsFor,
+return { create, fromLookup, BIG, bandLabel, loadModels, dataStore, publicRecord, petitionsFor,
   ymd, todayISO, addMonths, fmtDate, parse, money, fmtRisk, covidDue, accountsDue, lateDays, stale, ageDays, prep, inputsFrom, extrasFrom,
   blockers, imbalance, currencyBlocker, iukKey, iukNorm, iukIds, gzNorm, gzIds,
   MONEY, COUNTS, OTHER, SECTOR_NAMES, STATUS_PHRASE, WHY };

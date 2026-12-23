@@ -293,6 +293,15 @@ function staffNumbers(staff, madeUp){const Y=madeUp.slice(0,4),PY=String(+Y-1);l
   const r=tot||first;if(r)return r;if(single&&!table)table=single;}
  return table}
 const staffLines = (rows, page) => rows.map((x, i) => STAFF_LINE.test(x) ? [page, rows.slice(i, i + 14).join(" | ").slice(0, 700)] : null).filter(Boolean);
+// sales and profit before tax for this year, from the words of a profit and loss page (the big-company model, big/PLAN.md)
+const PL_TITLE = /profit (and|&) loss account|income statement|statement of (total )?comprehensive income|statement of income/i;
+function profitLoss(words, unit) {
+  const L = lines(words), width = Math.max(...words.map(w => w.x1));
+  const get = re => { for (const l of L) { const lab = l.w.filter(w => w.x0 < width * .55 && /[a-z]/i.test(w.t)).map(w => w.t).join(" ").toLowerCase(); if (!re.test(lab)) continue;
+    const v = l.w.filter(w => w.x0 > width * .45 && /\d/.test(w.t)).map(w => number(w.t)).filter(x => x !== null), u = v.filter(x => Math.abs(x) >= 100 || v.length <= 2); if (u.length >= 2) return u[u.length - 2] * unit; } return null; };
+  const r = { turnover: get(/^\W*(group |total )?(turnover|revenue)/), profit: get(/before (income )?tax/) };
+  return r.turnover !== null || r.profit !== null ? r : null;
+}
 async function readPdf(bytes, opts) {
   const o = opts || {}, lib = { ...LIB, ...(o.lib || {}) }, say = o.onProgress || (() => {}), t0 = performance.now(), maxPages = o.maxPages || 160;
   const pdfjs = await import(lib.pdf); pdfjs.GlobalWorkerOptions.workerSrc = lib.pdfWorker;
@@ -307,7 +316,13 @@ async function readPdf(bytes, opts) {
     texts.push(c.items.filter(i => i.str && i.str.trim()).flatMap(i => { const [x, y] = v.convertToViewportPoint(i.transform[4], i.transform[5]), h = Math.hypot(i.transform[2], i.transform[3]) * 3, w = i.width * 3, parts = i.str.split(/(\s+)/), len = i.str.length || 1; let at = 0; const r = []; for (const p of parts) { if (p.trim()) r.push({ t: p, x0: x + w * at / len, x1: x + w * (at + p.length) / len, y0: y - h, y1: y }); at += p.length; } return r; })); }
   const hasText = texts.filter(t => t.length > 40).length > N / 2; let best = null;
   const attempt = (words, k) => { if (o.keep) (out.words || (out.words = [])).push({ page: k, words: words.map(w => [w.t, Math.round(w.x0), Math.round(w.y0), Math.round(w.x1), Math.round(w.y1)]) }); const r = parseBalanceSheet(words, o); out.tried.push([k, r.ok, r.why.join("; ")]); if (r.ok) { out.page = k; out.found = words; return r; } if (!best || Object.values(r.checks).filter(Boolean).length > Object.values(best.r.checks).filter(Boolean).length) best = { r, k }; return null; };
-  if (hasText) { out.scanned = false; for (let k = 1; k <= N; k++) if (pageScore(texts[k - 1].map(w => w.t).join(" ")) >= 5) { const r = attempt(texts[k - 1], k); if (r) return done(r); } if (best) { out.page = best.k; return done(best.r); } return done(null); }
+  const assets = r => (r.balanceSheet.fixed || 0) + (r.balanceSheet.current || 0), big = r => !!(o.details && o.bigFrom && assets(r) >= o.bigFrom);
+  // the profit and loss pages by their titles, nearest the balance sheet first
+  const plPages = T => Object.keys(T).map(Number).filter(k => PL_TITLE.test(T[k].slice(0, 400)) && !NOT_TITLE.test(T[k].slice(0, 250)) && k !== out.page).sort((a, b) => Math.abs(a - out.page) - Math.abs(b - out.page)).slice(0, 3);
+  if (hasText) { out.scanned = false; for (let k = 1; k <= N; k++) if (pageScore(texts[k - 1].map(w => w.t).join(" ")) >= 5) { const r = attempt(texts[k - 1], k); if (r) {
+      if (big(r)) { const D = out.details = { prior: null, staff: null, gc: 0, pl: null }, q = parseBalanceSheet(out.found, { ...o, swap: true }); if (q.ok) D.prior = q.balanceSheet;
+        for (const j of plPages(Object.fromEntries(texts.map((t, n) => [n + 1, t.map(w => w.t).join(" ")])))) if (!D.pl) D.pl = profitLoss(texts[j - 1], r.unit || 1); }
+      return done(r); } } if (best) { out.page = best.k; return done(best.r); } return done(null); }
   // scans: read just the top of every page to find the balance sheet by its title, and read that page with care
   say("Reading the scanned accounts"); const Q = await pool(lib, "quick"); let W = pool(lib, "careful"), next = 1, stop = null; const full = new Set();
   const careful = async k => { if (full.has(k) || stop) return; full.add(k); const w = (await W)[full.size % 2]; for (const dpi of [220, 300]) { const { data } = await w.recognize(await draw(k, dpi), {}, { text: true, blocks: true }); if (stop) return; if (pageScore(data.text) < 4) return; const r = attempt(wordsOf(data), k); if (r) { stop = r; return; } } };
@@ -327,12 +342,14 @@ async function readPdf(bytes, opts) {
   const jobs = [];
   await Promise.all(Q.map(async w => { while (next <= N && !stop) { const k = next++; say(`Looking for the balance sheet: page ${k} of ${pdf.numPages}`); const { data } = await w.recognize(await draw(k, 100, 0.4), {}, { text: true }); tops[k] = data.text; if (o.keep) (out.tops || (out.tops = {}))[k] = data.text.replace(/\s+/g, " ").slice(0, 160);
     if (TITLE.test(data.text) && !NOT_TITLE.test(data.text.slice(0, 250))) jobs.push(careful(k)); } }));
-  out.searchMs = Math.round(performance.now() - t0); await Promise.all(jobs); if (stop && o.details) await details(); if (stop && o.extras) await extras(); if (stop) return done(stop);
+  out.searchMs = Math.round(performance.now() - t0); await Promise.all(jobs); if (stop && o.details) await details();
+  if (stop && big(stop)) { say("Reading sales and profit"); const D = out.details; for (const k of plPages(tops)) if (!D.pl) { const { data } = await (await W)[0].recognize(await draw(k, 220), {}, { text: true, blocks: true }); if (/turnover|revenue|operating|before tax/i.test(data.text)) D.pl = profitLoss(wordsOf(data), stop.unit || 1); } }
+  if (stop && o.extras) await extras(); if (stop) return done(stop);
   // no luck by title: short accounts get every page read in full
   if (N <= 16) for (let k = 1; k <= N && !stop; k++) await careful(k);
   if (stop) return done(stop);
   if (best) { out.page = best.k; return done(best.r); }
   return done(null);
 }
-return { number, lines, pageScore, parseBalanceSheet, staffNumbers, staffLines, readPdf, LIB };
+return { number, lines, pageScore, parseBalanceSheet, staffNumbers, staffLines, profitLoss, readPdf, LIB };
 });

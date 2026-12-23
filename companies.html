@@ -173,9 +173,11 @@ footer .links a{display:inline-block;padding:6px 0}
 <script src="model/site_model_tech.js?v=53"></script>
 <script src="model/site_model_v5.js?v=53"></script>
 <script src="model/site_model_v51.js?v=53"></script>
+<script src="model/site_model_big.js?v=1"></script>
+<script src="model/big.js?v=1"></script>
 <script src="model/engine.js?v=53"></script>
-<script src="assets/score-core.js?v=55"></script>
-<script src="assets/scan.js?v=3"></script>
+<script src="assets/score-core.js?v=56"></script>
+<script src="assets/scan.js?v=4"></script>
 <script src="assets/account.js?v=3"></script>
 <script>
 {
@@ -239,7 +241,7 @@ function useLookup(n, d) {
 }
 // accounts that exist only as a scanned PDF are read here, if the company is one RunwayCheck could rate
 async function scanFor(n, d) {
-  if (!RunwayScan.is(d) || RS.fromLookup(d, { data: DS }).state === "uncovered") return;
+  if (!RunwayScan.is(d) || RS.fromLookup(d, { data: DS }).state === "uncovered" && !RunwayScan.bigKind(d)) return;
   if (!RunwayScan.cached(d) && !ASKED.has(n)) return;
   await RunwayScan.read(d, { api: LOOKUP_URL, say: step => { const L = LIVE.get(n); if (L && L.state === "loading") { L.step = step; drawRow(n); } } });
 }

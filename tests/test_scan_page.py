@@ -4,11 +4,16 @@ import json, os
 PAGE = "file://" + os.path.abspath("check.html"); H = {"Access-Control-Allow-Origin": "*", "Access-Control-Expose-Headers": "X-Made-Up", "X-Made-Up": "2026-03-31"}
 NOTE = "The latest accounts were filed as a PDF or on paper, without the tagged figures RunwayCheck reads, so the balance sheet can't be read automatically. Type the figures in from the accounts."
 BS = {"fixed": 125430, "current": 316995, "stocks": 42100, "debtors": 210554, "cash": 64341, "credShort": 256670, "credLong": 45000, "provisions": 12666, "equity": 128089, "reserve": 127989, "prepaid": None, "cashPrior": 128130}
+KIND = {"88888888": "Full", "99999999": "Full", "12121212": "Group"}   # accounts types the big-company model was tested on
+BIGBS = {"fixed": 9000000, "current": 6000000, "stocks": 2000000, "debtors": 3900000, "cash": 100000, "credShort": 11000000, "credLong": 3500000, "provisions": 0, "equity": 500000, "reserve": 400000, "cashPrior": 1500000}
+DET = {"prior": {**BIGBS, "equity": 2900000}, "staff": None, "gc": 0, "pl": {"turnover": 21000000, "profit": -2300000}}
 def look(n, sic): return {"company": {"name": "SCAN CO LTD", "number": n, "status": "active", "sics": [sic]}, "balanceSheet": None, "notes": [NOTE], "history": [],
-    "filing": {"madeUp": "2026-03-31", "filed": "2026-11-20", "incorporated": "2018-08-21", "kind": "full", "prevDaysLate": 0, "tm01": 0, "mr01": 0, "sh01": 0, "confLate": 0, "ad01": 0, "gaz1": 0, "aud": 0, "dsWithdrawn": 0}}
+    "filing": {"madeUp": "2026-03-31", "filed": "2026-11-20", "incorporated": "2018-08-21", "kind": "full", "prevDaysLate": 0, "tm01": 0, "mr01": 0, "sh01": 0, "confLate": 0, "ad01": 0, "gaz1": 0, "aud": 0, "dsWithdrawn": 0, "kindLabel": KIND.get(n)}}
 def ok(**k): return {"ok": True, "balanceSheet": {**BS, **k.pop("bs", {})}, "currency": "GBP", "page": 5, "pages": 12, "text": "Balance sheet", **k}
 CASES = {"11111111": ("43320", ok()), "22222222": ("43320", {"ok": False}), "33333333": ("43320", "never"), "44444444": ("43320", ok(bs={"fixed": 3e7, "equity": 30002659, "reserve": 30002559})),
-         "55555555": ("43320", ok(currency="USD", bs={"fixed": 3e7})), "66666666": ("86210", "forbidden"), "77777777": ("47710", ok())}
+         "55555555": ("43320", ok(currency="USD", bs={"fixed": 3e7})), "66666666": ("86210", "forbidden"), "77777777": ("47710", ok()),
+         "88888888": ("25620", ok(bs=BIGBS, details=DET)), "99999999": ("68209", "forbidden"), "12121212": ("25620", ok(details=DET))}
+
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1280, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     asked = []
@@ -30,9 +35,16 @@ with sync_playwright() as p:
     band, score, msg, src = go("55555555"); assert band == "Check the figures" and "USD" in score, (band, score)
     band, score, msg, src = go("66666666"); assert band == "Not rated" and "66666666" not in asked, (band, asked)
     band, score, msg, src = go("77777777"); assert band == "Not rated" and pg.input_value("#cash") == "64,341" and "scanned PDF" in msg, (band, msg)
+    # a big company in an industry the other models don't rate gets the big-company model; property and small ones in that industry don't
+    band, score, msg, src = go("88888888"); assert band == "Higher risk" and "model for big companies" in score and "one big company" in score, (band, score, msg)
+    t = pg.inner_text("#cards"); assert "Weak profit or a loss" in t and "Heavy debts" in t, t
+    assert "Profit before tax / assets" in pg.inner_text("#ratios") or "Profit before tax / assets" in pg.text_content("#ratios"); assert "NaN" not in pg.text_content("body").split("const ")[0] and "undefined" not in pg.text_content("#tool")
+    pg.fill("#current", "600,000"); pg.wait_for_timeout(200); assert "big companies" not in pg.inner_text("#score")   # edited figures: no longer the filed accounts
+    band, score, msg, src = go("99999999"); assert band == "Not rated" and "99999999" not in asked, (band, asked)
+    band, score, msg, src = go("12121212"); assert band == "Not rated" and "12121212" in asked and "assets of £7.5 million or more" in msg, (band, msg)
     # Portfolio check reads PDFs too, and a company read before is not fetched again
     pg.evaluate("a => { window.RunwayPdf = { readPdf: () => Promise.resolve(a) }; }", CASES["11111111"][1]); before = asked.count("11111111")
-    pg.fill("#batchIn", "11111111, 44444444"); pg.click("#batchGo"); pg.wait_for_function("document.querySelectorAll('#batchTbl tbody tr').length === 2 && !document.getElementById('batchGo').disabled", timeout=30000)
-    t = pg.inner_text("#batchTbl"); assert "Medium" in t or "Low" in t or "High" in t, t; assert "too big" in t and asked.count("11111111") == before, (t, asked)
+    pg.evaluate("a => { window.RunwayPdf = { readPdf: () => Promise.resolve(a) }; }", CASES["11111111"][1]); pg.fill("#batchIn", "11111111, 44444444, 88888888"); pg.click("#batchGo"); pg.wait_for_function("document.querySelectorAll('#batchTbl tbody tr').length === 3 && !document.getElementById('batchGo').disabled", timeout=30000)
+    t = pg.inner_text("#batchTbl"); assert "Medium" in t or "Low" in t or "High" in t, t; assert "too big" in t and ("Weak profit" in t or "Heavy debts" in t or "Little cash" in t or "Cash fell" in t or "Accounts filed" in t) and asked.count("11111111") == before, (t, asked)
     assert not errs, errs
-    print("scanned accounts: read, refused, skipped, too big, dollars, unrated sector and retail all behave")
+    print("scanned accounts: read, refused, skipped, too big, dollars, unrated sector, retail and big companies all behave")
