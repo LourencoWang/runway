@@ -328,7 +328,8 @@ async function lookup(number, seq) {
   const r = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(number)}&v=7`), d = await r.json();
   if (seq !== SEQ) return;
   if (!r.ok || d.error) { say(esc(d.error || "The lookup didn't work. Try again in a minute.")); return; }
-  if (window.RunwayScan && RunwayScan.is(d)) { await loadScore(); await RunwayScan.read(d, { api: LOOKUP_URL, say: step => { if (seq === SEQ) say(`${esc(d.company.name)}'s accounts are only available as a scanned PDF, so they're being read now. This can take up to a minute. ${esc(step)}.`); } }); }
+  await loadScore();
+  if (window.RunwayScan && RunwayScan.is(d)) { await RunwayScan.read(d, { api: LOOKUP_URL, say: step => { if (seq === SEQ) say(`${esc(d.company.name)}'s accounts are being read from the filed PDF. This can take up to a minute. ${esc(step)}.`); } }); }
   if (seq !== SEQ) return;
   const [score, notices] = await Promise.all([scoreOf(d), gazetteFor(d.company)]);
   if (seq !== SEQ) return;

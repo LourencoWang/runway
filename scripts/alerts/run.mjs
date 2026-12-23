@@ -129,7 +129,7 @@ export function changes(prev, now, today) {
   if (newAccounts) {
     out.push({ kind: "new_accounts", detail: { key: `accounts:${now.made_up}:${now.filed}`, made_up: now.made_up, filed: now.filed,
       band_before: prev.rated ? prev.band : null, band_after: now.rated ? now.band : null, rated: now.rated, why_not_rated: now.why_not_rated } });
-  } else if (prev.rated && now.rated && prev.band && now.band && prev.band !== now.band) {
+  } else if (prev.rated && now.rated && prev.band && now.band && prev.band !== now.band && prev.model === now.model) {   // a band that moved because a different model scores it now isn't news about the company
     out.push({ kind: "band_change", detail: { key: `band:${prev.band}>${now.band}:${today}`, band_before: prev.band, band_after: now.band } });
   }
   if (prev.accounts_overdue === false && now.accounts_overdue === true && !newAccounts)

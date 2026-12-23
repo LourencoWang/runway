@@ -1,14 +1,18 @@
 name: big-try
-on: { push: { branches: [big-on-site], paths: [".github/workflows/big-try.yml"] } }
-permissions: { contents: write, actions: read }
+on: { push: { branches: [big-on-site], paths: ["big/try/**", ".github/workflows/big-try.yml"] } }
+permissions: { contents: write }
 jobs:
   save:
     runs-on: ubuntu-latest
-    env: { GH_TOKEN: "${{ github.token }}" }
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python big/try/run.py live; python big/try/run.py
       - run: |
-          python3 big/try/lookups.py
+          mkdir /tmp/r; cp -r before.jsonl after.jsonl shots /tmp/r/
           git config user.name "runway-data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin pdf-lab-data; git checkout -f -B pdf-lab-data FETCH_HEAD
-          gzip -9c /tmp/lookups.jsonl > big-lookups.jsonl.gz; git add big-lookups.jsonl.gz; git commit -qm "Big companies: end-to-end check"; git push -q origin pdf-lab-data
+          tar czf big-ba.tgz -C /tmp/r .; git add big-ba.tgz; git commit -qm "Big companies: before and after"; git push -q origin pdf-lab-data

@@ -100,6 +100,15 @@ function inputsFrom(f, bs) {
 }
 // Inputs only a Companies House lookup can give the v4 model: every share issue date, equity raised in the year, directors,
 // charges, grants and lateness against the company's real deadline (which can move after a change of accounting date)
+// What the big-company model needs besides the balance sheet: from the PDF (f.big, assets/scan.js), or from the electronic accounts.
+// Group accounts filed electronically are left to the PDF: their tagged figures are often the parent company's alone (checked on 91
+// companies, 23 Dec 2026: the two ways then gave the same risk level for 83).
+const groupTagged = (f, bs) => !!(f && bs && (f.kindLabel === "Group" || bs.group));
+function bigFacts(f, bs, sics) {
+  if (!f || !BIG) return null; if (f.big) return f.big;
+  if (!bs || !f.v5 || !f.v5.read || groupTagged(f, bs) || !BIG.suits(f.kindLabel, sics) || BIG.assets(bs) < BIG.M.min_assets) return null;
+  return { prior: f.v5.prior || null, turnover: f.v5.turnover, profit: f.v5.profit };
+}
 function extrasFrom(d, f, bs) {
   return { number: d.company.number, name: d.company.name, sics: d.company.sics || [], sh01Dates: d.company.sh01Dates || [], people: d.people || null,
            incorporated: d.company.incorporated || null, status: d.company.status || null, insolvencyHistory: !!d.company.insolvencyHistory,
@@ -111,7 +120,7 @@ function extrasFrom(d, f, bs) {
            kindLabel: f && f.kindLabel ? f.kindLabel : null,   // Companies House's own accounts type, for display only
            scan: d.scan || null,   // the figures were read from a scanned PDF (assets/scan.js)
            v5: f && f.v5 ? f.v5 : null,
-           big: f && f.big ? f.big : null };   // v5: raw material for the new inputs (worker v5Raw); unused by the v4 model
+           big: bigFacts(f, bs, d.company.sics) };   // v5: raw material for the new inputs (worker v5Raw); unused by the v4 model
 }
 // Hard checks: figures that can't be right, so no rating is shown until they're fixed
 function blockers(i, boxName = boxNameDefault, todayUTC) {
@@ -429,7 +438,7 @@ function enginesFor(models) {
 }
 const fromLookup = (d, o) => enginesFor(o && o.models).fromLookup(d, o);
 
-return { create, fromLookup, BIG, bandLabel, loadModels, dataStore, publicRecord, petitionsFor,
+return { create, fromLookup, BIG, bigFacts, groupTagged, bandLabel, loadModels, dataStore, publicRecord, petitionsFor,
   ymd, todayISO, addMonths, fmtDate, parse, money, fmtRisk, covidDue, accountsDue, lateDays, stale, ageDays, prep, inputsFrom, extrasFrom,
   blockers, imbalance, currencyBlocker, iukKey, iukNorm, iukIds, gzNorm, gzIds,
   MONEY, COUNTS, OTHER, SECTOR_NAMES, STATUS_PHRASE, WHY };

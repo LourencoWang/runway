@@ -1294,7 +1294,7 @@ async function searchName(q, seq = ++LOOKUP_SEQ) {
 const rateable = d => { const sec = E.sectorOf(d.company.sics); return E.covered(sec, { big: null }) || v5Only(sec) || RunwayScan.bigKind(d); };   // no wait for a sector that isn't rated
 async function readScan(d, seq) {
   if (!RunwayScan.is(d) || !rateable(d)) return null;
-  $("cnMsg").innerHTML = `<b class="scanname">${esc(d.company.name)}</b><span class="scanline">Its accounts are only available as a scanned PDF, so RunwayCheck is reading them now. This can take up to a minute.</span><span class="scantrack"><i id="scanBar"></i></span><span class="scanstep" id="scanStep"></span><button type="button" class="scanskip" id="scanSkip">Skip and type the figures in</button>`;
+  $("cnMsg").innerHTML = `<b class="scanname">${esc(d.company.name)}</b><span class="scanline">${d.balanceSheet ? "It's a group, so RunwayCheck is reading the whole group's figures from the filed PDF." : "Its accounts are only available as a scanned PDF, so RunwayCheck is reading them now."} This can take up to a minute.</span><span class="scantrack"><i id="scanBar"></i></span><span class="scanstep" id="scanStep"></span><button type="button" class="scanskip" id="scanSkip">${d.balanceSheet ? "Skip" : "Skip and type the figures in"}</button>`;
   const stop = new Promise(ok => $("scanSkip").addEventListener("click", () => ok({ ok: false, skipped: true })));
   return RunwayScan.read(d, { api: LOOKUP_URL, stop, say: (step, pct) => { if (seq !== LOOKUP_SEQ || !$("scanStep")) return; $("scanStep").textContent = step; $("scanBar").style.width = pct + "%"; } });
 }
@@ -1322,7 +1322,7 @@ async function lookupCompany() {
     if (!r.ok || d.error) { failed(d.error || "The lookup didn't work. Try again, or type the figures in."); return; }
     await Promise.all([loadIUK(d.company.number, d.company.name), loadGazette(d.company.number, d.company.name)]);
     if (seq !== LOOKUP_SEQ) return;
-    const pdf = await readScan(d, seq); if (seq !== LOOKUP_SEQ) return;
+    const pdf = await readScan(d, seq); if (seq !== LOOKUP_SEQ) return; if (d.filing) d.filing.big = RS.bigFacts(d.filing, d.balanceSheet, d.company.sics);
     const set = (id, v) => { if (v === null || v === undefined) return; $(id).value = v; $(id).classList.add("filled"); };
     // start every company from a clean form, so nothing from a previous company, an example or a saved session survives
     for (const id of [...MONEY, "madeUp", "filed", "incorporated", "prevDaysLate", ...COUNTS]) $(id).value = "";
@@ -1336,7 +1336,7 @@ async function lookupCompany() {
     document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false"));
     const madeUp = d.filing && d.filing.madeUp;
     const latest = { v5: d.filing ? d.filing.v5 : null, big: d.filing && d.filing.big || null };
-    TREND = latest.big || !E.covered(sec, latest) ? null : (d.history || []).filter(h => h.balanceSheet && E.covered(sec, { v5: h.filing.v5 })).map(h => { const hi = { ...prep(inputsFrom(h.filing, h.balanceSheet)).i, sector: sec }; const x = E.score(withV4(hi, extrasFrom(d, h.filing, h.balanceSheet))); return { madeUp: h.filing.madeUp, risk: x.risk, band: x.band }; }).reverse();
+    TREND = latest.big || !E.covered(sec, latest) ? null : (d.history || []).filter(h => h.balanceSheet && E.covered(sec, { v5: h.filing.v5 })).map(h => { const hi = { ...prep(inputsFrom(h.filing, h.balanceSheet)).i, sector: sec }; const x = E.score(withV4(hi, { ...extrasFrom(d, h.filing, h.balanceSheet), big: null })); return { madeUp: h.filing.madeUp, risk: x.risk, band: x.band }; }).reverse();
     setSrc({ kind: "company", name: d.company.name, number: d.company.number, status: d.company.status, madeUp });
     history.replaceState(null, "", `${location.pathname}?company=${encodeURIComponent(d.company.number)}`);
     if (!E.covered(sec, latest)) {   // nothing to type in: the company can't be rated, so say that first and only
@@ -1540,6 +1540,7 @@ $("batchGo").addEventListener("click", async () => {
         row = { ...row, number: d.company.number, name: d.company.name, status: String(d.company.status || "").replace(/-/g, " "), madeUp: d.filing ? d.filing.madeUp : "",
                 filed: d.filing ? d.filing.filed : "", overdue: d.company.accountsOverdue === undefined ? "" : d.company.accountsOverdue ? "yes" : "no" };
         if (RunwayScan.is(d) && rateable(d)) await RunwayScan.read(d, { api: LOOKUP_URL, say: step => { $("batchMsg").textContent = `Checking ${k + 1} of ${nums.length}: ${d.company.name}, reading its scanned accounts. ${step}...`; } });
+        if (d.filing) d.filing.big = RS.bigFacts(d.filing, d.balanceSheet, d.company.sics);
         await Promise.all([loadIUK(d.company.number, d.company.name), loadGazette(d.company.number, d.company.name)]);
         const pr = publicRecord(extrasFrom(d, d.filing, d.balanceSheet)) || [];
         row.record = pr.filter(o => o.level !== "info").map(o => o.head + (o.date ? ` (${fmtDate(o.date)})` : "")).join("; ");
