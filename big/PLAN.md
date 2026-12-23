@@ -50,3 +50,10 @@ applies. Inputs, test split (by the same hash), and the rule for offering it are
 practice, a second candidate is fixed now: the same ridge model using only equity / assets, liabilities / assets, accumulated
 profit / assets, current ratio and cash / short-term debt. Whichever of the two does better in cross-validation on practice is the one
 tested, once.
+
+**Choice, locked before the test was opened (23 December 2026).** Practice group: 205 failed and 803 going companies used (116 and 506 of
+them big). Left out: 122 failed and 90 going whose newest accounts were over a year old at that date, 68 and 291 whose PDF the reader refused.
+Profit before tax and turnover were read for 75% and 71%, so both are inputs. Cross-validated AUC on big companies: full model 0.80
+(0.76 to 0.84), five ratios 0.74 (0.69 to 0.79), equity / assets alone 0.74. **The full model is the one tested.** The test holds 53
+big failed companies. "Beats equity / assets" means a higher AUC on the test; the 95% range of the difference is reported beside it.
+Code: `features.js`, `fit.py`.
