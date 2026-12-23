@@ -174,7 +174,8 @@ footer .links a{display:inline-block;padding:6px 0}
 <script src="model/site_model_v5.js?v=53"></script>
 <script src="model/site_model_v51.js?v=53"></script>
 <script src="model/engine.js?v=53"></script>
-<script src="assets/score-core.js?v=54"></script>
+<script src="assets/score-core.js?v=55"></script>
+<script src="assets/scan.js?v=1"></script>
 <script src="assets/account.js?v=3"></script>
 <script>
 {
@@ -214,9 +215,10 @@ function checkedAt(row) {   // when this company was last checked, by the daily 
   const L = LIVE.get(row.company_number);
   return Math.max(msOf(row.last_state && row.last_state.checked_at), L && L.r ? msOf(L.r.checked_at) : 0);
 }
+const ASKED = new Set();   // checks the person asked for: only these read a scanned PDF for the first time (it can take a minute)
 function want(n, now) {
   const L = LIVE.get(n); if (L && L.state === "loading") return;
-  LIVE.set(n, { state: "loading", r: L && L.r }); if (now) QUEUE.unshift(n); else QUEUE.push(n); pump();
+  LIVE.set(n, { state: "loading", r: L && L.r }); if (now) { ASKED.add(n); QUEUE.unshift(n); } else QUEUE.push(n); pump();
 }
 function pump() {
   while (RUNNING < LANES && QUEUE.length) {
@@ -226,7 +228,8 @@ function pump() {
 }
 // the few that are due a refresh on this visit (never checked or over a day old, oldest first)
 function planRefresh() {
-  const due = ROWS.filter(r => !AUTO_TRIED.has(r.company_number) && Date.now() - checkedAt(r) > STALE_MS).sort((a, b) => checkedAt(a) - checkedAt(b));
+  const redo = r => RunwayScan.has(r.company_number) && !(LIVE.get(r.company_number) || {}).r;   // read from a PDF on an earlier visit: quick to show again
+  const due = ROWS.filter(r => !AUTO_TRIED.has(r.company_number) && (redo(r) || Date.now() - checkedAt(r) > STALE_MS)).sort((a, b) => checkedAt(a) - checkedAt(b));
   for (const r of due.slice(0, AUTO_LEFT)) { AUTO_TRIED.add(r.company_number); AUTO_LEFT--; want(r.company_number); drawRow(r.company_number); }
 }
 function useLookup(n, d) {
@@ -234,12 +237,19 @@ function useLookup(n, d) {
   LIVE.set(n, { state: "ok", r }); CACHE[n] = { r }; try { sessionStorage.setItem(CKEY, JSON.stringify(CACHE)); } catch (e) {}
   return r;
 }
+// accounts that exist only as a scanned PDF are read here, if the company is one RunwayCheck could rate
+async function scanFor(n, d) {
+  if (!RunwayScan.is(d) || RS.fromLookup(d, { data: DS }).state === "uncovered") return;
+  if (!RunwayScan.cached(d) && !ASKED.has(n)) return;
+  await RunwayScan.read(d, { api: LOOKUP_URL, say: step => { const L = LIVE.get(n); if (L && L.state === "loading") { L.step = step; drawRow(n); } } });
+}
 async function check(n) {
   try {
     const res = await fetch(`${LOOKUP_URL}/lookup?company=${encodeURIComponent(n)}&history=0&v=7`);
     const d = await res.json();
     if (!res.ok || d.error || !d.company) throw new Error(d.error || "lookup");
     await DS.load(d.company.number, d.company.name);
+    await scanFor(n, d);
     const r = useLookup(n, d);
     const row = ROWS.find(x => x.company_number === n);
     if (row && !row.name && r.name) { row.name = r.name; try { await RA().update(n, { name: r.name }); } catch (e) {} }   // imported without a name
@@ -251,9 +261,9 @@ async function check(n) {
 function view(row) {
   const L = LIVE.get(row.company_number), S = row.last_state && row.last_state.checked_at ? row.last_state : null;
   const r = L && L.r ? L.r : null;
-  const live = r && (!S || msOf(r.checked_at) >= msOf(S.checked_at)) ? r : null;
+  const live = r && (r.scan && S && !S.rated && S.made_up === r.made_up || !S || msOf(r.checked_at) >= msOf(S.checked_at)) ? r : null;
   const src = live || S;
-  return { live, last: S, loading: !!L && L.state === "loading", failed: !!L && L.state === "error",
+  return { live, last: S, loading: !!L && L.state === "loading", failed: !!L && L.state === "error", step: L && L.step,
            band: src ? (src.rated ? src.band : null) : undefined, src, at: src ? msOf(src.checked_at) : 0 };
 }
 function ago(ms) {
@@ -270,6 +280,7 @@ function change(v) {   // better or worse than at the last daily check
   const was = v.last.rated ? v.last.band : null, now = v.live.rated ? v.live.band : null, on = fmtDate(String(v.last.checked_at).slice(0, 10));
   if (was && now && RANK[now] > RANK[was]) return { cls: "bad", t: `Riskier than on ${on} (was ${bandWords(was)})` };
   if (was && now && RANK[now] < RANK[was]) return { cls: "", t: `Less risky than on ${on} (was ${bandWords(was)})` };
+  if (v.live.scan && !was) return { cls: "", t: "Figures read from a scanned PDF. The daily check can't read PDFs, so alerts won't cover this score" };
   if (was && !now) return { cls: "warn", t: `No longer rated (was ${bandWords(was)} on ${on})` };
   if (!was && now) return { cls: "", t: `Now rated (not rated on ${on})` };
   return { cls: "", t: `No change since ${on}` };
@@ -278,8 +289,8 @@ function rowSummary(row) {
   const v = view(row), n = row.company_number, name = row.name || (v.src && v.src.name) || n;
   const href = `check.html?company=${encodeURIComponent(n)}`;
   let band, sub = "";
-  if (v.band === undefined) { band = v.loading ? "Checking..." : v.failed ? "Couldn't check" : "Not checked yet"; if (!v.loading) sub = v.failed ? "press Refresh to try again" : "the daily check will look at it, or press Refresh"; }
-  else { band = bandWords(v.band); sub = v.loading ? "updating..." : `checked ${ago(v.at)}`; if (v.failed) sub = `couldn't update; ${sub}`; }
+  if (v.band === undefined) { band = v.loading ? "Checking..." : v.failed ? "Couldn't check" : "Not checked yet"; if (v.loading) sub = v.step ? `reading its scanned accounts. ${v.step}` : ""; else sub = v.failed ? "press Refresh to try again" : "the daily check will look at it, or press Refresh"; }
+  else { band = bandWords(v.band); sub = v.loading ? (v.step ? `reading its scanned accounts. ${v.step}` : "updating...") : `checked ${ago(v.at)}`; if (v.failed) sub = `couldn't update; ${sub}`; }
   const facts = [], s = v.src;
   if (s) {
     const ch = change(v); if (ch) facts.push([ch.cls, ch.t]);
@@ -293,7 +304,7 @@ function rowSummary(row) {
     }
     if (s.director_left) facts.push(["warn", `A director left on ${fmtDate(s.director_left)}`]);
   }
-  const why = s && !s.rated && s.why_not_rated ? `<p class="why">${esc(s.why_not_rated)}.</p>`.replace(/\.\.<\/p>$/, ".</p>") : "";
+  const why = s && !s.rated && s.why_not_rated ? `<p class="why">${esc(s.why_not_rated)}.</p>`.replace(/\.\.<\/p>$/, ".</p>").replace(/<\/p>$/, /PDF or on paper/.test(s.why_not_rated) && !v.loading ? " Press Refresh to read the PDF here, which can take a minute.</p>" : "</p>") : "";
   const mine = [row.amount_owed !== null && row.amount_owed !== undefined && row.amount_owed !== "" ? `<b>Owes you ${esc(pounds(row.amount_owed))}.</b>` : "", row.note ? esc(row.note) : ""].filter(Boolean).join(" ");
   return `<div class="cohd"><div><h3><a href="${href}">${esc(name)}</a></h3><span class="num">${esc(n)}</span></div>
     <p class="band" style="margin:0;color:${bandColour(v.band)}">${esc(band)}${sub ? `<small>${esc(sub)}</small>` : ""}</p></div>
@@ -443,7 +454,7 @@ async function addOne(number, name, d) {   // d: the lookup already made for it,
     await RA().add({ company_number: n, name: name || null, grp: GROUP });
     ROWS.push({ company_number: n, name: name || null, grp: GROUP, note: null, amount_owed: null, last_state: null });
     AUTO_TRIED.add(n);
-    if (d) { try { await DS.load(d.company.number, d.company.name); useLookup(n, d); } catch (e) { want(n, true); } } else want(n, true);
+    if (d && !RunwayScan.is(d)) { try { await DS.load(d.company.number, d.company.name); useLookup(n, d); } catch (e) { want(n, true); } } else want(n, true);
     $("addRes").innerHTML = ""; $("addQ").value = "";
     drawList(); say(`Added ${name || n} to ${GROUP}.`); $("addQ").focus();
   } catch (e) { say(/duplicate|already|23505|unique/i.test(String(e && (e.message || e.code) || e)) ? `${name || n} is already in My companies.` : "Couldn't add it. Try again in a minute."); }

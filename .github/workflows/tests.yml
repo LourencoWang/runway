@@ -34,7 +34,7 @@ jobs:
       - name: My companies and Save to My companies
         run: python tests/test_companies.py
       - name: Check page in a browser
-        run: python tests/test_lookup_clears_form.py && python tests/test_lookup_loading.py && python tests/test_figures_render.py && python tests/test_watchlist.py && python tests/test_public_record.py && python tests/test_validation.py && python tests/test_check_page_scores.py --check && python3 tests/test_check_page_v5tech.py && python3 tests/test_audit_fixes.py && python3 tests/test_check_page_v5final.py && python3 tests/test_redesign.py && python3 tests/test_standing.py && python3 tests/test_check_resolve.py && python3 tests/test_accounts_off.py && python3 tests/test_scan_page.py
+        run: python tests/test_lookup_clears_form.py && python tests/test_lookup_loading.py && python tests/test_figures_render.py && python tests/test_watchlist.py && python tests/test_public_record.py && python tests/test_validation.py && python tests/test_check_page_scores.py --check && python3 tests/test_check_page_v5tech.py && python3 tests/test_audit_fixes.py && python3 tests/test_check_page_v5final.py && python3 tests/test_redesign.py && python3 tests/test_standing.py && python3 tests/test_check_resolve.py && python3 tests/test_accounts_off.py && python3 tests/test_scan_page.py && python3 tests/test_scan_mycos.py
       - name: Job offer and status pages in a browser
         run: python3 tests/test_job_page.py && python3 tests/test_status_page.py
       - name: Accounts (sign-in, header link, account page; Supabase faked) and the accounts database script (local Postgres)

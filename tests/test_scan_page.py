@@ -7,7 +7,7 @@ BS = {"fixed": 125430, "current": 316995, "stocks": 42100, "debtors": 210554, "c
 def look(n, sic): return {"company": {"name": "SCAN CO LTD", "number": n, "status": "active", "sics": [sic]}, "balanceSheet": None, "notes": [NOTE], "history": [],
     "filing": {"madeUp": "2026-03-31", "filed": "2026-11-20", "incorporated": "2018-08-21", "kind": "full", "prevDaysLate": 0, "tm01": 0, "mr01": 0, "sh01": 0, "confLate": 0, "ad01": 0, "gaz1": 0, "aud": 0, "dsWithdrawn": 0}}
 def ok(**k): return {"ok": True, "balanceSheet": {**BS, **k.pop("bs", {})}, "currency": "GBP", "page": 5, "pages": 12, "text": "Balance sheet", **k}
-CASES = {"11111111": ("43320", ok()), "22222222": ("43320", {"ok": False}), "33333333": ("43320", "never"), "44444444": ("43320", ok(bs={"fixed": 3e7})),
+CASES = {"11111111": ("43320", ok()), "22222222": ("43320", {"ok": False}), "33333333": ("43320", "never"), "44444444": ("43320", ok(bs={"fixed": 3e7, "equity": 30002659, "reserve": 30002559})),
          "55555555": ("43320", ok(currency="USD", bs={"fixed": 3e7})), "66666666": ("86210", "forbidden"), "77777777": ("47710", ok())}
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={"width": 1280, "height": 800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -30,5 +30,9 @@ with sync_playwright() as p:
     band, score, msg, src = go("55555555"); assert band == "Check the figures" and "USD" in score, (band, score)
     band, score, msg, src = go("66666666"); assert band == "Not rated" and "66666666" not in asked, (band, asked)
     band, score, msg, src = go("77777777"); assert band == "Not rated" and pg.input_value("#cash") == "64,341" and "scanned PDF" in msg, (band, msg)
+    # Portfolio check reads PDFs too, and a company read before is not fetched again
+    pg.evaluate("a => { window.RunwayPdf = { readPdf: () => Promise.resolve(a) }; }", CASES["11111111"][1]); before = asked.count("11111111")
+    pg.fill("#batchIn", "11111111, 44444444"); pg.click("#batchGo"); pg.wait_for_function("document.querySelectorAll('#batchTbl tbody tr').length === 2 && !document.getElementById('batchGo').disabled", timeout=30000)
+    t = pg.inner_text("#batchTbl"); assert "Medium" in t or "Low" in t or "High" in t, t; assert "too big" in t and asked.count("11111111") == before, (t, asked)
     assert not errs, errs
     print("scanned accounts: read, refused, skipped, too big, dollars, unrated sector and retail all behave")

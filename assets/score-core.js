@@ -109,6 +109,7 @@ function extrasFrom(d, f, bs) {
            madeUp: f ? f.madeUp : "", filed: f ? f.filed : "", daysLate: f && f.daysLate !== undefined ? f.daysLate : null,
            prevNone: !!f && f.prevDaysLate === null, dormant: !!(f && f.dormant), raised: bs && bs.raised !== undefined ? bs.raised : null,
            kindLabel: f && f.kindLabel ? f.kindLabel : null,   // Companies House's own accounts type, for display only
+           scan: d.scan || null,   // the figures were read from a scanned PDF (assets/scan.js)
            v5: f && f.v5 ? f.v5 : null };   // v5: raw material for the new inputs (worker v5Raw); unused by the v4 model
 }
 // Hard checks: figures that can't be right, so no rating is shown until they're fixed
@@ -234,7 +235,10 @@ function publicRecord(X, GZ, today) {
 const bandLabel = o => o.state === "scored" ? `${o.band === "High" ? "Higher" : o.band} risk` : o.state === "waiting" ? "Waiting" : o.state === "blocked" ? "Check the figures" : "Not rated";
 
 // ---- why a company has no rating, in the short words of the portfolio check
+// a company read from a PDF is scored only up to the law's limit for a medium-sized balance sheet: the model learned from smaller ones
+const SCAN_MAX = 27e6;
 const WHY = {
+  tooBig: "No score: too big for this model, which learned mostly from small companies",
   dormant: "No score: dormant accounts, so there is nothing to rate",
   noBalanceSheet: "No readable balance sheet (accounts filed as a PDF or on paper)",
   noAccounts: "No accounts filed yet",
@@ -323,6 +327,7 @@ function create(models, opts) {
     const bl = blockers(i, boxName, todayUTC);
     if (XD && XD.currency && XD.currency !== "GBP") bl.push(currencyBlocker(XD.currency));
     if (bl.length) return { state: "blocked", blockers: bl };
+    if (XD && XD.scan && (+i.fixed || 0) + (+i.current || 0) > SCAN_MAX) return { state: "too_big" };
     const pp = prep(i), r = E.score(withV4(pp.i, X, data));
     return { state: "scored", pp, r };
   }
@@ -350,11 +355,11 @@ function create(models, opts) {
     const rr = rate(i, { XD: X, X, data: store, todayUTC: today });
     const out = { number: c.number || null, name: c.name || null, state: rr.state, rated: rr.state === "scored", why_not_rated: null, band: null, score: null, score_text: null, model: null,
       sector: i.sector, made_up: (f && f.madeUp) || null, filed: (f && f.filed) || null, accounts_due: c.accountsDue || null, accounts_overdue: !!c.accountsOverdue,
-      status: c.status || null, gazette: null, directors_active: null, director_left: null, charges_outstanding: null, main_worry: null, checked_at: new Date().toISOString() };
+      status: c.status || null, scan: !!X.scan, gazette: null, directors_active: null, director_left: null, charges_outstanding: null, main_worry: null, checked_at: new Date().toISOString() };
     if (rr.state === "scored") {
       const r = rr.r; out.band = r.band; out.score = r.risk; out.score_text = fmtRisk(r.risk, r.S); out.model = r.model;
       out.main_worry = r.cards.length ? (r.cards.find(k => k.kind === "rule") || r.cards[0]).label : r.band === "Low" ? "Nothing stands out" : "No single cause: several smaller signals";
-    } else out.why_not_rated = rr.state === "uncovered" ? notRatedShort(i.sector) : rr.state === "dormant" ? WHY.dormant
+    } else out.why_not_rated = rr.state === "uncovered" ? notRatedShort(i.sector) : rr.state === "dormant" ? WHY.dormant : rr.state === "too_big" ? WHY.tooBig
       : rr.state === "waiting" ? (bs ? WHY.missing : !f ? WHY.noAccounts : WHY.noBalanceSheet)
       : XD_currency(X) && rr.blockers.length === 1 ? WHY.currency(X.currency) : WHY.blocked(rr.blockers[0]);
     const pr = publicRecord(X, store.GZ_DATA, T);
