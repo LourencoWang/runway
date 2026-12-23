@@ -294,10 +294,17 @@ async function readPdf(bytes, opts) {
   // scans: read just the top of every page to find the balance sheet by its title, and read that page with care
   say("Reading the scanned accounts"); const Q = await pool(lib, "quick"); let W = pool(lib, "careful"), next = 1, stop = null; const full = new Set();
   const careful = async k => { if (full.has(k) || stop) return; full.add(k); const w = (await W)[full.size % 2]; for (const dpi of [220, 300]) { const { data } = await w.recognize(await draw(k, dpi), {}, { text: true, blocks: true }); if (stop) return; if (pageScore(data.text) < 4) return; const r = attempt(wordsOf(data), k); if (r) { stop = r; return; } } };
+  // study-only extras: the profit and loss page's words, and the lines about staff numbers (never used by the website)
+  const tops = {}, flat = ws => ws.map(w => [w.t, Math.round(w.x0), Math.round(w.y0), Math.round(w.x1), Math.round(w.y1)]);
+  const extras = async () => { const X = out.extra = { pl: [], staff: [], mu: 0 }, at = out.page, PL = /profit (and|&) loss account|income statement|statement of (total )?comprehensive income|statement of income/i;
+    const pls = Object.keys(tops).map(Number).filter(k => PL.test(tops[k].slice(0, 400)) && !NOT_TITLE.test(tops[k].slice(0, 250)) && k !== at).sort((a, b) => Math.abs(a - at) - Math.abs(b - at)).slice(0, 3);
+    for (const k of pls) { const { data } = await (await W)[0].recognize(await draw(k, 220), {}, { text: true, blocks: true }); if (/turnover|revenue|operating|before tax/i.test(data.text)) X.pl.push({ page: k, words: flat(wordsOf(data)) }); }
+    let nx = at + 1; const lastP = Math.min(N, at + 28);
+    await Promise.all(Q.map(async w => { while (nx <= lastP) { const k = nx++, { data } = await w.recognize(await draw(k, 120), {}, { text: true }); if (/material uncertaint/i.test(data.text)) X.mu++; const L = data.text.split("\n"); L.forEach((t, i) => { if (/average.{0,40}(number|employ|staff)|number of (employees|persons|staff)|employees during/i.test(t) && X.staff.length < 8) X.staff.push([k, L.slice(i, i + 14).join(" | ").slice(0, 700)]); }); } })); };
   const jobs = [];
-  await Promise.all(Q.map(async w => { while (next <= N && !stop) { const k = next++; say(`Looking for the balance sheet: page ${k} of ${pdf.numPages}`); const { data } = await w.recognize(await draw(k, 100, 0.4), {}, { text: true }); if (o.keep) (out.tops || (out.tops = {}))[k] = data.text.replace(/\s+/g, " ").slice(0, 160);
+  await Promise.all(Q.map(async w => { while (next <= N && !stop) { const k = next++; say(`Looking for the balance sheet: page ${k} of ${pdf.numPages}`); const { data } = await w.recognize(await draw(k, 100, 0.4), {}, { text: true }); tops[k] = data.text; if (o.keep) (out.tops || (out.tops = {}))[k] = data.text.replace(/\s+/g, " ").slice(0, 160);
     if (TITLE.test(data.text) && !NOT_TITLE.test(data.text.slice(0, 250))) jobs.push(careful(k)); } }));
-  out.searchMs = Math.round(performance.now() - t0); await Promise.all(jobs); if (stop) return done(stop);
+  out.searchMs = Math.round(performance.now() - t0); await Promise.all(jobs); if (stop && o.extras) await extras(); if (stop) return done(stop);
   // no luck by title: short accounts get every page read in full
   if (N <= 16) for (let k = 1; k <= N && !stop; k++) await careful(k);
   if (stop) return done(stop);

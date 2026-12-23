@@ -1288,7 +1288,7 @@ async function readScan(d, seq) {
   const skipped = new Promise(ok => { SKIP_SCAN = () => ok({ ok: false, skipped: true }); }); $("scanSkip").addEventListener("click", () => SKIP_SCAN());
   say("Getting the accounts from Companies House", 6);
   const work = (async () => {
-    if (!window.RunwayPdf) await new Promise((ok, no) => { const t = document.createElement("script"); t.src = "assets/pdf-reader.js?v=9"; t.onload = ok; t.onerror = no; document.head.appendChild(t); });
+    if (!window.RunwayPdf) await new Promise((ok, no) => { const t = document.createElement("script"); t.src = "assets/pdf-reader.js?v=10"; t.onload = ok; t.onerror = no; document.head.appendChild(t); });
     const r = await fetch(`${LOOKUP_URL}/accounts-pdf?company=${encodeURIComponent(d.company.number)}`); if (!r.ok) return { ok: false };
     const madeUp = r.headers.get("X-Made-Up"); if (madeUp && madeUp !== d.filing.madeUp) return { ok: false };
     say("Opening the scan", 14);
