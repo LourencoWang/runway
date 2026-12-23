@@ -57,3 +57,26 @@ Profit before tax and turnover were read for 75% and 71%, so both are inputs. Cr
 (0.76 to 0.84), five ratios 0.74 (0.69 to 0.79), equity / assets alone 0.74. **The full model is the one tested.** The test holds 53
 big failed companies. "Beats equity / assets" means a higher AUC on the test; the 95% range of the difference is reported beside it.
 Code: `features.js`, `fit.py`.
+
+## Result (23 December 2026, test opened once)
+
+| Big companies in the test | AUC (95% range) |
+|---|---|
+| Full model | **0.88** (0.83 to 0.93) |
+| Equity / assets alone | 0.73 (0.65 to 0.80) |
+| Difference | 0.15 (0.09 to 0.22) |
+
+53 failed and 286 going. **All three conditions are met.** The test came out better than cross-validation on practice (0.80, 0.76 to 0.84), so the
+truth is probably between the two. Over £27 million of assets: 0.89 (0.80 to 0.95), on 21 failures. All sizes: 0.83 (0.79 to 0.88), 105 failures.
+
+With the levels set on practice (High: the riskiest 10% of going companies; Medium: the next 20%), in the test:
+
+| Level | Failed companies | Going companies |
+|---|---|---|
+| High | 51% | 6% |
+| Medium | 32% | 17% |
+| Low | 17% | 77% |
+
+Limits: failed companies whose newest accounts were over a year old, or whose PDF couldn't be read, aren't in the test. Going companies were
+picked partly for still being fine today. The real chance of failing can't be read from the score. Profit and turnover are read without
+a cross-check. Finance, property and public bodies were left out.
