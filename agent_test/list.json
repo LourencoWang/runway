@@ -1,0 +1,4461 @@
+[
+{
+"n": "00636095",
+"group": "named",
+"name": "RIVER ISLAND CLOTHING CO. LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47710"
+],
+"gaz": null
+},
+{
+"n": "04465269",
+"group": "random audit-exempt sub",
+"name": "HALESOWEN VISIONPLUS LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47782"
+],
+"gaz": null
+},
+{
+"n": "02495645",
+"group": "named",
+"name": "POUNDLAND LIMITED",
+"cat": "FULL",
+"status": "In Administration",
+"sec": "wholesale_retail",
+"sic": [
+"47190"
+],
+"gaz": [
+[
+"2410",
+"2026-11-30"
+]
+]
+},
+{
+"n": "02099533",
+"group": "named",
+"name": "KIER CONSTRUCTION LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"41201",
+"42130",
+"42990"
+],
+"gaz": null
+},
+{
+"n": "13604802",
+"group": "small tech",
+"name": "KLETTA LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "tech",
+"sic": [
+"62012"
+],
+"gaz": null
+},
+{
+"n": "01959090",
+"group": "named",
+"name": "DYSON TECHNOLOGY LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"27510",
+"72190"
+],
+"gaz": null
+},
+{
+"n": "09759465",
+"group": "named",
+"name": "CITYFIBRE LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"61900"
+],
+"gaz": null
+},
+{
+"n": "05896999",
+"group": "failed big",
+"name": "GIANT PEACH PUBS LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "In Administration",
+"sec": null,
+"sic": [
+"56101",
+"56302"
+],
+"gaz": [
+[
+"2410",
+"2026-01-29"
+]
+]
+},
+{
+"n": "00807043",
+"group": "named",
+"name": "SUPERDRUG STORES PLC",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47730",
+"47750"
+],
+"gaz": null
+},
+{
+"n": "09563205",
+"group": "excluded/special",
+"name": "WILKO LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": null,
+"sic": [
+"99999"
+],
+"gaz": null
+},
+{
+"n": "04309402",
+"group": "named",
+"name": "LAING O'ROURKE DELIVERY LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"41201"
+],
+"gaz": null
+},
+{
+"n": "05386273",
+"group": "named",
+"name": "OXFORD NANOPORE TECHNOLOGIES PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"26110",
+"32500",
+"72190"
+],
+"gaz": null
+},
+{
+"n": "00621920",
+"group": "excluded/special",
+"name": "BRITISH LAND COMPANY PUBLIC LIMITED COMPANY(THE)",
+"cat": "GROUP",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"41100",
+"64209"
+],
+"gaz": null
+},
+{
+"n": "14231355",
+"group": "small tech",
+"name": "SGM SECURITY SERVICES LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "tech",
+"sic": [
+"64991",
+"66120",
+"80100",
+"80200"
+],
+"gaz": null
+},
+{
+"n": "13911197",
+"group": "failed small",
+"name": "SMART POWER CIVILS LTD",
+"cat": "UNAUDITED ABRIDGED",
+"status": "Liquidation",
+"sec": "construction",
+"sic": [
+"42220"
+],
+"gaz": [
+[
+"2441",
+"2025-10-17"
+]
+]
+},
+{
+"n": "10760009",
+"group": "failed small",
+"name": "FLOODLIGHT BROADCASTING NETWORK LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Liquidation",
+"sec": "info_comm",
+"sic": [
+"58130",
+"59111",
+"59113",
+"59120"
+],
+"gaz": [
+[
+"2450",
+"2026-03-06"
+],
+[
+"2452",
+"2026-03-27"
+]
+]
+},
+{
+"n": "SC580048",
+"group": "failed big",
+"name": "BREWDOG INTERNATIONAL LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "In Administration",
+"sec": null,
+"sic": [
+"99000"
+],
+"gaz": [
+[
+"2410",
+"2026-03-06"
+]
+]
+},
+{
+"n": "05202036",
+"group": "named",
+"name": "WH SMITH PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "NI001062",
+"group": "named",
+"name": "SHORT BROTHERS PLC",
+"cat": "FULL",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"30300",
+"33160",
+"71121",
+"71129"
+],
+"gaz": null
+},
+{
+"n": "02100855",
+"group": "named",
+"name": "THE GO-AHEAD GROUP LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"49390",
+"70100"
+],
+"gaz": null
+},
+{
+"n": "02280000",
+"group": "named",
+"name": "TATA STEEL UK LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"24100"
+],
+"gaz": null
+},
+{
+"n": "04006623",
+"group": "named",
+"name": "ASOS PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "00450103",
+"group": "named",
+"name": "ISG CONSTRUCTION LIMITED",
+"cat": "FULL",
+"status": "In Administration",
+"sec": "construction",
+"sic": [
+"41201"
+],
+"gaz": null
+},
+{
+"n": "01516226",
+"group": "named",
+"name": "DAVID LLOYD LEISURE LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"93120"
+],
+"gaz": null
+},
+{
+"n": "04412362",
+"group": "named",
+"name": "NEXT PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "03849133",
+"group": "failed big",
+"name": "TELCOMMS REMAINCO LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "In Administration",
+"sec": "info_comm",
+"sic": [
+"61900"
+],
+"gaz": [
+[
+"2410",
+"2026-10-12"
+]
+]
+},
+{
+"n": "16262991",
+"group": "small construction",
+"name": "ROGERSON RENTAL PROPERTY AND MAINTENANCE LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"43320"
+],
+"gaz": null
+},
+{
+"n": "12933247",
+"group": "small wholesale_retail",
+"name": "WESTCOAST WORKWEAR LTD",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"46420"
+],
+"gaz": null
+},
+{
+"n": "07907551",
+"group": "named",
+"name": "HUEL LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"10890"
+],
+"gaz": null
+},
+{
+"n": "01990682",
+"group": "named",
+"name": "HAYS TRAVEL LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"79110"
+],
+"gaz": null
+},
+{
+"n": "13946928",
+"group": "small construction",
+"name": "MATT HALL ELECTRICS LTD",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"33140",
+"43210"
+],
+"gaz": null
+},
+{
+"n": "00082548",
+"group": "named",
+"name": "REACH PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "00451593",
+"group": "named",
+"name": "TELEGRAPH MEDIA GROUP LIMITED",
+"cat": "FULL",
+"status": "Liquidation",
+"sec": "info_comm",
+"sic": [
+"58130"
+],
+"gaz": [
+[
+"2431",
+"2026-10-29"
+]
+]
+},
+{
+"n": "04406761",
+"group": "named",
+"name": "SERAPHINE LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "In Administration",
+"sec": "wholesale_retail",
+"sic": [
+"47710"
+],
+"gaz": [
+[
+"2410",
+"2025-07-09"
+]
+]
+},
+{
+"n": "00809688",
+"group": "named",
+"name": "LAKELAND LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47520",
+"47540",
+"47910"
+],
+"gaz": null
+},
+{
+"n": "02605751",
+"group": "named",
+"name": "WAGAMAMA LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": null,
+"sic": [
+"56101"
+],
+"gaz": null
+},
+{
+"n": "09035008",
+"group": "failed small",
+"name": "TIKIBOO LTD",
+"cat": "MICRO ENTITY",
+"status": "Liquidation",
+"sec": "wholesale_retail",
+"sic": [
+"47710"
+],
+"gaz": [
+[
+"2441",
+"2026-04-17"
+]
+]
+},
+{
+"n": "04977875",
+"group": "random full",
+"name": "THSC FINANCE LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "07997836",
+"group": "small info_comm",
+"name": "MOLEFIELD LIMITED",
+"cat": "UNAUDITED ABRIDGED",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"62020"
+],
+"gaz": null
+},
+{
+"n": "00095489",
+"group": "named",
+"name": "MANCHESTER UNITED FOOTBALL CLUB LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"93120"
+],
+"gaz": null
+},
+{
+"n": "00928555",
+"group": "named",
+"name": "BOOTS UK LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47190",
+"47730"
+],
+"gaz": null
+},
+{
+"n": "10257888",
+"group": "excluded/special",
+"name": "HC-ONE NO.1 LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"64209"
+],
+"gaz": null
+},
+{
+"n": "00030209",
+"group": "named",
+"name": "HARRODS LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47190"
+],
+"gaz": null
+},
+{
+"n": "16608816",
+"group": "small tech",
+"name": "ONE08 TECH LTD",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "tech",
+"sic": [
+"62020",
+"62030",
+"63110",
+"63990"
+],
+"gaz": null
+},
+{
+"n": "14257087",
+"group": "failed small",
+"name": "PEARCROFT HOMES LTD",
+"cat": "UNAUDITED ABRIDGED",
+"status": "Liquidation",
+"sec": "construction",
+"sic": [
+"41100"
+],
+"gaz": [
+[
+"2452",
+"2025-10-14"
+]
+]
+},
+{
+"n": "04559207",
+"group": "small wholesale_retail",
+"name": "MAJESTIC POOLS LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"43290",
+"47789"
+],
+"gaz": null
+},
+{
+"n": "02934327",
+"group": "named",
+"name": "JOULES LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Liquidation",
+"sec": "wholesale_retail",
+"sic": [
+"46420",
+"47650",
+"47710",
+"47721"
+],
+"gaz": null
+},
+{
+"n": "SC335320",
+"group": "failed big",
+"name": "INNIS & GUNN HOLDINGS LIMITED",
+"cat": "GROUP",
+"status": "In Administration",
+"sec": null,
+"sic": [
+"11050"
+],
+"gaz": [
+[
+"2410",
+"2026-03-11"
+]
+]
+},
+{
+"n": "04521150",
+"group": "excluded/special",
+"name": "NEXT RETAIL LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47710",
+"47721",
+"47789",
+"47910"
+],
+"gaz": null
+},
+{
+"n": "08838980",
+"group": "named",
+"name": "REVOLUTION BARS LIMITED",
+"cat": "FULL",
+"status": "In Administration",
+"sec": "wholesale_retail",
+"sic": [
+"47250"
+],
+"gaz": [
+[
+"2410",
+"2026-01-29"
+]
+]
+},
+{
+"n": "14517431",
+"group": "small professional",
+"name": "FORM ARCH + DESIGN LTD",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"71111"
+],
+"gaz": null
+},
+{
+"n": "05761229",
+"group": "failed big",
+"name": "100% PEACH LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "In Administration",
+"sec": null,
+"sic": [
+"56302"
+],
+"gaz": [
+[
+"2410",
+"2026-01-29"
+]
+]
+},
+{
+"n": "07524813",
+"group": "named",
+"name": "ROLLS-ROYCE HOLDINGS PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "06391163",
+"group": "random audit-exempt sub",
+"name": "TEIGNMOUTH SPECSAVERS LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47782"
+],
+"gaz": null
+},
+{
+"n": "08838504",
+"group": "named",
+"name": "THE REVEL COLLECTIVE PLC",
+"cat": "GROUP",
+"status": "In Administration",
+"sec": "wholesale_retail",
+"sic": [
+"47250"
+],
+"gaz": [
+[
+"2410",
+"2026-01-29"
+]
+]
+},
+{
+"n": "11577650",
+"group": "named",
+"name": "EVANS CYCLES LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47640"
+],
+"gaz": null
+},
+{
+"n": "03115188",
+"group": "named",
+"name": "CLAIRE'S ACCESSORIES UK LTD",
+"cat": "FULL",
+"status": "In Administration",
+"sec": "wholesale_retail",
+"sic": [
+"47789"
+],
+"gaz": [
+[
+"2410",
+"2025-08-15"
+]
+]
+},
+{
+"n": "01989870",
+"group": "failed small",
+"name": "C. FULLARD (METALS) LIMITED",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "In Administration",
+"sec": "wholesale_retail",
+"sic": [
+"46770"
+],
+"gaz": [
+[
+"2410",
+"2026-02-25"
+]
+]
+},
+{
+"n": "SC344695",
+"group": "edge 7.5m",
+"name": "SMARTER GRID SOLUTIONS LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "tech",
+"sic": [
+"62012"
+],
+"gaz": null
+},
+{
+"n": "04138203",
+"group": "named",
+"name": "ROYAL MAIL GROUP LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"53100"
+],
+"gaz": null
+},
+{
+"n": "12267104",
+"group": "petition",
+"name": "PFW HOLDINGS LTD",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "tech",
+"sic": [
+"62012",
+"62020"
+],
+"gaz": [
+[
+"2450",
+"2026-12-01"
+]
+]
+},
+{
+"n": "00806269",
+"group": "named",
+"name": "HOBBYCRAFT TRADING LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47789"
+],
+"gaz": null
+},
+{
+"n": "03223028",
+"group": "named",
+"name": "AMAZON UK SERVICES LTD.",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"82990"
+],
+"gaz": null
+},
+{
+"n": "05018441",
+"group": "named",
+"name": "LEON RESTAURANTS LIMITED",
+"cat": "FULL",
+"status": "Voluntary Arrangement",
+"sec": null,
+"sic": [
+"56101"
+],
+"gaz": [
+[
+"2410",
+"2025-12-16"
+]
+]
+},
+{
+"n": "00007064",
+"group": "very old",
+"name": "LONDON MERCHANT SECURITIES LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": null,
+"sic": [
+"64209"
+],
+"gaz": null
+},
+{
+"n": "01016230",
+"group": "edge 7.5m",
+"name": "DUNPHY COMBUSTION LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"26512",
+"28210",
+"28990",
+"43220"
+],
+"gaz": null
+},
+{
+"n": "04915593",
+"group": "random audit-exempt sub",
+"name": "ST. IVES NURSERY LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": null,
+"sic": [
+"85100"
+],
+"gaz": null
+},
+{
+"n": "FC029833",
+"group": "excluded/special",
+"name": "STONEGATE PUB COMPANY LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"None"
+],
+"gaz": null
+},
+{
+"n": "03684214",
+"group": "random full",
+"name": "TITON ASSOCIATES LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70221"
+],
+"gaz": null
+},
+{
+"n": "00564599",
+"group": "named",
+"name": "PRAX LINDSEY OIL REFINERY LIMITED",
+"cat": "FULL",
+"status": "Liquidation",
+"sec": "wholesale_retail",
+"sic": [
+"19201",
+"46711",
+"46719"
+],
+"gaz": [
+[
+"2452",
+"2025-07-03"
+]
+]
+},
+{
+"n": "07063562",
+"group": "named",
+"name": "SUPERDRY LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"46420",
+"47710",
+"47721",
+"47910"
+],
+"gaz": null
+},
+{
+"n": "07105891",
+"group": "named",
+"name": "TEL REMAINCO GROUP LIMITED",
+"cat": "GROUP",
+"status": "In Administration",
+"sec": "info_comm",
+"sic": [
+"61900"
+],
+"gaz": [
+[
+"2410",
+"2026-10-12"
+]
+]
+},
+{
+"n": "07504263",
+"group": "random group",
+"name": "UNBIASED EC1 LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"62090"
+],
+"gaz": null
+},
+{
+"n": "OC322712",
+"group": "llp",
+"name": "CHANNEL CAPITAL ADVISORS LLP",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"None"
+],
+"gaz": null
+},
+{
+"n": "03782379",
+"group": "named",
+"name": "CARILLION PLC",
+"cat": "GROUP",
+"status": "Liquidation",
+"sec": "construction",
+"sic": [
+"41201",
+"42110",
+"43390",
+"43999"
+],
+"gaz": null
+},
+{
+"n": "16713434",
+"group": "small info_comm",
+"name": "EXPERTEDGE SOLUTIONS LTD",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"62020"
+],
+"gaz": null
+},
+{
+"n": "00395826",
+"group": "named",
+"name": "BALFOUR BEATTY PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "03488424",
+"group": "petition",
+"name": "M&S MANAGEMENT SERVICES LTD",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"68209",
+"69201",
+"70229",
+"88910"
+],
+"gaz": [
+[
+"2450",
+"2026-10-30"
+]
+]
+},
+{
+"n": "15803927",
+"group": "excluded small",
+"name": "PIZZA PASTA SANTINO LTD",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": null,
+"sic": [
+"56101"
+],
+"gaz": null
+},
+{
+"n": "06331310",
+"group": "named",
+"name": "FACEBOOK UK LTD",
+"cat": "FULL",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"73110",
+"82990"
+],
+"gaz": null
+},
+{
+"n": "04633015",
+"group": "named",
+"name": "TELCONSUMER REMAINCO LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "In Administration",
+"sec": "info_comm",
+"sic": [
+"61900"
+],
+"gaz": [
+[
+"2410",
+"2026-10-12"
+]
+]
+},
+{
+"n": "06324769",
+"group": "random audit-exempt sub",
+"name": "APPELLO LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "13511888",
+"group": "named",
+"name": "TORTILLA MEXICAN GRILL PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"56101"
+],
+"gaz": null
+},
+{
+"n": "10750102",
+"group": "small tech",
+"name": "TECHNOLOGY RESEARCH AND EXPERIMENTATION LTD",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "tech",
+"sic": [
+"62012",
+"62020",
+"62030",
+"62090"
+],
+"gaz": null
+},
+{
+"n": "10810528",
+"group": "small professional",
+"name": "C PHILLIPS CONSULTING LTD.",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70229"
+],
+"gaz": null
+},
+{
+"n": "10185006",
+"group": "named",
+"name": "GRAPHCORE LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"62090"
+],
+"gaz": null
+},
+{
+"n": "10615325",
+"group": "edge 7.5m",
+"name": "JAPAN FOOD EXPRESS LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"46330",
+"46342",
+"56290"
+],
+"gaz": null
+},
+{
+"n": "03934865",
+"group": "edge 7.5m",
+"name": "SAHARA CARE LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"87300"
+],
+"gaz": null
+},
+{
+"n": "10264457",
+"group": "named",
+"name": "WE SODA LTD",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"08910",
+"08990",
+"09900"
+],
+"gaz": null
+},
+{
+"n": "01261512",
+"group": "named",
+"name": "BROMPTON BICYCLE LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"30920"
+],
+"gaz": null
+},
+{
+"n": "00015623",
+"group": "very old",
+"name": "SAINT MARY STREET BUILDINGS LIMITED",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"68209"
+],
+"gaz": null
+},
+{
+"n": "SC297736",
+"group": "failed big",
+"name": "BAKER & TAYLOR (SCOTLAND) LIMITED",
+"cat": "FULL",
+"status": "Liquidation",
+"sec": "tech",
+"sic": [
+"62012"
+],
+"gaz": [
+[
+"2441",
+"2026-08-21"
+]
+]
+},
+{
+"n": "01003142",
+"group": "named",
+"name": "ROLLS-ROYCE PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"25300",
+"25620",
+"28110"
+],
+"gaz": null
+},
+{
+"n": "07476617",
+"group": "named",
+"name": "GIGACLEAR LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"61900"
+],
+"gaz": null
+},
+{
+"n": "07139142",
+"group": "named",
+"name": "C-RETAIL LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47710"
+],
+"gaz": null
+},
+{
+"n": "13828329",
+"group": "failed small",
+"name": "RESONANCE CAFE (UK) LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Liquidation",
+"sec": "info_comm",
+"sic": [
+"62090"
+],
+"gaz": [
+[
+"2452",
+"2026-04-21"
+]
+]
+},
+{
+"n": "06675761",
+"group": "random full",
+"name": "FEDEX EXPRESS UK HOLDINGS LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"82990"
+],
+"gaz": null
+},
+{
+"n": "NI065926",
+"group": "edge 7.5m",
+"name": "SCOTTS ELECTRICAL SERVICES LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"33140"
+],
+"gaz": null
+},
+{
+"n": "09446231",
+"group": "excluded/special",
+"name": "MONZO BANK LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "tech",
+"sic": [
+"64191",
+"64999"
+],
+"gaz": null
+},
+{
+"n": "06800973",
+"group": "failed big",
+"name": "DENBY RETAIL LIMITED",
+"cat": "FULL",
+"status": "In Administration",
+"sec": "wholesale_retail",
+"sic": [
+"47190"
+],
+"gaz": [
+[
+"2410",
+"2026-04-08"
+]
+]
+},
+{
+"n": "07490829",
+"group": "named",
+"name": "HONEST BURGERS LTD",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"56101"
+],
+"gaz": null
+},
+{
+"n": "02479877",
+"group": "edge 7.5m",
+"name": "BARNES WILLIAMS (UK & FAR EAST) LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"46390"
+],
+"gaz": null
+},
+{
+"n": "02882515",
+"group": "named",
+"name": "DOMINO'S PIZZA UK & IRELAND LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"96090"
+],
+"gaz": null
+},
+{
+"n": "00185647",
+"group": "named",
+"name": "J SAINSBURY PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47110"
+],
+"gaz": null
+},
+{
+"n": "01965149",
+"group": "named",
+"name": "CHELSEA FOOTBALL CLUB LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"93120"
+],
+"gaz": null
+},
+{
+"n": "08453216",
+"group": "random group",
+"name": "ASHGROVE HOMES LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"41100"
+],
+"gaz": null
+},
+{
+"n": "09643131",
+"group": "random group",
+"name": "INDEX EXCHANGE LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "tech",
+"sic": [
+"63110"
+],
+"gaz": null
+},
+{
+"n": "07401373",
+"group": "random full",
+"name": "SANDWICH TECHNOLOGY SCHOOL",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"85310",
+"85320",
+"85410"
+],
+"gaz": null
+},
+{
+"n": "01185592",
+"group": "named",
+"name": "ARDMORE CONSTRUCTION LIMITED",
+"cat": "FULL",
+"status": "In Administration",
+"sec": "construction",
+"sic": [
+"41201"
+],
+"gaz": [
+[
+"2410",
+"2025-09-01"
+]
+]
+},
+{
+"n": "04493330",
+"group": "small professional",
+"name": "DREAMCELL LTD",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"74100"
+],
+"gaz": null
+},
+{
+"n": "00048839",
+"group": "excluded/special",
+"name": "BARCLAYS PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"64191"
+],
+"gaz": null
+},
+{
+"n": "13577567",
+"group": "random audit-exempt sub",
+"name": "WRU SIX NATIONS LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": null,
+"sic": [
+"93199"
+],
+"gaz": null
+},
+{
+"n": "02792285",
+"group": "named",
+"name": "BARCHESTER HEALTHCARE LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "03558065",
+"group": "named",
+"name": "BOPARAN HOLDINGS LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "08792519",
+"group": "named",
+"name": "IN THE STYLE FASHION LIMITED",
+"cat": "FULL",
+"status": "In Administration",
+"sec": "wholesale_retail",
+"sic": [
+"47910"
+],
+"gaz": [
+[
+"2410",
+"2025-03-19"
+]
+]
+},
+{
+"n": "00561597",
+"group": "named",
+"name": "J.C. BAMFORD EXCAVATORS LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"28922"
+],
+"gaz": null
+},
+{
+"n": "08027386",
+"group": "named",
+"name": "SCA INVESTMENTS LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": null,
+"sic": [
+"56290"
+],
+"gaz": null
+},
+{
+"n": "11620252",
+"group": "random audit-exempt sub",
+"name": "HARVEST ENERGY RETAIL LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47300"
+],
+"gaz": null
+},
+{
+"n": "01600117",
+"group": "named",
+"name": "VIRGIN ATLANTIC AIRWAYS LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"51101"
+],
+"gaz": null
+},
+{
+"n": "00098677",
+"group": "very old",
+"name": "CRANE LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"28140"
+],
+"gaz": null
+},
+{
+"n": "01777777",
+"group": "named",
+"name": "BRITISH AIRWAYS PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"51101",
+"51102",
+"52230",
+"52242"
+],
+"gaz": null
+},
+{
+"n": "01967717",
+"group": "named",
+"name": "MCLAREN AUTOMOTIVE LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"29100",
+"45111"
+],
+"gaz": null
+},
+{
+"n": "01470151",
+"group": "named",
+"name": "BAE SYSTEMS PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"25400",
+"29100",
+"30110",
+"30300"
+],
+"gaz": null
+},
+{
+"n": "12554404",
+"group": "edge 7.5m",
+"name": "DOCKING FARM SOLAR LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"35110"
+],
+"gaz": null
+},
+{
+"n": "11343524",
+"group": "failed small",
+"name": "W2 CONSTRUCTION LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Liquidation",
+"sec": "construction",
+"sic": [
+"41201",
+"43991"
+],
+"gaz": [
+[
+"2450",
+"2026-07-24"
+],
+[
+"2452",
+"2026-08-12"
+]
+]
+},
+{
+"n": "03697289",
+"group": "random medium",
+"name": "FOXDOWN CONSTRUCTION LIMITED",
+"cat": "MEDIUM",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"41202"
+],
+"gaz": null
+},
+{
+"n": "09520944",
+"group": "failed small",
+"name": "ADAM RETAIL LTD",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Liquidation",
+"sec": "wholesale_retail",
+"sic": [
+"47110"
+],
+"gaz": [
+[
+"2441",
+"2025-12-08"
+]
+]
+},
+{
+"n": "13059842",
+"group": "small accounts, big assets",
+"name": "MONROE CAPITAL GROUP LTD",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"46140",
+"68100"
+],
+"gaz": null
+},
+{
+"n": "03468489",
+"group": "named",
+"name": "EASTERN AIRWAYS (UK) LIMITED",
+"cat": "FULL",
+"status": "In Administration",
+"sec": null,
+"sic": [
+"51101"
+],
+"gaz": [
+[
+"2410",
+"2025-11-12"
+]
+]
+},
+{
+"n": "04336195",
+"group": "failed big",
+"name": "THE PEACH PUB COMPANY LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "In Administration",
+"sec": null,
+"sic": [
+"56101",
+"56302"
+],
+"gaz": [
+[
+"2410",
+"2026-01-29"
+]
+]
+},
+{
+"n": "15759698",
+"group": "small info_comm",
+"name": "PRIMESTRAT CONSULTANCY LTD",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"62020",
+"70229",
+"82990"
+],
+"gaz": null
+},
+{
+"n": "01034349",
+"group": "named",
+"name": "ANN SUMMERS LTD.",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47710"
+],
+"gaz": null
+},
+{
+"n": "02366686",
+"group": "named",
+"name": "SEVERN TRENT WATER LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"36000"
+],
+"gaz": null
+},
+{
+"n": "00233462",
+"group": "named",
+"name": "JOHN LEWIS PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47190",
+"70100"
+],
+"gaz": null
+},
+{
+"n": "01002769",
+"group": "named",
+"name": "MCDONALD'S RESTAURANTS LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"56102"
+],
+"gaz": null
+},
+{
+"n": "09355201",
+"group": "small professional",
+"name": "POLISH LINGUISTIC SERVICES LTD",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"74300"
+],
+"gaz": null
+},
+{
+"n": "05048553",
+"group": "edge 7.5m",
+"name": "SMITHS EQUIPMENT HIRE (HOLDINGS) LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "00445790",
+"group": "named",
+"name": "TESCO PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47110"
+],
+"gaz": null
+},
+{
+"n": "OC305896",
+"group": "excluded/special",
+"name": "CHARLES TYRWHITT LLP",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"None"
+],
+"gaz": null
+},
+{
+"n": "05247878",
+"group": "small construction",
+"name": "THAMES VALLEY GAS LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"43220"
+],
+"gaz": null
+},
+{
+"n": "11265254",
+"group": "failed big",
+"name": "FARM FRESH FRUIT AND VEGETABLES LTD",
+"cat": "FULL",
+"status": "Liquidation",
+"sec": "wholesale_retail",
+"sic": [
+"46900"
+],
+"gaz": [
+[
+"2452",
+"2026-09-25"
+]
+]
+},
+{
+"n": "02805490",
+"group": "named",
+"name": "PIZZAEXPRESS (RESTAURANTS) LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"56101"
+],
+"gaz": null
+},
+{
+"n": "12247041",
+"group": "failed small",
+"name": "SCENTI LTD",
+"cat": "MICRO ENTITY",
+"status": "Liquidation",
+"sec": "wholesale_retail",
+"sic": [
+"47910"
+],
+"gaz": [
+[
+"2441",
+"2026-05-08"
+]
+]
+},
+{
+"n": "00604574",
+"group": "named",
+"name": "BARRATT REDROW PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"41201"
+],
+"gaz": null
+},
+{
+"n": "10491177",
+"group": "named",
+"name": "SPECIALITY STEEL UK LIMITED",
+"cat": "FULL",
+"status": "Liquidation",
+"sec": null,
+"sic": [
+"24100"
+],
+"gaz": [
+[
+"2450",
+"2025-08-12"
+],
+[
+"2452",
+"2025-08-28"
+]
+]
+},
+{
+"n": "04643533",
+"group": "small accounts, big assets",
+"name": "NOBLE HOUSE SERVICES (UK) LIMITED",
+"cat": "MEDIUM",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"41100",
+"41201",
+"41202",
+"43910"
+],
+"gaz": null
+},
+{
+"n": "OC353368",
+"group": "llp",
+"name": "TIMBERLAND INVESTMENT RESOURCES EUROPE LLP",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"None"
+],
+"gaz": null
+},
+{
+"n": "SC750662",
+"group": "random audit-exempt sub",
+"name": "ELEMENTAL ENERGIES HOLDINGS LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"71122"
+],
+"gaz": null
+},
+{
+"n": "07166905",
+"group": "failed big",
+"name": "AVTAR CONSTRUCTION LIMITED",
+"cat": "FULL",
+"status": "In Administration",
+"sec": "construction",
+"sic": [
+"42990"
+],
+"gaz": [
+[
+"2410",
+"2026-08-10"
+]
+]
+},
+{
+"n": "09447530",
+"group": "dormant",
+"name": "TADAK(UK) LIMITED",
+"cat": "DORMANT",
+"status": "Active",
+"sec": null,
+"sic": [
+"55900",
+"68320"
+],
+"gaz": null
+},
+{
+"n": "01270695",
+"group": "named",
+"name": "COSTA LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"10832",
+"56101"
+],
+"gaz": null
+},
+{
+"n": "12580944",
+"group": "named",
+"name": "VMED O2 UK LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "SC242454",
+"group": "random group",
+"name": "MUIR HOLDINGS PUBLIC LIMITED COMPANY",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "13449595",
+"group": "random group",
+"name": "TESTINGXPERTS HOLDINGS LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"62020",
+"62090"
+],
+"gaz": null
+},
+{
+"n": "02711932",
+"group": "random group",
+"name": "MORELLI GROUP LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"46900"
+],
+"gaz": null
+},
+{
+"n": "10924127",
+"group": "named",
+"name": "WAYVE TECHNOLOGIES LTD",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"72190"
+],
+"gaz": null
+},
+{
+"n": "04082189",
+"group": "small accounts, big assets",
+"name": "ALLEYFORD LIMITED",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"41100"
+],
+"gaz": null
+},
+{
+"n": "01672070",
+"group": "named",
+"name": "JAGUAR LAND ROVER LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"29100"
+],
+"gaz": null
+},
+{
+"n": "00099405",
+"group": "named",
+"name": "WAITROSE LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47110"
+],
+"gaz": null
+},
+{
+"n": "06539496",
+"group": "named",
+"name": "THG PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47990"
+],
+"gaz": null
+},
+{
+"n": "12095592",
+"group": "small info_comm",
+"name": "AI IDEA FACTORY LTD",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"62020",
+"71122"
+],
+"gaz": null
+},
+{
+"n": "02081330",
+"group": "named",
+"name": "CAPITA PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"58290",
+"70229",
+"82990"
+],
+"gaz": null
+},
+{
+"n": "08070525",
+"group": "named",
+"name": "IMPROBABLE WORLDS LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"62011"
+],
+"gaz": null
+},
+{
+"n": "07393551",
+"group": "edge 7.5m",
+"name": "C L JONES (HOLDING) COMPANY LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "07712656",
+"group": "named",
+"name": "HC-ONE LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"87100",
+"87300"
+],
+"gaz": null
+},
+{
+"n": "06091951",
+"group": "named",
+"name": "THOMAS COOK GROUP PLC",
+"cat": "GROUP",
+"status": "Liquidation",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "00895081",
+"group": "named",
+"name": "LOTUS CARS LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"29100"
+],
+"gaz": null
+},
+{
+"n": "09906713",
+"group": "failed small",
+"name": "WHITEGOLD PROPERTIES LTD",
+"cat": "MICRO ENTITY",
+"status": "In Administration",
+"sec": "construction",
+"sic": [
+"41202"
+],
+"gaz": [
+[
+"2410",
+"2026-08-24"
+]
+]
+},
+{
+"n": "00519500",
+"group": "named",
+"name": "TESCO STORES LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47110",
+"47290",
+"47710",
+"47750"
+],
+"gaz": null
+},
+{
+"n": "OC387136",
+"group": "edge 7.5m",
+"name": "SMITHS (SOLICITORS) LLP",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"None"
+],
+"gaz": null
+},
+{
+"n": "00036624",
+"group": "named",
+"name": "EVERTON FOOTBALL CLUB COMPANY, LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"93110"
+],
+"gaz": null
+},
+{
+"n": "07146332",
+"group": "petition",
+"name": "SUPERCAR INNER CIRCLE LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"58120",
+"58190",
+"74909",
+"94990"
+],
+"gaz": [
+[
+"2450",
+"2026-11-27"
+]
+]
+},
+{
+"n": "SC023572",
+"group": "named",
+"name": "BAXTERS FOOD GROUP LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"10320",
+"10390",
+"10850",
+"10890"
+],
+"gaz": null
+},
+{
+"n": "08632251",
+"group": "failed small",
+"name": "X4 SOFTWARE LTD",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Liquidation",
+"sec": "wholesale_retail",
+"sic": [
+"47990"
+],
+"gaz": [
+[
+"2441",
+"2025-10-14"
+]
+]
+},
+{
+"n": "04256886",
+"group": "named",
+"name": "MARKS AND SPENCER GROUP P.L.C.",
+"cat": "GROUP",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47190"
+],
+"gaz": null
+},
+{
+"n": "10795772",
+"group": "failed big",
+"name": "UNI REALISATIONS 2026 LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "In Administration",
+"sec": "construction",
+"sic": [
+"25110",
+"25290",
+"25990",
+"43290"
+],
+"gaz": [
+[
+"2410",
+"2026-02-06"
+]
+]
+},
+{
+"n": "00306718",
+"group": "excluded/special",
+"name": "VISTRY GROUP PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"68100"
+],
+"gaz": null
+},
+{
+"n": "05540505",
+"group": "random full",
+"name": "KELSTON PROPERTIES 2 LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"41100"
+],
+"gaz": null
+},
+{
+"n": "04327369",
+"group": "random full",
+"name": "AGILISYS LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"58290",
+"62090",
+"70229"
+],
+"gaz": null
+},
+{
+"n": "02457295",
+"group": "named",
+"name": "BODYCARE (HEALTH & BEAUTY) LIMITED",
+"cat": "FULL",
+"status": "Active - Proposal to Strike off",
+"sec": null,
+"sic": [
+"99999"
+],
+"gaz": null
+},
+{
+"n": "02906991",
+"group": "named",
+"name": "SKY UK LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"59113",
+"61900",
+"82990"
+],
+"gaz": null
+},
+{
+"n": "08167130",
+"group": "named",
+"name": "ROOFOODS LTD",
+"cat": "FULL",
+"status": "Active",
+"sec": "tech",
+"sic": [
+"63120"
+],
+"gaz": null
+},
+{
+"n": "02739537",
+"group": "named",
+"name": "JET2.COM LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"51101",
+"51102",
+"51210"
+],
+"gaz": null
+},
+{
+"n": "00610095",
+"group": "named",
+"name": "WATERSTONES BOOKSELLERS LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47610"
+],
+"gaz": null
+},
+{
+"n": "17552626",
+"group": "very new",
+"name": "RIDGEWELL PROPERTY HOLDINGS LTD",
+"cat": "NO ACCOUNTS FILED",
+"status": "Active",
+"sec": null,
+"sic": [
+"68100",
+"68209",
+"68320"
+],
+"gaz": null
+},
+{
+"n": "08469555",
+"group": "named",
+"name": "BULB ENERGY LTD",
+"cat": "FULL",
+"status": "In Administration",
+"sec": null,
+"sic": [
+"35140"
+],
+"gaz": null
+},
+{
+"n": "11488166",
+"group": "named",
+"name": "ASTON MARTIN LAGONDA GLOBAL HOLDINGS PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"29100",
+"70100"
+],
+"gaz": null
+},
+{
+"n": "10380002",
+"group": "random full",
+"name": "SATURN F-1 PVT LTD",
+"cat": "FULL",
+"status": "Active",
+"sec": "tech",
+"sic": [
+"63110",
+"82990"
+],
+"gaz": null
+},
+{
+"n": "08012252",
+"group": "random group",
+"name": "SIMON BAILES HOLDINGS LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"45111"
+],
+"gaz": null
+},
+{
+"n": "01503040",
+"group": "random group",
+"name": "BELL CONCORD EDUCATIONAL TRUST LIMITED(THE)",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"85310"
+],
+"gaz": null
+},
+{
+"n": "00135767",
+"group": "named",
+"name": "VAUXHALL MOTORS LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"29100"
+],
+"gaz": null
+},
+{
+"n": "16116317",
+"group": "dormant",
+"name": "PACT CROYDON LTD",
+"cat": "DORMANT",
+"status": "Active",
+"sec": null,
+"sic": [
+"68100",
+"68209"
+],
+"gaz": null
+},
+{
+"n": "04112423",
+"group": "named",
+"name": "STATE OIL LIMITED",
+"cat": "GROUP",
+"status": "In Administration",
+"sec": "wholesale_retail",
+"sic": [
+"46711",
+"47300"
+],
+"gaz": [
+[
+"2410",
+"2025-07-03"
+]
+]
+},
+{
+"n": "02826929",
+"group": "named",
+"name": "2 SISTERS FOOD GROUP LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"10120"
+],
+"gaz": null
+},
+{
+"n": "12711328",
+"group": "named",
+"name": "GYMSHARK GROUP LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": null,
+"sic": [
+"64209"
+],
+"gaz": null
+},
+{
+"n": "04163729",
+"group": "edge 7.5m",
+"name": "VERDON TIMBER GROUP LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"46730"
+],
+"gaz": null
+},
+{
+"n": "00553014",
+"group": "named",
+"name": "POUNDSTRETCHER LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47190"
+],
+"gaz": null
+},
+{
+"n": "12748942",
+"group": "failed big",
+"name": "SKS BAILEY GROUP LIMITED",
+"cat": "FULL",
+"status": "In Administration",
+"sec": "professional",
+"sic": [
+"69201"
+],
+"gaz": [
+[
+"2410",
+"2026-03-27"
+]
+]
+},
+{
+"n": "08134141",
+"group": "failed big",
+"name": "EPAYMENTS SYSTEMS LIMITED",
+"cat": "GROUP",
+"status": "In Administration",
+"sec": null,
+"sic": [
+"82990"
+],
+"gaz": [
+[
+"2410",
+"2026-10-20"
+]
+]
+},
+{
+"n": "03584121",
+"group": "named",
+"name": "ASOS.COM LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47910"
+],
+"gaz": null
+},
+{
+"n": "08130873",
+"group": "named",
+"name": "GYMSHARK LTD",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47190"
+],
+"gaz": null
+},
+{
+"n": "01708862",
+"group": "small wholesale_retail",
+"name": "BEMICO U.K. LIMITED",
+"cat": "SMALL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"46499"
+],
+"gaz": null
+},
+{
+"n": "SC166924",
+"group": "random full",
+"name": "ROBERTSON TIMBER ENGINEERING LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"16290",
+"43910",
+"43999"
+],
+"gaz": null
+},
+{
+"n": "01357507",
+"group": "named",
+"name": "B & M RETAIL LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47190"
+],
+"gaz": null
+},
+{
+"n": "09888025",
+"group": "small construction",
+"name": "DL TRAINING SERVICES LTD",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"43999"
+],
+"gaz": null
+},
+{
+"n": "12965093",
+"group": "random group",
+"name": "BEAGLE BIDCO LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "03005901",
+"group": "named",
+"name": "CINE-UK LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"59131"
+],
+"gaz": null
+},
+{
+"n": "00918517",
+"group": "edge 7.5m",
+"name": "BEMIS LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"32990"
+],
+"gaz": null
+},
+{
+"n": "05158252",
+"group": "named",
+"name": "BILLS RESTAURANTS LTD.",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47210",
+"56101"
+],
+"gaz": null
+},
+{
+"n": "NI061709",
+"group": "scot/NI",
+"name": "KINORA LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70229"
+],
+"gaz": null
+},
+{
+"n": "06690189",
+"group": "named",
+"name": "PURE GYM LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"93130"
+],
+"gaz": null
+},
+{
+"n": "01618428",
+"group": "named",
+"name": "NEW LOOK RETAILERS LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47710",
+"47721",
+"47722",
+"47910"
+],
+"gaz": null
+},
+{
+"n": "06890795",
+"group": "named",
+"name": "OVO ENERGY LTD",
+"cat": "GROUP",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47990"
+],
+"gaz": null
+},
+{
+"n": "01973332",
+"group": "named",
+"name": "JOHN SISK & SON LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"41201",
+"41202",
+"42110"
+],
+"gaz": null
+},
+{
+"n": "00502851",
+"group": "named",
+"name": "GREGGS PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"10710",
+"47240"
+],
+"gaz": null
+},
+{
+"n": "09263424",
+"group": "named",
+"name": "OCTOPUS ENERGY LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"35140",
+"35230"
+],
+"gaz": null
+},
+{
+"n": "08062419",
+"group": "failed small",
+"name": "LIME SUN SOLUTIONS UK LTD",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Liquidation",
+"sec": "info_comm",
+"sic": [
+"46499",
+"46660",
+"62020"
+],
+"gaz": [
+[
+"2441",
+"2026-01-26"
+]
+]
+},
+{
+"n": "07101408",
+"group": "named",
+"name": "MADE.COM DESIGN LTD",
+"cat": "GROUP",
+"status": "Liquidation",
+"sec": "wholesale_retail",
+"sic": [
+"47910"
+],
+"gaz": null
+},
+{
+"n": "15183091",
+"group": "random full",
+"name": "ATLAS PAYROLL LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"81229",
+"81299"
+],
+"gaz": null
+},
+{
+"n": "01840419",
+"group": "named",
+"name": "WICKES BUILDING SUPPLIES LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47789"
+],
+"gaz": null
+},
+{
+"n": "10142157",
+"group": "small wholesale_retail",
+"name": "STAR AUTOMOBILE SERVICES LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"45200"
+],
+"gaz": null
+},
+{
+"n": "11515076",
+"group": "random audit-exempt sub",
+"name": "CRAVE SIMPLY LTD",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": null,
+"sic": [
+"10890"
+],
+"gaz": null
+},
+{
+"n": "NF003406",
+"group": "excluded/special",
+"name": "TESCO STORES LIMITED",
+"cat": "NO ACCOUNTS FILED",
+"status": "Active",
+"sec": null,
+"sic": [
+"None"
+],
+"gaz": null
+},
+{
+"n": "15046485",
+"group": "failed small",
+"name": "PERFETTI CONSTRUCTION LTD",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Liquidation",
+"sec": "construction",
+"sic": [
+"41202"
+],
+"gaz": [
+[
+"2441",
+"2026-08-31"
+]
+]
+},
+{
+"n": "17610099",
+"group": "cic",
+"name": "FIVE TEES HOUSING CIC",
+"cat": "NO ACCOUNTS FILED",
+"status": "Active",
+"sec": null,
+"sic": [
+"87900",
+"88990"
+],
+"gaz": null
+},
+{
+"n": "00741598",
+"group": "named",
+"name": "IBM UNITED KINGDOM LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"26200"
+],
+"gaz": null
+},
+{
+"n": "02098193",
+"group": "random full",
+"name": "AUTISM PLUS LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"87900",
+"88990"
+],
+"gaz": null
+},
+{
+"n": "SC825564",
+"group": "scot/NI",
+"name": "BOWHOUSE ARB AND ACCESS LTD",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"71129"
+],
+"gaz": null
+},
+{
+"n": "00334527",
+"group": "named",
+"name": "UNILEVER UK LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"10520",
+"20411"
+],
+"gaz": null
+},
+{
+"n": "02366661",
+"group": "named",
+"name": "THAMES WATER UTILITIES LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"36000"
+],
+"gaz": null
+},
+{
+"n": "10081578",
+"group": "excluded/special",
+"name": "ISG LIMITED",
+"cat": "GROUP",
+"status": "Liquidation",
+"sec": null,
+"sic": [
+"64209"
+],
+"gaz": null
+},
+{
+"n": "02428180",
+"group": "random full",
+"name": "CURRIE MOTORS UK LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"45111",
+"45112",
+"45200",
+"45320"
+],
+"gaz": null
+},
+{
+"n": "00512958",
+"group": "named",
+"name": "RUSSELL & BROMLEY LIMITED",
+"cat": "FULL",
+"status": "In Administration",
+"sec": "wholesale_retail",
+"sic": [
+"47721"
+],
+"gaz": [
+[
+"2410",
+"2026-01-22"
+]
+]
+},
+{
+"n": "06981897",
+"group": "named",
+"name": "INEOS CHEMICALS GRANGEMOUTH LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": null,
+"sic": [
+"20140",
+"20160"
+],
+"gaz": null
+},
+{
+"n": "11176560",
+"group": "small wholesale_retail",
+"name": "MUSCLE HILL FARM AND COUNTRY STORES LIMITED",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"46110"
+],
+"gaz": null
+},
+{
+"n": "02427937",
+"group": "failed big",
+"name": "TC REALISATIONS 2026 LTD",
+"cat": "FULL",
+"status": "Liquidation",
+"sec": null,
+"sic": [
+"32990"
+],
+"gaz": [
+[
+"2410",
+"2026-05-26"
+]
+]
+},
+{
+"n": "02366670",
+"group": "named",
+"name": "SOUTHERN WATER SERVICES LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"36000",
+"37000",
+"71200"
+],
+"gaz": null
+},
+{
+"n": "02410626",
+"group": "named",
+"name": "MACE LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"41100",
+"41201",
+"64203",
+"70229"
+],
+"gaz": null
+},
+{
+"n": "03157344",
+"group": "random audit-exempt sub",
+"name": "MONY GROUP FINANCIAL LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"63990"
+],
+"gaz": null
+},
+{
+"n": "08396304",
+"group": "small professional",
+"name": "MATTHEW PUGH LIMITED",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"74902"
+],
+"gaz": null
+},
+{
+"n": "08534107",
+"group": "small tech",
+"name": "10 DIGITAL CREATIVE LIMITED",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "tech",
+"sic": [
+"62012"
+],
+"gaz": null
+},
+{
+"n": "03885486",
+"group": "named",
+"name": "HUTCHISON 3G UK LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"61200"
+],
+"gaz": null
+},
+{
+"n": "09718624",
+"group": "named",
+"name": "OCTOPUS ENERGY GROUP LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"64205"
+],
+"gaz": null
+},
+{
+"n": "15859787",
+"group": "excluded/special",
+"name": "THE BODY SHOP INTERNATIONAL LIMITED",
+"cat": "DORMANT",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"46450",
+"47750"
+],
+"gaz": null
+},
+{
+"n": "02366852",
+"group": "named",
+"name": "EDF ENERGY LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"35110"
+],
+"gaz": null
+},
+{
+"n": "00096056",
+"group": "named",
+"name": "FUJITSU SERVICES LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"62020",
+"62090",
+"95110"
+],
+"gaz": null
+},
+{
+"n": "13048150",
+"group": "random audit-exempt sub",
+"name": "CONRAD (YAXLEY) LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": null,
+"sic": [
+"35110"
+],
+"gaz": null
+},
+{
+"n": "OC430523",
+"group": "edge 7.5m",
+"name": "A2DD-HP BOSTON ROAD LLP",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"None"
+],
+"gaz": null
+},
+{
+"n": "12227352",
+"group": "excluded small",
+"name": "MINGLU LIMITED",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"56103"
+],
+"gaz": null
+},
+{
+"n": "08595623",
+"group": "named",
+"name": "TRUSTPILOT LTD",
+"cat": "FULL",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"63990"
+],
+"gaz": null
+},
+{
+"n": "07386350",
+"group": "named",
+"name": "DEEPMIND TECHNOLOGIES LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"72190"
+],
+"gaz": null
+},
+{
+"n": "07768823",
+"group": "random group",
+"name": "RUMWOOD GREEN FARM LTD",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"01190",
+"01250"
+],
+"gaz": null
+},
+{
+"n": "00057410",
+"group": "very old",
+"name": "INVENSYS INTERNATIONAL HOLDINGS LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "OC303675",
+"group": "excluded/special",
+"name": "DELOITTE LLP",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"None"
+],
+"gaz": null
+},
+{
+"n": "10806913",
+"group": "failed big",
+"name": "KENNELPAK HOLDINGS LTD",
+"cat": "GROUP",
+"status": "Liquidation",
+"sec": "wholesale_retail",
+"sic": [
+"47290"
+],
+"gaz": [
+[
+"2441",
+"2025-12-19"
+]
+]
+},
+{
+"n": "01471587",
+"group": "named",
+"name": "VODAFONE LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"33200",
+"61900"
+],
+"gaz": null
+},
+{
+"n": "04437215",
+"group": "random medium",
+"name": "V GROUP INTERNATIONAL LIMITED",
+"cat": "MEDIUM",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"46900"
+],
+"gaz": null
+},
+{
+"n": "08418328",
+"group": "failed big",
+"name": "VERSARIEN PLC",
+"cat": "GROUP",
+"status": "In Administration",
+"sec": "professional",
+"sic": [
+"32990",
+"71121"
+],
+"gaz": [
+[
+"2410",
+"2026-01-13"
+]
+]
+},
+{
+"n": "15998503",
+"group": "excluded small",
+"name": "NECRA C.I.C.",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"84130"
+],
+"gaz": null
+},
+{
+"n": "11598944",
+"group": "failed small",
+"name": "BRIGHTLANDS GROUP LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Liquidation",
+"sec": "tech",
+"sic": [
+"66220"
+],
+"gaz": [
+[
+"2441",
+"2026-03-09"
+]
+]
+},
+{
+"n": "07222543",
+"group": "named",
+"name": "HYPEROPTIC LTD",
+"cat": "FULL",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"61100"
+],
+"gaz": null
+},
+{
+"n": "01406421",
+"group": "small wholesale_retail",
+"name": "STAROCHE LIMITED",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"46110"
+],
+"gaz": null
+},
+{
+"n": "01389817",
+"group": "small construction",
+"name": "OAKCLASS LIMITED",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"41100"
+],
+"gaz": null
+},
+{
+"n": "15833504",
+"group": "excluded small",
+"name": "AURA STAYS LIMITED",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"68209"
+],
+"gaz": null
+},
+{
+"n": "SC028747",
+"group": "named",
+"name": "THOMAS TUNNOCK LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"32990"
+],
+"gaz": null
+},
+{
+"n": "02796677",
+"group": "edge 7.5m",
+"name": "NORTHERN EXPRESS GLASS LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"23110",
+"23120",
+"23130",
+"23190"
+],
+"gaz": null
+},
+{
+"n": "R0000262",
+"group": "excluded/special",
+"name": "GLENDINNING MCLEISH & CO LIMITED",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"68209"
+],
+"gaz": null
+},
+{
+"n": "11127556",
+"group": "failed big",
+"name": "30 BRUTON STREET RETAIL LTD",
+"cat": "FULL",
+"status": "In Administration",
+"sec": "wholesale_retail",
+"sic": [
+"46420",
+"47710"
+],
+"gaz": [
+[
+"2410",
+"2025-12-31"
+]
+]
+},
+{
+"n": "15587187",
+"group": "failed small",
+"name": "CRESTCORE CONSTRUCTIONS LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Liquidation",
+"sec": "wholesale_retail",
+"sic": [
+"41201",
+"41202",
+"46900"
+],
+"gaz": [
+[
+"2452",
+"2026-05-13"
+]
+]
+},
+{
+"n": "09337472",
+"group": "named",
+"name": "RIVER ISLAND HOLDINGS LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47710"
+],
+"gaz": null
+},
+{
+"n": "07045067",
+"group": "named",
+"name": "FRANCO MANCA 2 UK LIMITED",
+"cat": "FULL",
+"status": "Voluntary Arrangement",
+"sec": null,
+"sic": [
+"56101"
+],
+"gaz": null
+},
+{
+"n": "06267569",
+"group": "small wholesale_retail",
+"name": "TOPDOWN TRADING LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"46420"
+],
+"gaz": null
+},
+{
+"n": "08660179",
+"group": "named",
+"name": "MOWGLI STREET FOOD LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"56101"
+],
+"gaz": null
+},
+{
+"n": "02591237",
+"group": "named",
+"name": "VIRGIN MEDIA LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"42220",
+"61100"
+],
+"gaz": null
+},
+{
+"n": "03287157",
+"group": "random full",
+"name": "MONEYGRAM INTERNATIONAL LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"96090"
+],
+"gaz": null
+},
+{
+"n": "SC182243",
+"group": "edge 7.5m",
+"name": "BARCLAY DOUGALL (HOLDINGS) LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "02127869",
+"group": "small accounts, big assets",
+"name": "STEPMAN LIMITED",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"41100",
+"70100"
+],
+"gaz": null
+},
+{
+"n": "11903831",
+"group": "named",
+"name": "HARMON REALISATIONS LIMITED",
+"cat": "GROUP",
+"status": "In Administration",
+"sec": "wholesale_retail",
+"sic": [
+"47710"
+],
+"gaz": [
+[
+"2410",
+"2026-02-02"
+]
+]
+},
+{
+"n": "00594706",
+"group": "random medium",
+"name": "VINCENT DAVIES & SON LIMITED",
+"cat": "MEDIUM",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47190"
+],
+"gaz": null
+},
+{
+"n": "13886847",
+"group": "failed small",
+"name": "AUGUSTUS ADAMS LTD",
+"cat": "UNAUDITED ABRIDGED",
+"status": "Liquidation",
+"sec": "wholesale_retail",
+"sic": [
+"47791"
+],
+"gaz": [
+[
+"2452",
+"2026-07-03"
+]
+]
+},
+{
+"n": "04353765",
+"group": "failed big",
+"name": "FKA BRANDS LIMITED",
+"cat": "FULL",
+"status": "In Administration",
+"sec": "wholesale_retail",
+"sic": [
+"46150"
+],
+"gaz": [
+[
+"2410",
+"2026-12-16"
+]
+]
+},
+{
+"n": "01199255",
+"group": "named",
+"name": "ASTON MARTIN LAGONDA LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"29100"
+],
+"gaz": null
+},
+{
+"n": "SC708327",
+"group": "petition",
+"name": "GCS CONTRACTING UK LTD",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"43110",
+"43999"
+],
+"gaz": [
+[
+"2450",
+"2026-12-18"
+]
+]
+},
+{
+"n": "01107406",
+"group": "named",
+"name": "ICELAND FOODS LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47110"
+],
+"gaz": null
+},
+{
+"n": "06521484",
+"group": "small tech",
+"name": "MIDLANDS BUSINESS FINANCE SOLUTIONS LIMITED",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "tech",
+"sic": [
+"66220"
+],
+"gaz": null
+},
+{
+"n": "02708030",
+"group": "named",
+"name": "KIER GROUP PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "12111617",
+"group": "random full",
+"name": "HEAL\u2019S (1810) LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47599"
+],
+"gaz": null
+},
+{
+"n": "11805729",
+"group": "named",
+"name": "SUNRISE RECORDS AND ENTERTAINMENT LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47789"
+],
+"gaz": null
+},
+{
+"n": "00927680",
+"group": "named",
+"name": "SPEEDY HIRE PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"77390"
+],
+"gaz": null
+},
+{
+"n": "02580031",
+"group": "named",
+"name": "NANDO'S CHICKENLAND LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"56101",
+"56102"
+],
+"gaz": null
+},
+{
+"n": "10233423",
+"group": "small info_comm",
+"name": "WILLICOTT CONSULTING LTD",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"62020"
+],
+"gaz": null
+},
+{
+"n": "00041424",
+"group": "named",
+"name": "UNILEVER PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "SC170072",
+"group": "named",
+"name": "LOGANAIR LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"51101",
+"51102",
+"51210"
+],
+"gaz": null
+},
+{
+"n": "15301538",
+"group": "small tech",
+"name": "OAGTN TECHNOLOGIES LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "tech",
+"sic": [
+"62012",
+"62020",
+"62090",
+"63110"
+],
+"gaz": null
+},
+{
+"n": "12645185",
+"group": "named",
+"name": "OAK FURNITURELAND GROUP LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47599"
+],
+"gaz": null
+},
+{
+"n": "17522934",
+"group": "very new",
+"name": "HARRYS BAKEHOUSE LTD",
+"cat": "NO ACCOUNTS FILED",
+"status": "Active",
+"sec": null,
+"sic": [
+"56102"
+],
+"gaz": null
+},
+{
+"n": "NI004842",
+"group": "named",
+"name": "MOY PARK LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": null,
+"sic": [
+"10120"
+],
+"gaz": null
+},
+{
+"n": "02509978",
+"group": "named",
+"name": "SHEFFIELD WEDNESDAY FOOTBALL CLUB LIMITED",
+"cat": "FULL",
+"status": "In Administration",
+"sec": null,
+"sic": [
+"93110"
+],
+"gaz": null
+},
+{
+"n": "09830438",
+"group": "small info_comm",
+"name": "CHHOKAR SOLUTIONS LTD",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"63990"
+],
+"gaz": null
+},
+{
+"n": "03875000",
+"group": "named",
+"name": "OCADO RETAIL LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47110"
+],
+"gaz": null
+},
+{
+"n": "04108747",
+"group": "named",
+"name": "PERSIMMON HOMES LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"41100"
+],
+"gaz": null
+},
+{
+"n": "01854213",
+"group": "named",
+"name": "PRET A MANGER (EUROPE) LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47110",
+"47290"
+],
+"gaz": null
+},
+{
+"n": "SC352967",
+"group": "random group",
+"name": "COMMUNITY WIND POWER (HOLDINGS) LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "NI037275",
+"group": "small professional",
+"name": "CACTUS PUBLIC RELATIONS & COMMUNICATIONS LTD",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70229"
+],
+"gaz": null
+},
+{
+"n": "12479445",
+"group": "small construction",
+"name": "GIORGIOJAMES PROPERTIES LIMITED",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"41100",
+"68100",
+"70221",
+"98000"
+],
+"gaz": null
+},
+{
+"n": "00358949",
+"group": "named",
+"name": "WM MORRISON SUPERMARKETS LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47110"
+],
+"gaz": null
+},
+{
+"n": "SC652520",
+"group": "scot/NI",
+"name": "BROCAM RETAIL (MADDISON) LTD",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47110"
+],
+"gaz": null
+},
+{
+"n": "00768173",
+"group": "named",
+"name": "WILLMOTT DIXON CONSTRUCTION LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"41201",
+"41202"
+],
+"gaz": null
+},
+{
+"n": "03034606",
+"group": "named",
+"name": "EASYJET AIRLINE COMPANY LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"51101"
+],
+"gaz": null
+},
+{
+"n": "13143208",
+"group": "small construction",
+"name": "JF DRAINAGE SOLUTIONS LTD",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "construction",
+"sic": [
+"43999"
+],
+"gaz": null
+},
+{
+"n": "01396513",
+"group": "named",
+"name": "ASDA GROUP LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "04868405",
+"group": "random medium",
+"name": "DANBY HOLDINGS LIMITED",
+"cat": "MEDIUM",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "16466526",
+"group": "small info_comm",
+"name": "O\u2019FELLA RECORDS LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"59200"
+],
+"gaz": null
+},
+{
+"n": "06409712",
+"group": "named",
+"name": "HALO (GROUP HOLDINGS) REALISATIONS PLC",
+"cat": "GROUP",
+"status": "In Administration",
+"sec": "professional",
+"sic": [
+"70100"
+],
+"gaz": null
+},
+{
+"n": "01774537",
+"group": "named",
+"name": "H REALISATIONS 2026 LIMITED",
+"cat": "FULL",
+"status": "In Administration",
+"sec": "wholesale_retail",
+"sic": [
+"47190",
+"56101",
+"56302"
+],
+"gaz": [
+[
+"2410",
+"2026-08-20"
+]
+]
+},
+{
+"n": "06560339",
+"group": "named",
+"name": "TG JONES HIGH STREET LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47610",
+"47620"
+],
+"gaz": null
+},
+{
+"n": "03456361",
+"group": "random audit-exempt sub",
+"name": "QUILTER PERIMETER LIMITED",
+"cat": "AUDIT EXEMPTION SUBSIDIARY",
+"status": "Active",
+"sec": null,
+"sic": [
+"82990"
+],
+"gaz": null
+},
+{
+"n": "SC212755",
+"group": "edge 7.5m",
+"name": "HIGHLAND COLOUR COATERS LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"25610",
+"74909"
+],
+"gaz": null
+},
+{
+"n": "02103564",
+"group": "named",
+"name": "MATALAN RETAIL LTD.",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47710"
+],
+"gaz": null
+},
+{
+"n": "01800000",
+"group": "named",
+"name": "BRITISH TELECOMMUNICATIONS LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"61900"
+],
+"gaz": null
+},
+{
+"n": "01806912",
+"group": "named",
+"name": "NISSAN MOTOR MANUFACTURING (UK) LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"29100"
+],
+"gaz": null
+},
+{
+"n": "10073849",
+"group": "failed small",
+"name": "A H R MOTORSPORT SERVICES LTD",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Liquidation",
+"sec": "professional",
+"sic": [
+"71122"
+],
+"gaz": [
+[
+"2441",
+"2026-01-21"
+]
+]
+},
+{
+"n": "00464777",
+"group": "named",
+"name": "ASDA STORES LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": "wholesale_retail",
+"sic": [
+"47190"
+],
+"gaz": null
+},
+{
+"n": "SC629160",
+"group": "small professional",
+"name": "EKRITON LIMITED",
+"cat": "MICRO ENTITY",
+"status": "Active",
+"sec": "professional",
+"sic": [
+"71129"
+],
+"gaz": null
+},
+{
+"n": "09213758",
+"group": "random full",
+"name": "OJALA CAPITAL LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"82990"
+],
+"gaz": null
+},
+{
+"n": "02181671",
+"group": "named",
+"name": "BUCKINGHAM GROUP CONTRACTING LIMITED",
+"cat": "FULL",
+"status": "In Administration",
+"sec": "construction",
+"sic": [
+"41201",
+"42110",
+"42120",
+"42990"
+],
+"gaz": null
+},
+{
+"n": "02198898",
+"group": "failed small",
+"name": "J M J OLDFIELD DESIGN LIMITED",
+"cat": "TOTAL EXEMPTION FULL",
+"status": "Liquidation",
+"sec": "professional",
+"sic": [
+"71111"
+],
+"gaz": [
+[
+"2441",
+"2026-10-22"
+]
+]
+},
+{
+"n": "SC311560",
+"group": "named",
+"name": "BREWDOG PLC",
+"cat": "FULL",
+"status": "In Administration",
+"sec": null,
+"sic": [
+"11050"
+],
+"gaz": [
+[
+"2410",
+"2026-03-06"
+]
+]
+},
+{
+"n": "07098618",
+"group": "named",
+"name": "OCADO GROUP PLC",
+"cat": "GROUP",
+"status": "Active",
+"sec": "tech",
+"sic": [
+"47110",
+"62012",
+"62090"
+],
+"gaz": null
+},
+{
+"n": "03935705",
+"group": "random group",
+"name": "SYNTURA GROUP LIMITED",
+"cat": "GROUP",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"61900",
+"62090"
+],
+"gaz": null
+},
+{
+"n": "03977902",
+"group": "named",
+"name": "GOOGLE UK LIMITED",
+"cat": "FULL",
+"status": "Active",
+"sec": null,
+"sic": [
+"82990"
+],
+"gaz": null
+},
+{
+"n": "08804411",
+"group": "excluded/special",
+"name": "REVOLUT LTD",
+"cat": "FULL",
+"status": "Active",
+"sec": "info_comm",
+"sic": [
+"62090"
+],
+"gaz": null
+}
+]
