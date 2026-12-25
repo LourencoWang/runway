@@ -1,0 +1,37 @@
+# Collects accounts for big2/PLAN.md. Starts only when big2/START changes on the study's own branch. One part at a time, one lookup every 5 seconds.
+name: big2-study
+on:
+  push: { branches: [swarm-retrain], paths: [big2/START] }
+permissions: { contents: write }
+concurrency: big2-study
+env: { DATA: swarm-retrain-data, PARTS: "8" }
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git fetch -q origin pdf-lab-data; for f in big-20261223-0048 big-20261223-0142 big-20261223-1503; do git show FETCH_HEAD:$f.jsonl.gz > /tmp/$f.jsonl.gz; done
+          python3 big2/make_list.py work $PARTS /tmp/big-20261223-1503.jsonl.gz /tmp/big-20261223-0048.jsonl.gz /tmp/big-20261223-0142.jsonl.gz
+          node -e 'const p = require("./big2/reader.js"); if (!p.incomeFrom) throw new Error("this is not the corrected reader")'
+      - uses: actions/upload-artifact@v4
+        with: { name: lists, path: work/lists }
+      - run: |
+          cp -r work/lists /tmp/lists; cp big2/save.sh /tmp/; bash /tmp/save.sh lists /tmp/lists
+  read:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy: { fail-fast: false, max-parallel: 1, matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with: { name: lists, path: lists }
+      - run: python big2/collect.py lists/${{ matrix.part }}.json /tmp/part-${{ matrix.part }}.jsonl 130
+      - if: always()
+        run: |
+          gzip -9 -c /tmp/part-${{ matrix.part }}.jsonl > /tmp/part-${{ matrix.part }}.jsonl.gz; cp big2/save.sh /tmp/; bash /tmp/save.sh "part ${{ matrix.part }}" /tmp/part-${{ matrix.part }}.jsonl.gz

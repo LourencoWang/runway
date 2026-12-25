@@ -22,9 +22,9 @@ study (opened or not), every company in the site test of 24 December 2026, and l
 the same first two words of the name (after dropping words like "the"), or the same first word and postcode, or, for failed ones,
 the same notice day, year-end and filing day. Fresh companies are used for nothing but the test.
 
-**Training.** The first study's practice and test groups together (both have been opened). Group accounts, and any other accounts whose
-stored page is headed as a parent company's or a group's, are read again with the corrected reader, on the same scoring date. If the page
-used isn't headed consolidated or group, a company with GROUP accounts is left out and counted. *Repair*: for each first-study set the
+**Training.** The first study's practice and test groups together (both have been opened). Group accounts
+are read again with the corrected reader, on the same scoring date. If that reader doesn't confirm the page as the whole group's, a company
+with GROUP accounts is left out and counted, in training and in the test. *Repair*: for each first-study set the
 three matches are drawn again without the 2025 rule; matches that rule had shut out are collected and join the training set.
 
 ## Inputs
