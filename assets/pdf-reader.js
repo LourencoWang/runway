@@ -120,7 +120,7 @@ function yearOf(l, i, madeUp) {
 // pounds, thousands or millions, from the headings above the figures; null when they don't say
 function unitOf(heads) {
   if (/(^|\s)[£€$EFf]?\s?[^\w\s,.]{0,2}(000|O00|0O0)[’'`]?s?(?=\s|$)|thousands/i.test(heads)) return 1000;
-  if (/(^|\s)([£€$]|gbp|eur|usd)\s?[’'‘`]?\s?m(illion|n)?s?[’'`]?(?=\s|$)|in (£ ?)?millions/i.test(heads) || (heads.match(/(^|\s)[EF][’'‘`]?m(?=\s|$)/g) || []).length === 2) return 1e6;
+  if (/(^|\s)([£€$]|gbp|eur|usd)\s?[’'‘`]?\s?m(illion|n)?s?[’'`]?(?=\s|$)|in (£ ?)?millions|£[^\n]*\n\W*m( m)+\W*(\n|$)/i.test(heads) || (heads.match(/(^|\s)[EF][’'‘`]?m(?=\s|$)/g) || []).length === 2) return 1e6;
   if (/(^|\s)[£€$](?=\s|$)|(^|\s)GBP(?=\s|$)/.test(heads)) return 1;  // a bare pound sign over the figures
   return null;
 }
@@ -184,7 +184,7 @@ function parseWith(words, L, o, split) {
   // "Creditors: amounts falling due" with its figure, then "after more than one year" on the next line
   rows.forEach((r, i) => { if (!(r.cur.length || r.prev.length) || !/(falling|amounts?|due)$/.test(r.label)) return; const n = rows.slice(i + 1, i + 3).find(q => q.label || q.cur.length || q.prev.length); if (n && !n.cur.length && !n.prev.length && /^(due |falling due )*(within|after|in more)/.test(n.label) && n.y - r.y < 3 * H) { r.label += " " + n.label.replace(/[^a-z ]/g, "").trim(); n.label = ""; } });
   // ---- walk down the page
-  const f = {}, pr = {}, items = { fixed: [], current: [], credShort: [], credLong: [], equity: [], currentPrior: [] }, blank = { fixed: [], current: [] }; let sec = null, before = "", beforeAt = -9;
+  const f = {}, pr = {}, items = { fixed: [], current: [], credShort: [], credLong: [], equity: [], currentPrior: [], currentLast: [] }, blank = { fixed: [], current: [] }; let sec = null, before = "", beforeAt = -9;
   const last = a => a.length ? a[a.length - 1] : null;
   const put = (k, r, how) => { const v = last(r.cur), q = last(r.prev); if (!(k in f) && v !== null) f[k] = how ? how(v) : v; if (!(k in pr) && q !== null) pr[k] = how ? how(q) : q; };
   const abs = Math.abs;
@@ -218,6 +218,7 @@ function parseWith(words, L, o, split) {
     else if (t(/accruals and deferred income/) && (sec === "after" || sec === "credLong")) { const v = last(r.cur); if (v !== null) f.provisions = (f.provisions || 0) + abs(v); }
     else if (t(/net (assets|liabilit|\(?liab|\(?assets)/)) { put("net", r, net(/net .*/)); sec = "equity"; }
     else if (/^capital and reserves$/.test(own) && !has) sec = "equity";
+    else if (/total equity.{0,20}liabilit/.test(own) || (has && /total equity.{0,20}liabilit/.test(s))) { /* the same as total assets, not the net assets */ }
     else if (t(/total (shareholders?|members?|equity)|shareholders?.{0,3} ?(funds|deficit|equity)|members.{0,3} (funds|interests)|equity shareholders|total equity|capital employed|^capital and reserves$/)) { if (!/attributable/.test(own)) put("equity", r, net(/deficit/)); }
     else if (t(/^capital and reserves|^equity$|^reserves$/) && !has) sec = "equity";
     else if (t(/profit (and|&) loss|p ?& ?l|retained (earnings|profit|loss)|accumulated (loss|deficit|profit)|income and expenditure|revenue reserve/)) { if (sec === "equity" || !sec) put("reserve", r); }
@@ -235,7 +236,7 @@ function parseWith(words, L, o, split) {
     if (has && (sec === "fixed" || sec === "current")) {
       const v = last(r.cur);
       if (own.replace(/[^a-z]/g, "").length < 3 && !under) blank[sec].push(v);
-      else if (!/total|^(fixed|non.?current|current) assets/.test(own)) items[sec].push(r.cur[0]);
+      else if (!/total|^(fixed|non.?current|current) assets/.test(own)) { items[sec].push(r.cur[0]); if (sec === "current") items.currentLast.push(v); }
     }
     if (has && sec === "equity" && own.replace(/[^a-z]/g, "").length > 3 && !/^net |total|shareholders?.{0,3} ?(funds|deficit)|members.{0,3} (funds|interest)|^equity$|capital employed|^capital and reserves/.test(own) && !("equityDone" in f)) items.equity.push(last(r.cur));
     if (has && sec === "equity" && /total|shareholders?.{0,3} ?(funds|deficit)|members.{0,3} (funds|interest)/.test(own)) f.equityDone = 1;
@@ -249,6 +250,10 @@ function parseWith(words, L, o, split) {
   if (f.nca === 0 && !((blank.current.includes(f.credShort)) || f.current === f.credShort)) delete f.nca; if (f.talcl === 0) delete f.talcl;
   const tol = rows.some(r => [...r.cur, ...r.prev].some(v => v % 1)) ? 0.25 : 2, near = (a, b) => abs(a - b) <= tol, sum = a => a.reduce((x, y) => x + y, 0), derived = {};
   for (const k of ["fixed", "current"]) if (!(k in f) && blank[k].length === 1) f[k] = blank[k][0];
+  const block = {}; if (o.group) rows.forEach((r, i) => { const m = !last(r.cur) && r.label.match(/^(current liabilit|non.?current liabilit|equity$|capital and reserves$)/); if (!m) return; const run = [];
+    for (const q of rows.slice(i + 1, i + 20)) { const v = last(q.cur), bare = q.label.replace(/[^a-z]/g, "").length < 3; if (v === null) { if (/liabilit(y|ies)$|assets$|^equity/.test(q.label) && !q.prev.length) return; continue; }
+      if (bare && run.length > 1 && near(sum(run), v)) { block[/^current/.test(m[0]) ? "short" : /^non/.test(m[0]) ? "long" : "equity"] = /^(eq|ca)/.test(m[0]) ? v : abs(v); return; } if (bare || /^total|^net /.test(q.label)) return; run.push(v); } });
+  if (block.equity && !("net" in f) && !("equity" in f)) f.net = f.equity = block.equity;
   const C = { fixed: [], current: [], credShort: [], credLong: [], provisions: [] };
   const add = (k, v, d) => { if (v === null || v === undefined || !Number.isFinite(v)) return; const h = C[k].find(c => c.v === v); if (h) { if (!d) h.d = null; } else C[k].push({ v, d: d || null }); };
   add("fixed", f.fixed); blank.fixed.forEach(v => add("fixed", v)); if (items.fixed.length) { add("fixed", sum(items.fixed), "items"); if (items.fixed.length === 1) add("fixed", items.fixed[0]); }
@@ -264,6 +269,8 @@ function parseWith(words, L, o, split) {
   if (!/fixed assets|non.?current assets|tangible/.test(low) || !C.fixed.length) add("fixed", 0);
   const noDebts = !/creditor|credltor|payable|falling due|current liab|loans?|borrowing|overdraft/.test(low.replace(/less current liab|debtors[^\n]*|net current (assets\W*)?liab|receivable[^\n]*/g, "")); const lowS = low.replace(/net current[^\n]*|less current[^\n]*|(debtors|receivable)[^\n]*/g, ""), noShort = !/within (one|1|12|twelve)|less than one|due within|current liab|overdraft/.test(lowS) && !("credShort" in f) && !/(creditors|payables)(?![^\n]*(after|more than))/.test(lowS); if ((noDebts || noShort) && !("credShort" in f)) add("credShort", 0);
   const noCurrent = !/debtor|receivable|cash|stocks?\b|inventor|prepay/.test(low) && !/(^|\n)\W*(total )?current assets/.test(low); if (noCurrent && !C.current.length) add("current", 0);
+  // debts in the layout big groups use: a heading, its lines, and their total with no words beside it. Counted only when the lines add up to it
+  if (block.short) add("credShort", block.short); if (block.long) add("credLong", block.long);
   add("credLong", 0); add("provisions", f.provisions); add("provisions", 0); if (f.pension) add("provisions", (f.provisions || 0) - f.pension);
   const oneDigit = (u, v) => { const p = String(Math.abs(u)), q = String(Math.abs(v)); return u !== v && p.length === q.length && p.length > 3 && [...p].filter((x, i) => x !== q[i]).length === 1; };
   for (const [k, w] of [["credShort", "current" in f && "nca" in f ? f.current - f.nca : NaN], ["current", "nca" in f && "credShort" in f ? f.nca + f.credShort : NaN]]) if (k in f && oneDigit(f[k], w)) { const h = C[k].find(c => c.v === w); if (h && h.d === "nca") h.d = "digit"; }
@@ -281,8 +288,9 @@ function parseWith(words, L, o, split) {
     if ("ta" in f && a.d !== "ta" && c.d !== "ta") q.ta = near(a.v + c.v, f.ta);
     if ("tl" in f && g.d !== "tl") q.tl = near(l.v + g.v + p.v, f.tl) || near(l.v + g.v, f.tl);
     if (!a.d && items.fixed.length > 1 && near(sum(items.fixed), a.v)) q.fixedItems = true;
-    if (!c.d && items.current.length > 1 && near(sum(items.current), c.v)) q.currentItems = true;
+    if (!c.d && items.current.length > 1 && (near(sum(items.current), c.v) || (o.group && near(sum(items.currentLast), c.v)))) q.currentItems = true;
     if (!l.d && items.credShort.length > 2 && items.credShort.some((v, k) => k > 0 && v === l.v && near(sum(items.credShort.slice(0, k)), v))) q.credItems = true;
+    if (!q.credItems && !l.d && block.short === l.v) q.credItems = true;
     return q; };
   f.credShort0 = f.credShort;
   const need = C.fixed.length && C.current.length && C.credShort.length && "net" in f, why = []; let checks = {}, top1 = -99, win = null;
@@ -306,6 +314,7 @@ function parseWith(words, L, o, split) {
   if (win && items.current.length > 1 && !checks.currentItems && !(win.c.d === "items" && (checks.nca || checks.ta))) why.push("the lines under current assets don't add up to their total");
   // one line under current assets: it must be the same as their total, which other sums have confirmed
   if (win && items.current.length === 1) for (const k of ["stocks", "debtors", "cash"]) if (k in f && !near(f[k], win.c.v)) { if (oneDigit(f[k], win.c.v)) f[k] = win.c.v; else delete f[k]; }
+  if (win && items.current.length > 1 && !near(sum(items.current), win.c.v) && near(sum(items.currentLast), win.c.v)) for (const k of ["stocks", "debtors", "cash"]) if (items.current.some((v, i) => v !== items.currentLast[i] && v === f[k])) delete f[k];   // a stray figure sat beside this one
   const parts = ["stocks", "debtors", "cash"].filter(k => k in f);
   if (need && sum(parts.map(k => f[k])) > f.current * 1.02 + 1) { why.push("current assets don't cover their parts"); }
   // figures no other sum covers are only passed on when their own lines add up; otherwise they are left out
