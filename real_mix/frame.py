@@ -69,6 +69,8 @@ if __name__ == "__main__":
     print("used before", len(used), "of them from the studies' data", len(used) - n0); assert len(used) > n0 + 500
     links = {}
     t = page("en_monthlyaccountsdata.html"); print("monthly page", re.findall(r"[^\s\"'<>]*Monthly[^\s\"'<>]*", t)[:30], re.findall(r"[^\s\"'<>]*\.zip", t)[:20])
+    for u in ("en_monthlyaccountsdata.html", "historicmonthlyaccountsdata.html", "en_accountsdata.html"):
+        t = page(u); print("PAGE", u, sorted(set(re.findall(r'href="([^"]*)"', t)))[:60], re.sub(r"\s+", " ", re.sub(r"<(script|style).*?</\1>|<[^>]+>", " ", t, flags=re.S))[:2500])
     for m in MONTHS:
         for u in (f"Accounts_Monthly_Data-{m}.zip", f"archive/Accounts_Monthly_Data-{m}.zip"):
             try:
