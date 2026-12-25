@@ -39,6 +39,8 @@ r = read(sheet(side(["Group", "Company", "Group", "Company"], ["2025", "2025", "
     .map(([l, ...v]) => [l, ...v.map((x, i) => [x.toLocaleString("en-GB"), two[i]])])]);
   r = read(big, G); const b = r.balanceSheet; is([r.ok, b.fixed, b.current, b.credShort, b.credLong, b.equity], [true, 1e6, 561000, 577000, 484000, 500000], "a big group's layout"); }
 
+const lone = [["Balance sheet"], ["", ["2025", 1200]]]; is([read(sheet(lone, "£", [1200], [A])).ok, read(sheet(lone, "£", [1200], [A]), { madeUp: M, swap: true }).ok], [true, false], "a first year has no last year's figures");
+
 // ---- 2. units
 const Mn = S(30000, 1e6);
 for (const u of ["£m", "£'m", "£’m", "£million", "£M"]) { r = read(sheet(title("Balance sheet"), u, two, [Mn, S(20000, 1e6)]), { madeUp: M, full: true }); is([r.unit, r.ok, r.balanceSheet.fixed], [1e6, true, 1.2e9], "heading " + u); }

@@ -148,6 +148,7 @@ function parseWith(words, L, o, split) {
   const solo = !head && !!yr && (bare || Y.some(z => z.y === yr)) && !Y.some(z => z.y !== yr && Math.abs(z.y - yr) < 3) && (() => { let n = 0; for (const l of L) { const v = l.w.filter(w => w.x0 > width * 0.4 && number(w.t) !== null && !/^20\d\d$/.test(w.t) && (Math.abs(number(w.t)) >= 40 || /[.,()]/.test(w.t) || !/\d/.test(w.t))).length; if (TOT.test(l.w.map(w => w.t).join(" "))) { if (v > 1) return false; n += v; } else if (v > 2 && l.w.length < 12) return false; } return n >= 1; })();
   let mid = Infinity, curLeft = true, left = width * 0.35;
   if (head) { const ca = (head.a.w.x0 + head.a.w.x1) / 2, cb = (head.b.w.x0 + head.b.w.x1) / 2; mid = (ca + cb) / 2; curLeft = sameLeft !== null ? sameLeft : head.a.y > head.b.y; }
+  const noPrior = solo && !!o.swap;   // one year only: there are no last year's figures to give
   // where columns of figures end (figures are lined up on the right)
   const ends = []; for (const l of L) for (const w of l.w) if (w.x0 > left && /\d[.,]?\d/.test(w.t) && number(w.t) !== null && !/^20\d\d$/.test(w.t) && (Math.abs(number(w.t)) >= 100 || /[.()]/.test(w.t))) { const e = ends.find(c => Math.abs(c.x - w.x1) < 1.3 * H); if (e) { e.x += (w.x1 - e.x) / ++e.n; } else ends.push({ x: w.x1, n: 1 }); }
   const cols = ends.filter(e => e.n > 1).sort((a, b) => a.x - b.x), splits = []; for (let k = 1; k < cols.length; k++) splits.push((cols[k - 1].x + cols[k].x) / 2);
@@ -302,6 +303,7 @@ function parseWith(words, L, o, split) {
   if (win && f.pension && f.provisions < (win.p.v + f.pension) && near(win.p.v, win.p.v) && C.provisions[C.provisions.length - 1] === win.p) { f.provisions = win.p.v + f.pension; f.fixed += f.pension; }   // a pension surplus is an asset, not a negative debt
   const good = Object.values(checks).filter(Boolean).length, wrong = Object.entries(checks).filter(([, v]) => !v).map(([k]) => k), worked = Object.keys(derived).filter(k => derived[k] !== "items" && derived[k] !== "digit" && !(k === "net" && derived.net === "equity")).length;
   if (!need) why.push("not every main figure was found"); if (need && !checks.adds) why.push("the figures don't add up"); if (wrong.length) why.push("these don't agree: " + wrong.join(", "));
+  if (noPrior) why.push("the page has one year only");
   if (unit === null) why.push("the page doesn't say whether figures are pounds or thousands");
   if (yr && !head && !solo) why.push("the year columns weren't found"); if (good < 2 + worked) why.push("too few cross-checks");
   // current assets and short-term debts must both be read off the page and agree with a third figure: a pair worked out from
