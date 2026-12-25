@@ -1,0 +1,20 @@
+name: reader-check
+on: { push: { branches: [swarm-reader-check], paths: ["reader_check/**"] } }
+permissions: { contents: write }
+concurrency: reader-check
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python reader_check/run.py reader_check/list.json /tmp/out.jsonl 180
+      - if: always()
+        run: |
+          gzip -9c /tmp/out.jsonl > /tmp/out.jsonl.gz
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          if git fetch origin swarm-reader-data 2>/dev/null; then git checkout -f -B swarm-reader-data FETCH_HEAD; else git checkout --orphan swarm-reader-data; git rm -rfq .; fi
+          cp /tmp/out.jsonl.gz "check-$(date -u +%Y%m%d-%H%M).jsonl.gz"; git add check-*.gz; git commit -qm "Reader check data"; git push -q origin swarm-reader-data
