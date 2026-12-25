@@ -85,8 +85,8 @@ const app = {
     // round: a copy without history can't answer a request that needs it.) X-Runway-Cache says whether Companies House
     // was asked (miss) or not (hit); the alert job uses it to pause only after lookups that cost Companies House requests.
     const withHistory = url.searchParams.get("history") !== "0";
-    const fullKey = new Request(`https://runway-lookup.cache/v13/${number}`);
-    const cacheKey = withHistory ? fullKey : new Request(`https://runway-lookup.cache/v13/${number}/nohistory`);
+    const fullKey = new Request(`https://runway-lookup.cache/v14/${number}`);
+    const cacheKey = withHistory ? fullKey : new Request(`https://runway-lookup.cache/v14/${number}/nohistory`);
     const cache = caches.default;
     const hit = await cache.match(cacheKey);
     if (hit) return withHeaders(hit, { ...cors, "X-Runway-Cache": "hit" });
@@ -212,9 +212,10 @@ export async function lookup(number, key, withHistory = true) {
   }
 
   // as accounts_list() in the model: accounts with a balance sheet date, a filing date and a document. The model's inputs
-  // (lateness, earlier accounts, filing habits) are counted from this list exactly as in training, so they stay the same.
+  // (lateness, earlier accounts, filing habits) are counted from this list as in training, except that interim and initial
+  // accounts are left out: they don't cover a normal year, so they are never the latest accounts or last year's (25 Dec 2026).
   const accts = filings
-    .filter(f => f.category === "accounts" && f.date && f.description_values && f.description_values.made_up_date && f.links && f.links.document_metadata)
+    .filter(f => f.category === "accounts" && !notYearly(f) && f.date && f.description_values && f.description_values.made_up_date && f.links && f.links.document_metadata)
     .map(f => ({ madeUp: day(f.description_values.made_up_date), filed: day(f.date), kind: accKind(f.description), kindLabel: kindLabelOf(f.description), dormant: /dormant/i.test(f.description || ""), meta: f.links.document_metadata, tid: f.transaction_id || null, type: f.type || "" }))
     .sort((a, b) => b.filed - a.filed);
   // Which accounts to read and score: real accounts only. A change of accounting date (AA01) sits in the same category and
@@ -245,6 +246,7 @@ export async function lookup(number, key, withHistory = true) {
   company.since = sinceOf(filings, String(a.filed.toISOString()).slice(0, 10));
   const latest = await snapshot(a, accts, filings, company, key, created, aa01);
   if (latest.note) notes.push(latest.note);
+  latest.filing.solventLiquidation = company.status === "liquidation" ? solventLiquidationOf(filings) : null;   // display only
 
   // Earlier accounts for the trend: the two before the latest, each with a distinct balance sheet date. A failure here
   // only loses the trend, never the lookup.
@@ -267,7 +269,7 @@ const MAX_PDF_BYTES = 30 * 1024 * 1024;
 export async function accountsPdf(number, key, before = null) {   // before: only accounts filed before this date (for studies of what was known at the time)
   const r = must(await ch(`/company/${number}/filing-history?category=accounts&items_per_page=100`, key), "filings");
   if (!r.ok) return json({ error: "No company with that number on Companies House." }, 404);
-  const real = ((await r.json()).items || []).filter(f => !NOT_ACCOUNTS.includes(f.type) && f.date && f.description_values && f.description_values.made_up_date && f.links && f.links.document_metadata && f.description_values.made_up_date.slice(0, 10) <= f.date.slice(0, 10) && (!before || f.date.slice(0, 10) < before))
+  const real = ((await r.json()).items || []).filter(f => !NOT_ACCOUNTS.includes(f.type) && !notYearly(f) && f.date && f.description_values && f.description_values.made_up_date && f.links && f.links.document_metadata && f.description_values.made_up_date.slice(0, 10) <= f.date.slice(0, 10) && (!before || f.date.slice(0, 10) < before))
     .sort((a, b) => b.description_values.made_up_date.localeCompare(a.description_values.made_up_date) || b.date.localeCompare(a.date));   // the same accounts the lookup reads
   if (!real.length) return json({ error: "No accounts filed yet." }, 404);
   const m = must(await ch(real[0].links.document_metadata, key), "accounts"), meta = m.ok ? await m.json() : null, pdf = meta && meta.resources && meta.resources["application/pdf"];
@@ -280,8 +282,12 @@ export async function accountsPdf(number, key, before = null) {   // before: onl
 // Filings in the "accounts" category that are not accounts: AA01 changes the accounting date (it has a "made up date"
 // but no balance sheet).
 const NOT_ACCOUNTS = ["AA01"];
+// Interim accounts (part of a year, filed by some PLCs to support a dividend) and initial accounts (a new PLC's first ones).
+// Companies House files them as type AA, so only the description tells them apart.
+const notYearly = f => /accounts-type-(interim|initial)\b|\b(interim|initial) accounts\b/i.test(f.description || "");
 const MAX_DOC_BYTES = 8 * 1024 * 1024;
-// The accounts type in Companies House's own words, for display only (the model still uses accKind)
+// The accounts type, from the descriptions in Companies House's api-enumerations (filing_history_descriptions.yml), which spell
+// "subsidiary" as "subsiduary". Shown on the page and used to choose the big-company model (the other models use accKind).
 function kindLabelOf(desc) {
   const d = (desc || "").toLowerCase();
   if (d.includes("dormant")) return "Dormant";
@@ -290,7 +296,9 @@ function kindLabelOf(desc) {
   if (d.includes("total-exemption-full") || d.includes("total exemption full")) return "Small, full (total exemption)";
   if (d.includes("total-exemption") || d.includes("total exemption")) return "Small (total exemption)";
   if (d.includes("small") || d.includes("abridged") || d.includes("abbreviated") || d.includes("unaudited")) return "Small";
-  if (d.includes("audit-exemption-subsidiary") || d.includes("audit exemption subsidiary")) return "Subsidiary, audit exempt";
+  if (/audit[- ]exemption[- ]subsid[iu]ary/.test(d)) return "Subsidiary, audit exempt";
+  if (/filing[- ]exemption[- ]subsid[iu]ary/.test(d)) return "Subsidiary, filing exempt";
+  if (/partial[- ]exemption/.test(d)) return "Small (partial exemption)";
   if (d.includes("full") || d.includes("medium")) return "Full";
   return null;
 }
@@ -308,8 +316,20 @@ export function officeOf(profile, filings) {
 // departures, share issues, office moves and strike-off notices. Newest first, at most 20.
 const SINCE = { AA: "accounts", MR01: "charge", TM01: "director-left", SH01: "shares", AD01: "office", GAZ1: "strike-off", "GAZ1(A)": "strike-off-voluntary" };
 export function sinceOf(filings, filedIso) {
-  return filings.filter(f => f.date && SINCE[f.type] && String(f.date).slice(0, 10) > filedIso)
+  return filings.filter(f => f.date && SINCE[f.type] && !notYearly(f) && String(f.date).slice(0, 10) > filedIso)
     .map(f => ({ kind: SINCE[f.type], date: String(f.date).slice(0, 10) })).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 20);
+}
+// For a company in liquidation: is it a members' voluntary (solvent) one? true only when a declaration of solvency (LIQ01, once
+// 4.70) or a members' final meeting is on file and nothing on file points to insolvency. false when the insolvent filing is the
+// newer one (a solvent winding-up can turn into a creditors' one). Anything else, such as only a liquidator's appointment, is null.
+const SOLVENT = /declaration-of-solvency|members-return-of-final-meeting|final-meeting-members-voluntary/;
+const INSOLVENT = /^liquidation-(compulsory|in-administration|administration|receiver|cva|moratorium|voluntary-arrangement)|statement-of-affairs|extraordinary-resolution-to-wind-up|creditors-return-of-final-meeting|final-meeting-creditors-voluntary|creditors-voluntary-(winding-up|liquidation)|liquidation-committee|winding-up-order/;
+export function solventLiquidationOf(filings) {
+  // a resolution's own type and description can sit one level down, in "resolutions"
+  const latest = (types, words) => latestDate(filings, f => [f, ...(Array.isArray(f.resolutions) ? f.resolutions : [])].some(x => types.includes(x.type) || words.test(x.description || "")));
+  const yes = latest(["LIQ01", "4.70"], SOLVENT), no = latest(["LRESEX", "LIQ02", "4.20", "COCOMP"], INSOLVENT);
+  if (!no) return yes ? true : null;
+  return !yes || no > yes ? false : null;   // an insolvent filing before or on the same day as the declaration: not clear, so not said
 }
 export function strikeOffOf(filings) {
   const comp = latestDate(filings, f => f.type === "GAZ1"), vol = latestDate(filings, f => f.type === "GAZ1(A)");
@@ -445,12 +465,37 @@ export function parseIxbrl(doc) {
   }
   Object.defineProperty(facts, "_eq", { value: { eqbal, issued }, enumerable: false });
   const words = doc.replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;|&#xa0;/gi, " ").replace(/&amp;/g, "&").toLowerCase().replace(/\s+/g, " ");
+  // gc_heading and gc_mu are model inputs and stay exactly as trained, although gc_mu also fires on the standard clean sentence
+  // ("we have not identified any material uncertainties..."). gc_section is the one to show people.
   Object.defineProperty(facts, "_x", { value: { vals: Object.fromEntries(Object.entries(xv).map(([k, x]) => [k, x[0]])),
     gc_heading: words.includes("material uncertainty related to going concern") ? 1 : 0,
+    gc_section: GC_NAME.test(words) ? gcSection(doc) : 0,
     gc_mu: /material uncertaint/.test(words) && words.includes("going concern") && !/(not identified|no|not aware of any) material uncertaint/.test(words) ? 1 : 0 }, enumerable: false });
   const periods = Object.values(ctx).filter(c => !c[2] && c[3] && !c[1]).map(c => [c[0], c[3]]);
   Object.defineProperty(facts, "_meta", { value: { currency: Object.keys(cur).sort((a, b) => cur[b] - cur[a])[0] || null, group, periods }, enumerable: false });
   return facts;
+}
+// Do the accounts have a section headed "Material uncertainty related to going concern", as auditors must add when there is real
+// doubt? 1 only when those words stand alone as a heading (or run straight into "We draw attention"), not when a sentence mentions them.
+const GC_NAME = /material uncertaint(?:y|ies) (?:related|relating|in relation) to (?:the )?going concern/i;
+const GC_LINE = new RegExp(`^(?:\\(?[\\da-z]{1,3}[.)]\\s*)*${GC_NAME.source}\\s*[:.]?$`, "i");
+const GC_RUN_IN = /(?:Material uncertaint(?:y|ies) (?:related|relating|in relation) to (?:the )?going concern|MATERIAL UNCERTAINT(?:Y|IES) (?:RELATED|RELATING|IN RELATION) TO (?:THE )?GOING CONCERN)\s*[:.\u2013-]?\s*We draw (?:your )?attention/;
+function gcSection(doc) {
+  const lines = doc.replace(/<(?:style|script)\b[\s\S]*?<\/(?:style|script)>/gi, " ").replace(/<\/?(?:p|div|h[1-6]|br|hr|li|ul|ol|t[dhr]|table|tbody|section|article|body)\b[^>]*>/gi, "\u0001").replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;|&#xa0;/gi, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").split("\u0001").map(s => s.trim()).filter(Boolean);
+  // a heading followed by a denial ("no material uncertainties have been identified") is not a warning
+  const denied = s => /\b(?:not|no|nothing)\b[^.]{0,60}(?:material uncertaint|to report)/i.test(s) && !/draw (?:your )?attention|material uncertainty exists/i.test(s);
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\W*(?:[\da-z]{1,3}[.)]\W*)*material/i.test(lines[i])) continue;
+    for (const n of [1, 2]) {   // a long heading can be split over two lines
+      if (!GC_LINE.test(lines.slice(i, i + n).join(" "))) continue;
+      const before = lines[i - 1] || "", after = lines.slice(i + n, i + n + 8).join(" ").slice(0, 600);
+      // a line of a PDF-like layout can hold these words mid-sentence: "...described in the / Material uncertainty... / section of"
+      if (/(?:\b(?:the|in|our|to|see|and|of|titled|headed|entitled|or|a|any|no)|[,(\u201c\u2018"'])$/i.test(before) || /^[a-z,;)\u201d]/.test(after) || denied(after)) continue;
+      return 1;
+    }
+  }
+  return GC_RUN_IN.test(lines.join(" ")) ? 1 : 0;
 }
 // v5: facts read for the new inputs, the same patterns as PAT in v5/phase1_inputs.py (first match wins, in this order)
 const XPAT = { employees: /^(AverageNumberEmployeesDuringPeriod|AverageNumberOfEmployees|EmployeesTotal)$/,
@@ -482,7 +527,7 @@ export function v5Raw(a, accts, aa01, facts, bs) {
   Object.assign(out, { prior: bp ? { fixed: bp.fixed, current: bp.current, cl: bp.credShort, debtors: bp.debtors, equity: bp.equity } : null,
     employees: g("employees", d), employees_prior: g("employees", p), tax: g("tax_ss", d), tax_prior: g("tax_ss", p),
     dir_loans: g("dir_loans", d), turnover: g("turnover", d), profit: g("profit", d) !== null ? g("profit", d) : g("op_profit", d),
-    gc_heading: x.gc_heading, gc_mu: x.gc_mu, read: true });
+    gc_heading: x.gc_heading, gc_mu: x.gc_mu, gc_section: x.gc_section, read: true });
   return out;
 }
 function num(tag, txt) {
