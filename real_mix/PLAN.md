@@ -60,3 +60,17 @@ outcome in Low, Medium and High; equity / assets alone on the same companies; la
 At most 1,040 companies, one every 12 seconds, one at a time: about 3.5 hours. A lookup is 6 to 11 Companies House requests, and some need a
 second one for earlier accounts, so about 9,000 to 12,000 requests, roughly 200 to 275 per 5 minutes of the 600 allowed. It stops by itself if the service
 struggles or after 225 minutes; the order is random within strata, so a short run is still fair.
+
+## Amendment 1 (25 December 2026, before any company was picked, looked up or scored)
+Companies House has withdrawn its monthly accounts files, so the October and November 2025 lists can't be had. What does exist is closer to
+the question: an unaltered copy of its free register file **as it stood on 1 January 2026**, kept by the Internet Archive (all seven parts). Changes:
+- **Companies:** private companies active on 1 January 2026 (a strike-off proposal still counts as active), incorporated before 2008 or from 2020, in the
+  two sectors by their codes on that day, last accounts made up from 1 April 2024 to 31 December 2025 and not dormant, no insolvency notice before that day.
+- **What is scored:** the accounts each company had on file on 1 January 2026, as a visitor would have seen them that day.
+- **Outcome:** what happened from 2 January to 25 December 2026, a week short of a year. Insolvent: a notice in that time, same rules. Quietly closed: not
+  on the register of December 2026, no insolvency. Still going: the rest.
+- **Main figure:** companies whose accounts were filed in the 12 months before 1 January 2026, so the score's one-year window was still open. Older accounts
+  are counted apart. Also reported: only accounts filed in the last three months of 2025, closest to how the published test was set up.
+- **Strata:** outcome by sector, all known in advance. Wholesale and retail: 200 insolvent, 260 going, 130 quietly closed. Construction: 150, 200, 100.
+  At most 1,040 lookups, about 3.5 hours, about 10 Companies House requests each, 250 per 5 minutes.
+- Unchanged: exclusions, the limit about 2008 to 2019, scoring code, 95% ranges, the decision rule, one look.
