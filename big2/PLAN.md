@@ -71,3 +71,15 @@ fixed on training (High: riskiest 10% of going companies of £7.5 million or mor
 ## What it can't show
 The real chance of failing (failed companies are far over-represented). Companies the reader refuses. Failed or going companies already
 gone from the register in December 2026. Failures from the same two years as training, so not a test on a later period.
+
+**Notes on the collection (25 December 2026, no result seen).** The register file in use when the list was made was dated 25 December 2026, not the
+one the first study used. 1,029 failures were found in all, 298 beyond the first study's cut; 34 had been seen before and 48 were likely
+sisters, leaving 216 failed and 648 going fresh companies. 50 of those 648 would have been shut out by the first study's rules. The repair adds 124
+going companies to training in place of 124 others. The reader is a pinned copy of branch swarm-reader at 5668706 (`big2/reader.js`).
+
+**Practice (stored data; group accounts only where the page was already the group's).** AUC on companies of £7.5 million or more, accounts of any age,
+249 failed and 794 going: A 0.812 (0.780 to 0.845), B 0.814, C 0.873, D 0.869 (0.845 to 0.894), E 0.871. The rule picks D, the short list plus
+age. D less A: 0.057 (0.033 to 0.080), but only 0.034 (-0.003 to 0.072) for notices in 2025, where the first study's 2025 rule flattered age less.
+The repair above and the fresh test will show how much of it is real.
+
+**To open the test, once:** `bash big2/open_test.sh` (it makes the choice again by the plan's rule on the corrected data, locks it, then scores).
