@@ -67,6 +67,12 @@ if __name__ == "__main__":
         t = (gzip.open(p, "rt", encoding="utf-8") if p.endswith(".gz") else open(p, encoding="utf-8")).read()
         used |= set(re.findall(r'"(?:n|company|number|company_number)": ?"([A-Z0-9]{8})"', t))
     print("used before", len(used), "of them from the studies' data", len(used) - n0); assert len(used) > n0 + 500
+    links = {}
+    for u in ("en_monthlyaccountsdata.html", "historicmonthlyaccountsdata.html"):
+        t = page(u); got = re.findall(r"""["'>]([^"'<>]*Accounts_Monthly_Data-([A-Za-z0-9_-]+)\.zip)""", t)
+        print(u, len(t), sorted({g for g in got})[:40])
+        for l, m in got: links.setdefault(m, l.split("gov.uk/")[-1].lstrip("/"))
+    if any(m not in links for m in MONTHS): sys.exit(f"monthly files not listed: {MONTHS}")
     # the register today
     name = re.search(r"BasicCompanyDataAsOneFile-\d{4}-\d{2}-\d{2}\.zip", page("en_output.html")).group(0); z = f"{W}/reg.zip"; fetch(name, z)
     reg, edge = {}, []
@@ -87,9 +93,6 @@ if __name__ == "__main__":
         lim[pre] = (e[a][1], e[b][1])
     print("number limits", lim); cut = lambda n: (lambda x: n < x[0] or n >= x[1])(lim[n[:2] if n[0].isalpha() else ""])
     # the accounts filed in the two months
-    links = {}
-    for u in ("en_monthlyaccountsdata.html", "historicmonthlyaccountsdata.html"):
-        for l in re.findall(r'href="([^"]*Accounts_Monthly_Data-[A-Za-z0-9]+\.zip)"', page(u)): links.setdefault(re.search(r"Data-([A-Za-z0-9]+)\.zip", l).group(1), l.split("gov.uk/")[-1].lstrip("/"))
     frame, names = {}, {}
     for m in MONTHS:
         z = f"{W}/m.zip"; fetch(links[m], z); docs = 0
