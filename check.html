@@ -1053,13 +1053,15 @@ function standing(i, r, X) {
   const active = !X || !X.status || X.status === "active", rec = X ? publicRecord(X) || [] : [];
   const since = rec.filter(o => o.date && i.filed && o.date > i.filed);
   // a company already in administration, liquidation and so on never shows a green or amber headline (22 Dec 2026)
-  const FAILED = ["liquidation", "administration", "receivership", "insolvency-proceedings", "voluntary-arrangement"], gone = !active && FAILED.includes(String(X.status).replace(/ /g, "-"));
+  const FAILED = ["liquidation", "administration", "receivership", "insolvency-proceedings", "voluntary-arrangement"], solvent = !active && X.status === "liquidation" && (X.solventLiquidation === true || X.solventLiquidation !== false && since.some(o => /while it can still pay its debts/.test(o.head))),   // the owners are closing it by choice (a members' voluntary liquidation), not a failure
+    gone = !active && !solvent && FAILED.includes(String(X.status).replace(/ /g, "-"));
   const news = since.find(o => o.level === "severe") || (gone ? { head: `The company ${STATUS_PHRASE[X.status] || STATUS_PHRASE[String(X.status).replace(/-/g, " ")] || "has failed"}`, date: "" } : null);
   const minor = [];
+  if (solvent) minor.push("its owners are closing it by choice while it can still pay its debts, which isn't insolvency");
   if (active && X && X.accountsOverdue) minor.push("its next accounts are overdue");
   const so = active && since.find(o => o.level === "warn" && /striking it off|applied to close it/.test(o.head));
   if (so) minor.push(`${so.head.charAt(0).toLowerCase() + so.head.slice(1)} (${fmtDate(so.date)})`.replace("companies House", "Companies House"));
-  const gc = !!(X && !SRC.edited && X.v5 && (!i.filed || X.filed === i.filed) && (X.v5.gc_heading === 1 || X.v5.gc_mu === 1));
+  const gc = !!(X && !SRC.edited && X.v5 && (!i.filed || X.filed === i.filed) && (X.v5.gc_section !== undefined && X.v5.gc_section !== null ? X.v5.gc_section === 1 : X.v5.gc_heading === 1));   // only the auditors' own heading: the standard sentence in clean reports used to set this off
   return { weak, news, minor, gc, active, outside: weak.length > (end && end <= todayISO() ? 1 : 0) };
 }
 function windowInfo(filed) {

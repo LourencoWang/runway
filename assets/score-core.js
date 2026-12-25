@@ -114,7 +114,7 @@ function extrasFrom(d, f, bs) {
            scan: d.scan || null,   // the figures were read from a scanned PDF (assets/scan.js)
            v5: f && f.v5 ? f.v5 : null,
            big: bigFacts(f, bs, d.company.sics),
-           group: !!f && (f.kindLabel === "Group" || !!(bs && bs.group)) };   // v5: raw material for the new inputs (worker v5Raw); unused by the v4 model
+           solventLiquidation: f ? f.solventLiquidation : null, group: !!f && (f.kindLabel === "Group" || !!(bs && bs.group)) };   // v5: raw material for the new inputs (worker v5Raw); unused by the v4 model
 }
 // Hard checks: figures that can't be right, so no rating is shown until they're fixed
 function blockers(i, boxName = boxNameDefault, todayUTC) {

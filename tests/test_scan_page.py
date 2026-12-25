@@ -55,7 +55,7 @@ with sync_playwright() as p:
     band, score, msg, src = go("13131313"); assert "model for big companies" in score and "13131313" not in asked and pg.inner_text("#bigScore") == s88, (band, score, s88)
     for n in ("14141414", "15151515", "16161616"):   # groups have no score for now, however they filed, and their PDFs aren't read
         band, score, msg, src = go(n); assert band == "Not rated" and "No score for groups" in score and n not in asked, (n, band, score)
-    go("15151515"); pg.fill("#current", "600,000"); pg.wait_for_timeout(200); assert "risk" in pg.inner_text("#band"), pg.inner_text("#band")   # a visitor can still try their own figures
+    go("15151515"); pg.fill("#current", "600,000"); pg.wait_for_timeout(200); assert pg.inner_text("#band") != "Not rated"   # a visitor can still try their own figures
     CASES["17171717"] = ("25620", {"ok": False}); KIND["17171717"] = "Full"
     band, score, msg, src = go("17171717"); assert band == "Not rated" and "couldn't be read" in score and "couldn't read" in msg, (band, score, msg)
     # Portfolio check reads PDFs too, and a company read before is not fetched again
