@@ -49,12 +49,16 @@ with sync_playwright() as p:
     assert "Profit before tax / assets" in pg.inner_text("#ratios") or "Profit before tax / assets" in pg.text_content("#ratios"); assert "NaN" not in pg.text_content("body").split("const ")[0] and "undefined" not in pg.text_content("#tool")
     pg.fill("#current", "600,000"); pg.wait_for_timeout(200); assert "big companies" not in pg.inner_text("#score")   # edited figures: no longer the filed accounts
     band, score, msg, src = go("99999999"); assert band == "Not rated" and "99999999" not in asked, (band, asked)
-    band, score, msg, src = go("12121212"); assert band == "Not rated" and "12121212" not in asked and "groups" in score and "group accounts" in msg, (band, msg)
+    band, score, msg, src = go("12121212"); assert band == "Not rated" and "No score for this group" in score and "12121212" in asked, (band, score)   # too small a group
     # filed electronically: a big company is scored from those figures (the same score as from its PDF); a group's PDF is read for the whole group's
     s88 = (go("88888888"), pg.inner_text("#bigScore"))[1]
     band, score, msg, src = go("13131313"); assert "model for big companies" in score and "13131313" not in asked and pg.inner_text("#bigScore") == s88, (band, score, s88)
-    for n in ("14141414", "15151515", "16161616"):   # groups have no score for now, however they filed, and their PDFs aren't read
-        band, score, msg, src = go(n); assert band == "Not rated" and "No score for groups" in score and n not in asked, (n, band, score)
+    CASES["14141414"][1]["basis"] = "group"
+    band, score, msg, src = go("14141414"); assert "model for big companies" in score and "14141414" in asked and pg.input_value("#fixed") == "9,000,000", (band, score)   # the whole group's page
+    pg.evaluate("() => { const k = 'runway-scans-v14', s = JSON.parse(localStorage.getItem(k)); for (const x in s) if (x.startsWith('14141414')) delete s[x]; localStorage.setItem(k, JSON.stringify(s)); }"); CASES["14141414"][1]["basis"] = "company"
+    band, score, msg, src = go("14141414"); assert band == "Not rated" and "No score for this group" in score, (band, score)   # the parent's own page is never enough
+    for n in ("15151515", "16161616"):   # a small group, and one whose PDF can't be read
+        band, score, msg, src = go(n); assert band == "Not rated" and "No score for this group" in score and n in asked, (n, band, score)
     go("15151515"); pg.fill("#current", "600,000"); pg.wait_for_timeout(200); assert pg.inner_text("#band") != "Not rated"   # a visitor can still try their own figures
     CASES["17171717"] = ("25620", {"ok": False}); KIND["17171717"] = "Full"
     band, score, msg, src = go("17171717"); assert band == "Not rated" and "couldn't be read" in score and "couldn't read" in msg, (band, score, msg)

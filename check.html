@@ -598,8 +598,8 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
 <script src="model/big.js?v=1"></script>
 <script src="model/engine.js?v=53"></script>
 <script src="assets/data/benchmarks.js"></script>
-<script src="assets/score-core.js?v=58"></script>
-<script src="assets/scan.js?v=5"></script>
+<script src="assets/score-core.js?v=59"></script>
+<script src="assets/scan.js?v=6"></script>
 <script src="assets/resolve.js"></script>
 <script>
 {
@@ -1113,9 +1113,9 @@ function render() {
     $("miniBand").textContent = "Not"; $("miniBand").style.color = "var(--soft)"; $("miniScore").textContent = "rated";
     drawStrip(); drawDash(i, null); save(); return;
   }
-  if (st.state === "group") {   // see GROUPS_PAUSED in assets/score-core.js
+  if (st.state === "group") {   // see groupReady in assets/score-core.js
     last = null; $("band").textContent = "Not rated"; $("band").style.color = "var(--soft)";
-    $("score").innerHTML = "<b>No score for groups for now.</b><small>These accounts cover a group of companies. RunwayCheck sometimes took the parent company's own figures for the whole group's, so it isn't scoring groups until that's fixed. Open the filed accounts for the group's figures. Its filing record is below.</small>";
+    $("score").innerHTML = "<b>No score for this group.</b><small>These accounts cover a parent company and the companies it owns. RunwayCheck scores a group only when it can read the whole group's balance sheet from the filed PDF, and only if the group has assets of £7.5 million or more. That wasn't the case here, so it shows no score rather than one based on the parent company alone. Check the filed accounts for the group's figures. Its filing record is below.</small>";
     $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = "";
     $("miniBand").textContent = "Not"; $("miniBand").style.color = "var(--soft)"; $("miniScore").textContent = "rated";
     drawStrip(); drawDash(i, null); save(); return;
@@ -1351,7 +1351,7 @@ async function lookupCompany() {
     history.replaceState(null, "", `${location.pathname}?company=${encodeURIComponent(d.company.number)}`);
     if (!E.covered(sec, latest)) {   // nothing to type in: the company can't be rated, so say that first and only
       const sics = d.company.sics || [], code = sics.length ? ` (SIC code${sics.length > 1 ? "s" : ""} ${sics.join(", ")})` : "";
-      $("cnMsg").textContent = EXTRA.group ? `${d.company.name} files group accounts, which RunwayCheck isn't scoring for now. Its filing record is shown below.` : EXTRA.unread ? `${d.company.name}: RunwayCheck couldn't read its scanned accounts, so there is no score. Its filing record is shown below.` : !sics.length ? `${d.company.name}: Companies House lists no SIC code for it, so RunwayCheck can't tell its sector and can't rate it. Its filing record is shown below.`
+      $("cnMsg").textContent = EXTRA.group && !RS.groupReady(EXTRA) ? `${d.company.name} files group accounts, and RunwayCheck couldn't score the whole group. Its filing record is shown below.` : EXTRA.unread ? `${d.company.name}: RunwayCheck couldn't read its scanned accounts, so there is no score. Its filing record is shown below.` : !sics.length ? `${d.company.name}: Companies House lists no SIC code for it, so RunwayCheck can't tell its sector and can't rate it. Its filing record is shown below.`
         : v5Only(sec) ? `${d.company.name} is in ${SECTOR_NAMES[sec]}${code}. RunwayCheck rates this sector only from accounts filed electronically, with the details its newer model needs, and these accounts weren't${d.filing ? "" : " found"}. ${pdf && pdf.ok ? `Its figures, read from a scanned PDF (page ${pdf.page} of ${pdf.pages}), and its filing record are shown below: check them against the filed accounts.` : "Its filing record is shown below."}`
         : sec === "wholesale_retail" ? `${d.company.name} is in wholesale and retail${code}, which RunwayCheck doesn't rate: the model wasn't accurate enough there when it was tested. Its filing record is shown below.`
         : sec === "real_estate" ? `${d.company.name} is in real estate${code}, which RunwayCheck doesn't rate: it was left out before testing. Its filing record is shown below.`
@@ -1556,7 +1556,7 @@ $("batchGo").addEventListener("click", async () => {
         row.record = pr.filter(o => o.level !== "info").map(o => o.head + (o.date ? ` (${fmtDate(o.date)})` : "")).join("; ");
         row.recordLevel = pr.some(o => o.level === "severe") ? "severe" : row.record ? "warn" : "";
         const sec0 = E.sectorOf(d.company.sics) || "other";
-        if (extrasFrom(d, d.filing, d.balanceSheet).group && RS.GROUPS_PAUSED) row.worry = RS.WHY.group;
+        if ((x => x.group && !RS.groupReady(x))(extrasFrom(d, d.filing, d.balanceSheet))) row.worry = RS.WHY.group;
         else if (!d.balanceSheet && RunwayScan.is(d) && RunwayScan.bigKind(d)) row.worry = "No score: its scanned accounts couldn't be read";
         else if (!E.covered(sec0, { v5: d.filing ? d.filing.v5 : null, big: d.filing && d.filing.big || null })) row.worry = RSC.notRatedShort(sec0);
         else if (d.balanceSheet && d.filing) {

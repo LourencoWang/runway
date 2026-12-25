@@ -89,3 +89,7 @@ always read from the PDF, because their tagged figures are often the parent comp
 website and in this study (57 of 197 readable practice groups). Group accounts have no score until the reader is fixed and the model
 retrained. Audit-exempt subsidiaries never reached this model on the website because of a spelling difference. The website now quotes 0.84
 (0.81 to 0.87), cross-validated over both groups together, instead of the test's 0.88. All figures above are provisional.
+
+**Later on 25 December 2026.** The reader now accepts only a sheet headed as the group's (38 read of 60 practice groups, all 38 the group's page; before,
+31 of the 50 read were). Groups are scored again on that basis only, at £7.5 million or more. Cross-validated AUC for groups read from the
+group's page in this study: 0.89 (0.82 to 0.95), 26 failures. Retraining is planned in `big2/`.

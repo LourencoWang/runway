@@ -114,7 +114,7 @@ function extrasFrom(d, f, bs) {
            scan: d.scan || null,   // the figures were read from a scanned PDF (assets/scan.js)
            v5: f && f.v5 ? f.v5 : null,
            big: bigFacts(f, bs, d.company.sics),
-           solventLiquidation: f ? f.solventLiquidation : null, group: !!f && (f.kindLabel === "Group" || !!(bs && bs.group)) };   // v5: raw material for the new inputs (worker v5Raw); unused by the v4 model
+           solventLiquidation: f ? f.solventLiquidation : null, groupBasis: !!(d.scan && d.scan.basis === "group"), group: !!f && (f.kindLabel === "Group" || !!(bs && bs.group)) };   // v5: raw material for the new inputs (worker v5Raw); unused by the v4 model
 }
 // Hard checks: figures that can't be right, so no rating is shown until they're fixed
 function blockers(i, boxName = boxNameDefault, todayUTC) {
@@ -241,9 +241,9 @@ const bandLabel = o => o.state === "scored" ? `${o.band === "High" ? "Higher" : 
 // ---- why a company has no rating, in the short words of the portfolio check
 // a company read from a PDF is scored only up to the law's limit for a medium-sized balance sheet: the model learned from smaller ones
 const SCAN_MAX = 27e6;
-// Group accounts have no score for now (25 Dec 2026): the PDF reader often took the parent company's own balance sheet for the
-// group's, and electronic figures are often the parent's too. Set to false once the reader only accepts the group's page.
-const GROUPS_PAUSED = true;
+// Group accounts get a score only when the whole group's own balance sheet was read from the filed PDF (scan.basis "group") and it is
+// big enough for the big-company model. The electronic figures of a group are often the parent company's alone (audit, 24 Dec 2026).
+const groupReady = X => !!(X.big && X.scan && X.groupBasis);
 const WHY = {
   group: "No score for now: RunwayCheck can't yet read group accounts reliably",
   tooBig: "No score: too big for this model, which learned mostly from small companies",
@@ -368,7 +368,7 @@ function create(models, opts) {
   // Returns { state: "uncovered" | "dormant" | "waiting" | "blocked" | "scored", blockers, pp (prep), r (the score) }
   function rate(i, o) {
     const { XD = null, X = null, data = null, boxName, todayUTC } = o || {};
-    if (XD && XD.group && !XD.dormant && GROUPS_PAUSED) return { state: "group" };
+    if (XD && XD.group && !XD.dormant && !groupReady(XD)) return { state: "group" };
     if (!E.covered(i.sector, "big" in i || !X ? i : { ...i, big: X.filed === i.filed ? X.big : null })) return { state: "uncovered" };
     if (XD && XD.dormant) return { state: "dormant" };   // the company did no business, so there is nothing to rate
     const needed = ["fixed","current","credShort","equity"].every(k => i[k] !== "" && !Number.isNaN(i[k]));
@@ -437,7 +437,7 @@ function enginesFor(models) {
 }
 const fromLookup = (d, o) => enginesFor(o && o.models).fromLookup(d, o);
 
-return { create, fromLookup, BIG, bigFacts, groupTagged, GROUPS_PAUSED, bandLabel, loadModels, dataStore, publicRecord, petitionsFor,
+return { create, fromLookup, BIG, bigFacts, groupTagged, groupReady, bandLabel, loadModels, dataStore, publicRecord, petitionsFor,
   ymd, todayISO, addMonths, fmtDate, parse, money, fmtRisk, covidDue, accountsDue, lateDays, stale, ageDays, prep, inputsFrom, extrasFrom,
   blockers, imbalance, currencyBlocker, iukKey, iukNorm, iukIds, gzNorm, gzIds,
   MONEY, COUNTS, OTHER, SECTOR_NAMES, STATUS_PHRASE, WHY };

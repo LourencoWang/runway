@@ -17,7 +17,7 @@ const idOf = d => `${d.company.number}|${d.filing.madeUp}|${d.filing.filed}`;
 const paper = d => !!(d && d.company && !d.balanceSheet && d.filing && !d.filing.dormant && (d.notes || []).some(t => NOTE.test(t)));
 // a big group that filed electronically: its tagged figures are often the parent company's alone, so the group's come from the PDF
 const group = d => !!(d && d.company && d.balanceSheet && !d.scan && window.RunwayScore && RunwayScore.groupTagged && RunwayScore.groupTagged(d.filing, d.balanceSheet) && bigKind(d));
-const is = d => (paper(d) || group(d)) && !(window.RunwayScore && RunwayScore.GROUPS_PAUSED && (d.filing.kindLabel === "Group" || group(d)));   // no score for groups for now, so nothing to read
+const is = d => (paper(d) || group(d));
 function use(d, x) { if (d.balanceSheet && !x.big) return null;   // a small group keeps its electronic figures
   d.balanceSheet = { ...x.bs }; d.notes = (d.notes || []).filter(t => !NOTE.test(t)); d.scan = { page: x.page, pages: x.pages, staff: !!x.v5, basis: x.basis || null }; if (x.v5 && d.filing.v5) d.filing.v5 = { ...d.filing.v5, ...x.v5 }; if (x.gc) d.filing.v5 = { ...(d.filing.v5 || {}), gc_heading: 1, gc_section: 1 };   // the auditor's warning is shown even when last year's figures weren't read
   if (x.big) d.filing.big = x.big; return { ok: true, page: x.page, pages: x.pages }; }
