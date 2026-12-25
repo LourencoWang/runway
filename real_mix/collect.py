@@ -18,9 +18,9 @@ with sync_playwright() as p, gzip.open(f"{W}/lookups.jsonl.gz", "wt", encoding="
         return r
     for i, t in enumerate(todo):
         if time.time() > end: print("out of time"); break
-        r = look(t["company"], "&history=0"); d = r.get("d") or {}
+        r = look(t["company"], "" if t.get("newer") else "&history=0"); d = r.get("d") or {}
         # filed again since: ask for the earlier accounts too
-        if r["status"] == 200 and d.get("filing") and not has(d, t["made_up"]) and d["filing"]["madeUp"] > t["made_up"]: r = look(t["company"], "")
+        if not t.get("newer") and r["status"] == 200 and d.get("filing") and not has(d, t["made_up"]) and d["filing"]["madeUp"] > t["made_up"]: r = look(t["company"], "")
         out.write(json.dumps({"company": t["company"], "status": r["status"], "d": r.get("d")}) + "\n")
         if bad >= 6: print("the lookup service is struggling, stopping"); break
         if i % 25 == 0: print(i + 1, "of", len(todo), flush=True)

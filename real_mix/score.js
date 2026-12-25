@@ -1,4 +1,4 @@
-// Scores each saved lookup as the website would have on the day the October or November 2025 accounts were filed.
+// Scores each saved lookup as the website would have on 1 January 2026, from the accounts it had then.
 // Usage: node real_mix/score.js WORK
 const fs = require("fs"), path = require("path"), zlib = require("zlib"), W = process.argv[2], RS = require("../assets/score-core.js"), ROOT = path.join(__dirname, "..");
 const get = async u => { const p = path.join(ROOT, u); return fs.existsSync(p) ? { ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(p, "utf8")) } : { ok: false, status: 404, json: async () => ({}) }; };
