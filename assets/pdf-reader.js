@@ -44,9 +44,51 @@ const KEYS = [/balance sheet|statement of financial position/, /fixed assets|non
 // how much a page looks like a balance sheet: 0 to 6, needs figures too
 function pageScore(text) { const s = String(text).toLowerCase().replace(/\s+/g, " "); const n = (s.match(/\d{1,3}[.,]\d{3}|\(\d+\)|\b\d{3}\b/g) || []).length; return n < 5 ? 0 : KEYS.filter(k => k.test(s)).length; }
 
+// ---- whose figures a page shows: the whole group's or one company's. Read from the title above the figures, never guessed:
+// "group", "company", "both" (side by side) or null (the title doesn't say).
+const SHEET = "(?:b\\w{0,2}l\\w{0,4}[ao]nce sheets?|statements? of financial position|statements? of (?:consolidated )?financial position)", INCOME = "(?:(?:statements? of )?profit (?:and|or|&) loss(?: account| statement)?s?|income statements?|statements? of (?:total |other )?comprehensive (?:income|loss)|statements? of (?:income|operations)(?: and [a-z ]+)?)";
+const ONE = "(?:parent company|parent|company|charity|partnership|entity)";
+const BODY = /^\W*(\w\W+)?(assets|fixed|non.?current|current|tangible|intangible|goodwill|property,? plant|turnover|revenue|continuing) ?(assets|operations|fixed assets)?\W*(\d|$|£|note)/i;
+function basisOf(textLines, title) {
+  const T = title || SHEET, end = textLines.findIndex((l, i) => i > 0 && BODY.test(l)), top = textLines.slice(0, end > 0 ? end : 14).map(l => l.toLowerCase().replace(/[’'`]s\b/g, "").replace(/[^a-z0-9& ]/g, " ").replace(/\s+/g, " ").trim()), all = top.join(" ");
+  const one = re => top.some(l => new RegExp(re).test(l));
+  if (new RegExp(`(consolidated|group) (and|&) (the )?${ONE} (only )?${T}|${ONE} (and|&) (consolidated|group) ${T}|${T} (consolidated|group) (and|&) (the )?${ONE}`).test(all)) return "both";
+  const g = new RegExp(`consolidated (group )?${T}|statements? of consolidated (financial position|income|comprehensive|profit)|${T} (of the group|consolidated)( |$)`).test(all) || one(`(^(\\w{1,3} )*|limited |ltd |plc |llp |inc |the |\\d )group ${T}`) || one(`${T} (for the )?group$`);
+  const c = one(`(^| )${ONE} (only |stand ?alone )?${T}`) || one(`${T} (of the |for the )?${ONE}( only)?$`) || one(`(^| )(separate|unconsolidated) ${T}`);
+  return g && c ? "both" : g ? "group" : c ? "company" : null;
+}
+const textOf = l => l.w.map(w => w.t).join(" ");
+// the same from words with positions, which also shows columns headed Group and Company. "words" comes back holding the group's
+// columns only when they stand on the left with their own two years; any other layout comes back without words
+function sheetBasis(words, madeUp, title) {
+  const L = lines(words), T = L.map(textOf), width = Math.max(...words.map(w => w.x1), 1), b = basisOf(T, title), end = T.findIndex((l, i) => i > 0 && BODY.test(l)), head = L.slice(0, end > 0 ? end : 14);
+  let G = [], K = [], at = 0;
+  for (const l of head) { if (/limited|\bltd|\bplc\b|registered|sheet|statement|account/i.test(textOf(l))) continue; const pick = re => l.w.filter(w => w.x0 > width * 0.3 && re.test(w.t.replace(/[^a-z]/gi, ""))); const g = pick(/^(group|consolidated)$/i), k = pick(/^(company|charity|parent|partnership|trust|llp|association|society|university|college)$/i); if (g.length + k.length > G.length + K.length) { G = g; K = k; at = l.c; } }
+  if (!(G.length && K.length)) {
+    if (b) return { basis: b, words: b === "both" ? null : words };
+    if (G.length > 1) return { basis: "group", words }; if (K.length > 1) return { basis: "company", words };
+    // only a group's balance sheet has outside owners in it
+    return { basis: !title && /non.?controlling interest|minority interest/i.test(T.join(" ")) ? "group" : null, words };
+  }
+  const x = w => (w.x0 + w.x1) / 2, rows = head.map(l => l.w.map((w, i) => ({ w, z: yearOf(l, i, madeUp) })).filter(q => q.z && q.w.x0 > width * 0.3)), Y = rows.find(r => r.length === 4);
+  if (Y && Y[0].z.y === Y[2].z.y && Y[1].z.y === Y[3].z.y && Y[0].z.y !== Y[1].z.y && Math.max(...G.map(x)) < Math.min(...K.map(x)) && Math.max(...G.map(x)) < Y[2].w.x0 && Math.min(...K.map(x)) > Y[1].w.x1) { const cut = (Y[1].w.x1 + Y[2].w.x0) / 2; return { basis: "group", words: words.filter(w => x(w) < cut), sideBySide: true }; }
+  return { basis: "both", words: null };
+}
+
+// opts: madeUp (year end), swap (last year's figures), group: these are group accounts, so only the whole group's sheet will do;
+// assumeGroup: the caller has other evidence that a sheet whose title doesn't say is the group's; full: full or group accounts
+function parseBalanceSheet(words, opts) {
+  const o = opts || {}, b = sheetBasis(words, o.madeUp), use = o.group && b.words ? b.words : words, r = parseEither(use, o);
+  r.basis = b.basis === "both" ? null : b.basis || (o.group ? (o.assumeGroup ? "group" : null) : "company"); r.words = use;
+  // full and group accounts are filed by companies too big for this to be pounds: the page is in thousands or millions but the reader missed it
+  if (r.ok && (o.full || o.group) && r.unit === 1 && (r.balanceSheet.fixed || 0) + (r.balanceSheet.current || 0) < SMALLEST) { r.ok = false; r.why.push("the figures are too small to be in pounds"); }
+  if (o.group && r.basis !== "group") { r.held = r.ok && b.basis === null; r.ok = false; r.why.push(b.basis === null ? "the page doesn't say it is the whole group's" : b.basis === "both" ? "the group's columns weren't found" : "this is the parent company's own balance sheet"); }
+  return r;
+}
+const SMALLEST = 20000;
 // The columns can be split between the two years in more than one plausible way (each year may have an inner column of
 // parts and an outer one of totals). Each way is tried; only one whose figures check each other is accepted.
-function parseBalanceSheet(words, opts) {
+function parseEither(words, opts) {
   const L = lines(words), first = parseWith(words, L, opts || {}, null); if (first.ok) return first;
   let best = first; const g = r => Object.values(r.checks).filter(Boolean).length - Object.values(r.checks).filter(v => !v).length;
   for (const m of first.splits.filter(x => !first.span || (x > first.span[0] && x < first.span[1]))) { const r = parseWith(words, L, opts || {}, m); if (r.ok) return r; if (g(r) > g(best)) best = r; }
@@ -72,7 +114,14 @@ function yearOf(l, i, madeUp) {
   if ((m = t.match(/(20\d\d)\D{0,2}$/))) return { y: +m[1] };
   const mon = w => w && w.t.length > 2 && w.t.length < 10 ? MONTHS.indexOf(w.t.toLowerCase().replace(/^\W+/, "").slice(0, 3)) + 1 : 0;
   if ((m = t.match(/^['’]?(\d\d)\D{0,1}$/)) && i > 0 && mon(l.w[i - 1]) && !(l.w[i + 1] && /^20\d\d/.test(l.w[i + 1].t)) && Math.abs(2000 + +m[1] - +(madeUp || "0").slice(0, 4)) < 2) return { y: 2000 + +m[1], m: mon(l.w[i - 1]) };
-  if (madeUp && (m = t.match(/^(0?[1-9]|[12]\d|3[01])(0?[1-9]|1[0-2])(2\d)$/)) && +m[2] === +madeUp.slice(5, 7) && Math.abs(2000 + +m[3] - +madeUp.slice(0, 4)) < 2) return { y: 2000 + +m[3], m: +m[2] };
+  if (madeUp && (m = t.replace(/^(\d{1,2})[.](\d{3,4})$|^(\d{3,4})[.](\d\d)$/, "$1$2$3$4").match(/^(0?[1-9]|[12]\d|3[01])(0?[1-9]|1[0-2])(2\d)$/)) && +m[2] === +madeUp.slice(5, 7) && Math.abs(2000 + +m[3] - +madeUp.slice(0, 4)) < 2) return { y: 2000 + +m[3], m: +m[2] };
+  return null;
+}
+// pounds, thousands or millions, from the headings above the figures; null when they don't say
+function unitOf(heads) {
+  if (/(^|\s)[£€$EFf]?\s?[^\w\s,.]{0,2}(000|O00|0O0)[’'`]?s?(?=\s|$)|thousands/i.test(heads)) return 1000;
+  if (/(^|\s)([£€$]|gbp|eur|usd)\s?[’'‘`]?\s?m(illion|n)?s?[’'`]?(?=\s|$)|in (£ ?)?millions/i.test(heads) || (heads.match(/(^|\s)[EF][’'‘`]?m(?=\s|$)/g) || []).length === 2) return 1e6;
+  if (/(^|\s)[£€$](?=\s|$)|(^|\s)GBP(?=\s|$)/.test(heads)) return 1;  // a bare pound sign over the figures
   return null;
 }
 function parseWith(words, L, o, split) {
@@ -108,10 +157,8 @@ function parseWith(words, L, o, split) {
   const rows = []; let unit = null, currency = "GBP";
   const lineText = l => l.w.map(w => w.t).join(" "), bodyAt = L.findIndex(l => /^\W*(fixed|non.?current|current|tangible|intangible|called up share capital not) ?(assets|paid)?/i.test(lineText(l)) && !/liabilit/i.test(lineText(l)));
   const heads = L.slice(0, bodyAt > 0 ? bodyAt : Math.max(6, Math.round(L.length * 0.3))).map(lineText).join(" \n ");
-  if (/(^|\s)[£€$EFf]?\s?[^\w\s,.]{0,2}(000|O00|0O0)[’'`]?s?(?=\s|$)|thousands/i.test(heads)) unit = 1000;
-  else if (/(^|\s)[£€$]\s?m(illion)?s?(?=\s|$)|in millions/i.test(heads)) unit = 1e6;
-  else if (/(^|\s)[£€$](?=\s|$)|(^|\s)GBP(?=\s|$)/.test(heads)) unit = 1;   // a bare pound sign over the figures
-  if (/(^|\s)(US)?\$/.test(heads) && !/£/.test(heads)) currency = "USD"; else if (/€/.test(heads) && !/£/.test(heads)) currency = "EUR";
+  unit = unitOf(heads);
+  if (/(^|\s)((US)?\$|USD)/.test(heads) && !/£/.test(heads)) currency = "USD"; else if (/€|(^|\s)EUR/.test(heads) && !/£/.test(heads)) currency = "EUR";
   // ---- rows: a label, then this year's figures and last year's
   let noteX = null;
   for (const l of L) { const n = l.w.find(w => /^notes?$/i.test(w.t) && w.x0 > width * 0.25); if (n) { noteX = (n.x0 + n.x1) / 2; break; } }
@@ -165,6 +212,8 @@ function parseWith(words, L, o, split) {
     else if (has && sec === "credShort" && /^provisions?/.test(own)) { /* a line of short-term debts, counted below */ }
     else if (has && /net assets.*(excluding|before)/.test(own)) { /* a subtotal before pensions */ }
     else if (has && /(post.?employment|pension|retirement).*(benefit|asset|surplus)/.test(own) && !/liab|deficit/.test(own) && last(r.cur) > 0 && sec !== "fixed" && sec !== "current") f.pension = last(r.cur);
+    else if (has && sec === "equity" && /^(non.?controlling|minority) interests?/.test(own)) { put("nci", r); }
+    else if (has && sec === "after" && /^(post.?employment|retirement) benefits?/.test(own) && last(r.cur) < 0) { f.provisions = (f.provisions || 0) + abs(last(r.cur)); }
     else if (t(/provisions? for|^provisions?|^other provisions?|deferred tax(ation)?( liabilit)?|pension (liab|scheme|def)|defined benefit/) && sec !== "current" && sec !== "fixed") { const v = last(r.cur); if (v !== null) f.provisions = (f.provisions || 0) + abs(v); sec = has ? "after" : "prov"; }
     else if (t(/accruals and deferred income/) && (sec === "after" || sec === "credLong")) { const v = last(r.cur); if (v !== null) f.provisions = (f.provisions || 0) + abs(v); }
     else if (t(/net (assets|liabilit|\(?liab|\(?assets)/)) { put("net", r, net(/net .*/)); sec = "equity"; }
@@ -208,6 +257,7 @@ function parseWith(words, L, o, split) {
   add("credLong", f.credLong); items.credLong.forEach(v => add("credLong", v)); if (items.credLong.length > 1) add("credLong", sum(items.credLong), "items");
   if (f.longPos) add("credLong", -f.longPos);   // printed without brackets beside bracketed debts: money owed to the company
   if ("tl" in f && "credShort" in f) add("credLong", f.tl - f.credShort, "tl");
+  else if ("tl" in f) items.credShort.forEach((v, k) => { if (k > 1 && near(sum(items.credShort.slice(0, k)), v) && v < f.tl) { add("credLong", f.tl - v, "tl"); C.credShort = C.credShort.filter(c => c.v !== f.tl); } });   // short-term debts with a total but no words beside it
   if ("talcl" in f && "nca" in f) add("fixed", f.talcl - f.nca, "talcl"); if ("ta" in f && "current" in f) add("fixed", f.ta - f.current, "ta");
   if ("ta" in f && "fixed" in f) add("current", f.ta - f.fixed, "ta"); if ("nca" in f && "credShort" in f) add("current", f.nca + f.credShort, "nca");
   if ("nca" in f && "current" in f) add("credShort", f.current - f.nca, "nca");
@@ -220,6 +270,8 @@ function parseWith(words, L, o, split) {
   if (!("net" in f) && !("equity" in f)) { const base = "talcl" in f ? f.talcl : f.nca, from = rows.findIndex(r => /total assets less|net current/.test(r.label)); let run = [];
     if (base !== undefined && from > 0) for (const r of rows.slice(from + 1)) { const v = last(r.cur); if (v === null) continue; if (r.label.replace(/[^a-z]/g, "").length < 3 || /^total (charity |the )?funds?/.test(r.label)) { if (run.length && run.some((_, i) => near(sum(run.slice(i)), v))) { f.net = v; f.equity = v; } } else run.push(v); if (run.length > 8) break; }
     if (!("net" in f) && base !== undefined && items.equity.length && near(sum(items.equity), base)) { f.net = base; f.equity = base; } }
+  // a group's own shareholders and outside owners of its subsidiaries together own its net assets
+  if ("net" in f && "equity" in f && "nci" in f && !near(f.net, f.equity) && near(f.equity + f.nci, f.net)) f.equity = f.net;
   if ("net" in f && "equity" in f && oneDigit(f.net, f.equity) && items.equity.length > 1) { if (near(sum(items.equity), f.net)) f.equity = f.net; }
   if (!("net" in f) && "equity" in f) { f.net = f.equity; derived.net = "equity"; }
   const test = (a, c, l, g, p) => { const q = {}; const e = f.prepaid || 0; q.adds = near(a.v + c.v + e - l.v - g.v - p.v, f.net);
@@ -293,39 +345,79 @@ function staffNumbers(staff, madeUp){const Y=madeUp.slice(0,4),PY=String(+Y-1);l
   const r=tot||first;if(r)return r;if(single&&!table)table=single;}
  return table}
 const staffLines = (rows, page) => rows.map((x, i) => STAFF_LINE.test(x) ? [page, rows.slice(i, i + 14).join(" | ").slice(0, 700)] : null).filter(Boolean);
-// sales and profit before tax for this year, from the words of a profit and loss page (the big-company model, big/PLAN.md)
-const PL_TITLE = /profit (and|&) loss account|income statement|statement of (total )?comprehensive income|statement of income/i;
-function profitLoss(words, unit) {
-  const L = lines(words), width = Math.max(...words.map(w => w.x1));
-  const get = re => { for (const l of L) { const lab = l.w.filter(w => w.x0 < width * .55 && /[a-z]/i.test(w.t)).map(w => w.t).join(" ").toLowerCase(); if (!re.test(lab)) continue;
-    const v = l.w.filter(w => w.x0 > width * .45 && /\d/.test(w.t)).map(w => number(w.t)).filter(x => x !== null), u = v.filter(x => Math.abs(x) >= 100 || v.length <= 2); if (u.length >= 2) return u[u.length - 2] * unit; } return null; };
-  const r = { turnover: get(/^\W*(group |total )?(turnover|revenue)/), profit: get(/before (income )?tax/) };
+// sales and profit before tax for this year, from the words of a profit and loss page (the big-company model, big/PLAN.md).
+// This year's column is found by the year above it; when that isn't clear, or a year has several columns and none is their total,
+// the figure is left out
+const PL_TITLE = /profit (and|&) loss account|income statement|statement of (total )?comprehensive income|statement of income|statements? of profit (or|and|&) loss/i;
+function profitLoss(words, unit, madeUp) {
+  const L = lines(words), H = L.h, width = Math.max(...words.map(w => w.x1), 1), yr = madeUp ? +madeUp.slice(0, 4) : null; if (!yr) return null;
+  const label = l => l.w.filter(w => w.x0 < width * .55 && /[a-z]/i.test(w.t)).map(w => w.t).join(" ").toLowerCase(), mid = w => (w.x0 + w.x1) / 2;
+  const body = L.findIndex(l => /^\W*((group|total) )?(turnover|revenue)|cost of sales|^\W*(gross|operating) (profit|loss)|before (income )?tax/.test(label(l)) && l.w.some(w => w.x0 > width * .45 && /\d/.test(w.t))); if (body < 1) return null;
+  const Y = []; L.slice(0, body).forEach(l => l.w.forEach((w, i) => { const y = yearOf(l, i, madeUp); if (y && w.x0 > width * .3) Y.push({ x: mid(w), y: y.y, c: l.c }); }));
+  let pair = null, gap = Infinity; for (const p of Y) for (const q of Y) { if (p.y !== yr || q.y >= yr || q.y < yr - 2) continue; const g = Math.abs(p.c - q.c) - .01 * (p.c + q.c); if (Math.abs(p.c - q.c) < 7 * H && Math.abs(p.x - q.x) > 3 * H && g < gap) { gap = g; pair = [p, q]; } }
+  if (!pair) return null;
+  const heads = Y.filter(z => pair.some(p => p.y === z.y && Math.abs(p.c - z.c) < 1.2 * H)), cur = heads.filter(z => z.y === yr).map(z => z.x), old = heads.filter(z => z.y !== yr).map(z => z.x);
+  if (!(Math.max(...cur) < Math.min(...old) || Math.max(...old) < Math.min(...cur))) return null;   // the years take turns
+  const first = Math.max(...cur) < Math.min(...old), cut = first ? (Math.max(...cur) + Math.min(...old)) / 2 : (Math.max(...old) + Math.min(...cur)) / 2;
+  const own = unitOf(L.slice(0, body).map(textOf).join(" \n ")); if (own !== null && own !== unit) return null;
+  let noteX = null; for (const l of L.slice(0, body + 1)) { const n = l.w.find(w => /^notes?\W*$/i.test(w.t) && w.x0 > width * .25); if (n) { noteX = mid(n); break; } }
+  const total = v => { const z = v[v.length - 1]; if (v.length === 1) return z; return v.slice(0, -1).reduce((a, b) => a + b, 0) === z ? z : null; };   // before special items, special items, total
+  const get = (re, not) => { for (const [k, l] of L.entries()) { if (k < body - 1) continue; let lab = label(l); if (k && /before$/.test(label(L[k - 1]).trim()) && !L[k - 1].w.some(w => w.x0 > width * .45 && /\d/.test(w.t))) lab = label(L[k - 1]).trim() + " " + lab; if (!re.test(lab) || not.test(lab)) continue;
+    const v = l.w.filter(w => w.x0 > width * .4).map(w => ({ v: number(w.t), x: mid(w), t: w.t })).filter(q => q.v !== null), n0 = v[0];
+    if (v.length > 1 && /^\d{1,2}([.,]\d{1,2})?$/.test(n0.t) && (v.length % 2 || (v.length > 2 && Math.max(...v.slice(1).map(q => Math.abs(q.v))) >= 1000) || (noteX !== null ? Math.abs(n0.x - noteX) < 2.2 * H : n0.x < Math.min(...cur, ...old) - 5 * H))) v.shift();   // a note number
+    else if (v.length > 2 && v.length % 2 && n0.v === 0 && n0.x < Math.min(...cur, ...old) - 3 * H) v.shift();   // a smudge or dash where a note number goes
+    if (v.length < 2) continue; let a = v.filter(q => q.x < cut), b = v.filter(q => q.x >= cut);
+    if (a.length !== b.length && v.length % 2 === 0 && v.length > 2) return null;
+    if (v.length === 2 && a.length !== 1) { const h = [...cur, ...old].sort((p, q) => p - q); if (Math.abs(v[0].x - v[1].x) < .6 * (h[h.length - 1] - h[0])) return null; a = [v[0]]; b = [v[1]]; }   // figures a little off their headings
+    if (!a.length || !b.length) return null;
+    const now = total((first ? a : b).map(q => q.v)), then = total((first ? b : a).map(q => q.v)); if (now === null) return null;
+    if (/loss/.test(lab) && !/profit|income/.test(lab) && now > 0) { if (then !== null && then < 0) return null; return Math.round(-now * unit); }   // "Loss before tax 1,234": printed without brackets
+    return Math.round(now * unit); } return null; };
+  const r = { turnover: get(/^\W*(group |total )?(turnover|revenue)/, /share of|joint venture/), profit: get(/before (income )?tax/, /comprehensive|exceptional|adjusted|underlying|share of/) };
   return r.turnover !== null || r.profit !== null ? r : null;
 }
+// The same from several pages ({ page, words }, nearest the balance sheet first). For group accounts, only a page for the whole group:
+// one that says so, or one whose title doesn't say and comes before the group's balance sheet (the parent's own pages come after it)
+function incomeFrom(pages, o) {
+  let held = null; const said = o.group && pages.some(p => sheetBasis(p.words, o.madeUp, INCOME).basis === "group");
+  for (const p of pages) { const b = o.group ? sheetBasis(p.words, o.madeUp, INCOME) : null; if (b && (b.basis === "company" || !b.words)) continue;
+    const r = profitLoss(b ? b.words : p.words, o.unit || 1, o.madeUp); if (!r) continue; r.page = p.page; r.basis = b ? b.basis : "company"; if (!b || b.basis === "group") return r; if (!held && !said && p.page < o.page) held = r; }
+  return held;
+}
+// the auditor's own heading, on a line of its own: a sentence that only mentions the words is not a warning
+const gcHeading = textLines => textLines.some(l => /^\W*(\w{1,2}\W+)?material uncertaint(y|ies) related to going concern\W*(\w{1,2}\W*)?$/i.test(l.trim()));
 async function readPdf(bytes, opts) {
-  const o = opts || {}, lib = { ...LIB, ...(o.lib || {}) }, say = o.onProgress || (() => {}), t0 = performance.now(), maxPages = o.maxPages || 160;
+  const o = { ...opts }, lib = { ...LIB, ...(o.lib || {}) }, say = o.onProgress || (() => {}), t0 = performance.now(), maxPages = o.maxPages || 160;
   const pdfjs = await import(lib.pdf); pdfjs.GlobalWorkerOptions.workerSrc = lib.pdfWorker;
   if (/^https?:/.test(lib.pdfWorker) && new URL(lib.pdfWorker).origin !== location.origin) pdfjs.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([`import "${lib.pdfWorker}";`], { type: "text/javascript" }));
   const pdf = await pdfjs.getDocument({ data: bytes, isEvalSupported: false }).promise, N = Math.min(pdf.numPages, maxPages);
   const /* "print" drawing doesn't wait for the screen, so reading carries on when the visitor looks at another tab */
   draw = async (k, dpi, part) => { const pg = await pdf.getPage(k), v = pg.getViewport({ scale: dpi / 72 }), c = document.createElement("canvas"); c.width = v.width; c.height = v.height * (part || 1); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: x, viewport: v, intent: "print" }).promise; pg.cleanup(); return c; };
-  const out = { pages: pdf.numPages, scanned: true, page: null, ms: 0, tried: [] }, done = r => { out.ms = Math.round(performance.now() - t0); delete out.found; return r ? { ...r, ...out } : { ok: false, why: [out.why0 || "no balance sheet page was found"], ...out }; };
+  const out = { pages: pdf.numPages, scanned: true, page: null, ms: 0, tried: [], gc: 0 }, done = r => { out.ms = Math.round(performance.now() - t0); delete out.found; delete out.last; return r ? { ...r, ...out } : { ok: false, why: [out.why0 || "no balance sheet page was found"], ...out }; };
   // some PDFs carry real text: use it, no picture reading needed
   const texts = [];
   for (let k = 1; k <= N; k++) { const pg = await pdf.getPage(k), v = pg.getViewport({ scale: 3 }), c = await pg.getTextContent();
     texts.push(c.items.filter(i => i.str && i.str.trim()).flatMap(i => { const [x, y] = v.convertToViewportPoint(i.transform[4], i.transform[5]), h = Math.hypot(i.transform[2], i.transform[3]) * 3, w = i.width * 3, parts = i.str.split(/(\s+)/), len = i.str.length || 1; let at = 0; const r = []; for (const p of parts) { if (p.trim()) r.push({ t: p, x0: x + w * at / len, x1: x + w * (at + p.length) / len, y0: y - h, y1: y }); at += p.length; } return r; })); }
   const hasText = texts.filter(t => t.length > 40).length > N / 2; let best = null;
-  const attempt = (words, k) => { if (o.keep) (out.words || (out.words = [])).push({ page: k, words: words.map(w => [w.t, Math.round(w.x0), Math.round(w.y0), Math.round(w.x1), Math.round(w.y1)]) }); const r = parseBalanceSheet(words, o); out.tried.push([k, r.ok, r.why.join("; ")]); if (r.ok) { out.page = k; out.found = words; return r; } if (!best || Object.values(r.checks).filter(Boolean).length > Object.values(best.r.checks).filter(Boolean).length) best = { r, k }; return null; };
+  const held = [], companyPages = new Set(); let groupTitled = false;
+  const attempt = (words, k) => { if (o.keep) (out.words || (out.words = [])).push({ page: k, words: words.map(w => [w.t, Math.round(w.x0), Math.round(w.y0), Math.round(w.x1), Math.round(w.y1)]) }); const r = parseBalanceSheet(words, o); out.tried.push([k, r.ok, r.why.join("; ")]); out.last = r; if (r.ok) { out.page = k; out.found = r.words; return r; }
+    if (o.group) { if (r.basis === "group") groupTitled = true; if (r.basis === "company" && pageScore(textOf({ w: words })) >= 4) companyPages.add(k); if (r.held && TITLE.test(textOf({ w: words.slice(0, 120) }))) held.push({ k, words }); } if (!best || Object.values(r.checks).filter(Boolean).length > Object.values(best.r.checks).filter(Boolean).length) best = { r, k }; return null; };
+  // group accounts whose only other balance sheet is headed as the parent company's: the one that doesn't say must be the group's
+  const byElimination = () => { const ks = new Set(held.map(h => h.k)); if (!o.group || groupTitled || ks.size !== 1 || ![...companyPages].some(k => !ks.has(k))) return null; const h = held[0], r = parseBalanceSheet(h.words, { ...o, assumeGroup: true }); if (!r.ok) return null; out.page = h.k; out.found = r.words; o.assumeGroup = true; return r; };
   const assets = r => (r.balanceSheet.fixed || 0) + (r.balanceSheet.current || 0), big = r => !!(o.details && o.bigFrom && assets(r) >= o.bigFrom);
   // the profit and loss pages by their titles, nearest the balance sheet first
-  const plPages = T => Object.keys(T).map(Number).filter(k => PL_TITLE.test(T[k].slice(0, 400)) && !NOT_TITLE.test(T[k].slice(0, 250)) && k !== out.page).sort((a, b) => Math.abs(a - out.page) - Math.abs(b - out.page)).slice(0, 3);
-  if (hasText) { out.scanned = false; for (let k = 1; k <= N; k++) if (pageScore(texts[k - 1].map(w => w.t).join(" ")) >= 5) { const r = attempt(texts[k - 1], k); if (r) {
-      if (big(r)) { const D = out.details = { prior: null, staff: null, gc: 0, pl: null }, q = parseBalanceSheet(out.found, { ...o, swap: true }); if (q.ok) D.prior = q.balanceSheet;
-        for (const j of plPages(Object.fromEntries(texts.map((t, n) => [n + 1, t.map(w => w.t).join(" ")])))) if (!D.pl) D.pl = profitLoss(texts[j - 1], r.unit || 1); }
-      return done(r); } } if (best) { out.page = best.k; return done(best.r); } return done(null); }
+  const plPages = T => Object.keys(T).map(Number).filter(k => PL_TITLE.test(T[k].slice(0, 400)) && !NOT_TITLE.test(T[k].slice(0, 250)) && k !== out.page).sort((a, b) => (o.group ? sure(T[b]) - sure(T[a]) : 0) || Math.abs(a - out.page) - Math.abs(b - out.page)).slice(0, 3), sure = t => +(basisOf(t.split("\n"), INCOME) === "group");
+  if (hasText) { out.scanned = false; const rowsOf = t => lines(t).map(textOf); let r = null;
+    out.gc = +texts.some(t => /material uncertaint(y|ies) related to going concern/i.test(textOf({ w: t })) && gcHeading(rowsOf(t)));
+    for (let k = 1; k <= N && !r; k++) if (pageScore(textOf({ w: texts[k - 1] })) >= 5) r = attempt(texts[k - 1], k);
+    if (!r) r = byElimination();
+    if (r) {
+      if (big(r)) { const D = out.details = { prior: null, staff: null, gc: out.gc, pl: null }, q = parseBalanceSheet(out.found, { ...o, swap: true }); if (q.ok) D.prior = q.balanceSheet;
+        D.pl = incomeFrom(plPages(Object.fromEntries(texts.map((t, n) => [n + 1, t.length ? rowsOf(t.slice(0, 150)).join("\n") : ""]))).map(k => ({ page: k, words: texts[k - 1] })), { ...o, page: out.page, unit: r.unit }); }
+      return done(r); } if (best) { out.page = best.k; return done(best.r); } return done(null); }
   // scans: read just the top of every page to find the balance sheet by its title, and read that page with care
   say("Reading the scanned accounts"); const Q = await pool(lib, "quick"); let W = pool(lib, "careful"), next = 1, stop = null; const full = new Set();
-  const careful = async k => { if (full.has(k) || stop) return; full.add(k); const w = (await W)[full.size % 2]; for (const dpi of [220, 300]) { const { data } = await w.recognize(await draw(k, dpi), {}, { text: true, blocks: true }); if (stop) return; if (pageScore(data.text) < 4) return; const r = attempt(wordsOf(data), k); if (r) { stop = r; return; } } };
+  const careful = async k => { if (full.has(k) || stop) return; full.add(k); const w = (await W)[full.size % 2]; for (const dpi of [220, 300]) { const { data } = await w.recognize(await draw(k, dpi), {}, { text: true, blocks: true }); if (stop) return; if (pageScore(data.text) < 4) return; const r = attempt(wordsOf(data), k); if (r) { stop = r; return; } if (o.group && (out.last.held || out.last.basis === "company")) return; } };
   // study-only extras: the profit and loss page's words, and the lines about staff numbers (never used by the website)
   const tops = {}, flat = ws => ws.map(w => [w.t, Math.round(w.x0), Math.round(w.y0), Math.round(w.x1), Math.round(w.y1)]);
   const extras = async () => { const X = out.extra = { pl: [], staff: [], mu: 0 }, at = out.page, PL = /profit (and|&) loss account|income statement|statement of (total )?comprehensive income|statement of income/i;
@@ -336,20 +428,25 @@ async function readPdf(bytes, opts) {
   // what the newer models also need: last year's balance sheet (from the same page) and average staff numbers (from the notes)
   const details = async () => { const D = out.details = { prior: null, staff: null, gc: 0 }, ws = out.found; if (!ws) return; say("Reading last year's figures and staff numbers");
     const q = parseBalanceSheet(ws, { ...o, swap: true }); if (q.ok) D.prior = q.balanceSheet;
-    if (/material uncertainty related to going concern/i.test(Object.values(tops).join(" "))) D.gc = 1;
+    D.gc = out.gc;
     D.staff = staffNumbers(staffLines(lines(ws).map(l => l.w.map(w => w.t).join(" ")), out.page), o.madeUp); let nx = out.page + 1; const lastP = Math.min(N, out.page + 24), got = [];
-    await Promise.all(Q.map(async w => { while (!D.staff && nx <= lastP) { const k = nx++, { data } = await w.recognize(await draw(k, 120), {}, { text: true }); if (/material uncertainty related to going concern/i.test(data.text)) D.gc = 1; got[k] = staffLines(data.text.split("\n"), k); const r = staffNumbers(got[k], o.madeUp); if (r && r.cur !== null && !D.staff) D.staff = r; } })); };
+    await Promise.all(Q.map(async w => { while (!D.staff && nx <= lastP) { const k = nx++, { data } = await w.recognize(await draw(k, 120), {}, { text: true }); if (gcHeading(data.text.split("\n"))) D.gc = out.gc = 1; got[k] = staffLines(data.text.split("\n"), k); const r = staffNumbers(got[k], o.madeUp); if (r && r.cur !== null && !D.staff) D.staff = r; } })); };
   const jobs = [];
   await Promise.all(Q.map(async w => { while (next <= N && !stop) { const k = next++; say(`Looking for the balance sheet: page ${k} of ${pdf.numPages}`); const { data } = await w.recognize(await draw(k, 100, 0.4), {}, { text: true }); tops[k] = data.text; if (o.keep) (out.tops || (out.tops = {}))[k] = data.text.replace(/\s+/g, " ").slice(0, 160);
-    if (TITLE.test(data.text) && !NOT_TITLE.test(data.text.slice(0, 250))) jobs.push(careful(k)); } }));
-  out.searchMs = Math.round(performance.now() - t0); await Promise.all(jobs); if (stop && o.details) await details();
-  if (stop && big(stop)) { say("Reading sales and profit"); const D = out.details; for (const k of plPages(tops)) if (!D.pl) { const { data } = await (await W)[0].recognize(await draw(k, 220), {}, { text: true, blocks: true }); if (/turnover|revenue|operating|before tax/i.test(data.text)) D.pl = profitLoss(wordsOf(data), stop.unit || 1); } }
+    if (gcHeading(data.text.split("\n"))) out.gc = 1;
+    const titled = TITLE.test(data.text) && !NOT_TITLE.test(data.text.slice(0, 250)), whose = o.group ? basisOf(data.text.split("\n")) : null;
+    if (whose === "company" && titled && pageScore(data.text) >= 2) { companyPages.add(k); continue; }   // group accounts: the parent's own sheet is never the one wanted
+    if (whose === "group" && pageScore(data.text) >= 2) groupTitled = true;
+    if (titled || (whose === "group" && pageScore(data.text) >= 2)) jobs.push(careful(k)); } }));
+  out.searchMs = Math.round(performance.now() - t0); await Promise.all(jobs); if (!stop) stop = byElimination(); if (stop && o.details) await details();
+  if (stop && big(stop)) { say("Reading sales and profit"); const D = out.details, got = []; for (const k of plPages(tops)) { const { data } = await (await W)[0].recognize(await draw(k, 220), {}, { text: true, blocks: true }); if (!/turnover|revenue|operating|before tax/i.test(data.text)) continue;
+    got.push({ page: k, words: wordsOf(data) }); if (o.keep) (out.pl || (out.pl = [])).push({ page: k, words: flat(got[got.length - 1].words) }); D.pl = incomeFrom(got, { ...o, page: out.page, unit: stop.unit }); if (D.pl && (!o.group || D.pl.basis === "group")) break; } }
   if (stop && o.extras) await extras(); if (stop) return done(stop);
   // no luck by title: short accounts get every page read in full
-  if (N <= 16) for (let k = 1; k <= N && !stop; k++) await careful(k);
+  if (N <= 16) { for (let k = 1; k <= N && !stop; k++) if (!(o.group && companyPages.has(k))) await careful(k); if (!stop) stop = byElimination(); if (stop && o.group && o.details) await details(); }
   if (stop) return done(stop);
   if (best) { out.page = best.k; return done(best.r); }
   return done(null);
 }
-return { number, lines, pageScore, parseBalanceSheet, staffNumbers, staffLines, profitLoss, readPdf, LIB };
+return { number, lines, pageScore, basisOf, sheetBasis, parseBalanceSheet, staffNumbers, staffLines, profitLoss, incomeFrom, gcHeading, readPdf, LIB };
 });
