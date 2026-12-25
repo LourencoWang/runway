@@ -33,9 +33,16 @@ r = read(sheet(side(["Group", "Company", "Group", "Company"], ["2025", "2025", "
   for (const q of w) if (q.t === "173,000") q.t = "168,000"; w.filter(q => /^17[34],000$/.test(q.t)).slice(-1).forEach(q => q.t = "169,000");
   w.push(...page([["Non-controlling interests", ["5,000", 1200], ["0", 1500]], ["", ["174,000", 1200], ["116,000", 1500]]]).map(q => ({ ...q, y0: q.y0 + y - 60, y1: q.y1 + y - 60 }))); r = read(w, G); is([r.ok, r.balanceSheet.equity], [true, 174000], "non-controlling interests"); }
 
+{ // the layout big groups use: totals with no words beside them, and only "total equity and liabilities" at the foot
+  const big = page([["Consolidated statement of financial position"], ["", ...yrs], ["", ["£000", 1200], ["£000", 1500]], ...[["Non-current assets"], ["Goodwill", 800, 900], ["Plant", 200, 100], ["", 1000, 1000], ["Current assets"], ["Inventories", 272, 265], ["Trade and other receivables", 106, 147], ["Cash and cash equivalents", 183, 308], ["", 561, 720], ["Total assets", 1561, 1720],
+    ["Equity"], ["Share capital", 100, 100], ["Retained earnings", 400, 420], ["", 500, 520], ["Non-current liabilities"], ["Borrowings", 360, 491], ["Lease liabilities", 109, 31], ["Provisions", 15, 18], ["", 484, 540], ["Current liabilities"], ["Trade and other payables", 464, 542], ["Borrowings", 69, 112], ["Provisions", 44, 6], ["", 577, 660], ["Total equity and liabilities", 1561, 1720]]
+    .map(([l, ...v]) => [l, ...v.map((x, i) => [x.toLocaleString("en-GB"), two[i]])])]);
+  r = read(big, G); const b = r.balanceSheet; is([r.ok, b.fixed, b.current, b.credShort, b.credLong, b.equity], [true, 1e6, 561000, 577000, 484000, 500000], "a big group's layout"); }
+
 // ---- 2. units
 const Mn = S(30000, 1e6);
 for (const u of ["£m", "£'m", "£’m", "£million", "£M"]) { r = read(sheet(title("Balance sheet"), u, two, [Mn, S(20000, 1e6)]), { madeUp: M, full: true }); is([r.unit, r.ok, r.balanceSheet.fixed], [1e6, true, 1.2e9], "heading " + u); }
+r = read(sheet([["Balance sheet"], ["", ...yrs], ["", ["£", 1200], ["£", 1500]]], "m", two, [Mn, S(20000, 1e6)]), { madeUp: M, full: true }); is([r.unit, r.ok], [1e6, true], "a pound sign with the m on the line below");
 r = read(sheet(title("Balance sheet"), "£", two, [Mn, S(20000, 1e6)]), { madeUp: M, full: true }); is([r.ok, r.why.some(t => /too small/.test(t))], [false, true], "full accounts with tiny totals and a bare pound sign");
 r = read(sheet(title("Balance sheet"), "£", two, [Mn, S(20000, 1e6)])); is(r.ok, true, "a small company's tiny totals are fine");
 r = read(sheet(title("Balance sheet"), "£000", two, [A, B]), { madeUp: M, full: true }); is([r.ok, r.unit], [true, 1000], "thousands");
