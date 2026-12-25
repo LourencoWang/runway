@@ -113,7 +113,8 @@ function extrasFrom(d, f, bs) {
            kindLabel: f && f.kindLabel ? f.kindLabel : null,   // Companies House's own accounts type, for display only
            scan: d.scan || null,   // the figures were read from a scanned PDF (assets/scan.js)
            v5: f && f.v5 ? f.v5 : null,
-           big: bigFacts(f, bs, d.company.sics) };   // v5: raw material for the new inputs (worker v5Raw); unused by the v4 model
+           big: bigFacts(f, bs, d.company.sics),
+           group: !!f && (f.kindLabel === "Group" || !!(bs && bs.group)) };   // v5: raw material for the new inputs (worker v5Raw); unused by the v4 model
 }
 // Hard checks: figures that can't be right, so no rating is shown until they're fixed
 function blockers(i, boxName = boxNameDefault, todayUTC) {
@@ -240,7 +241,11 @@ const bandLabel = o => o.state === "scored" ? `${o.band === "High" ? "Higher" : 
 // ---- why a company has no rating, in the short words of the portfolio check
 // a company read from a PDF is scored only up to the law's limit for a medium-sized balance sheet: the model learned from smaller ones
 const SCAN_MAX = 27e6;
+// Group accounts have no score for now (25 Dec 2026): the PDF reader often took the parent company's own balance sheet for the
+// group's, and electronic figures are often the parent's too. Set to false once the reader only accepts the group's page.
+const GROUPS_PAUSED = true;
 const WHY = {
+  group: "No score for now: RunwayCheck can't yet read group accounts reliably",
   tooBig: "No score: too big for this model, which learned mostly from small companies",
   dormant: "No score: dormant accounts, so there is nothing to rate",
   noBalanceSheet: "No readable balance sheet (accounts filed as a PDF or on paper)",
@@ -363,6 +368,7 @@ function create(models, opts) {
   // Returns { state: "uncovered" | "dormant" | "waiting" | "blocked" | "scored", blockers, pp (prep), r (the score) }
   function rate(i, o) {
     const { XD = null, X = null, data = null, boxName, todayUTC } = o || {};
+    if (XD && XD.group && !XD.dormant && GROUPS_PAUSED) return { state: "group" };
     if (!E.covered(i.sector, "big" in i || !X ? i : { ...i, big: X.filed === i.filed ? X.big : null })) return { state: "uncovered" };
     if (XD && XD.dormant) return { state: "dormant" };   // the company did no business, so there is nothing to rate
     const needed = ["fixed","current","credShort","equity"].every(k => i[k] !== "" && !Number.isNaN(i[k]));
@@ -402,7 +408,7 @@ function create(models, opts) {
     if (rr.state === "scored") {
       const r = rr.r; out.band = r.band; out.score = r.risk; out.score_text = fmtRisk(r.risk, r.S); out.model = r.model;
       out.main_worry = r.cards.length ? (r.cards.find(k => k.kind === "rule") || r.cards[0]).label : r.band === "Low" ? "Nothing stands out" : "No single cause: several smaller signals";
-    } else out.why_not_rated = rr.state === "uncovered" ? notRatedShort(i.sector) : rr.state === "dormant" ? WHY.dormant : rr.state === "too_big" ? WHY.tooBig
+    } else out.why_not_rated = rr.state === "uncovered" ? notRatedShort(i.sector) : rr.state === "dormant" ? WHY.dormant : rr.state === "too_big" ? WHY.tooBig : rr.state === "group" ? WHY.group
       : rr.state === "waiting" ? (bs ? WHY.missing : !f ? WHY.noAccounts : WHY.noBalanceSheet)
       : XD_currency(X) && rr.blockers.length === 1 ? WHY.currency(X.currency) : WHY.blocked(rr.blockers[0]);
     const pr = publicRecord(X, store.GZ_DATA, T);
@@ -431,7 +437,7 @@ function enginesFor(models) {
 }
 const fromLookup = (d, o) => enginesFor(o && o.models).fromLookup(d, o);
 
-return { create, fromLookup, BIG, bigFacts, groupTagged, bandLabel, loadModels, dataStore, publicRecord, petitionsFor,
+return { create, fromLookup, BIG, bigFacts, groupTagged, GROUPS_PAUSED, bandLabel, loadModels, dataStore, publicRecord, petitionsFor,
   ymd, todayISO, addMonths, fmtDate, parse, money, fmtRisk, covidDue, accountsDue, lateDays, stale, ageDays, prep, inputsFrom, extrasFrom,
   blockers, imbalance, currencyBlocker, iukKey, iukNorm, iukIds, gzNorm, gzIds,
   MONEY, COUNTS, OTHER, SECTOR_NAMES, STATUS_PHRASE, WHY };

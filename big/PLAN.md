@@ -84,3 +84,8 @@ a cross-check. Finance, property and public bodies were left out.
 **On the website from 23 December 2026**, after the owner saw it. Companies that file electronically are scored from those figures. On 91 practice
 companies whose accounts exist both ways, the average score difference was 0.035 and 83 kept the same level. Group accounts are
 always read from the PDF, because their tagged figures are often the parent company's alone. This use of electronic figures was decided after the test.
+
+**Correction, 25 December 2026.** An independent check found that group accounts were often read from the parent company's own balance sheet, on the
+website and in this study (57 of 197 readable practice groups). Group accounts have no score until the reader is fixed and the model
+retrained. Audit-exempt subsidiaries never reached this model on the website because of a spelling difference. The website now quotes 0.84
+(0.81 to 0.87), cross-validated over both groups together, instead of the test's 0.88. All figures above are provisional.

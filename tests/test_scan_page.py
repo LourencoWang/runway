@@ -49,13 +49,15 @@ with sync_playwright() as p:
     assert "Profit before tax / assets" in pg.inner_text("#ratios") or "Profit before tax / assets" in pg.text_content("#ratios"); assert "NaN" not in pg.text_content("body").split("const ")[0] and "undefined" not in pg.text_content("#tool")
     pg.fill("#current", "600,000"); pg.wait_for_timeout(200); assert "big companies" not in pg.inner_text("#score")   # edited figures: no longer the filed accounts
     band, score, msg, src = go("99999999"); assert band == "Not rated" and "99999999" not in asked, (band, asked)
-    band, score, msg, src = go("12121212"); assert band == "Not rated" and "12121212" in asked and "assets of £7.5 million or more" in msg, (band, msg)
+    band, score, msg, src = go("12121212"); assert band == "Not rated" and "12121212" not in asked and "groups" in score and "group accounts" in msg, (band, msg)
     # filed electronically: a big company is scored from those figures (the same score as from its PDF); a group's PDF is read for the whole group's
     s88 = (go("88888888"), pg.inner_text("#bigScore"))[1]
     band, score, msg, src = go("13131313"); assert "model for big companies" in score and "13131313" not in asked and pg.inner_text("#bigScore") == s88, (band, score, s88)
-    band, score, msg, src = go("14141414"); assert "model for big companies" in score and "14141414" in asked and pg.input_value("#fixed") == "9,000,000" and "scanned PDF" in src, (band, score, src)
-    band, score, msg, src = go("15151515"); assert "15151515" in asked and "big companies" not in score and "risk" in band and "scanned PDF" not in src, (band, score, src)   # a small group keeps its electronic figures
-    band, score, msg, src = go("16161616"); assert band == "Not rated" and pg.input_value("#cash") == "64,341", (band, msg)   # a group whose PDF can't be read: as before
+    for n in ("14141414", "15151515", "16161616"):   # groups have no score for now, however they filed, and their PDFs aren't read
+        band, score, msg, src = go(n); assert band == "Not rated" and "No score for groups" in score and n not in asked, (n, band, score)
+    go("15151515"); pg.fill("#current", "600,000"); pg.wait_for_timeout(200); assert "risk" in pg.inner_text("#band"), pg.inner_text("#band")   # a visitor can still try their own figures
+    CASES["17171717"] = ("25620", {"ok": False}); KIND["17171717"] = "Full"
+    band, score, msg, src = go("17171717"); assert band == "Not rated" and "couldn't be read" in score and "couldn't read" in msg, (band, score, msg)
     # Portfolio check reads PDFs too, and a company read before is not fetched again
     pg.evaluate("a => { window.RunwayPdf = { readPdf: () => Promise.resolve(a) }; }", CASES["11111111"][1]); before = asked.count("11111111")
     pg.evaluate("a => { window.RunwayPdf = { readPdf: () => Promise.resolve(a) }; }", CASES["11111111"][1]); pg.fill("#batchIn", "11111111, 44444444, 88888888"); pg.click("#batchGo"); pg.wait_for_function("document.querySelectorAll('#batchTbl tbody tr').length === 3 && !document.getElementById('batchGo').disabled", timeout=30000)

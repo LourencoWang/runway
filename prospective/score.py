@@ -14,7 +14,7 @@ out = f"{HERE}/log/{T['date']}.jsonl"; k = 2
 while os.path.exists(out): out = f"{HERE}/log/{T['date']}-{k}.jsonl"; k += 1
 # The fingerprint of each model file the website itself loads, by the version the page says scored the company. Until 22 Dec
 # 2026 one label ("4+tech5") and one fingerprint were written on every line, whichever model had scored it (see README.md).
-FILES = {"4": "site_model.js", "5-tech": "site_model_tech.js", "5": "site_model_v5.js", "5.1": "site_model_v51.js"}
+FILES = {"4": "site_model.js", "5-tech": "site_model_tech.js", "5": "site_model_v5.js", "5.1": "site_model_v51.js", "Big-1": "site_model_big.js"}
 def fingerprint(path):
     r = urllib.request.Request(f"{SITE}/{path}", headers={"User-Agent": "runway-prospective-log", "Cache-Control": "no-cache"})
     return hashlib.sha256(urllib.request.urlopen(r, timeout=60).read()).hexdigest()
