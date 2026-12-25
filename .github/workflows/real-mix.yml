@@ -12,19 +12,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -q numpy playwright && python -m playwright install --with-deps chromium >/dev/null
+      - run: true
       - name: Earlier studies' companies and Gazette notices
         run: |
           mkdir -p work/used work/gazette; gh release download gazette-warnings-data -p '*.jsonl.gz' -D work/gazette
           for b in pdf-lab-data agent-site-data; do git fetch -q --depth 1 origin $b; mkdir -p work/used/$b; git archive FETCH_HEAD | tar x -C work/used/$b; done
           rm -f work/used/agent-site-data/candidates.json; for f in work/used/pdf-lab-data/*.tgz; do mkdir -p "$f.d"; tar xzf "$f" -C "$f.d"; done
-      - run: python real_mix/frame.py work
-      - run: python real_mix/collect.py work 225
-      - run: node real_mix/score.js work
-      - run: python real_mix/analyse.py work
-      - name: Save
-        if: always()
-        run: |
-          rm -rf /tmp/d; git init -q /tmp/d; cp work/frame.json work/lookups.jsonl.gz work/scored.jsonl work/result.json /tmp/d/ 2>/dev/null || true; cd /tmp/d
-          git checkout -q --orphan swarm-shops-data; git add -A; git config user.name Claude; git config user.email noreply@anthropic.com
-          git commit -qm "Real mix test data $(date -u +%FT%H:%M)" && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" swarm-shops-data
+      - run: python real_mix/probe.py
