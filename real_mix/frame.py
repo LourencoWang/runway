@@ -68,11 +68,15 @@ if __name__ == "__main__":
         used |= set(re.findall(r'"(?:n|company|number|company_number)": ?"([A-Z0-9]{8})"', t))
     print("used before", len(used), "of them from the studies' data", len(used) - n0); assert len(used) > n0 + 500
     links = {}
-    for u in ("en_monthlyaccountsdata.html", "historicmonthlyaccountsdata.html"):
-        t = page(u); got = re.findall(r"""["'>]([^"'<>]*Accounts_Monthly_Data-([A-Za-z0-9_-]+)\.zip)""", t)
-        print(u, len(t), sorted({g for g in got})[:40])
-        for l, m in got: links.setdefault(m, l.split("gov.uk/")[-1].lstrip("/"))
-    if any(m not in links for m in MONTHS): sys.exit(f"monthly files not listed: {MONTHS}")
+    t = page("en_monthlyaccountsdata.html"); print("monthly page", re.findall(r"[^\s\"'<>]*Monthly[^\s\"'<>]*", t)[:30], re.findall(r"[^\s\"'<>]*\.zip", t)[:20])
+    for m in MONTHS:
+        for u in (f"Accounts_Monthly_Data-{m}.zip", f"archive/Accounts_Monthly_Data-{m}.zip"):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(CH + u, headers=UA, method="HEAD"), timeout=60) as r: ok, size = r.status == 200 and "zip" in r.headers.get("content-type", ""), r.headers.get("content-length")
+            except Exception as e: print(u, repr(e)[:100]); continue
+            print(u, ok, size)
+            if ok: links[m] = u; break
+    if len(links) < len(MONTHS): sys.exit("monthly files not found")
     # the register today
     name = re.search(r"BasicCompanyDataAsOneFile-\d{4}-\d{2}-\d{2}\.zip", page("en_output.html")).group(0); z = f"{W}/reg.zip"; fetch(name, z)
     reg, edge = {}, []
