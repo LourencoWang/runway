@@ -385,7 +385,8 @@ function incomeFrom(pages, o) {
   return held;
 }
 // the auditor's own heading, on a line of its own: a sentence that only mentions the words is not a warning
-const gcHeading = textLines => textLines.some(l => /^\W*(\w{1,2}\W+)?material uncertaint(y|ies) related to going concern\W*(\w{1,2}\W*)?$/i.test(l.trim()));
+const GC_LINE = /^\W*(\w{1,3}\W+)?material uncertaint(y|ies) (related|relating|in relation) to (the )?going concern\W*(\w{1,2}\W*)?$/i;
+const gcHeading = textLines => textLines.some((l, i) => GC_LINE.test(l.trim()) && !/\b(not|no|nothing)\b[^.]{0,60}(material uncertaint|to report)/i.test(textLines.slice(i + 1, i + 5).join(" ")));
 async function readPdf(bytes, opts) {
   const o = { ...opts }, lib = { ...LIB, ...(o.lib || {}) }, say = o.onProgress || (() => {}), t0 = performance.now(), maxPages = o.maxPages || 160;
   const pdfjs = await import(lib.pdf); pdfjs.GlobalWorkerOptions.workerSrc = lib.pdfWorker;
@@ -408,7 +409,7 @@ async function readPdf(bytes, opts) {
   // the profit and loss pages by their titles, nearest the balance sheet first
   const plPages = T => Object.keys(T).map(Number).filter(k => PL_TITLE.test(T[k].slice(0, 400)) && !NOT_TITLE.test(T[k].slice(0, 250)) && k !== out.page).sort((a, b) => (o.group ? sure(T[b]) - sure(T[a]) : 0) || Math.abs(a - out.page) - Math.abs(b - out.page)).slice(0, 3), sure = t => +(basisOf(t.split("\n"), INCOME) === "group");
   if (hasText) { out.scanned = false; const rowsOf = t => lines(t).map(textOf); let r = null;
-    out.gc = +texts.some(t => /material uncertaint(y|ies) related to going concern/i.test(textOf({ w: t })) && gcHeading(rowsOf(t)));
+    out.gc = +texts.some(t => /material uncertaint(y|ies) (related|relating|in relation) to (the )?going concern/i.test(textOf({ w: t })) && gcHeading(rowsOf(t)));
     for (let k = 1; k <= N && !r; k++) if (pageScore(textOf({ w: texts[k - 1] })) >= 5) r = attempt(texts[k - 1], k);
     if (!r) r = byElimination();
     if (r) {

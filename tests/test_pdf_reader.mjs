@@ -59,6 +59,7 @@ is(P.incomeFrom([inc("Income statement", 22, "111,000")], IO), null, "unlabelled
 
 // ---- 4. going concern
 is(P.gcHeading(["Basis for opinion", "Material uncertainty related to going concern", "We draw attention to note 2"]), true, "the auditor's heading");
+is(P.gcHeading(["Material uncertainty related to going concern", "We have not identified any material uncertainties"]), false, "the heading followed by a denial");
 is(P.gcHeading(["We have not identified any material uncertainties relating to", "events that may cast doubt. In addition to the matter described in the Material uncertainty related to going concern section"]), false, "a sentence that mentions it");
 const store = {}, win = { RunwayScore: { BIG: null } }, asked = [];
 new Function("window", "localStorage", "fetch", "RunwayPdf", "RunwayScore", "document", "location", fs.readFileSync(new URL("../assets/scan.js", import.meta.url), "utf8"))(win, { getItem: k => store[k], setItem: (k, v) => { store[k] = v; } }, async () => ({ ok: true, headers: { get: () => null }, arrayBuffer: async () => new ArrayBuffer(1) }),
