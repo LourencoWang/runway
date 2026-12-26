@@ -1,0 +1,256 @@
+{
+ "frame": {
+  "register": "BasicCompanyDataAsOneFile-2026-12-25.zip",
+  "day": "2026-01-01",
+  "newest_notice": "2026-12-24",
+  "companies": 5667074,
+  "sizes": {
+   "quiet|construction": 11921,
+   "going|construction": 175910,
+   "going|wholesale_retail": 198871,
+   "quiet|wholesale_retail": 22157,
+   "insolvent|construction": 1088,
+   "insolvent|wholesale_retail": 1060
+  },
+  "left_out": {
+   "construction: accounts missing, old or dormant": 201470,
+   "construction: formed 2008 to 2019": 153880,
+   "wholesale_retail: formed 2008 to 2019": 138309,
+   "wholesale_retail: accounts missing, old or dormant": 388000,
+   "construction: used before": 392,
+   "construction: insolvent status, no dated notice": 184,
+   "wholesale_retail: used before": 582,
+   "construction: insolvent before 1 January 2026": 25,
+   "wholesale_retail: insolvent status, no dated notice": 89,
+   "wholesale_retail: insolvent before 1 January 2026": 19
+  }
+ },
+ "looked_up": {
+  "going|wholesale_retail": 260,
+  "going|construction": 200,
+  "insolvent|wholesale_retail": 200,
+  "insolvent|construction": 150,
+  "quiet|wholesale_retail": 130,
+  "quiet|construction": 100
+ },
+ "sectors": {
+  "wholesale_retail": {
+   "outcomes": {
+    "going": 244,
+    "insolvent": 192,
+    "quiet": 129,
+    "accounts not found": 21,
+    "notice, but no insolvency at Companies House": 4
+   },
+   "scored": {
+    "going": 229,
+    "insolvent": 181,
+    "quiet": 104
+   },
+   "scored_and_filed_in_2025": {
+    "going": 218,
+    "insolvent": 171,
+    "quiet": 97
+   },
+   "not_scored_why": {
+    "quiet": {
+     "No score: the figures read from the accounts don't add up. Total asset": 10,
+     "Not rated: wholesale and retail is rated only from accounts filed elec": 7,
+     "No score: the figures read from the accounts don't add up. Assets can'": 2,
+     "No score: the figures read from the accounts don't add up. Creditors d": 4,
+     "Not rated: outside the sectors RunwayCheck covers": 1,
+     "No score: some of the balance sheet couldn't be read from the accounts": 1
+    },
+    "insolvent": {
+     "No score: the figures read from the accounts don't add up. Cash at the": 1,
+     "No score: the figures read from the accounts don't add up. Cash at ban": 1,
+     "Not rated: wholesale and retail is rated only from accounts filed elec": 4,
+     "No score: the figures read from the accounts don't add up. Creditors d": 3,
+     "model Big-1": 1,
+     "No score: the figures read from the accounts don't add up. Assets can'": 1
+    },
+    "going": {
+     "model 5": 3,
+     "No score: the figures read from the accounts don't add up. Creditors d": 2,
+     "No score: the figures read from the accounts don't add up. Assets can'": 4,
+     "Not rated: outside the sectors RunwayCheck covers": 2,
+     "model Big-1": 1,
+     "No score: the figures read from the accounts don't add up. Total asset": 1,
+     "Not rated: wholesale and retail is rated only from accounts filed elec": 1,
+     "No score: some of the balance sheet couldn't be read from the accounts": 1
+    }
+   },
+   "real_mix_share": {
+    "quiet": 0.0898,
+    "insolvent": 0.0049,
+    "going": 0.9053
+   },
+   "auc": [
+    0.73,
+    0.682,
+    0.776
+   ],
+   "auc_vs_going": [
+    0.731,
+    0.68,
+    0.78
+   ],
+   "auc_vs_quiet": [
+    0.722,
+    0.658,
+    0.779
+   ],
+   "auc_filed_october_to_december": [
+    0.698,
+    0.607,
+    0.783
+   ],
+   "auc_with_older_accounts": [
+    0.728,
+    0.681,
+    0.774
+   ],
+   "auc_before_2008": [
+    0.815,
+    0.738,
+    0.882
+   ],
+   "auc_from_2020": [
+    0.684,
+    0.619,
+    0.742
+   ],
+   "auc_equity_over_assets": [
+    0.567,
+    0.513,
+    0.617
+   ],
+   "effective_failures": 171.0,
+   "largest_failure_weight_share": 0.006,
+   "levels": {
+    "quiet": {
+     "Low": 0.742,
+     "Medium": 0.216,
+     "High": 0.041
+    },
+    "insolvent": {
+     "Low": 0.433,
+     "Medium": 0.257,
+     "High": 0.31
+    },
+    "going": {
+     "Low": 0.798,
+     "Medium": 0.119,
+     "High": 0.083
+    }
+   },
+   "decision": "keep"
+  },
+  "construction": {
+   "outcomes": {
+    "going": 191,
+    "insolvent": 145,
+    "quiet": 97,
+    "accounts not found": 12,
+    "notice, but no insolvency at Companies House": 3,
+    "unknown: closed with insolvency history, no notice": 1,
+    "accounts filed after 1 January 2026": 1
+   },
+   "scored": {
+    "going": 182,
+    "insolvent": 139,
+    "quiet": 83
+   },
+   "scored_and_filed_in_2025": {
+    "insolvent": 129,
+    "quiet": 75,
+    "going": 176
+   },
+   "not_scored_why": {
+    "quiet": {
+     "No score: the figures read from the accounts don't add up. Total asset": 7,
+     "No score: some of the balance sheet couldn't be read from the accounts": 1,
+     "No readable balance sheet (accounts filed as a PDF or on paper)": 5,
+     "No score: the figures read from the accounts don't add up. Assets can'": 1
+    },
+    "insolvent": {
+     "No readable balance sheet (accounts filed as a PDF or on paper)": 4,
+     "No score: the figures read from the accounts don't add up. The balance": 2
+    },
+    "going": {
+     "No score: the figures read from the accounts don't add up. Creditors d": 1,
+     "Not rated: real estate isn't covered": 2,
+     "No score: the figures read from the accounts don't add up. The balance": 2,
+     "No score: the figures read from the accounts don't add up. Cash at ban": 1,
+     "No score: the figures read from the accounts don't add up. Assets can'": 2,
+     "No score: the figures read from the accounts don't add up. Debtors (\u00a34": 1
+    }
+   },
+   "real_mix_share": {
+    "quiet": 0.0543,
+    "insolvent": 0.0057,
+    "going": 0.94
+   },
+   "auc": [
+    0.686,
+    0.625,
+    0.747
+   ],
+   "auc_vs_going": [
+    0.685,
+    0.625,
+    0.743
+   ],
+   "auc_vs_quiet": [
+    0.701,
+    0.63,
+    0.775
+   ],
+   "auc_filed_october_to_december": [
+    0.767,
+    0.67,
+    0.851
+   ],
+   "auc_with_older_accounts": [
+    0.672,
+    0.614,
+    0.727
+   ],
+   "auc_before_2008": [
+    0.786,
+    0.694,
+    0.865
+   ],
+   "auc_from_2020": [
+    0.686,
+    0.616,
+    0.758
+   ],
+   "auc_equity_over_assets": [
+    0.654,
+    0.596,
+    0.715
+   ],
+   "effective_failures": 129.0,
+   "largest_failure_weight_share": 0.008,
+   "levels": {
+    "quiet": {
+     "Low": 0.787,
+     "Medium": 0.16,
+     "High": 0.053
+    },
+    "insolvent": {
+     "Low": 0.519,
+     "Medium": 0.24,
+     "High": 0.24
+    },
+    "going": {
+     "Low": 0.739,
+     "Medium": 0.193,
+     "High": 0.068
+    }
+   },
+   "decision": "keep"
+  }
+ }
+}
