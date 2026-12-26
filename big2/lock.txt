@@ -1,0 +1,60 @@
+training {'first FULL failed': 264, 'first FULL going': 702, 'first AUDIT EXEMPTION SUBSIDIARY failed': 65, 'first AUDIT EXEMPTION SUBSIDIARY going': 180, 'reread GROUP failed': 71, 'reread GROUP going': 220, 'first MEDIUM failed': 41, 'first MEDIUM going': 114, 'repair FULL going': 53, 'repair GROUP going': 12, 'repair AUDIT EXEMPTION SUBSIDIARY going': 14, 'repair MEDIUM going': 3}
+companies used 1739 failed 441
+7.5m or more, any age
+   A 0.809 (0.777 to 0.839), 252 failed, 844 going
+   B 0.811 (0.782 to 0.840), 252 failed, 844 going
+   C 0.862 (0.837 to 0.886), 252 failed, 844 going
+   D 0.855 (0.830 to 0.880), 252 failed, 844 going
+   E 0.861 (0.836 to 0.885), 252 failed, 844 going
+  filed in the last year
+   A 0.829 (0.794 to 0.862), 166 failed, 781 going
+   B 0.824 (0.787 to 0.857), 166 failed, 781 going
+   C 0.843 (0.810 to 0.872), 166 failed, 781 going
+   D 0.835 (0.802 to 0.865), 166 failed, 781 going
+   E 0.844 (0.811 to 0.873), 166 failed, 781 going
+  older
+   A 0.797 (0.722 to 0.867), 86 failed, 63 going
+   B 0.818 (0.746 to 0.882), 86 failed, 63 going
+   C 0.833 (0.761 to 0.893), 86 failed, 63 going
+   D 0.806 (0.734 to 0.874), 86 failed, 63 going
+   E 0.816 (0.745 to 0.876), 86 failed, 63 going
+  not a group page
+   A 0.806 (0.772 to 0.840), 198 failed, 651 going
+   B 0.802 (0.769 to 0.838), 198 failed, 651 going
+   C 0.850 (0.819 to 0.879), 198 failed, 651 going
+   D 0.838 (0.806 to 0.868), 198 failed, 651 going
+   E 0.848 (0.817 to 0.877), 198 failed, 651 going
+  group, consolidated page
+   A 0.824 (0.755 to 0.880), 54 failed, 193 going
+   B 0.848 (0.794 to 0.896), 54 failed, 193 going
+   C 0.905 (0.868 to 0.935), 54 failed, 193 going
+   D 0.915 (0.879 to 0.942), 54 failed, 193 going
+   E 0.905 (0.869 to 0.935), 54 failed, 193 going
+4m to 7.5m
+   A 0.771 (0.707 to 0.836), 74 failed, 180 going
+   B 0.775 (0.717 to 0.839), 74 failed, 180 going
+   C 0.810 (0.754 to 0.868), 74 failed, 180 going
+   D 0.783 (0.726 to 0.841), 74 failed, 180 going
+   E 0.807 (0.753 to 0.863), 74 failed, 180 going
+all sizes
+   A 0.790 (0.766 to 0.814), 441 failed, 1298 going
+   B 0.796 (0.772 to 0.819), 441 failed, 1298 going
+   C 0.842 (0.822 to 0.861), 441 failed, 1298 going
+   D 0.830 (0.810 to 0.850), 441 failed, 1298 going
+   E 0.840 (0.820 to 0.859), 441 failed, 1298 going
+B less A, 7.5m or more, any age: 0.003 (-0.006 to 0.011), 252 failed, 844 going
+C less A, 7.5m or more, any age: 0.054 (0.036 to 0.073), 252 failed, 844 going
+D less A, 7.5m or more, any age: 0.047 (0.025 to 0.069), 252 failed, 844 going
+E less A, 7.5m or more, any age: 0.053 (0.035 to 0.072), 252 failed, 844 going
+chosen by the plan's rule: C
+cut-offs (medium, high) [0.37694778458658507, 0.6448652782154323]
+   High: failed 61%, going 10%
+   Medium: failed 25%, going 20%
+   Low: failed 14%, going 70%
+7.5m line, 216 companies of 3m to 12m with both scores (small model 4, no filing history)
+   today's switch moves the position by 0.56 of a level (middle), more than half a level for 52%, worst 2.28
+   blended: largest single 1% step 0.036 (limit 0.10): met
+   4m to 7.5m, small model: 0.708 (0.571 to 0.827), 24 failed, 68 going
+   4m to 7.5m, big model: 0.699 (0.571 to 0.804), 24 failed, 68 going
+   4m to 7.5m, blend: 0.682 (0.547 to 0.797), 24 failed, 68 going
+locked: C

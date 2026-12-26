@@ -87,3 +87,15 @@ accounts repeated this year's figures as last year's; millions written over two 
 are now live, so `big2/reader.js` is the live reader (main, 280f254) and every stored page, training and fresh, is parsed again with it.
 
 **To open the test, once:** `bash big2/open_test.sh` (it makes the choice again by the plan's rule on the corrected data, locks it, then scores).
+
+## Result (26 December 2026, test opened once)
+| Fresh companies, £7.5 million or more | New model | Live model (big-1) | Difference |
+|---|---|---|---|
+| Any age of accounts, 87 failed, 285 going | **0.910** (0.872 to 0.945) | 0.861 (0.824 to 0.900) | 0.049 (0.021 to 0.077) |
+| Filed in the last year, 44 failed, 270 going | 0.878 (0.813 to 0.931) | 0.880 (0.827 to 0.928) | -0.002 (-0.033 to 0.028) |
+| Groups, 20 failed, 87 going | 0.922 (0.850 to 0.976) | 0.849 (0.768 to 0.925) | 0.073 (0.011 to 0.140) |
+
+All five conditions and both conditions for the £7.5 million line are met. The rule chose C (15 inputs plus age). In cross-validation on the
+training companies it scored lower: 0.80 to 0.86 by group. **All of the gain comes from knowing how old the accounts are**: age alone scores 0.856,
+and on accounts filed in the last year the new model is no better than the live one. 43 of the 87 failed companies, but only 15 of
+the 285 going ones, had accounts filed over a year before.

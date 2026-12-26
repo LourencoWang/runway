@@ -1,0 +1,45 @@
+fresh companies 585 {'fresh AUDIT EXEMPTION SUBSIDIARY going': 59, 'fresh AUDIT EXEMPTION SUBSIDIARY failed': 16, 'fresh GROUP going': 102, 'fresh GROUP failed': 32, 'fresh FULL failed': 86, 'fresh FULL going': 249, 'fresh MEDIUM failed': 11, 'fresh MEDIUM going': 30} sets left out as likely sisters: 5
+7.5m or more, any age | new model: 0.910 (0.872 to 0.945), 87 failed, 285 going
+7.5m or more, any age | live model: 0.861 (0.824 to 0.900), 87 failed, 285 going
+7.5m or more, any age | difference: 0.049 (0.021 to 0.077), 87 failed, 285 going
+filed in the last year | new model: 0.878 (0.813 to 0.931), 44 failed, 270 going
+filed in the last year | live model: 0.880 (0.827 to 0.928), 44 failed, 270 going
+filed in the last year | difference: -0.002 (-0.033 to 0.028), 44 failed, 270 going
+older | new model: 0.905 (0.803 to 0.982), 43 failed, 15 going
+older | live model: 0.924 (0.841 to 0.984), 43 failed, 15 going
+older | difference: -0.019 (-0.061 to 0.016), 43 failed, 15 going
+not a group page | new model: 0.904 (0.855 to 0.946), 67 failed, 198 going
+not a group page | live model: 0.863 (0.813 to 0.907), 67 failed, 198 going
+not a group page | difference: 0.041 (0.011 to 0.072), 67 failed, 198 going
+group, consolidated page | new model: 0.922 (0.850 to 0.976), 20 failed, 87 going
+group, consolidated page | live model: 0.849 (0.768 to 0.925), 20 failed, 87 going
+group, consolidated page | difference: 0.073 (0.011 to 0.140), 20 failed, 87 going
+4m to 7.5m | new model: 0.863 (0.782 to 0.931), 27 failed, 70 going
+4m to 7.5m | live model: 0.795 (0.685 to 0.889), 27 failed, 70 going
+4m to 7.5m | difference: 0.068 (-0.003 to 0.146), 27 failed, 70 going
+all sizes | new model: 0.890 (0.862 to 0.918), 145 failed, 440 going
+all sizes | live model: 0.827 (0.793 to 0.861), 145 failed, 440 going
+all sizes | difference: 0.063 (0.040 to 0.086), 145 failed, 440 going
+over 27m | new model: 0.891 (0.812 to 0.958), 29 failed, 129 going
+over 27m | live model: 0.850 (0.761 to 0.927), 29 failed, 129 going
+over 27m | difference: 0.042 (0.002 to 0.085), 29 failed, 129 going
+equity / assets alone: 0.774 (0.726 to 0.822), 87 failed, 285 going
+age alone: 0.856 (0.804 to 0.903), 87 failed, 285 going
+levels, 7.5m or more
+   High: failed 74%, going 9%
+   Medium: failed 20%, going 17%
+   Low: failed 7%, going 74%
+7.5m line, 55 companies of 3m to 12m with both scores (small model 4, no filing history)
+   today's switch moves the position by 0.42 of a level (middle), more than half a level for 44%, worst 1.94
+   blended: largest single 1% step 0.031 (limit 0.10): met
+   4m to 7.5m, small model: 0.732 (0.475 to 0.941), 6 failed, 23 going
+   4m to 7.5m, big model: 0.826 (0.620 to 1.000), 6 failed, 23 going
+   4m to 7.5m, blend: 0.841 (0.621 to 1.000), 6 failed, 23 going
+1 at least 40 failed MET
+2 low end above 0.70 MET
+3 beats the live model MET
+4 no worse on newer accounts MET
+5 older accounts MET
+line: no jump MET
+line: 4m to 7.5m on its own MET
+The new model replaces the live one under the plan's rule
