@@ -82,4 +82,8 @@ going companies to training in place of 124 others. The reader is a pinned copy 
 age. D less A: 0.057 (0.033 to 0.080), but only 0.034 (-0.003 to 0.072) for notices in 2025, where the first study's 2025 rule flattered age less.
 The repair above and the fresh test will show how much of it is real.
 
+**Amendment, 26 December 2026, before the test was opened.** The pages were collected with the reader at 5668706. Later fixes to it (first-year
+accounts repeated this year's figures as last year's; millions written over two lines; "total equity and liabilities" read as equity)
+are now live, so `big2/reader.js` is the live reader (main, 280f254) and every stored page, training and fresh, is parsed again with it.
+
 **To open the test, once:** `bash big2/open_test.sh` (it makes the choice again by the plan's rule on the corrected data, locks it, then scores).
