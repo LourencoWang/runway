@@ -1,0 +1,222 @@
+{
+ "wholesale_retail v5": {
+  "published": 0.8597,
+  "rebuilt": 0.857,
+  "range": [
+   0.803,
+   0.899
+  ],
+  "weights_relative_to_insolvent": {
+   "dissolved": 67.3,
+   "active": 31.7,
+   "insolvent": 1.0
+  },
+  "moved": 2,
+  "failed_companies": 343,
+  "effective_failed_companies": 15.5,
+  "dissolved_failed_companies": 8,
+  "their_share_of_failure_weight": 0.65,
+  "one_company_left_out": [
+   0.839,
+   0.871
+  ],
+  "vs_active_equal_weights": [
+   0.829,
+   0.804,
+   0.855
+  ],
+  "vs_quietly_dissolved_equal_weights": [
+   0.853,
+   0.818,
+   0.886
+  ]
+ },
+ "wholesale_retail v51": {
+  "published": 0.5265,
+  "rebuilt": 0.525,
+  "range": [
+   0.288,
+   0.836
+  ],
+  "weights_relative_to_insolvent": {
+   "dissolved": 706.0,
+   "active": 249.8,
+   "insolvent": 1.0
+  },
+  "moved": 3,
+  "failed_companies": 242,
+  "effective_failed_companies": 7.2,
+  "dissolved_failed_companies": 8,
+  "their_share_of_failure_weight": 0.974,
+  "one_company_left_out": [
+   0.442,
+   0.63
+  ],
+  "vs_active_equal_weights": [
+   0.818,
+   0.783,
+   0.849
+  ],
+  "vs_quietly_dissolved_equal_weights": [
+   0.85,
+   0.803,
+   0.894
+  ]
+ },
+ "wholesale_retail both tests together": {
+  "auc": [
+   0.729,
+   0.608,
+   0.844
+  ],
+  "vs_active": [
+   0.725,
+   0.619,
+   0.826
+  ],
+  "vs_quietly_dissolved": [
+   0.744,
+   0.615,
+   0.866
+  ],
+  "vs_active_equal_weights": [
+   0.825,
+   0.805,
+   0.845
+  ],
+  "vs_quietly_dissolved_equal_weights": [
+   0.847,
+   0.819,
+   0.876
+  ],
+  "register_sizes_used": {
+   "insolvent": 6715,
+   "dissolved": 321249,
+   "active": 151808
+  }
+ },
+ "wholesale_retail both tests together, insolvent count x0.5": {
+  "auc": [
+   0.73,
+   0.61,
+   0.844
+  ]
+ },
+ "wholesale_retail both tests together, insolvent count x1.5": {
+  "auc": [
+   0.725,
+   0.598,
+   0.844
+  ]
+ },
+ "construction v5": {
+  "published": 0.7577,
+  "rebuilt": 0.756,
+  "range": [
+   0.7,
+   0.807
+  ],
+  "weights_relative_to_insolvent": {
+   "dissolved": 33.5,
+   "active": 21.9,
+   "insolvent": 1.0
+  },
+  "moved": 1,
+  "failed_companies": 332,
+  "effective_failed_companies": 39.5,
+  "dissolved_failed_companies": 32,
+  "their_share_of_failure_weight": 0.837,
+  "one_company_left_out": [
+   0.747,
+   0.769
+  ],
+  "vs_active_equal_weights": [
+   0.804,
+   0.776,
+   0.832
+  ],
+  "vs_quietly_dissolved_equal_weights": [
+   0.853,
+   0.822,
+   0.883
+  ]
+ },
+ "construction v51": {
+  "published": 0.6311,
+  "rebuilt": 0.627,
+  "range": [
+   0.546,
+   0.709
+  ],
+  "weights_relative_to_insolvent": {
+   "dissolved": 112.4,
+   "active": 56.2,
+   "insolvent": 1.0
+  },
+  "moved": 1,
+  "failed_companies": 253,
+  "effective_failed_companies": 19.7,
+  "dissolved_failed_companies": 20,
+  "their_share_of_failure_weight": 0.934,
+  "one_company_left_out": [
+   0.617,
+   0.652
+  ],
+  "vs_active_equal_weights": [
+   0.788,
+   0.758,
+   0.819
+  ],
+  "vs_quietly_dissolved_equal_weights": [
+   0.844,
+   0.802,
+   0.884
+  ]
+ },
+ "construction both tests together": {
+  "auc": [
+   0.722,
+   0.681,
+   0.766
+  ],
+  "vs_active": [
+   0.705,
+   0.659,
+   0.747
+  ],
+  "vs_quietly_dissolved": [
+   0.772,
+   0.727,
+   0.818
+  ],
+  "vs_active_equal_weights": [
+   0.799,
+   0.777,
+   0.822
+  ],
+  "vs_quietly_dissolved_equal_weights": [
+   0.848,
+   0.825,
+   0.873
+  ],
+  "register_sizes_used": {
+   "insolvent": 9009,
+   "dissolved": 238785,
+   "active": 155993
+  }
+ },
+ "construction both tests together, insolvent count x0.5": {
+  "auc": [
+   0.729,
+   0.69,
+   0.769
+  ]
+ },
+ "construction both tests together, insolvent count x1.5": {
+  "auc": [
+   0.721,
+   0.679,
+   0.765
+  ]
+ }
+}

@@ -594,12 +594,12 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
 <script src="model/site_model_tech.js?v=53"></script>
 <script src="model/site_model_v5.js?v=53"></script>
 <script src="model/site_model_v51.js?v=53"></script>
-<script src="model/site_model_big.js?v=1"></script>
-<script src="model/big.js?v=1"></script>
+<script src="model/site_model_big.js?v=2"></script>
+<script src="model/big.js?v=2"></script>
 <script src="model/engine.js?v=53"></script>
 <script src="assets/data/benchmarks.js"></script>
-<script src="assets/score-core.js?v=59"></script>
-<script src="assets/scan.js?v=6"></script>
+<script src="assets/score-core.js?v=60"></script>
+<script src="assets/scan.js?v=7"></script>
 <script src="assets/resolve.js"></script>
 <script>
 {
@@ -612,7 +612,7 @@ const DS = RS.dataStore();   // the grants and Gazette files this page has loade
 
 
 // ---- financial health (balance sheet only, plain rules) and evidence quality (what the result rests on)
-const isBig = i => modelFor(i) === 6, BIG_S = RSC.BIG_S;   // scored by the big-company model
+const isBig = i => modelFor(i) === 7, BIG_S = RSC.BIG_S;   // scored by the big-company model
 const SX = i => isBig(i) ? BIG_S : MS(i.sector) || MS("tech");   // the company's sector's training figures
 // "Typical" figures shown on the page: the middle values of ordinary companies' latest accounts (assets/data/benchmarks.js,
 // built from the accounts archive) where there are enough, otherwise the training sample's. Display only: never used in the score.
@@ -771,7 +771,7 @@ const oneIn = v => "1 in " + sig2(v).toLocaleString("en-GB");
 // the sentence that goes beside the band, everywhere the band goes (page, PDF, shared link, portfolio CSV)
 // BAND_LIFT comes from version 4's test; version 5's tech test was too small to split by band, so a v5 score shows the band alone
 function bandEvidence(band, sec, m) {
-  if (m === 6) return `${band} for a big company.`;
+  if (m === 7) return `${band} for a big company.`;
   if (m === 5) return `${band} for its sector.`;
   const L = BAND_LIFT[sec] && BAND_LIFT[sec][band], br = BASE_RATES[sec]; if (!L) return "";
   const [lift, lo, hi] = L, nm = SECTOR_NAMES[sec], Nm = nm[0].toUpperCase() + nm.slice(1), f = v => v < 1 ? v.toFixed(2) : v.toFixed(1);
@@ -784,7 +784,7 @@ function bandEvidence(band, sec, m) {
 // version 5 compared only with companies that filed in the same year: the fairer figure (accuracy.html, "Same filing year")
 const SAME_YEAR = { info_comm: 0.88, professional: 0.82 };
 function survivorLine(band, sec, m) {
-  if (m === 6) return band === "High" ? "In a fair check, about 45% of the big companies that failed scored High, and about 10% of those still going." : band === "Medium" ? "In a fair check, about 32% of the big companies that failed scored Medium, and about 20% of those still going." : "In a fair check, about 70% of the big companies still going scored Low, and about 23% of those that failed.";
+  if (m === 7) return band === "High" ? "In a fair check, about 64% of the big companies that failed scored High, and about 10% of those still going." : band === "Medium" ? "In a fair check, about 24% of the big companies that failed scored Medium, and about 20% of those still going." : "In a fair check, about 70% of the big companies still going scored Low, and about 12% of those that failed.";
   const L = m !== 5 && BAND_LIFT[sec] && BAND_LIFT[sec][band]; if (!L) return "";
   const pc = Math.round(L[3] * 100);
   return band === "Low" ? `About ${pc} in 100 ${SECTOR_NAMES[sec]} companies that survived the test year scored Low.` : `Only about ${pc} in 100 ${SECTOR_NAMES[sec]} companies that survived the test year scored ${band}.`;
@@ -822,7 +822,7 @@ const fmtRisk = RS.fmtRisk;
 const V5_TESTED_AGE = 6;
 const ageAtFiling = i => i.incorporated && i.filed ? (new Date(i.filed) - new Date(i.incorporated)) / (365.25 * 864e5) : NaN;
 function accuracyLine(s, m, age) {
-  if (m === 6) return `Accuracy for big companies: AUC about 0.84 (95% range 0.81 to 0.87), across 1,000 companies checked without letting the model see their answers, 169 of which failed. The one-off test gave 0.88, on companies that happened to be easier to tell apart. That is for accounts under a year old; it was less accurate on older ones. It looks only at the accounts, not at filing history, directors or charges.`;
+  if (m === 7) return `Accuracy for big companies: AUC about 0.87 (95% range 0.85 to 0.89), across 1,480 companies checked without letting the model see their answers, 342 of which failed. On companies kept back for one final test it scored 0.91. For accounts filed in the last year it is about 0.85. It looks only at the accounts and how old they are, not at filing history, directors or charges.`;
   const a = AUC(s, m); if (!a) return "";
   if (s === "tech" && m === 5 && Number.isFinite(age) && age > V5_TESTED_AGE) { const t = MODEL_TECH.sectors.tech.test;
     return `Accuracy for a tech company this old is unknown. Version 5 was tested on ${t.n.toLocaleString("en-GB")} young tech companies, set up 2020 to 2022, and scored AUC ${a[0].toFixed(2)} on them. This company was about ${Math.floor(age)} years old when these accounts were filed, older than any in that test, so that figure doesn't apply here.`; }
@@ -830,7 +830,7 @@ function accuracyLine(s, m, age) {
     return `Accuracy for tech companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${t.n.toLocaleString("en-GB")} young tech companies it had never seen, set up 2020 to 2022. The previous model scored ${MODEL_TECH.v4_as_on_site ? MODEL_TECH.v4_as_on_site[0].toFixed(2) : e.auc_v4_baseline[0].toFixed(2)} on the same companies.`; }
   if (s === "tech") return "Accuracy for tech companies: AUC 0.73 on 2,021 it had never seen (first-look test of the previous model). This model scored 0.77 on the same companies, a test set that had been used before.";
   if (m === 5 && V51_SECTOR(s)) { const t = MS(s).test;
-    return `Accuracy for ${SECTOR_NAMES[s]} companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${t.n.toLocaleString("en-GB")} it had never seen. Version 5, which it replaced, scored ${t.auc_v5[0].toFixed(2)} on the same companies. That test held far more failed companies than real life. How well it does on an ordinary mix of companies isn't settled: a rough estimate is ${s === "construction" ? "0.72 (0.68 to 0.77)" : "0.73 (0.61 to 0.84)"}.`; }
+    return `Accuracy for ${SECTOR_NAMES[s]} companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${t.n.toLocaleString("en-GB")} it had never seen. Version 5, which it replaced, scored ${t.auc_v5[0].toFixed(2)} on the same companies. On companies picked at random from the register, with failures counted as rarely as they really happen, it scored ${s === "construction" ? "0.69 (0.62 to 0.75)" : "0.73 (0.68 to 0.78)"}.`; }
   if (m === 5) { const t = MODEL_V5.sectors[s].test;
     return `Accuracy for ${SECTOR_NAMES[s]} companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${t.n.toLocaleString("en-GB")} it had never seen. The previous version, retrained on the same data, scored ${t.auc_v4[0].toFixed(2)} on the same companies.${SAME_YEAR[s] ? ` Comparing only companies that filed in the same year, which is fairer, it scored ${SAME_YEAR[s].toFixed(2)}.` : ""}`; }
   return `Accuracy for ${SECTOR_NAMES[s]} companies: AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}) on ${MODEL.sectors[s].test.n.toLocaleString("en-GB")} it had never seen.`;
@@ -841,16 +841,15 @@ const plainLead = (band, big) => (t => big ? t.replace("Its accounts and filing 
   : band === "Medium" ? "Its accounts and filing record share some warning signs with companies that failed. Worth keeping an eye on."
   : "Its accounts and filing record show few of the warning signs seen before companies failed.");
 function reliability(s, m, age) {
-  if (m === 6) return `<p class="rely">How reliable: shown one big company that failed and one that didn't, RunwayCheck picks the failing one about 84 times in 100. A coin flip would get 50.</p>`;
+  if (m === 7) return `<p class="rely">How reliable: shown one big company that failed and one that didn't, RunwayCheck picks the failing one about 87 times in 100. A coin flip would get 50.</p>`;
   const a = AUC(s, m); if (!a) return "";
   if (s === "tech" && m === 5 && Number.isFinite(age) && age > V5_TESTED_AGE) return `<p class="rely">How reliable: RunwayCheck hasn't been tested on tech companies this old, so there's no accuracy figure for this one.</p>`;
   const n = Math.round((m === 5 && SAME_YEAR[s] || a[0]) * 100), who = s === "tech" && m === 5 ? "young tech company" : `${SECTOR_NAMES[s]} company`;
-  // v5.1's test was rich in failures; the estimate for an ordinary mix rests on few companies (real_mix/ study, 25 Dec 2026)
-  const real = m === 5 && V51_SECTOR(s) ? " That was on a test group rich in failures. On an ordinary mix of companies it's probably lower, nearer 70." : "";
-  if (s === "wholesale_retail" && m === 5) return `<p class="rely"><b>Experimental rating.</b> In the main test RunwayCheck picked the failing company about ${n} times in 100, where a coin flip would get 50. We don't yet know how well it works on an ordinary mix of shops and wholesalers, so use it as a prompt to look closer, not as a verdict.</p>`;
+  // a second test on companies picked at random from the register of 1 January 2026 (real_mix/): the figure closest to everyday use
+  const real = m === 5 && V51_SECTOR(s) ? ` In a second test, on companies picked at random from the register, it was about ${s === "construction" ? 69 : 73}. Most companies rated Higher risk don't fail: in that test about 2 in 100 did within the year, against about 1 in 200 of all of them.` : "";
   return `<p class="rely">How reliable: shown one ${who} that failed and one that didn't, RunwayCheck picks the failing one about ${n} times in 100. A coin flip would get 50.${real}</p>`;
 }
-const stampLine = (r, i, X) => `Scored ${fmtDate(todayISO())} by ${r.big ? "RunwayCheck's model for big companies, version 1" : `RunwayCheck version ${r.version || r.model}`}${!X ? ", from figures typed in" : SRC.edited ? ", from figures you edited, not the filed accounts" : ""}${i.filed ? `, using accounts filed ${fmtDate(i.filed)}` : ""}.`;
+const stampLine = (r, i, X) => `Scored ${fmtDate(todayISO())} by ${r.big ? "RunwayCheck's model for big companies, version 2" + (r.blend !== undefined ? ", averaged with its small-company model because of the company's size" : "") : `RunwayCheck version ${r.version || r.model}`}${!X ? ", from figures typed in" : SRC.edited ? ", from figures you edited, not the filed accounts" : ""}${i.filed ? `, using accounts filed ${fmtDate(i.filed)}` : ""}.`;
 function notCovered(s) {
   if (v5Only(s)) return `RunwayCheck rates ${SECTOR_NAMES[s]} companies only with version ${V51_SECTOR(s) ? "5.1" : "5"}, which needs details read from the company's electronic accounts at Companies House. Those weren't available here (typed-in figures, or accounts filed as a PDF or on paper), and the older version 4 wasn't accurate enough for this sector when it was tested.`;
   if (s === "wholesale_retail") { const a = AUC(s, 4); return `RunwayCheck doesn't rate wholesale and retail companies. It was tested on ${MODEL.sectors[s].test.n.toLocaleString("en-GB")} of them and scored AUC ${a[0].toFixed(2)} (95% range ${a[1].toFixed(2)} to ${a[2].toFixed(2)}), below the bar set before the test: the low end of the range had to be above 0.60.`; }
@@ -878,7 +877,7 @@ const DEMO = {number:"06759752"};
 const NAMES = {X2:"Liabilities / assets",X3:"Working capital / assets",X4:"Current assets / short-term debt",X6:"Accumulated profit / assets",X8:"Equity / liabilities",X10:"Equity / assets",X40:"Quick assets / short-term debt",X51:"Short-term debt / assets",
   cash_change:"Change in cash / assets",days_late:"Days late, these accounts",prev_days_late:"Days late, previous accounts",conf_late_24m:"Late confirmation statements",gaz1_24m:"Strike-off notices",
   tm01_24m:"Directors or secretaries leaving",ad01_24m:"Registered office changes",aud_24m:"Auditor changes",mr01_24m:"New charges",ds_withdrawn_24m:"Withdrawn strike-offs",
-  big_cashcl:"Cash / short-term debt",big_prof:"Profit before tax / assets",big_turn:"Sales / assets",big_deq:"Change in net worth / assets",big_dta:"Change in total assets / assets",big_delay:"Days from year-end to filing",
+  big_cashcl:"Cash / short-term debt",big_prof:"Profit before tax / assets",big_turn:"Sales / assets",big_deq:"Change in net worth / assets",big_dta:"Change in total assets / assets",big_delay:"Days from year-end to filing",big_age:"Days since the year-end",
   cash_left_m:"Months of cash left at last year's burn",n_directors:"Directors"};
 const CORE = ["X2","X3","X4","X6","X8","X10","X40","X51","cash_change","days_late","age"];
 const SHOWN = ["X2","X10","X8","X4","X40","X3","X51","X6","cash_change","days_late","prev_days_late","conf_late_24m","gaz1_24m","tm01_24m","ad01_24m","mr01_24m"];
@@ -923,7 +922,7 @@ function pushList(r) {
   const flags = shownFor(r).some(x => { const t = r.S.risk_quarter[x], v = r.raw[x]; return t && Number.isFinite(v) && (t.dir === "below" ? v < t.value : v > t.value); });
   return `<p class="empty">${r.band !== "Low" ? "No single warning sign explains this score: it comes from several smaller ones together." : flags ? "None of the flagged ratios below pushed the score up much." : `Nothing is extreme on its own: no measure is in the riskiest quarter of the companies ${r.big ? "" : "in its sector "}that the model learned from.`}${items.length ? " These pushed the score up the most:" : ""}</p>` + (items.length ? `<ul class="pushes">${items.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : "");
 }
-const INT = new Set(["big_delay","days_late","prev_days_late","conf_late_24m","gaz1_24m","tm01_24m","ad01_24m","aud_24m","mr01_24m","ds_withdrawn_24m"]);
+const INT = new Set(["big_delay","big_age","days_late","prev_days_late","conf_late_24m","gaz1_24m","tm01_24m","ad01_24m","aud_24m","mr01_24m","ds_withdrawn_24m"]);
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // UK number format only: 12000, 12,000, 12,000.50, £12,000, -12,000 or (12,000). Anything else (12.000,00, 12k, 1,2000)
@@ -1115,7 +1114,7 @@ function render() {
   }
   if (st.state === "group") {   // see groupReady in assets/score-core.js
     last = null; $("band").textContent = "Not rated"; $("band").style.color = "var(--soft)";
-    $("score").innerHTML = "<b>No score for this group.</b><small>These accounts cover a parent company and the companies it owns. RunwayCheck scores a group only when it can read the whole group's balance sheet from the filed PDF, and only if the group has assets of £7.5 million or more. That wasn't the case here, so it shows no score rather than one based on the parent company alone. Check the filed accounts for the group's figures. Its filing record is below.</small>";
+    $("score").innerHTML = "<b>No score for this group.</b><small>These accounts cover a parent company and the companies it owns. RunwayCheck scores a group only when it can read the whole group's balance sheet from the filed PDF, and only if the group has assets of £4 million or more. That wasn't the case here, so it shows no score rather than one based on the parent company alone. Check the filed accounts for the group's figures. Its filing record is below.</small>";
     $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = "";
     $("miniBand").textContent = "Not"; $("miniBand").style.color = "var(--soft)"; $("miniScore").textContent = "rated";
     drawStrip(); drawDash(i, null); save(); return;
@@ -1355,13 +1354,13 @@ async function lookupCompany() {
         : v5Only(sec) ? `${d.company.name} is in ${SECTOR_NAMES[sec]}${code}. RunwayCheck rates this sector only from accounts filed electronically, with the details its newer model needs, and these accounts weren't${d.filing ? "" : " found"}. ${pdf && pdf.ok ? `Its figures, read from a scanned PDF (page ${pdf.page} of ${pdf.pages}), and its filing record are shown below: check them against the filed accounts.` : "Its filing record is shown below."}`
         : sec === "wholesale_retail" ? `${d.company.name} is in wholesale and retail${code}, which RunwayCheck doesn't rate: the model wasn't accurate enough there when it was tested. Its filing record is shown below.`
         : sec === "real_estate" ? `${d.company.name} is in real estate${code}, which RunwayCheck doesn't rate: it was left out before testing. Its filing record is shown below.`
-        : `${d.company.name}${code} is outside the sectors RunwayCheck rates: ${RATED_LIST.replace(/ companies$/, "")}${pdf && pdf.ok ? `, or big companies with assets of £7.5 million or more. Its figures, read from a scanned PDF (page ${pdf.page} of ${pdf.pages}), and its filing record are shown below.` : ". Its filing record is shown below."}`;
+        : `${d.company.name}${code} is outside the sectors RunwayCheck rates: ${RATED_LIST.replace(/ companies$/, "")}${pdf && pdf.ok ? `, or big companies with assets of £4 million or more. Its figures, read from a scanned PDF (page ${pdf.page} of ${pdf.pages}), and its filing record are shown below.` : ". Its filing record is shown below."}`;
       $("f").classList.remove("folded"); render(); return;
     }
     const label = id => document.querySelector(`label[for="${id}"]`).firstChild.textContent.trim().toLowerCase();
     const todo = ["fixed","current","credShort","credLong","equity","reserve","cash","cashPrior"].filter(id => !$(id).value).map(label);
     const parts = [`${d.company.name}: filled in ${d.balanceSheet ? "the balance sheet and the filing record" : "the filing record"}. Green boxes came from Companies House; check them against the accounts.`];
-    parts.push(latest.big ? "Scored by the model for big companies: assets of £7.5 million or more, in most industries." : E.covered(sec, latest) ? `Sector: ${SECTOR_NAMES[sec]}, from its SIC code${(d.company.sics || []).length > 1 ? "s" : ""} ${(d.company.sics || []).join(", ")}.` : (d.company.sics || []).length ? `Its SIC code${d.company.sics.length > 1 ? "s" : ""} (${d.company.sics.join(", ")}) put it outside the sectors RunwayCheck rates.` : "Companies House lists no SIC code for it, so RunwayCheck can't tell its sector.");
+    parts.push(latest.big ? "Scored by the model for big companies: assets of £4 million or more, in most industries." : E.covered(sec, latest) ? `Sector: ${SECTOR_NAMES[sec]}, from its SIC code${(d.company.sics || []).length > 1 ? "s" : ""} ${(d.company.sics || []).join(", ")}.` : (d.company.sics || []).length ? `Its SIC code${d.company.sics.length > 1 ? "s" : ""} (${d.company.sics.join(", ")}) put it outside the sectors RunwayCheck rates.` : "Companies House lists no SIC code for it, so RunwayCheck can't tell its sector.");
     if (todo.length) parts.push(`Still to type in from the accounts, if they show it: ${todo.join(", ")}.`);
     parts.push("Set the going concern answer yourself.");
     if (stale(madeUp, d.company.accountsDue)) parts.push(`These accounts are made up to ${fmtDate(madeUp)}, over 18 months ago${d.company.accountsDue ? `, and newer accounts were due by ${fmtDate(d.company.accountsDue)}` : ""}, so the score may be out of date.`);

@@ -76,6 +76,6 @@ new Function("window", "localStorage", "fetch", "RunwayPdf", "RunwayScore", "doc
 win.RunwayPdf = {}; const look = kind => ({ company: { number: "0000000" + kind.length, sics: ["62012"] }, balanceSheet: null, notes: ["The latest accounts were filed as a PDF or on paper"], filing: { kindLabel: kind, madeUp: M, filed: "2026-06-01", v5: { read: false } } });
 for (const k of ["Group", "Full"]) { const d = look(k); await win.RunwayScan.read(d, { api: "" }); const e = look(k); await win.RunwayScan.read(e, { api: "" });
   for (const z of [d, e]) is([z.filing.v5.gc_heading, z.filing.v5.read, z.scan.basis, z.balanceSheet.group], [1, false, k === "Group" ? "group" : "company", k === "Group"], `scan.js, ${k} accounts: the warning is kept without last year's figures`); }
-is(asked.map(o => [o.group, o.full]), [[true, true], [false, true]], "scan.js says when accounts are a group's, and reads each PDF once"); is(Object.keys(store), ["runway-scans-v14"], "older stored readings aren't used");
+is(asked.map(o => [o.group, o.full]), [[true, true], [false, true]], "scan.js says when accounts are a group's, and reads each PDF once"); is(Object.keys(store), ["runway-scans-v15"], "older stored readings aren't used");
 
 for (const b of bad) console.log("  FAIL", b); console.log(`${n - bad.length} of ${n} checks`, bad.length ? "FAIL" : "PASS"); process.exit(bad.length ? 1 : 0);

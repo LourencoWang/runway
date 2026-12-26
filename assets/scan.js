@@ -3,7 +3,7 @@
 // when they add up. Results are kept in this browser, so a company's PDF is read once per set of accounts. One PDF at a time.
 (function () {
 "use strict";
-const READER = "assets/pdf-reader.js?v=14", KEY = "runway-scans-v14", KEEP = 80, NOTE = /filed as a PDF or on paper/;
+const READER = "assets/pdf-reader.js?v=14", KEY = "runway-scans-v15", KEEP = 80, NOTE = /filed as a PDF or on paper/;
 let last = Promise.resolve();
 const store = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } };
 function keep(id, v) { try { const s = store(); s[id] = { ...v, at: Date.now() }; const k = Object.keys(s).sort((a, b) => s[b].at - s[a].at); for (const x of k.slice(KEEP)) delete s[x]; localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
@@ -42,7 +42,7 @@ async function read(d, o) {
   // with last year's figures and staff numbers both read, the newer model scores it; otherwise version 4 does (tested 23 December 2026:
   // the newer model's score from a PDF was then within 0.02 of its score from the electronic accounts, on average)
   const D = x.details || {}, p = D.prior ? pre({ ...D.prior }) : null, v5 = p && D.staff && D.staff.cur !== null ? { prior: { fixed: p.fixed, current: p.current, cl: p.credShort, debtors: p.debtors, equity: p.equity }, employees: D.staff.cur, employees_prior: D.staff.prev, tax: null, tax_prior: null, dir_loans: null, turnover: null, profit: null, gc_heading: x.gc || D.gc ? 1 : 0, gc_mu: x.gc || D.gc ? 1 : 0, read: true } : null;
-  const big = bigKind(d) && (b.fixed || 0) + (b.current || 0) >= RunwayScore.BIG.M.min_assets ? { prior: p ? { fixed: p.fixed, current: p.current, equity: p.equity } : null, turnover: D.pl ? D.pl.turnover : null, profit: D.pl ? D.pl.profit : null } : null;
+  const big = bigKind(d) && (b.fixed || 0) + (b.current || 0) >= RunwayScore.BIG.M.min_assets ? { group: x.basis === "group", prior: p ? { fixed: p.fixed, current: p.current, equity: p.equity } : null, turnover: D.pl ? D.pl.turnover : null, profit: D.pl ? D.pl.profit : null } : null;
   const v = { v5, big, bs: { ...b, currency: x.currency || "GBP", group: x.basis === "group" }, basis: x.basis || null, gc: x.gc || D.gc ? 1 : 0, page: x.page, pages: x.pages };
   keep(idOf(d), v); return use(d, v);
 }

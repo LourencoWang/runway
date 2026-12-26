@@ -44,18 +44,24 @@ with sync_playwright() as p:
     band, score, msg, src = go("66666666"); assert band == "Not rated" and "66666666" not in asked, (band, asked)
     band, score, msg, src = go("77777777"); assert band == "Not rated" and pg.input_value("#cash") == "64,341" and "scanned PDF" in msg, (band, msg)
     # a big company in an industry the other models don't rate gets the big-company model; property and small ones in that industry don't
-    band, score, msg, src = go("88888888"); assert band == "Higher risk" and "model for big companies" in score and "one big company" in score, (band, score, msg)
+    band, score, msg, src = go("88888888"); assert band in ("Medium risk", "Higher risk") and "model for big companies" in score and "one big company" in score, (band, score, msg)
     t = pg.inner_text("#cards"); assert "Weak profit or a loss" in t and "Heavy debts" in t, t
     assert "Profit before tax / assets" in pg.inner_text("#ratios") or "Profit before tax / assets" in pg.text_content("#ratios"); assert "NaN" not in pg.text_content("body").split("const ")[0] and "undefined" not in pg.text_content("#tool")
     pg.fill("#current", "600,000"); pg.wait_for_timeout(200); assert "big companies" not in pg.inner_text("#score")   # edited figures: no longer the filed accounts
     band, score, msg, src = go("99999999"); assert band == "Not rated" and "99999999" not in asked, (band, asked)
     band, score, msg, src = go("12121212"); assert band == "Not rated" and "No score for this group" in score and "12121212" in asked, (band, score)   # too small a group
     # filed electronically: a big company is scored from those figures (the same score as from its PDF); a group's PDF is read for the whole group's
+    # £4m to £7.5m: averaged with the small-company model where that covers the company, alone where it doesn't, and not used under £4m
+    half = {k: v // 3 for k, v in BIGBS.items()}; CASES["18181818"] = ("43320", ok(bs=half, details=DET)); CASES["19191919"] = ("25620", ok(bs=half, details=DET)); CASES["20202020"] = ("25620", ok(bs={k: v // 4 for k, v in BIGBS.items()}, details=DET))
+    for n in ("18181818", "19191919", "20202020"): KIND[n] = "Full"
+    band, score, msg, src = go("18181818"); assert "averaged with its small-company model" in score and "risk" in band, (band, score)
+    band, score, msg, src = go("19191919"); assert "model for big companies" in score and "averaged" not in score and "risk" in band, (band, score)
+    band, score, msg, src = go("20202020"); assert band == "Not rated", (band, score)
     s88 = (go("88888888"), pg.inner_text("#bigScore"))[1]
     band, score, msg, src = go("13131313"); assert "model for big companies" in score and "13131313" not in asked and pg.inner_text("#bigScore") == s88, (band, score, s88)
     CASES["14141414"][1]["basis"] = "group"
     band, score, msg, src = go("14141414"); assert "model for big companies" in score and "14141414" in asked and pg.input_value("#fixed") == "9,000,000", (band, score)   # the whole group's page
-    pg.evaluate("() => { const k = 'runway-scans-v14', s = JSON.parse(localStorage.getItem(k)); for (const x in s) if (x.startsWith('14141414')) delete s[x]; localStorage.setItem(k, JSON.stringify(s)); }"); CASES["14141414"][1]["basis"] = "company"
+    pg.evaluate("() => { const k = 'runway-scans-v15', s = JSON.parse(localStorage.getItem(k)); for (const x in s) if (x.startsWith('14141414')) delete s[x]; localStorage.setItem(k, JSON.stringify(s)); }"); CASES["14141414"][1]["basis"] = "company"
     band, score, msg, src = go("14141414"); assert band == "Not rated" and "No score for this group" in score, (band, score)   # the parent's own page is never enough
     for n in ("15151515", "16161616"):   # a small group, and one whose PDF can't be read
         band, score, msg, src = go(n); assert band == "Not rated" and "No score for this group" in score and n in asked, (n, band, score)

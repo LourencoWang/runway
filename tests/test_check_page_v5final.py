@@ -41,7 +41,7 @@ with sync_playwright() as p:
     for num, score, words in (("10000001", want["c5"], "Version 5, which it replaced"), ("20000002", want["c4"], "Scored by version 4: the newer model"),
                               ("30000003", want["c4"], "Scored by version 4: the newer model"), ("40000004", want["w5"], "wholesale and retail companies: AUC 0.77")):
         got, band, txt, msg = look(num)
-        ok = got == score and words in txt and band.split(" ")[0] in ("Low", "Medium", "Higher") and (num[0] not in "14" or ("RunwayCheck version 5.1" in txt and "ordinary mix" in txt and "a rough estimate is" in txt))
+        ok = got == score and words in txt and band.split(" ")[0] in ("Low", "Medium", "Higher") and (num[0] not in "14" or ("RunwayCheck version 5.1" in txt and "picked at random" in txt and "picked at random from the register" in txt))
         print(num, "score", got, "expected", score, "| band", band, "| wording found:", words in txt)
         if not ok: bad.append(num)
     for num in ("50000005", "60000006"):   # wholesale without the electronic details: no rating, and the reason
