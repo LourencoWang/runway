@@ -74,3 +74,6 @@ the question: an unaltered copy of its free register file **as it stood on 1 Jan
 - **Strata:** outcome by sector, all known in advance. Wholesale and retail: 200 insolvent, 260 going, 130 quietly closed. Construction: 150, 200, 100.
   At most 1,040 lookups, about 3.5 hours, about 10 Companies House requests each, 250 per 5 minutes.
 - Unchanged: exclusions, the limit about 2008 to 2019, scoring code, 95% ranges, the decision rule, one look.
+
+**Result, 26 December 2026.** Wholesale and retail AUC 0.73 (0.68 to 0.78), 171 failures; construction 0.69 (0.62 to 0.75), 129 failures. Both low ends are
+above 0.60, so by the bar set beforehand both ratings stay, without the experimental label. Full figures: `result.json`.
