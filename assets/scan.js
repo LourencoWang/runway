@@ -3,7 +3,7 @@
 // when they add up. Results are kept in this browser, so a company's PDF is read once per set of accounts. One PDF at a time.
 (function () {
 "use strict";
-const READER = "assets/pdf-reader.js?v=16", KEY = "runway-scans-v15", KEEP = 80, NOTE = /filed as a PDF or on paper/;
+const READER = "assets/pdf-reader.js?v=17", KEY = "runway-scans-v15", KEEP = 80, NOTE = /filed as a PDF or on paper/;
 let last = Promise.resolve();
 const store = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } };
 function keep(id, v) { try { const s = store(); s[id] = { ...v, at: Date.now() }; const k = Object.keys(s).sort((a, b) => s[b].at - s[a].at); for (const x of k.slice(KEEP)) delete s[x]; localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
