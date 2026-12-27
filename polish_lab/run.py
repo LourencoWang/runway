@@ -25,4 +25,4 @@ with sync_playwright() as p:
         try:r=pg.evaluate(JS,t["company"])
         except Exception as e:r={"err":"page "+str(e)[:150]};pg=None
         r["words"]=tidy(r.get("words"));out.write(json.dumps({**t,"r":r})+"\n");out.flush();print(i,t["company"],r.get("name"),r.get("ok"),r.get("page"),r.get("pages"),r.get("why") or r.get("err"),round(time.time()-t0),flush=True)
-        time.sleep(max(0,15-(time.time()-t0)))
+        time.sleep(max(0,28-(time.time()-t0)))
