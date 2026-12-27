@@ -41,7 +41,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 footer a{color:var(--soft)}
 footer .links{display:flex;gap:18px;flex-wrap:wrap}
 footer .links a{display:inline-block;padding:6px 0}
-details.more{border-top:1px solid var(--line)}details.more:last-of-type{border-bottom:1px solid var(--line)}details.more summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 28px 18px 0;font-weight:500;font-size:18px;position:relative}details.more summary::-webkit-details-marker{display:none}details.more summary::after{content:"+";position:absolute;right:4px;top:15px;font-size:22px;font-weight:400;color:var(--soft)}details.more[open] summary::after{content:"\2212"}details.more summary span{font-weight:400;font-size:14px;color:var(--soft);text-align:right}details.more h3{font-size:18px;font-weight:500;margin:28px 0 8px}details.more[open]{padding-bottom:20px}@media (max-width:600px){details.more summary{display:block}details.more summary span{display:block;text-align:left;margin-top:2px}}@media print{details.more summary::after{display:none}}
+details.more{border-top:1px solid var(--line)}details.more:last-of-type{border-bottom:1px solid var(--line)}details.more summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 28px 18px 0;font-weight:500;font-size:18px;position:relative}details.more summary::-webkit-details-marker{display:none}details.more summary::after{content:"+";position:absolute;right:4px;top:15px;font-size:22px;font-weight:400;color:var(--soft)}details.more[open] summary::after{content:"\2212"}details.more summary span{font-weight:400;font-size:14px;color:var(--soft);text-align:right}details.more h3{font-size:18px;font-weight:500;margin:28px 0 8px}details.more[open]{padding-bottom:20px}@media (max-width:600px){.acc th,.acc td{width:auto}.acc th.n,.acc td.n{white-space:normal}.acc tr>:nth-child(2){display:none}details.more summary{display:block}details.more summary span{display:block;text-align:left;margin-top:2px}}@media print{details.more summary::after{display:none}}
 @media print{nav,footer{display:none}body{background:#fff;color:#000}p,li,td{color:#222}}
 </style><style>.logo svg{flex:none}@media (max-width:600px){.logo{gap:7px}nav a.logo svg,a.logo svg{width:42px!important;height:42px!important;margin:-4px;margin-right:-3px}}</style>
 </head>
@@ -52,7 +52,7 @@ details.more{border-top:1px solid var(--line)}details.more:last-of-type{border-b
 <p class="crumb"><a href="/">RunwayCheck</a> / Accuracy</p>
 <h1>How accurate is <em>RunwayCheck?</em></h1>
 <p class="lede">What the score gets right, where it falls short, and how it was tested.</p>
-<p class="upd">Last updated 26 December 2026: a new big-company model, and a test on an ordinary mix of companies</p>
+<p class="upd">Last updated 27 December 2026: one table for every model, with the full tests folded away below</p>
 <div class="short">
 <h2>In short</h2>
 <ul>
@@ -65,7 +65,7 @@ details.more{border-top:1px solid var(--line)}details.more:last-of-type{border-b
 <div class="faq">
 <h2>Accuracy by kind of company</h2>
 <p>The first figure is from each model's own test, which held far more failures than real life. The harder check asks the same question in a tougher or more realistic way, and is the safer one to rely on. 0.5 is a coin flip and 1.0 is perfect.</p>
-<div class="scroll" tabindex="0"><table><thead><tr><th>Kind of company</th><th class="n">Tested on</th><th class="n">Its own test (AUC)</th><th class="n">Harder check</th></tr></thead><tbody>
+<div class="scroll" tabindex="0"><table class="acc"><thead><tr><th>Kind of company</th><th class="n">Tested on</th><th class="n">Its own test (AUC)</th><th class="n">Harder check</th></tr></thead><tbody>
 <tr><td>Big companies, most industries</td><td class="n">372</td><td class="n">0.91</td><td class="n">0.87</td></tr>
 <tr><td>Information and communication</td><td class="n">883</td><td class="n">0.91</td><td class="n">0.88</td></tr>
 <tr><td>Professional services</td><td class="n">1,510</td><td class="n">0.85</td><td class="n">0.82</td></tr>
