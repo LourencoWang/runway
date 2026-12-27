@@ -34,7 +34,7 @@ async function read(d, o) {
     say("Opening the scan", 14);
     return RunwayPdf.readPdf(new Uint8Array(await r.arrayBuffer()), { madeUp: d.filing.madeUp, details: true, group: groupKind(d), full: ["Full", "Group", "Subsidiary, audit exempt"].includes(d.filing.kindLabel), bigFrom: bigKind(d) ? RunwayScore.BIG.M.min_assets : 0, onProgress: m => { if (/staff|sales/.test(m) && !ended) say(m, 86); const k = m.match(/page (\d+) of (\d+)/); if (k && !ended) say(`Looking for the balance sheet: page ${k[1]} of ${k[2]}`, 18 + 60 * k[1] / k[2]); } });
   };
-  const turn = last.catch(() => {}).then(() => Promise.race([work().catch(() => ({ ok: false })), stop, new Promise(ok => setTimeout(() => ok({ ok: false, slow: true }), 240000))]));
+  const turn = last.catch(() => {}).then(() => Promise.race([work().catch(() => ({ ok: false })), stop, new Promise(ok => setTimeout(() => ok({ ok: false, slow: true }), 300000))]));
   last = turn;
   const x = await Promise.race([turn, stop]); ended = true;
   if (!x || !x.ok) return x || { ok: false };
