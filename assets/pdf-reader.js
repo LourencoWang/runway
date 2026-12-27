@@ -79,12 +79,25 @@ function sheetBasis(words, madeUp, title) {
 // assumeGroup: the caller has other evidence that a sheet whose title doesn't say is the group's; full: full or group accounts
 function parseBalanceSheet(words, opts) {
   const o = opts || {}, b = sheetBasis(words, o.madeUp), use = o.group && b.words ? b.words : words; let r = parseEither(use, o);
-  if (!r.ok && (o.group || o.full)) { const q = parseEither(use, { ...o, bare: true }); if (q.ok) r = q; }   // a second try, for totals with no words beside them
+  if (!r.ok && (o.group || o.full)) { for (const w of [use, beside(use, o.madeUp)]) if (w && !r.ok) { const q = parseEither(w.map(z => /\d[)\]}]?[!|¦]+$/.test(z.t) ? { ...z, t: z.t.replace(/[!|¦]+$/, "") } : z), { ...o, bare: true }); if (q.ok) r = q; } }   // a second try, for layouts only big companies use
   r.basis = b.basis === "both" ? null : b.basis || (o.group ? (o.assumeGroup ? "group" : null) : "company"); r.words = use;
   // full and group accounts are filed by companies too big for this to be pounds: the page is in thousands or millions but the reader missed it
   if (r.ok && (o.full || o.group) && r.unit === 1 && (r.balanceSheet.fixed || 0) + (r.balanceSheet.current || 0) < SMALLEST) { r.ok = false; r.why.push("the figures are too small to be in pounds"); }
   if (o.group && r.basis !== "group") { r.held = r.ok && b.basis === null; r.ok = false; r.why.push(b.basis === null ? "the page doesn't say it is the whole group's" : b.basis === "both" ? "the group's columns weren't found" : "this is the parent company's own balance sheet"); }
   return r;
+}
+// a balance sheet printed in two halves, assets on the left and debts on the right, each with its own two years: the right half is
+// moved underneath the left one, so it reads like any other page. Null when the page isn't laid out like that
+function beside(words, madeUp) {
+  const L = lines(words), width = Math.max(...words.map(w => w.x1), 1), mid = w => (w.x0 + w.x1) / 2, yr = +(madeUp || "0").slice(0, 4), yearly = w => { const m = w.t.match(/20\d\d/); return m ? +m[0] : null; };
+  // three of the four headings are enough: a scan can lose one
+  let Y = null, top = -1; L.some((l, i) => { const y = l.w.filter(w => [yr, yr - 1].includes(yearly(w))).map(w => ({ y: yearly(w), x: mid(w), x1: w.x1, y0: w.y0 })); if (y.length < 3 || y[0].y !== yr || y[1].y !== yr - 1) return false;
+    if (y.length === 3) { const gap = y[1].x - y[0].x; if (y[2].y === yr - 1) y.splice(2, 0, { ...y[2], y: yr, x: y[2].x - gap }); else y.push({ ...y[2], y: yr - 1, x: y[2].x + gap }); }
+    if (y.length !== 4 || y[2].y !== yr || y[3].y !== yr - 1 || y[2].x < y[1].x1) return false; Y = y; top = i; return true; }); if (!Y) return null;
+  const col = L.slice(top + 1).flatMap(l => l.w).filter(w => number(w.t) !== null && Math.abs(mid(w) - Y[1].x) < width * 0.05).map(w => w.x1).sort((a, b) => a - b); if (col.length < 6) return null;
+  const cut = Math.max(col[Math.floor(col.length * 0.9)], Y[1].x1) + L.h * 0.3, right = L.slice(top + 1).flatMap(l => l.w).filter(w => w.x0 > cut); if (!/liabilit/i.test(right.map(w => w.t).join(" ")) || cut > Y[2].x) return null;
+  const moved = new Set(right.map(w => w.x0 + "|" + w.y0)), down = Math.max(...words.map(w => w.y1)) + 2 * L.h - Math.min(...right.map(w => w.y0)), over = Y[2].x - Y[0].x;
+  return [...words.filter(w => !moved.has(w.x0 + "|" + w.y0) && !(w.x0 > cut && mid(w) > cut && w.y0 >= Math.min(...Y.map(y => y.y0)) - L.h)), ...right.map(w => ({ ...w, x0: w.x0 - over, x1: w.x1 - over, y0: w.y0 + down, y1: w.y1 + down }))];
 }
 const SMALLEST = 20000;
 // The columns can be split between the two years in more than one plausible way (each year may have an inner column of
@@ -133,6 +146,7 @@ function parseWith(words, L, o, split) {
   // the two year headings can sit on different lines ("28 June 2025" beside "31 March / 2024"), or read "2025/26"
   const bodyRow = L.findIndex(l => /^\W*(fixed|non.?current|current|tangible|intangible) ?assets/i.test(l.w.map(w => w.t).join(" "))), Y = [];
   L.slice(0, bodyRow > 0 ? bodyRow : L.length).forEach(l => l.w.forEach((w, i) => { const y = yearOf(l, i, o.madeUp); if (y && w.x0 > width * 0.3) Y.push({ w, y: y.y, m: y.m, c: l.c }); }));
+  if (o.bare && yr && new Set(Y.map(y => y.y)).size === 1) L.slice(0, bodyRow > 0 ? bodyRow : L.length).forEach(l => { const z = Y.find(q => Math.abs(q.c - l.c) < 0.7 * H); if (z) l.w.forEach(w => { const m = w.t.match(/^(20\d\d)\d$|^\W?0(\d\d)$/), y = m ? +(m[1] || 2000 + +m[2]) : 0; if (y === z.y - 1 && z.y === yr && w.x0 > z.w.x1) Y.push({ w, y, c: l.c }); }); });
   let bestGap = Infinity;
   for (const p of Y) for (const q of Y) { if (q.w.x0 <= p.w.x1 || Math.abs(p.y - q.y) < 1 || Math.abs(p.y - q.y) > 2 || (yr && ![p.y, q.y].includes(yr)) || (yr && Math.max(p.y, q.y) !== yr)) continue;
     const gap = Math.abs(p.c - q.c) - 0.01 * (p.c + q.c); if (Math.abs(p.c - q.c) < 7 * H && gap < bestGap) { bestGap = gap; head = { a: { w: p.w, y: p.y }, b: { w: q.w, y: q.y } }; } }
@@ -159,7 +173,7 @@ function parseWith(words, L, o, split) {
   const rows = []; let unit = null, currency = "GBP";
   const lineText = l => l.w.map(w => w.t).join(" "), bodyAt = L.findIndex(l => /^\W*(fixed|non.?current|current|tangible|intangible|called up share capital not) ?(assets|paid)?/i.test(lineText(l)) && !/liabilit/i.test(lineText(l)));
   const heads = L.slice(0, bodyAt > 0 ? bodyAt : Math.max(6, Math.round(L.length * 0.3))).map(lineText).join(" \n ");
-  unit = unitOf(heads);
+  unit = unitOf(heads); if (unit === null && o.bare && /\([£€$] ?m(illions?)?\)/i.test(heads)) unit = 1e6;
   if (/(^|\s)((US)?\$|USD)/.test(heads) && !/£/.test(heads)) currency = "USD"; else if (/€|(^|\s)EUR/.test(heads) && !/£/.test(heads)) currency = "EUR";
   // ---- rows: a label, then this year's figures and last year's
   let noteX = null;
@@ -185,6 +199,7 @@ function parseWith(words, L, o, split) {
     const up = r.y - a.y, down = b ? b.y - r.y : 99 * H; if (up < 0.95 * H && up < 0.8 * down && !(rows[i - 2] && !rows[i - 2].cur.length && !rows[i - 2].prev.length && rows[i - 2].label.length > 3 && a.y - rows[i - 2].y < up)) { a.label = r.label; r.label = ""; } });
   // "Creditors: amounts falling due" with its figure, then "after more than one year" on the next line
   rows.forEach((r, i) => { if (!(r.cur.length || r.prev.length) || !/(falling|amounts?|due)$/.test(r.label)) return; const n = rows.slice(i + 1, i + 3).find(q => q.label || q.cur.length || q.prev.length); if (n && !n.cur.length && !n.prev.length && /^(due |falling due )*(within|after|in more)/.test(n.label) && n.y - r.y < 3 * H) { r.label += " " + n.label.replace(/[^a-z ]/g, "").trim(); n.label = ""; } });
+  if (o.bare) rows.forEach(r => { r.label = r.label.replace(/\b[a-z]?netassets\b/, "net assets"); });
   // ---- walk down the page
   const f = {}, pr = {}, items = { fixed: [], current: [], credShort: [], credLong: [], equity: [], currentPrior: [], currentLast: [] }, blank = { fixed: [], current: [] }; let sec = null, before = "", beforeAt = -9;
   const last = a => a.length ? a[a.length - 1] : null;
@@ -221,7 +236,8 @@ function parseWith(words, L, o, split) {
     else if (t(/net (assets|liabilit|\(?liab|\(?assets)/)) { put("net", r, net(/net .*/)); sec = "equity"; }
     else if (/^capital and reserves$/.test(own) && !has) sec = "equity";
     else if (/total equity.{0,20}liabilit/.test(own) || (has && /total equity.{0,20}liabilit/.test(s))) { /* the same as total assets, not the net assets */ }
-    else if (t(/total (shareholders?|members?|equity)|shareholders?.{0,3} ?(funds|deficit|equity)|members.{0,3} (funds|interests)|equity shareholders|total equity|capital employed|^capital and reserves$/)) { if (!/attributable/.test(own)) put("equity", r, net(/deficit/)); }
+    else if (t(/total (shareholders?|members?|equity)|shareholders?.{0,3} ?(funds|deficit|equity)|members.{0,3} (funds|interests)|equity shareholders|total equity|capital employed|^capital and reserves$/)) { if (o.bare && has && !/total|equity|funds|deficit|interests|employed/.test(own)) { sec = "equity"; if (/profit (and|&) loss|retained/.test(own)) put("reserve", r); } else if (!/attributable/.test(own)) put("equity", r, net(/deficit/)); else if (has) f.owners = last(r.cur); }
+    else if (o.bare && has && /^equity attributable to (the )?(share|equity ?|ordinary share)holders/.test(own)) f.owners = last(r.cur);
     else if (t(/^capital and reserves|^equity$|^reserves$/) && !has) sec = "equity";
     else if (t(/profit (and|&) loss|p ?& ?l|retained (earnings|profit|loss)|accumulated (loss|deficit|profit)|income and expenditure|revenue reserve/)) { if (sec === "equity" || !sec) put("reserve", r); }
     else if (has && /^prepayments (and|&) accrued/.test(own) && (sec !== "current" || blank.current.length || rows.some((q, j) => j < idx && /^current assets/.test(q.label) && q.cur.length))) f.prepaid = last(r.cur);
@@ -261,6 +277,15 @@ function parseWith(words, L, o, split) {
   const under2 = {}; if (o.bare) rows.forEach((r, i) => { const m = !r.cur.length && !r.prev.length && r.label.match(/^(non.?)?current liabilit(y|ies)$/); if (!m) return; let n = 0, v = null;
     for (const q of rows.slice(i + 1, i + 20)) { const x = last(q.cur), bare = q.label.replace(/[^a-z]/g, "").length < 3; if (!bare && (/^(total|net) |^(non.?)?current |^equity|^capital|^shareholders/.test(q.label))) break; if (x === null) continue; if (!bare) { if (v !== null) break; n++; } else if (n > 1 && x) v = abs(x); }
     if (v !== null) under2[m[1] ? "long" : "short"] = v; });
+  if (o.bare) {
+    // things held for sale stand on a line of their own beside the current assets and the debts: counted with them when the totals say so
+    for (const q of rows) { const v = last(q.cur); if (!v || !/held for sale/.test(q.label)) continue; const debt = /liabilit/.test(q.label);
+      if (!debt && ["fixed", "current", "ta"].every(k => k in f) && !near(f.fixed + f.current, f.ta) && near(f.fixed + f.current + abs(v), f.ta)) f.current += abs(v);
+      if (debt && ["credShort", "credLong", "tl"].every(k => k in f) && !near(f.credShort + f.credLong, f.tl) && near(f.credShort + f.credLong + abs(v), f.tl)) f.credShort += abs(v); }
+    if (!("net" in f) && !("equity" in f) && "owners" in f && !("nci" in f) && "ta" in f && "tl" in f && near(f.ta - f.tl, f.owners)) f.net = f.equity = f.owners;
+    // debts and shareholders' money both printed in brackets, and the total of the second with no words beside it
+    if (!("net" in f) && !("equity" in f) && "ta" in f && "tl" in f) { const i = rows.findIndex(r => /^equity$/.test(r.label) && !r.cur.length); if (i > 0) { let n = 0; for (const q of rows.slice(i + 1, i + 12)) { const v = last(q.cur); if (/liabilit/.test(q.label)) break; if (v === null) continue; if (q.label.replace(/[^a-z]/g, "").length > 2) n++; else if (n > 1 && near(f.ta - f.tl, abs(v))) { f.net = f.equity = f.ta - f.tl; break; } } } }
+  }
   const C = { fixed: [], current: [], credShort: [], credLong: [], provisions: [] };
   const add = (k, v, d) => { if (v === null || v === undefined || !Number.isFinite(v)) return; const h = C[k].find(c => c.v === v); if (h) { if (!d) h.d = null; } else C[k].push({ v, d: d || null }); };
   add("fixed", f.fixed); blank.fixed.forEach(v => add("fixed", v)); if (items.fixed.length) { add("fixed", sum(items.fixed), "items"); if (items.fixed.length === 1) add("fixed", items.fixed[0]); }
@@ -288,6 +313,8 @@ function parseWith(words, L, o, split) {
   // a group's own shareholders and outside owners of its subsidiaries together own its net assets
   if ("net" in f && "equity" in f && "nci" in f && !near(f.net, f.equity) && near(f.equity + f.nci, f.net)) f.equity = f.net;
   if ("net" in f && "equity" in f && oneDigit(f.net, f.equity) && items.equity.length > 1) { if (near(sum(items.equity), f.net)) f.equity = f.net; }
+  // the owners' share misread by one digit, on a page where total assets less total debts is exactly the net assets printed
+  if (o.bare && ["net", "equity", "nci", "ta", "tl"].every(k => k in f) && near(f.ta - f.tl, f.net) && oneDigit(f.equity, f.net - f.nci)) f.equity = f.net;
   if (!("net" in f) && "equity" in f) { f.net = f.equity; derived.net = "equity"; }
   const test = (a, c, l, g, p) => { const q = {}; const e = f.prepaid || 0; q.adds = near(a.v + c.v + e - l.v - g.v - p.v, f.net);
     if ("equity" in f && derived.net !== "equity") q.equity = near(f.equity, f.net);
@@ -473,5 +500,5 @@ async function readPdf(bytes, opts) {
   if (best) { out.page = best.k; return done(best.r); }
   return done(null);
 }
-return { number, lines, pageScore, basisOf, sheetBasis, parseBalanceSheet, staffNumbers, staffLines, profitLoss, incomeFrom, gcHeading, readPdf, LIB };
+return { number, lines, beside, parseEither, pageScore, basisOf, sheetBasis, parseBalanceSheet, staffNumbers, staffLines, profitLoss, incomeFrom, gcHeading, readPdf, LIB };
 });
