@@ -83,7 +83,7 @@ for (const c of JSON.parse(fs.readFileSync(new URL("./fixtures/big_totals.json",
   const page = swap => c.words.map(w => ({ t: swap && w[0].replace(/[()]/g, "") === swap ? w[0].replace(/\d/, d => (+d + 1) % 10) : w[0], x0: w[1], y0: w[2], x1: w[3], y1: w[4] })), o = { madeUp: c.madeUp, group: c.group, full: true }, r = P.parseBalanceSheet(page(), o);
   is([r.ok, ...Object.keys(c.bs).map(k => r.balanceSheet[k])], [true, ...Object.values(c.bs)], `${c.name}: debts totalled without words`);
   const show = v => (Math.abs(v) / r.unit).toLocaleString("en-GB", { minimumFractionDigits: r.unit === 1e6 && v % 1e6 ? 1 : 0 });
-  for (const k of ["fixed", "credShort", "credLong"]) is(P.parseBalanceSheet(page(show(c.bs[k])), o).ok, false, `${c.name}: refused when its ${k} total is misread`);
+  for (const k of ["fixed", "credShort", "credLong"]) { const q = P.parseBalanceSheet(page(show(c.bs[k])), o); is(q.ok ? Object.keys(c.bs).map(j => q.balanceSheet[j]) : "refused", q.ok ? Object.values(c.bs) : "refused", `${c.name}: its ${k} total misread is refused, or put right from its own lines`); }
 }
 
 for (const b of bad) console.log("  FAIL", b); console.log(`${n - bad.length} of ${n} checks`, bad.length ? "FAIL" : "PASS"); process.exit(bad.length ? 1 : 0);
