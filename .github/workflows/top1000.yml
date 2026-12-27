@@ -2,15 +2,19 @@ name: top1000
 on: { push: { branches: [top1000], paths: [top1000/GO] } }
 permissions: { contents: write }
 jobs:
-  go:
+  read:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 350
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: python top1000/match.py
-      - run: |
-          cp brands.json /tmp/; git config user.name "runway-data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git fetch origin top1000-data 2>/dev/null; then git checkout -f -B top1000-data FETCH_HEAD; else git checkout --orphan top1000-data; git rm -rfq .; fi
-          cp /tmp/brands.json .; git add brands.json; git commit -qm "Household names"; git push -q origin top1000-data
+      - run: pip install playwright pymupdf pillow && python -m playwright install --with-deps chromium
+      - run: sleep $(( ${{ matrix.part }} * 15 )); python top1000/read.py ${{ matrix.part }} 46 335
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "read-${{ matrix.part }}", path: "out-*.jsonl" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "img-${{ matrix.part }}", path: "img" }
