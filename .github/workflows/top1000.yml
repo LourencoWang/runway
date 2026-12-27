@@ -9,8 +9,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: python top1000/list.py
+      - run: python top1000/match.py
       - run: |
-          cp list.json /tmp/; git config user.name "runway-data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp brands.json /tmp/; git config user.name "runway-data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git fetch origin top1000-data 2>/dev/null; then git checkout -f -B top1000-data FETCH_HEAD; else git checkout --orphan top1000-data; git rm -rfq .; fi
-          cp /tmp/list.json .; git add list.json; git commit -qm "Candidate list"; git push -q origin top1000-data
+          cp /tmp/brands.json .; git add brands.json; git commit -qm "Household names"; git push -q origin top1000-data
