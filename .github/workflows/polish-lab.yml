@@ -2,29 +2,15 @@ name: polish-lab
 on: { push: { branches: [polish-reader], paths: [polish_lab/GO] } }
 permissions: { contents: write }
 jobs:
-  read:
+  live:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    strategy: { fail-fast: false, matrix: { part: [0] } }
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install playwright && python -m playwright install --with-deps chromium
-      - run: python polish_lab/run.py ${{ matrix.part }} 105
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "out-${{ matrix.part }}", path: "out-*.jsonl" }
-  save:
-    needs: read
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { pattern: "out-*", path: res, merge-multiple: true }
       - run: |
-          cat res/*.jsonl | gzip -9 > /tmp/run.jsonl.gz
+          python polish_lab/live.py; mkdir -p /tmp/o && cp live* /tmp/o/
           git config user.name "runway-data-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git fetch origin polish-reader-data 2>/dev/null; then git checkout -f -B polish-reader-data FETCH_HEAD; else git checkout --orphan polish-reader-data; git rm -rfq .; fi
-          cp /tmp/run.jsonl.gz "run-${GITHUB_RUN_NUMBER}.jsonl.gz"; git add run-*.jsonl.gz; git commit -qm "Long report reading results"; git push -q origin polish-reader-data
+          git fetch origin polish-reader-data; git checkout -f -B polish-reader-data FETCH_HEAD; mkdir -p live; cp /tmp/o/* live/; git add live; git commit -qm "Live check"; git push -q origin polish-reader-data
