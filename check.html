@@ -599,7 +599,7 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
 <script src="model/engine.js?v=53"></script>
 <script src="assets/data/benchmarks.js"></script>
 <script src="assets/score-core.js?v=60"></script>
-<script src="assets/scan.js?v=7"></script>
+<script src="assets/scan.js?v=9"></script>
 <script src="assets/resolve.js"></script>
 <script>
 {
@@ -1302,7 +1302,7 @@ async function searchName(q, seq = ++LOOKUP_SEQ) {
 const rateable = d => { const sec = E.sectorOf(d.company.sics); return E.covered(sec, { big: null }) || v5Only(sec) || RunwayScan.bigKind(d); };   // no wait for a sector that isn't rated
 async function readScan(d, seq) {
   if (!RunwayScan.is(d) || !rateable(d)) return null;
-  $("cnMsg").innerHTML = `<b class="scanname">${esc(d.company.name)}</b><span class="scanline">${d.balanceSheet ? "It's a group, so RunwayCheck is reading the whole group's figures from the filed PDF." : "Its accounts are only available as a scanned PDF, so RunwayCheck is reading them now."} This can take up to a minute.</span><span class="scantrack"><i id="scanBar"></i></span><span class="scanstep" id="scanStep"></span><button type="button" class="scanskip" id="scanSkip">${d.balanceSheet ? "Skip" : "Skip and type the figures in"}</button>`;
+  $("cnMsg").innerHTML = `<b class="scanname">${esc(d.company.name)}</b><span class="scanline">${d.balanceSheet ? "It's a group, so RunwayCheck is reading the whole group's figures from the filed PDF." : "Its accounts are only available as a scanned PDF, so RunwayCheck is reading them now."} This can take a minute, or two for a long annual report.</span><span class="scantrack"><i id="scanBar"></i></span><span class="scanstep" id="scanStep"></span><button type="button" class="scanskip" id="scanSkip">${d.balanceSheet ? "Skip" : "Skip and type the figures in"}</button>`;
   const stop = new Promise(ok => $("scanSkip").addEventListener("click", () => ok({ ok: false, skipped: true })));
   return RunwayScan.read(d, { api: LOOKUP_URL, stop, say: (step, pct) => { if (seq !== LOOKUP_SEQ || !$("scanStep")) return; $("scanStep").textContent = step; $("scanBar").style.width = pct + "%"; } });
 }
@@ -1370,7 +1370,7 @@ async function lookupCompany() {
     SHARED_ON = null;
     if (FOUND_ON && String(d.company.number).replace(/^0+/, "") === String(FOUND_ON.number).replace(/^0+/, "")) parts.push(FOUND_ON.mismatch ? `Careful: this company's number is on the website you pasted${FOUND_ON.page ? ` (on ${FOUND_ON.page})` : ""}, but its name doesn't match the website, so it may be a partner or a different company. Check it's the one you meant, or search by the company's name.` : `Found from the website you pasted${FOUND_ON.page ? ` (the number was on ${FOUND_ON.page})` : ""}. Check this is the company you meant.`);
     FOUND_ON = null;
-    if (!d.balanceSheet) parts.unshift(pdf ? `No score yet: ${pdf.skipped ? "you skipped reading the scanned accounts" : "the scanned accounts couldn't be read with confidence, so RunwayCheck isn't guessing"}. Type the figures in below from the filed accounts.` : "No score yet: the balance sheet couldn't be read automatically, so type the figures in from the accounts below.");
+    if (!d.balanceSheet) parts.unshift(pdf ? `No score yet: ${pdf.skipped ? "you skipped reading the scanned accounts" : pdf.none ? "Companies House has no PDF of these accounts for RunwayCheck to read" : pdf.slow ? "reading the scanned accounts took too long" : "the scanned accounts couldn't be read with confidence, so RunwayCheck isn't guessing"}. Type the figures in below from the filed accounts.` : "No score yet: the balance sheet couldn't be read automatically, so type the figures in from the accounts below.");
     // the routine part (where the figures came from, what to check) folds away, so on a phone the score comes into view first;
     // anything specific to this company (old accounts, its status, accounts that couldn't be read) stays in sight
     const routine = parts.splice(d.balanceSheet ? 0 : 1, todo.length ? 4 : 3); if (pdf && pdf.ok) parts.unshift(`Read from a scanned PDF (page ${pdf.page} of ${pdf.pages}). The figures add up, but check them against the filed accounts before relying on them.`);   // (a missing balance sheet's note goes first and stays)

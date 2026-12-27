@@ -78,7 +78,8 @@ function sheetBasis(words, madeUp, title) {
 // opts: madeUp (year end), swap (last year's figures), group: these are group accounts, so only the whole group's sheet will do;
 // assumeGroup: the caller has other evidence that a sheet whose title doesn't say is the group's; full: full or group accounts
 function parseBalanceSheet(words, opts) {
-  const o = opts || {}, b = sheetBasis(words, o.madeUp), use = o.group && b.words ? b.words : words, r = parseEither(use, o);
+  const o = opts || {}, b = sheetBasis(words, o.madeUp), use = o.group && b.words ? b.words : words; let r = parseEither(use, o);
+  if (!r.ok && (o.group || o.full)) { const q = parseEither(use, { ...o, bare: true }); if (q.ok) r = q; }   // a second try, for totals with no words beside them
   r.basis = b.basis === "both" ? null : b.basis || (o.group ? (o.assumeGroup ? "group" : null) : "company"); r.words = use;
   // full and group accounts are filed by companies too big for this to be pounds: the page is in thousands or millions but the reader missed it
   if (r.ok && (o.full || o.group) && r.unit === 1 && (r.balanceSheet.fixed || 0) + (r.balanceSheet.current || 0) < SMALLEST) { r.ok = false; r.why.push("the figures are too small to be in pounds"); }
@@ -255,6 +256,11 @@ function parseWith(words, L, o, split) {
     for (const q of rows.slice(i + 1, i + 20)) { const v = last(q.cur), bare = q.label.replace(/[^a-z]/g, "").length < 3; if (v === null) { if (/liabilit(y|ies)$|assets$|^equity/.test(q.label) && !q.prev.length) return; continue; }
       if (bare && run.length > 1 && near(sum(run), v)) { block[/^current/.test(m[0]) ? "short" : /^non/.test(m[0]) ? "long" : "equity"] = /^(eq|ca)/.test(m[0]) ? v : abs(v); return; } if (bare || /^total|^net /.test(q.label)) return; run.push(v); } });
   if (block.equity && !("net" in f) && !("equity" in f)) f.net = f.equity = block.equity;
+  // the total under "Current liabilities" or "Non-current liabilities" that has no words beside it, as big groups print it. Its lines
+  // may hold a misread figure, so it is believed only when the whole balance closes with every figure read off the page (closes, below)
+  const under2 = {}; if (o.bare) rows.forEach((r, i) => { const m = !r.cur.length && !r.prev.length && r.label.match(/^(non.?)?current liabilit(y|ies)$/); if (!m) return; let n = 0, v = null;
+    for (const q of rows.slice(i + 1, i + 20)) { const x = last(q.cur), bare = q.label.replace(/[^a-z]/g, "").length < 3; if (!bare && (/^(total|net) |^(non.?)?current |^equity|^capital|^shareholders/.test(q.label))) break; if (x === null) continue; if (!bare) { if (v !== null) break; n++; } else if (n > 1 && x) v = abs(x); }
+    if (v !== null) under2[m[1] ? "long" : "short"] = v; });
   const C = { fixed: [], current: [], credShort: [], credLong: [], provisions: [] };
   const add = (k, v, d) => { if (v === null || v === undefined || !Number.isFinite(v)) return; const h = C[k].find(c => c.v === v); if (h) { if (!d) h.d = null; } else C[k].push({ v, d: d || null }); };
   add("fixed", f.fixed); blank.fixed.forEach(v => add("fixed", v)); if (items.fixed.length) { add("fixed", sum(items.fixed), "items"); if (items.fixed.length === 1) add("fixed", items.fixed[0]); }
@@ -272,6 +278,7 @@ function parseWith(words, L, o, split) {
   const noCurrent = !/debtor|receivable|cash|stocks?\b|inventor|prepay/.test(low) && !/(^|\n)\W*(total )?current assets/.test(low); if (noCurrent && !C.current.length) add("current", 0);
   // debts in the layout big groups use: a heading, its lines, and their total with no words beside it. Counted only when the lines add up to it
   if (block.short) add("credShort", block.short); if (block.long) add("credLong", block.long);
+  if (under2.short) add("credShort", under2.short); if (under2.long) add("credLong", under2.long);
   add("credLong", 0); add("provisions", f.provisions); add("provisions", 0); if (f.pension) add("provisions", (f.provisions || 0) - f.pension);
   const oneDigit = (u, v) => { const p = String(Math.abs(u)), q = String(Math.abs(v)); return u !== v && p.length === q.length && p.length > 3 && [...p].filter((x, i) => x !== q[i]).length === 1; };
   for (const [k, w] of [["credShort", "current" in f && "nca" in f ? f.current - f.nca : NaN], ["current", "nca" in f && "credShort" in f ? f.nca + f.credShort : NaN]]) if (k in f && oneDigit(f[k], w)) { const h = C[k].find(c => c.v === w); if (h && h.d === "nca") h.d = "digit"; }
@@ -312,7 +319,9 @@ function parseWith(words, L, o, split) {
   const plain = win && checks.adds && checks.equity && !win.c.d && !win.l.d && win.a.v === 0 && win.g.v === 0 && win.p.v === 0 && !/fixed assets|non.?current|tangible|after more|provision/.test(low);
   const fixedDigit = win && [win.c, win.l].filter(z => z.d === "digit").length === 1 && checks.adds && checks.talcl && checks.equity && !win.a.d && items.current.length > 0 && near(sum(items.current), win.c.v) && (items.current.length > 1 || blank.current.some(v => near(v, win.c.v)));
   if (win && [win.c, win.l].some(z => z.d && z.d !== "items" && !(z.d === "digit" && fixedDigit))) why.push("current assets or short-term debts weren't read directly");
-  if (win && !(checks.nca || fixedDigit || plain || (checks.talcl && checks.currentItems && checks.adds && !win.c.d && !win.l.d && (win.l.v === f.credShort0 || win.l.v === 0 && noShort) && (checks.fixedItems || (win.a.v === 0 && !/fixed assets|non.?current assets|tangible/.test(low)))) || (noDebts && checks.adds && checks.currentItems && win.a.v === 0) || (checks.ta && (checks.credItems || (checks.tl && win.l.v === f.credShort0 && win.l.v !== 0))))) why.push("nothing on the page confirms current assets and short-term debts");
+  // five figures, each read off the page on its own, that close to the last digit printed: nothing here was worked out from another
+  const closes = win && checks.adds && !wrong.length && ![win.a, win.c, win.l, win.g, win.p].some(z => z.d) && under2.short === win.l.v && under2.long === win.g.v && win.p.v === 0 && win.a.v > 0 && win.g.v > 0 && (checks.fixedItems || checks.currentItems || checks.ta || checks.talcl);
+  if (win && !(checks.nca || fixedDigit || plain || closes || (checks.talcl && checks.currentItems && checks.adds && checks.credItems && !win.c.d && !win.l.d && checks.fixedItems) || (checks.talcl && checks.currentItems && checks.adds && !win.c.d && !win.l.d && (win.l.v === f.credShort0 || win.l.v === 0 && noShort) && (checks.fixedItems || (win.a.v === 0 && !/fixed assets|non.?current assets|tangible/.test(low)))) || (noDebts && checks.adds && checks.currentItems && win.a.v === 0) || (checks.ta && (checks.credItems || (checks.tl && win.l.v === f.credShort0 && win.l.v !== 0))))) why.push("nothing on the page confirms current assets and short-term debts");
   if (win && items.current.length > 1 && !checks.currentItems && !(win.c.d === "items" && (checks.nca || checks.ta))) why.push("the lines under current assets don't add up to their total");
   // one line under current assets: it must be the same as their total, which other sums have confirmed
   if (win && items.current.length === 1) for (const k of ["stocks", "debtors", "cash"]) if (k in f && !near(f[k], win.c.v)) { if (oneDigit(f[k], win.c.v)) f[k] = win.c.v; else delete f[k]; }
@@ -399,7 +408,7 @@ function incomeFrom(pages, o) {
 const GC_LINE = /^\W*(\w{1,3}\W+)?material uncertaint(y|ies) (related|relating|in relation) to (the )?going concern\W*(\w{1,2}\W*)?$/i;
 const gcHeading = textLines => textLines.some((l, i) => GC_LINE.test(l.trim()) && !/\b(not|no|nothing)\b[^.]{0,60}(material uncertaint|to report)/i.test(textLines.slice(i + 1, i + 5).join(" ")));
 async function readPdf(bytes, opts) {
-  const o = { ...opts }, lib = { ...LIB, ...(o.lib || {}) }, say = o.onProgress || (() => {}), t0 = performance.now(), maxPages = o.maxPages || 160;
+  const o = { ...opts }, lib = { ...LIB, ...(o.lib || {}) }, say = o.onProgress || (() => {}), t0 = performance.now(), maxPages = o.maxPages || 400;
   const pdfjs = await import(lib.pdf); pdfjs.GlobalWorkerOptions.workerSrc = lib.pdfWorker;
   if (/^https?:/.test(lib.pdfWorker) && new URL(lib.pdfWorker).origin !== location.origin) pdfjs.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([`import "${lib.pdfWorker}";`], { type: "text/javascript" }));
   const pdf = await pdfjs.getDocument({ data: bytes, isEvalSupported: false }).promise, N = Math.min(pdf.numPages, maxPages);
@@ -443,14 +452,18 @@ async function readPdf(bytes, opts) {
     D.gc = out.gc;
     D.staff = staffNumbers(staffLines(lines(ws).map(l => l.w.map(w => w.t).join(" ")), out.page), o.madeUp); let nx = out.page + 1; const lastP = Math.min(N, out.page + 24), got = [];
     await Promise.all(Q.map(async w => { while (!D.staff && nx <= lastP) { const k = nx++, { data } = await w.recognize(await draw(k, 120), {}, { text: true }); if (gcHeading(data.text.split("\n"))) D.gc = out.gc = 1; got[k] = staffLines(data.text.split("\n"), k); const r = staffNumbers(got[k], o.madeUp); if (r && r.cur !== null && !D.staff) D.staff = r; } })); };
-  const jobs = [];
-  await Promise.all(Q.map(async w => { while (next <= N && !stop) { const k = next++; say(`Looking for the balance sheet: page ${k} of ${pdf.numPages}`); const { data } = await w.recognize(await draw(k, 100, 0.4), {}, { text: true }); tops[k] = data.text; if (o.keep) (out.tops || (out.tops = {}))[k] = data.text.replace(/\s+/g, " ").slice(0, 160);
+  const jobs = [], from = N > 60 ? Math.floor(N * .3) : 0, order = Array.from({ length: N }, (_, i) => (i + from) % N + 1);   // a long annual report has its accounts in the later part: look there first
+  // in a long report the search waits while a likely page is read with care: they share one computer, and it is usually the right page
+  let hold = null; const long = N > 60;
+  await Promise.all(Q.map(async w => { while (next <= N && !stop) { if (hold) { await hold; if (stop) break; } const at = next++, k = order[at - 1]; say(`Looking for the balance sheet: page ${at} of ${pdf.numPages}`); const { data } = await w.recognize(await draw(k, 100, 0.4), {}, { text: true }); tops[k] = data.text; if (o.keep) (out.tops || (out.tops = {}))[k] = data.text.replace(/\s+/g, " ").slice(0, 160);
     if (gcHeading(data.text.split("\n"))) out.gc = 1;
     const titled = TITLE.test(data.text) && !NOT_TITLE.test(data.text.slice(0, 250)), whose = o.group ? basisOf(data.text.split("\n")) : null;
     if (whose === "company" && titled && pageScore(data.text) >= 2) { companyPages.add(k); continue; }   // group accounts: the parent's own sheet is never the one wanted
     if (whose === "group" && pageScore(data.text) >= 2) groupTitled = true;
-    if (titled || (whose === "group" && pageScore(data.text) >= 2)) jobs.push(careful(k)); } }));
-  out.searchMs = Math.round(performance.now() - t0); await Promise.all(jobs); if (!stop) stop = byElimination(); if (stop && o.details) await details();
+    if (titled || (whose === "group" && pageScore(data.text) >= 2)) { const job = careful(k); jobs.push(job); if (long && pageScore(data.text) >= 2) hold = job; } } }));
+  out.searchMs = Math.round(performance.now() - t0); await Promise.all(jobs); if (!stop) stop = byElimination(); if (stop && long && big(stop)) { let near = []; for (let k = Math.max(1, out.page - 6); k <= Math.min(N, out.page + 6); k++) if (!(k in tops)) near.push(k);   // the sales and profit page is close by
+    await Promise.all(Q.map(async w => { while (near.length) { const k = near.shift(), { data } = await w.recognize(await draw(k, 100, 0.4), {}, { text: true }); tops[k] = data.text; if (gcHeading(data.text.split("\n"))) out.gc = 1; } })); }
+  if (stop && o.details) await details();
   if (stop && big(stop)) { say("Reading sales and profit"); const D = out.details, got = []; for (const k of plPages(tops)) { const { data } = await (await W)[0].recognize(await draw(k, 220), {}, { text: true, blocks: true }); if (!/turnover|revenue|operating|before tax/i.test(data.text)) continue;
     got.push({ page: k, words: wordsOf(data) }); if (o.keep) (out.pl || (out.pl = [])).push({ page: k, words: flat(got[got.length - 1].words) }); D.pl = incomeFrom(got, { ...o, page: out.page, unit: stop.unit }); if (D.pl && (!o.group || D.pl.basis === "group")) break; } }
   if (stop && o.extras) await extras(); if (stop) return done(stop);
