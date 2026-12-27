@@ -399,7 +399,7 @@ function incomeFrom(pages, o) {
 const GC_LINE = /^\W*(\w{1,3}\W+)?material uncertaint(y|ies) (related|relating|in relation) to (the )?going concern\W*(\w{1,2}\W*)?$/i;
 const gcHeading = textLines => textLines.some((l, i) => GC_LINE.test(l.trim()) && !/\b(not|no|nothing)\b[^.]{0,60}(material uncertaint|to report)/i.test(textLines.slice(i + 1, i + 5).join(" ")));
 async function readPdf(bytes, opts) {
-  const o = { ...opts }, lib = { ...LIB, ...(o.lib || {}) }, say = o.onProgress || (() => {}), t0 = performance.now(), maxPages = o.maxPages || 160;
+  const o = { ...opts }, lib = { ...LIB, ...(o.lib || {}) }, say = o.onProgress || (() => {}), t0 = performance.now(), maxPages = o.maxPages || 400;
   const pdfjs = await import(lib.pdf); pdfjs.GlobalWorkerOptions.workerSrc = lib.pdfWorker;
   if (/^https?:/.test(lib.pdfWorker) && new URL(lib.pdfWorker).origin !== location.origin) pdfjs.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([`import "${lib.pdfWorker}";`], { type: "text/javascript" }));
   const pdf = await pdfjs.getDocument({ data: bytes, isEvalSupported: false }).promise, N = Math.min(pdf.numPages, maxPages);
@@ -443,8 +443,8 @@ async function readPdf(bytes, opts) {
     D.gc = out.gc;
     D.staff = staffNumbers(staffLines(lines(ws).map(l => l.w.map(w => w.t).join(" ")), out.page), o.madeUp); let nx = out.page + 1; const lastP = Math.min(N, out.page + 24), got = [];
     await Promise.all(Q.map(async w => { while (!D.staff && nx <= lastP) { const k = nx++, { data } = await w.recognize(await draw(k, 120), {}, { text: true }); if (gcHeading(data.text.split("\n"))) D.gc = out.gc = 1; got[k] = staffLines(data.text.split("\n"), k); const r = staffNumbers(got[k], o.madeUp); if (r && r.cur !== null && !D.staff) D.staff = r; } })); };
-  const jobs = [];
-  await Promise.all(Q.map(async w => { while (next <= N && !stop) { const k = next++; say(`Looking for the balance sheet: page ${k} of ${pdf.numPages}`); const { data } = await w.recognize(await draw(k, 100, 0.4), {}, { text: true }); tops[k] = data.text; if (o.keep) (out.tops || (out.tops = {}))[k] = data.text.replace(/\s+/g, " ").slice(0, 160);
+  const jobs = [], from = N > 60 ? Math.floor(N * .3) : 0, order = Array.from({ length: N }, (_, i) => (i + from) % N + 1);   // a long annual report has its accounts in the later part: look there first
+  await Promise.all(Q.map(async w => { while (next <= N && !stop) { const at = next++, k = order[at - 1]; say(`Looking for the balance sheet: page ${at} of ${pdf.numPages}`); const { data } = await w.recognize(await draw(k, 100, 0.4), {}, { text: true }); tops[k] = data.text; if (o.keep) (out.tops || (out.tops = {}))[k] = data.text.replace(/\s+/g, " ").slice(0, 160);
     if (gcHeading(data.text.split("\n"))) out.gc = 1;
     const titled = TITLE.test(data.text) && !NOT_TITLE.test(data.text.slice(0, 250)), whose = o.group ? basisOf(data.text.split("\n")) : null;
     if (whose === "company" && titled && pageScore(data.text) >= 2) { companyPages.add(k); continue; }   // group accounts: the parent's own sheet is never the one wanted
