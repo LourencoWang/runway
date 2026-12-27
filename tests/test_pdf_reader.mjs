@@ -78,4 +78,12 @@ for (const k of ["Group", "Full"]) { const d = look(k); await win.RunwayScan.rea
   for (const z of [d, e]) is([z.filing.v5.gc_heading, z.filing.v5.read, z.scan.basis, z.balanceSheet.group], [1, false, k === "Group" ? "group" : "company", k === "Group"], `scan.js, ${k} accounts: the warning is kept without last year's figures`); }
 is(asked.map(o => [o.group, o.full]), [[true, true], [false, true]], "scan.js says when accounts are a group's, and reads each PDF once"); is(Object.keys(store), ["runway-scans-v15"], "older stored readings aren't used");
 
+// big companies' pages whose debts are totalled with no words beside the total: believed only when the whole balance closes
+for (const c of JSON.parse(fs.readFileSync(new URL("./fixtures/big_totals.json", import.meta.url)))) {
+  const page = swap => c.words.map(w => ({ t: swap && w[0].replace(/[()]/g, "") === swap ? w[0].replace(/\d/, d => (+d + 1) % 10) : w[0], x0: w[1], y0: w[2], x1: w[3], y1: w[4] })), o = { madeUp: c.madeUp, group: c.group, full: true }, r = P.parseBalanceSheet(page(), o);
+  is([r.ok, ...Object.keys(c.bs).map(k => r.balanceSheet[k])], [true, ...Object.values(c.bs)], `${c.name}: debts totalled without words`);
+  const show = v => (Math.abs(v) / r.unit).toLocaleString("en-GB", { minimumFractionDigits: r.unit === 1e6 && v % 1e6 ? 1 : 0 });
+  for (const k of ["fixed", "credShort", "credLong"]) is(P.parseBalanceSheet(page(show(c.bs[k])), o).ok, false, `${c.name}: refused when its ${k} total is misread`);
+}
+
 for (const b of bad) console.log("  FAIL", b); console.log(`${n - bad.length} of ${n} checks`, bad.length ? "FAIL" : "PASS"); process.exit(bad.length ? 1 : 0);

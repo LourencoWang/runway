@@ -3,7 +3,7 @@
 // when they add up. Results are kept in this browser, so a company's PDF is read once per set of accounts. One PDF at a time.
 (function () {
 "use strict";
-const READER = "assets/pdf-reader.js?v=14", KEY = "runway-scans-v15", KEEP = 80, NOTE = /filed as a PDF or on paper/;
+const READER = "assets/pdf-reader.js?v=15", KEY = "runway-scans-v15", KEEP = 80, NOTE = /filed as a PDF or on paper/;
 let last = Promise.resolve();
 const store = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } };
 function keep(id, v) { try { const s = store(); s[id] = { ...v, at: Date.now() }; const k = Object.keys(s).sort((a, b) => s[b].at - s[a].at); for (const x of k.slice(KEEP)) delete s[x]; localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
@@ -29,12 +29,12 @@ async function read(d, o) {
   const say = o.say || (() => {}), stop = o.stop || new Promise(() => {}); let ended = false;
   const work = async () => { if (ended) return { ok: false };
     say("Getting the accounts from Companies House", 6); await reader();
-    const r = await fetch(`${o.api}/accounts-pdf?company=${encodeURIComponent(d.company.number)}`); if (!r.ok) return { ok: false };
+    const r = await fetch(`${o.api}/accounts-pdf?company=${encodeURIComponent(d.company.number)}`); if (!r.ok) return { ok: false, none: r.status === 404 };
     const madeUp = r.headers.get("X-Made-Up"); if (madeUp && madeUp !== d.filing.madeUp) return { ok: false };
     say("Opening the scan", 14);
     return RunwayPdf.readPdf(new Uint8Array(await r.arrayBuffer()), { madeUp: d.filing.madeUp, details: true, group: groupKind(d), full: ["Full", "Group", "Subsidiary, audit exempt"].includes(d.filing.kindLabel), bigFrom: bigKind(d) ? RunwayScore.BIG.M.min_assets : 0, onProgress: m => { if (/staff|sales/.test(m) && !ended) say(m, 86); const k = m.match(/page (\d+) of (\d+)/); if (k && !ended) say(`Looking for the balance sheet: page ${k[1]} of ${k[2]}`, 18 + 60 * k[1] / k[2]); } });
   };
-  const turn = last.catch(() => {}).then(() => Promise.race([work().catch(() => ({ ok: false })), stop, new Promise(ok => setTimeout(() => ok({ ok: false, slow: true }), 150000))]));
+  const turn = last.catch(() => {}).then(() => Promise.race([work().catch(() => ({ ok: false })), stop, new Promise(ok => setTimeout(() => ok({ ok: false, slow: true }), 240000))]));
   last = turn;
   const x = await Promise.race([turn, stop]); ended = true;
   if (!x || !x.ok) return x || { ok: false };
