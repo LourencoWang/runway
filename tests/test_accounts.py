@@ -191,6 +191,8 @@ with sync_playwright() as p:
     pg.goto(f"{BASE}/accuracy.html#access_token={JWT}&expires_at={EXP}&expires_in=3600&refresh_token=fake-refresh&token_type=bearer&type=magiclink")
     pg.wait_for_function("document.getElementById('acctLink').textContent === 'My companies'", timeout=5000)
     check(link(pg) == ["My companies", "/companies.html"], "back from the email link: header shows My companies")
+    try: pg.wait_for_function("!/#$|access_token/.test(location.href)", timeout=3000)   # tidied a moment after the header changes
+    except Exception: pass
     check("access_token" not in pg.url and not pg.url.endswith("#"), f"the sign-in tokens are removed from the address ({pg.url[-40:]})")
     check(pg.evaluate(f"!!localStorage.getItem({json.dumps(STORE)})"), "the session is kept for next time")
     ctx.close()
