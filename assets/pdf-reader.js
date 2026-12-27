@@ -453,13 +453,17 @@ async function readPdf(bytes, opts) {
     D.staff = staffNumbers(staffLines(lines(ws).map(l => l.w.map(w => w.t).join(" ")), out.page), o.madeUp); let nx = out.page + 1; const lastP = Math.min(N, out.page + 24), got = [];
     await Promise.all(Q.map(async w => { while (!D.staff && nx <= lastP) { const k = nx++, { data } = await w.recognize(await draw(k, 120), {}, { text: true }); if (gcHeading(data.text.split("\n"))) D.gc = out.gc = 1; got[k] = staffLines(data.text.split("\n"), k); const r = staffNumbers(got[k], o.madeUp); if (r && r.cur !== null && !D.staff) D.staff = r; } })); };
   const jobs = [], from = N > 60 ? Math.floor(N * .3) : 0, order = Array.from({ length: N }, (_, i) => (i + from) % N + 1);   // a long annual report has its accounts in the later part: look there first
-  await Promise.all(Q.map(async w => { while (next <= N && !stop) { const at = next++, k = order[at - 1]; say(`Looking for the balance sheet: page ${at} of ${pdf.numPages}`); const { data } = await w.recognize(await draw(k, 100, 0.4), {}, { text: true }); tops[k] = data.text; if (o.keep) (out.tops || (out.tops = {}))[k] = data.text.replace(/\s+/g, " ").slice(0, 160);
+  // in a long report the search waits while a likely page is read with care: they share one computer, and it is usually the right page
+  let hold = null; const long = N > 60;
+  await Promise.all(Q.map(async w => { while (next <= N && !stop) { if (hold) { await hold; if (stop) break; } const at = next++, k = order[at - 1]; say(`Looking for the balance sheet: page ${at} of ${pdf.numPages}`); const { data } = await w.recognize(await draw(k, 100, 0.4), {}, { text: true }); tops[k] = data.text; if (o.keep) (out.tops || (out.tops = {}))[k] = data.text.replace(/\s+/g, " ").slice(0, 160);
     if (gcHeading(data.text.split("\n"))) out.gc = 1;
     const titled = TITLE.test(data.text) && !NOT_TITLE.test(data.text.slice(0, 250)), whose = o.group ? basisOf(data.text.split("\n")) : null;
     if (whose === "company" && titled && pageScore(data.text) >= 2) { companyPages.add(k); continue; }   // group accounts: the parent's own sheet is never the one wanted
     if (whose === "group" && pageScore(data.text) >= 2) groupTitled = true;
-    if (titled || (whose === "group" && pageScore(data.text) >= 2)) jobs.push(careful(k)); } }));
-  out.searchMs = Math.round(performance.now() - t0); await Promise.all(jobs); if (!stop) stop = byElimination(); if (stop && o.details) await details();
+    if (titled || (whose === "group" && pageScore(data.text) >= 2)) { const job = careful(k); jobs.push(job); if (long && pageScore(data.text) >= 2) hold = job; } } }));
+  out.searchMs = Math.round(performance.now() - t0); await Promise.all(jobs); if (!stop) stop = byElimination(); if (stop && long && big(stop)) { let near = []; for (let k = Math.max(1, out.page - 6); k <= Math.min(N, out.page + 6); k++) if (!(k in tops)) near.push(k);   // the sales and profit page is close by
+    await Promise.all(Q.map(async w => { while (near.length) { const k = near.shift(), { data } = await w.recognize(await draw(k, 100, 0.4), {}, { text: true }); tops[k] = data.text; if (gcHeading(data.text.split("\n"))) out.gc = 1; } })); }
+  if (stop && o.details) await details();
   if (stop && big(stop)) { say("Reading sales and profit"); const D = out.details, got = []; for (const k of plPages(tops)) { const { data } = await (await W)[0].recognize(await draw(k, 220), {}, { text: true, blocks: true }); if (!/turnover|revenue|operating|before tax/i.test(data.text)) continue;
     got.push({ page: k, words: wordsOf(data) }); if (o.keep) (out.pl || (out.pl = [])).push({ page: k, words: flat(got[got.length - 1].words) }); D.pl = incomeFrom(got, { ...o, page: out.page, unit: stop.unit }); if (D.pl && (!o.group || D.pl.basis === "group")) break; } }
   if (stop && o.extras) await extras(); if (stop) return done(stop);
