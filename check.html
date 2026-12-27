@@ -1364,7 +1364,7 @@ async function lookupCompany() {
     if (todo.length) parts.push(`Still to type in from the accounts, if they show it: ${todo.join(", ")}.`);
     parts.push("Set the going concern answer yourself.");
     if (stale(madeUp, d.company.accountsDue)) parts.push(`These accounts are made up to ${fmtDate(madeUp)}, over 18 months ago${d.company.accountsDue ? `, and newer accounts were due by ${fmtDate(d.company.accountsDue)}` : ""}, so the score may be out of date.`);
-    parts.push(...(d.notes || []).map(t => t.replace(/^Companies House lists this company as (.+)\.$/, (m, st) => STATUS_PHRASE[st] ? `Companies House says this company ${STATUS_PHRASE[st]}.` : m)));
+    parts.push(...(d.notes || []).filter(t => !(pdf && /filed as a PDF or on paper/.test(t))).map(t => t.replace(/^Companies House lists this company as (.+)\.$/, (m, st) => STATUS_PHRASE[st] ? `Companies House says this company ${STATUS_PHRASE[st]}.` : m)));
     if (d.company.status && d.company.status !== "active") parts.push("The score describes its last accounts, not its current state.");
     if (SHARED_ON && SHARED_ON < todayISO() && String(d.company.number).replace(/^0+/, "") === SHARED0.replace(/^0+/, "")) parts.push(`This link was shared on ${fmtDate(SHARED_ON)}. RunwayCheck works the score out again whenever a link is opened, so it can differ from what was shown that day.`);
     SHARED_ON = null;
