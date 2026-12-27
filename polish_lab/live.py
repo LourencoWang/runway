@@ -1,13 +1,12 @@
-# opens the live site as a visitor and checks a few companies end to end
-import time,json
+import json
 from playwright.sync_api import sync_playwright
 out=[]
 with sync_playwright() as p:
     b=p.chromium.launch()
-    for i,c in enumerate(['04190816','04412362','04006623','00741598','07476617','06759752','02099533','05202036']):
-        g=b.new_page(viewport={'width':1360,'height':900});errs=[];g.on('pageerror',lambda e:errs.append(str(e)[:150]));t=time.time();g.goto('https://runwaycheck.co.uk/check.html?company='+c)
-        try:g.wait_for_function("!document.body.classList.contains('busy') && document.getElementById('cn').value && !document.getElementById('scanStep')",timeout=320000)
-        except Exception as e:errs.append('timeout')
-        g.wait_for_timeout(2500);x=g.evaluate("document.querySelector('main').innerText.replace(/\\s+/g,' ')");k=x.find('Failure risk ');out.append({'c':c,'s':round(time.time()-t),'errs':errs,'head':x[:420],'risk':x[k:k+520]});g.screenshot(path=f'live-{c}.png');g.close();time.sleep(15)
-    g=b.new_page(viewport={'width':1360,'height':900});g.goto('https://runwaycheck.co.uk/');g.wait_for_timeout(1500);g.screenshot(path='live-home.png',full_page=True)
-json.dump(out,open('live.json','w'),indent=1)
+    for w in(1360,390):
+        for q in('','accuracy.html','faq.html','status.html','job.html','account.html','warning-signs.html','privacy.html','terms.html','companies.html','check.html?company=06759752'):
+            g=b.new_page(viewport={'width':w,'height':850});e=[];g.on('pageerror',lambda x:e.append(str(x)[:120]));g.goto('https://runwaycheck.co.uk/'+q);g.wait_for_timeout(3500 if 'check' not in q else 12000)
+            out.append([w,q or 'home',g.evaluate("[document.querySelector('h1')?.innerText, document.documentElement.scrollWidth-innerWidth, document.querySelectorAll('details.more').length]"),e]);n=(q or 'home').split('.')[0]
+            if q in('','accuracy.html'):g.screenshot(path=f'live-{n}-{w}.png',full_page=True)
+            g.close()
+json.dump(out,open('live.json','w'))
