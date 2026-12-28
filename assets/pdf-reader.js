@@ -68,7 +68,7 @@ function sheetBasis(words, madeUp, title) {
     if (b) return { basis: b, words: b === "both" ? null : words };
     if (G.length > 1) return { basis: "group", words }; if (K.length > 1) return { basis: "company", words };
     // only a group's balance sheet has outside owners in it
-    return { basis: !title && /non.?controlling interest|minority interest/i.test(T.join(" ")) ? "group" : null, words };
+    return { basis: !title && /non.?controlling interest|minority interest/i.test(T.join(" ")) && new RegExp(SHEET, "i").test(head.map(textOf).join(" ")) ? "group" : null, words };
   }
   const x = w => (w.x0 + w.x1) / 2, rows = head.map(l => l.w.map((w, i) => ({ w, z: yearOf(l, i, madeUp) })).filter(q => q.z && q.w.x0 > width * 0.3)), Y = rows.find(r => r.length === 4);
   if (Y && Y[0].z.y === Y[2].z.y && Y[1].z.y === Y[3].z.y && Y[0].z.y !== Y[1].z.y && Math.max(...G.map(x)) < Math.min(...K.map(x)) && Math.max(...G.map(x)) < Y[2].w.x0 && Math.min(...K.map(x)) > Y[1].w.x1) { const cut = (Y[1].w.x1 + Y[2].w.x0) / 2; return { basis: "group", words: words.filter(w => x(w) < cut), sideBySide: true }; }
@@ -275,7 +275,7 @@ function parseWith(words, L, o, split) {
   // the total under "Current liabilities" or "Non-current liabilities" that has no words beside it, as big groups print it. Its lines
   // may hold a misread figure, so it is believed only when the whole balance closes with every figure read off the page (closes, below)
   const under2 = {}; if (o.bare) rows.forEach((r, i) => { const m = !r.cur.length && !r.prev.length && r.label.match(/^(non.?)?current liabilit(y|ies)$/); if (!m) return; let n = 0, v = null;
-    for (const q of rows.slice(i + 1, i + 20)) { const x = last(q.cur), bare = q.label.replace(/[^a-z]/g, "").length < 3; if (!bare && (/^(total|net) |^(non.?)?current |^equity|^capital|^shareholders/.test(q.label))) break; if (x === null) continue; if (!bare) { if (v !== null) break; n++; } else if (n > 1 && x) v = abs(x); }
+    for (const q of rows.slice(i + 1, i + 20)) { const x = last(q.cur), bare = q.label.replace(/[^a-z]/g, "").length < 3; if (!bare && (/^(total|net) |^(non.?)?current (assets|liabilit)|^equity|^capital|^shareholders/.test(q.label))) break; if (x === null) continue; if (!bare) { if (v !== null) break; n++; } else if (n > 1 && x) v = abs(x); }
     if (v !== null) under2[m[1] ? "long" : "short"] = v; });
   if (o.bare) {
     // things held for sale stand on a line of their own beside the current assets and the debts: counted with them when the totals say so
