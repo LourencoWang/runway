@@ -72,5 +72,18 @@ with sync_playwright() as p:
     pg.evaluate("a => { window.RunwayPdf = { readPdf: () => Promise.resolve(a) }; }", CASES["11111111"][1]); before = asked.count("11111111")
     pg.evaluate("a => { window.RunwayPdf = { readPdf: () => Promise.resolve(a) }; }", CASES["11111111"][1]); pg.fill("#batchIn", "11111111, 44444444, 88888888"); pg.click("#batchGo"); pg.wait_for_function("document.querySelectorAll('#batchTbl tbody tr').length === 3 && !document.getElementById('batchGo').disabled", timeout=30000)
     t = pg.inner_text("#batchTbl"); assert "Medium" in t or "Low" in t or "High" in t, t; assert "too big" in t and ("Weak profit" in t or "Heavy debts" in t or "Little cash" in t or "Cash fell" in t or "Accounts took" in t) and asked.count("11111111") == before, (t, asked)
+    # a big company read ahead of time: its score comes up without its PDF being read, unless it has filed newer accounts since; and why banks, property and holding companies have none
+    pg.close(); pg = b.new_page(viewport={"width": 1280, "height": 800}); pg.on("pageerror", lambda e: errs.append(str(e)))
+    V = {"v5": None, "big": {"group": False, "prior": None, "turnover": None, "profit": None}, "bs": {**{k: v for k, v in BIGBS.items() if k != "prepaid"}, "currency": "GBP", "group": False}, "basis": "company", "gc": 0, "page": 21, "pages": 90, "how": "helper"}
+    ready = {"81818181": {"madeUp": "2026-03-31", "filed": "2026-11-20", "v": V}, "91919191": {"madeUp": "2025-03-31", "filed": "2025-11-20", "v": V}}
+    pg.add_init_script("const f0 = window.fetch; window.fetch = (u, o) => String(u).includes('ready.json') ? Promise.resolve(new Response(%s)) : f0(u, o);" % json.dumps(json.dumps(ready)))
+    pg.route("**/lookup?**", lambda r: (lambda n: r.fulfill(status=200, content_type="application/json", headers=H, body=json.dumps(look(n, CASES[n][0]))))(r.request.url.split("company=")[1][:8]))
+    pg.route("**/accounts-pdf**", lambda r: (asked.append(r.request.url.split("company=")[1]), r.fulfill(status=200, headers=H, body="x"))); pg.route("**/gazette/**", lambda r: r.fulfill(status=404, body="", headers=H)); pg.goto(PAGE); pg.wait_for_timeout(300)
+    for n in ("81818181", "91919191"): CASES[n] = ("25620", {"ok": False}); KIND[n] = "Full"
+    band, score, msg, src = go("81818181"); assert "model for big companies" in score and "81818181" not in asked and "by an AI helper" in msg and "risk" in band, ("model for big companies" in score, asked, "by an AI helper" in msg)
+    band, score, msg, src = go("91919191"); assert band == "Not rated" and "91919191" in asked, (band, msg)   # newer accounts: read afresh
+    for n, sic, words in (("70202020", "64191", "Banks, insurers"), ("71212121", "68209", "Property companies"), ("72222223", "64209", "holding companies")):
+        for kind in ("Full", "Group"):
+            CASES[n] = (sic, "forbidden"); KIND[n] = kind; band, score, msg, src = go(n); assert band == "Not rated" and words in score and n not in asked, (n, band, score, msg)
     assert not errs, errs
     print("scanned accounts: read, refused, skipped, too big, dollars, unrated sector, retail and big companies all behave")
