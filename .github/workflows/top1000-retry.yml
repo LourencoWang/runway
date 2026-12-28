@@ -1,0 +1,17 @@
+# Finds missed balance-sheet pages of the largest companies. Starts only when top1000/RETRY changes.
+name: top1000-retry
+on: { push: { branches: [top1000], paths: [top1000/RETRY] } }
+permissions: { contents: write }
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr; pip install -q pymupdf pillow; python3 top1000/retry.py ${{ matrix.part }}
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}", P: "${{ matrix.part }}" }
+        run: |
+          cd out; git init -q -b top1000-retry-$P; git config user.name github-actions; git config user.email actions@github.com; git add -A; git commit -qm retry
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" top1000-retry-$P
