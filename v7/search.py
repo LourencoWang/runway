@@ -55,7 +55,7 @@ say7("rows", {"session": SES, "accounts": len(d), "companies": int(d["company_nu
 YEARS = [2019, 2020, 2021, 2022, 2023]; filed = pd.to_datetime(d["filed"]).values; cos = d["company_number"].values; y = d["label"].values.astype(int)
 def fold(Y):
     te = np.where((d["year"] == Y).values)[0]; cut = np.datetime64(f"{Y - 1}-01-01")          # 12 full months before the year scored
-    tr = np.where((filed < cut) & ~np.isin(cos, np.unique(cos[te])))[0]; assert not set(cos[tr]) & set(cos[te]); assert filed[tr].max() < cut
+    tr = np.where((filed < cut) & ~d["company_number"].isin(set(cos[te])).values)[0]; assert not set(cos[tr]) & set(cos[te]); assert filed[tr].max() < cut
     return tr, te
 F = {Y: fold(Y) for Y in YEARS if ((d["year"] == Y) & (d["label"] == 1)).sum() >= 10}
 def cells(te, s):
@@ -205,7 +205,7 @@ tr = np.where(filed < np.datetime64("2023-01-01"))[0]; q = dict(best); h = q.pop
 for nm, cols, P, hh in (("live_recipe", BASE, BASEP, None), ("now", COLS, {**BASEP, **q}, h)):
     cs = []
     for Y in (2024, 2025):
-        te = np.where((d["year"] == Y).values)[0]; t = tr[~np.isin(cos[tr], cos[te])]
+        te = np.where((d["year"] == Y).values)[0]; t = tr[~d["company_number"].isin(set(cos[te])).values[tr]]
         if len(te): cs += cells(te, np.mean([fit_lgb(t, cols, P, s, half=hh).predict_proba(M.loc[te, cols])[:, 1] for s in SEEDF], axis=0))
     chk[nm] = cs
 say7("check_years", {k: round(total(v), 4) for k, v in chk.items()} | {"gain_z_share": [round(x, 4) for x in compare(*chk.values())] if all(chk.values()) else None})
