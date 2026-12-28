@@ -1,19 +1,28 @@
-# Puts the text readings of a finished top1000 run on top1000-data. Starts only when top1000/SAVE changes on its own branch.
-name: top1000-save
-on: { push: { branches: [top1000], paths: [top1000/SAVE] } }
+# Shrinks the balance-sheet pages of companies the reader could not read, for checking by eye. Starts only when top1000/PICS changes.
+name: top1000-pics
+on: { push: { branches: [top1000], paths: [top1000/PICS] } }
 permissions: { contents: write, actions: read }
 jobs:
   go:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v4
       - run: |
-          RUN=$(cat top1000/SAVE); mkdir -p /tmp/r
-          for i in 0 1 2; do gh run download $RUN -n read-$i -D /tmp/r/$i; gh run download $RUN -n img-$i -D /tmp/i/$i; done
-          find /tmp/r -type f | head; (cd /tmp/i && find . -type f -printf '%s %P\n') > /tmp/images.txt
-          git fetch -q origin top1000-data; git checkout -q top1000-data
-          cat $(find /tmp/r -name 'out-*.jsonl') | gzip -9 > read.jsonl.gz; cp /tmp/images.txt .; ls -la
-          git config user.name github-actions; git config user.email actions@github.com
-          git add read.jsonl.gz images.txt; git commit -qm "Readings of run $RUN"; git push -q origin top1000-data
+          pip install -q pillow; RUN=$(cat top1000/PICS); for i in 0 1 2; do gh run download $RUN -n img-$i -D /tmp/i/$i; done
+          cat > /tmp/s.py <<'P'
+          import json,glob,os
+          from PIL import Image
+          w=set(json.load(open('top1000/want.json')));os.makedirs('/tmp/out/pics',exist_ok=True);n=0
+          for f in glob.glob('/tmp/i/*/**/*.jpg',recursive=True):
+              b=os.path.basename(f)
+              if b not in w: continue
+              m=Image.open(f).convert('L');big=1500 if b.endswith('_all.jpg') else 1000
+              if m.width>big: m=m.resize((big,m.height*big//m.width),Image.LANCZOS)
+              m.save('/tmp/out/pics/'+b,quality=50,optimize=True);n+=1
+          print(n,len(w))
+          P
+          python3 /tmp/s.py; du -sh /tmp/out
+          cd /tmp/out; git init -q -b top1000-pics; git config user.name github-actions; git config user.email actions@github.com; git add -A; git commit -qm pics
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" top1000-pics

@@ -1,0 +1,20 @@
+# Reads doubtful and unreached companies again with the newer reader, keeping the page used. Starts only when top1000/VERIFY changes.
+name: top1000-verify
+on: { push: { branches: [top1000], paths: [top1000/VERIFY] } }
+permissions: { contents: write }
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install playwright pymupdf pillow && python -m playwright install --with-deps chromium
+      - run: sleep $(( ${{ matrix.part }} * 15 )); python top1000/verify.py ${{ matrix.part }} 46 335
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}", P: "${{ matrix.part }}" }
+        run: |
+          mkdir -p /tmp/out; cp -r img out-$P.jsonl /tmp/out/ || true; cd /tmp/out; git init -q -b top1000-verify-$P; git config user.name github-actions; git config user.email actions@github.com; git add -A; git commit -qm verify
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" top1000-verify-$P
