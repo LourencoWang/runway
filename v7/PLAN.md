@@ -1,0 +1,30 @@
+# Version 7: a week of outside training, then one exam
+
+Written 28 December 2026, before any version 7 company was drawn or any version 7 model fitted.
+
+**Aim.** Rank failures better than the live models (v5 and v5.1; the big-company model is not touched), above all on an ordinary mix of companies.
+
+**New companies** (`collect.py`, Kaggle). Private limited companies in the five sectors that no version has sampled: formed 1990 to 2007,
+formed 2008 to 2019 (what is left), and formed 2020 to 2023. Drawn in equal blocks of 6 insolvent, 4 dissolved and 5 active for every
+sector and age group, so stopping early leaves the mix unchanged and age can't give the answer away. The share drawn is saved for weighting.
+Accounts, label and dates as in v5: up to 3 sets filed 2014 to 30 November 2025, failure = insolvency starting within 12 months of filing.
+
+**The locked box.** 3 in 10 new companies, chosen by a hash of the company number. `search.py` drops them before anything else and prints only how
+many there are. They are scored once, by `final.py`, after the model is frozen.
+
+**Search** (`search.py`). Scored only by backtest: for each year from 2019 to 2023, learn from accounts filed at least 12 months before that
+year began (so every outcome used was already known), leaving out every company in the year being scored. The score is the average AUC
+inside each sector and year, half on the study mix, half weighted to the register. Pooled AUC is not used: it rewards knowing the year.
+A new clue group stays only if it helps by more than chance would (z over 1.5) and again on a second set of seeds. Accounts filed in 2024 and
+2025 from the companies v5 and v5.1 were tested on are shown as a check, never used to choose.
+
+**Clues.** Only what was public on the filing day: filing history dated up to then, the accounts themselves, Gazette notices published before then.
+Nothing from a company's present state.
+
+**Leak checks, every run.** Shuffled answers must score about 0.5; no company on both sides; no training outcome later than the year scored;
+a model given only how a company was sampled and what is missing must score near 0.5, and is reported; any single clue over 0.80 is reported;
+adding filings dated after the accounts must not change a single clue.
+
+**Exam rule.** v7 replaces a sector's live model if, in the locked box, it has at least 50 failures, its AUC minus the live model's is above zero at
+the 95% low end across all sectors together, it is not more than 0.01 worse in that sector, and it is not worse on the register mix. The result is
+published whatever it is. Lourenço decides before it goes live.
