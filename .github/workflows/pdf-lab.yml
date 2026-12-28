@@ -16,13 +16,13 @@ concurrency: pdf-lab
 jobs:
   list:
     runs-on: ubuntu-latest
-    env: { GH_TOKEN: "${{ github.token }}" }
+    env: { GH_TOKEN: "${{ github.token }}", SKIP: "${{ inputs.skip }}" }
     steps:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p work/archive
           for n in $(gh api "repos/$GITHUB_REPOSITORY/releases/tags/accounts-archive" --jq '.assets[].name' | grep '^accounts-'); do gh release download accounts-archive -p "$n" -D work/archive; done
-          python3 pdf_lab/make_list.py work ${{ inputs.marked || '60' }} ${{ inputs.pdfonly || '20' }} $(echo '${{ inputs.parts || '[0]' }}' | python3 -c 'import json,sys;print(len(json.load(sys.stdin)))') ${{ inputs.skip || github.run_number * 60 }}
+          python3 pdf_lab/make_list.py work ${{ inputs.marked || '60' }} ${{ inputs.pdfonly || '20' }} $(echo '${{ inputs.parts || '[0]' }}' | python3 -c 'import json,sys;print(len(json.load(sys.stdin)))') ${SKIP:-$((GITHUB_RUN_NUMBER * 60))}
       - uses: actions/upload-artifact@v4
         with: { name: lists, path: work/lists }
   read:
