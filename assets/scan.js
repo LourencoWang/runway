@@ -20,12 +20,15 @@ const group = d => !!(d && d.company && d.balanceSheet && !d.scan && window.Runw
 const is = d => (paper(d) || group(d));
 function use(d, x) { if (d.balanceSheet && !x.big) return null;   // a small group keeps its electronic figures
   d.balanceSheet = { ...x.bs }; d.notes = (d.notes || []).filter(t => !NOTE.test(t)); d.scan = { page: x.page, pages: x.pages, staff: !!x.v5, basis: x.basis || null }; if (x.v5 && d.filing.v5) d.filing.v5 = { ...d.filing.v5, ...x.v5 }; if (x.gc) d.filing.v5 = { ...(d.filing.v5 || {}), gc_heading: 1, gc_section: 1 };   // the auditor's warning is shown even when last year's figures weren't read
-  if (x.big) d.filing.big = x.big; return { ok: true, page: x.page, pages: x.pages }; }
+  if (x.big) d.filing.big = x.big; return { ok: true, page: x.page, pages: x.pages, how: x.how || null }; }
+// the accounts of the largest and best-known companies, read ahead of time from the same filed PDFs, so nobody waits for them. Used only
+// for exactly the accounts that were read: once a company files new ones, its PDF is read here like any other. The score is worked out as usual
+let READY = null; const ready = async d => { if (!READY) READY = fetch("/assets/data/ready.json?v=1").then(r => r.ok ? r.json() : {}).catch(() => ({})); const x = (await READY)[d.company.number]; return x && x.madeUp === d.filing.madeUp && x.filed === d.filing.filed && x.v && x.v.bs ? x.v : null; };
 const cached = d => { if (!is(d)) return null; const x = store()[idOf(d)]; return x && x.bs ? x : null; };
 const reader = () => window.RunwayPdf ? Promise.resolve() : new Promise((ok, no) => { const t = document.createElement("script"); t.src = "/" + READER; if (location.protocol === "file:") t.src = READER; t.onload = ok; t.onerror = no; document.head.appendChild(t); });
 // o: { api, say(step, percent), stop: a promise that ends the wait early (the visitor skipped) }
 async function read(d, o) {
-  if (!is(d)) return null; const c = cached(d); if (c) return use(d, c);
+  if (!is(d)) return null; const c = cached(d) || await ready(d); if (c) return use(d, c);
   const say = o.say || (() => {}), stop = o.stop || new Promise(() => {}); let ended = false;
   const work = async () => { if (ended) return { ok: false };
     say("Getting the accounts from Companies House", 6); await reader();
