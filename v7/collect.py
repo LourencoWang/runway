@@ -15,6 +15,10 @@ def _throttle():
         _calls.append(time.time())
 COHORTS = {"old": (1990, 2007), "mid": (2008, 2019), "new": (2020, 2023)}
 BLOCK = {"insolvent": 6, "dissolved": 4, "active": 5}; WAVE = globals().get("WAVE", 5)      # blocks per cell in one wave
+# the directors' other companies (dates only are used: v7/cues.py, director_cues)
+FETCH_APPOINTMENTS = True
+_people0 = people
+def people(num): r = _people0(num); r["apps_fetched"] = True; return r
 def locked(num): return int(hashlib.sha256(("v7-lock|" + num).encode()).hexdigest(), 16) % 10 < 3
 FAILED_STATUS = "liquidation,administration,receivership,insolvency-proceedings"
 

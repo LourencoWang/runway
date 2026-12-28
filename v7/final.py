@@ -32,6 +32,7 @@ def combos(z, ref_d):
     return out
 if any(k.startswith("r_") for k in NEW["cols"]): CD = cues_for(d); d["made_up"], d["filed"] = d["made_up"].astype(str).str[:10], d["filed"].astype(str).str[:10]; d = d.merge(CD.drop(columns=["cue_error"], errors="ignore").drop_duplicates(["company_number", "made_up", "filed"]), on=["company_number", "made_up", "filed"], how="left")
 for k, v in combos(L, d).items(): L[k] = v
+L = pd.concat([L, director_cues(L, P7, f"{P1}/gazette.jsonl")], axis=1)
 Z = lambda cols: L.reindex(columns=cols).apply(pd.to_numeric, errors="coerce").replace([np.inf, -np.inf], [1e12, -1e12]).astype("float32")
 L["new"] = np.mean([m.predict_proba(Z(NEW["cols"]))[:, 1] for m in NEW["models"]], axis=0)
 live = {}

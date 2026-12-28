@@ -114,3 +114,21 @@ def cues_for(d, workers=None):
             out += r
             if i % 10000 == 0: print(f"clues: {i:,}/{len(T):,} companies, {(time.time() - t0) / 60:.0f} min", flush=True)
     return pd.DataFrame(out)
+
+# ---------------------------------------------------------------- the directors' other companies, as they stood on the filing day
+def director_cues(z, PEOPLE_, gazette):
+    """From officers' appointments (collected for version 7's companies only; blank elsewhere) and dated Gazette insolvency notices. Nothing from a company's
+    present status: a sister company counts as failed only if its first notice came before the accounts were filed."""
+    first = {}
+    if os.path.exists(gazette):
+        q = pd.read_json(gazette, lines=True, dtype={"company_number": str})[["company_number", "published"]].dropna(); first = {k: str(v)[:10] for k, v in q.groupby("company_number")["published"].min().items()}
+    rows = []
+    for num, fd in zip(z["company_number"], z["filed"].astype(str).str[:10]):
+        p = PEOPLE_.get(num) or {}; o = dict.fromkeys(("n_sisters", "n_sisters_now", "n_failed_before", "n_failed_3y", "n_failed_share", "n_dir_new", "n_dir_tenure"), np.nan); rows.append(o)
+        if not p.get("apps_fetched"): continue
+        on = [x for x in p.get("officers") or [] if str(x.get("on") or "9") <= fd and str(x.get("off") or "9") > fd]
+        A = [a for x in on for a in x.get("apps") or [] if a.get("company_number") and a["company_number"] != num and str(a.get("on") or "9")[:10] <= fd]
+        cos_ = {a["company_number"] for a in A}; bad = [c for c in cos_ if first.get(c, "9") < fd]; y3 = (D(fd) - dt.timedelta(days=1096)).isoformat(); yrs = [(D(fd) - D(x["on"])).days / 365.25 for x in on if D(x.get("on"))]
+        o.update(n_sisters=len(cos_), n_sisters_now=len({a["company_number"] for a in A if str(a.get("off") or "9") > fd}), n_failed_before=len(bad), n_failed_3y=sum(first[c] >= y3 for c in bad), n_failed_share=len(bad) / len(cos_) if cos_ else 0.0,
+                 n_dir_new=sum(t < 1 for t in yrs), n_dir_tenure=max(yrs) if yrs else np.nan)
+    return pd.DataFrame(rows, index=z.index)

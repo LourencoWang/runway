@@ -25,6 +25,7 @@ if new:
     for c in P1_COLS:
         if c not in n7: n7[c] = np.nan
         n7[c] = pd.to_numeric(n7[c], errors="coerce")
+    dc = director_cues(n7, P7, f"{P1}/gazette.jsonl"); DIR_COLS = list(dc.columns); n7 = pd.concat([n7, dc], axis=1)
     assert not set(n7["company_number"]) & set(d["company_number"]), "a new company was already known"
     d = pd.concat([d, n7], ignore_index=True)
 assert not any(locked_(n) for n in d.loc[d["source"] == "v7", "company_number"]) if (locked_ := (lambda n: int(hashlib.sha256(("v7-lock|" + n).encode()).hexdigest(), 16) % 10 < 3)) else True
@@ -32,8 +33,10 @@ d["cohort"] = d["cohort"].fillna("mid") if "cohort" in d else "mid"; d.loc[d["yo
 C = cues_for(d); cue_cols = [c for c in C.columns if c not in ("company_number", "made_up", "filed", "cue_error")] if len(C) else []
 d["made_up"], d["filed"] = d["made_up"].astype(str).str[:10], d["filed"].astype(str).str[:10]
 if cue_cols:
+    if new: cue_cols += DIR_COLS
     say7("clue_errors", C["cue_error"].value_counts().head(5).to_dict() if "cue_error" in C else {})
-    d = d.merge(C[["company_number", "made_up", "filed"] + cue_cols].dropna(subset=["made_up"]).drop_duplicates(["company_number", "made_up", "filed"]), on=["company_number", "made_up", "filed"], how="left")
+    d = d.merge(C[[c for c in C.columns if c != "cue_error"]].dropna(subset=["made_up"]).drop_duplicates(["company_number", "made_up", "filed"]), on=["company_number", "made_up", "filed"], how="left")
+    if new: say7("directors_known", round(float(n7["n_sisters"].notna().mean()), 3))
     say7("clue_cover", {s: round(float(g["h_total"].notna().mean()), 3) for s, g in d.groupby("source")})
 d["year"] = pd.to_datetime(d["filed"]).dt.year; d = d.reset_index(drop=True); d["key"] = d["sector"].astype(str) + "_" + d["year"].astype(str)
 # register weights from the shares drawn (rows without a stratum, v4's, only count in the plain half of the score)

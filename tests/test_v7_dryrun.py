@@ -10,7 +10,7 @@ sys.modules["__main__"]._company, sys.modules["__main__"]._open = g["_company"],
 with open(f"{ROOT}/v7_records.jsonl", "w") as fh, open(f"{ROOT}/v7_people.jsonl", "w") as fp:
     for i in range(900):
         r, p = company(newnum(), rng.choice(SECTORS), "v5"); r.update(cohort=rng.choice(["old", "mid", "new"]), test=False, stratum=r["stratum"] if r["stratum"] else "active")
-        r["locked"] = int(hashlib.sha256(("v7-lock|" + r["company_number"]).encode()).hexdigest(), 16) % 10 < 3; fh.write(json.dumps(r) + "\n"); fp.write(json.dumps(p) + "\n")
+        r["locked"] = int(hashlib.sha256(("v7-lock|" + r["company_number"]).encode()).hexdigest(), 16) % 10 < 3; fh.write(json.dumps(r) + "\n"); p["apps_fetched"] = True; p["officers"][0]["apps"] = [{"company_number": x, "on": "2012-01-01", "off": None} for x in rng.sample(sorted(nums), 3)]; fp.write(json.dumps(p) + "\n")
 for sec in SECTORS:
     for co in ("old", "mid", "new"): json.dump({k: {"universe": 5000, "list": []} for k in ("insolvent", "dissolved", "active")}, open(f"{ROOT}/v7_cell_{sec}_{co}.json", "w"))
 # made-up downloads for every company: a filing history that goes on after the accounts, and a small electronic document
@@ -45,6 +45,10 @@ r, o, it = keep; a = min(o, key=lambda x: x["filed"]); one = lambda items: g["cu
 after = [{"category": "gazette", "type": t, "date": (D(a["filed"]) + dt.timedelta(days=k)).isoformat(), "description_values": {}} for k, t in ((1, "GAZ1"), (30, "TM01"), (60, "LIQ03"), (90, "600"), (5, "AD01"))]
 A, B = one(it), one(it + after + [{"category": "insolvency", "type": "600", "date": a["filed"], "description_values": {}}])
 check(A is not None and len(A) > 120 and json.dumps(A, default=str) == json.dumps(B, default=str), f"filings made after the accounts change none of the {len(A or {})} clues")
+import pandas as pd
+gzf = f"{ROOT}/gz_test.jsonl"; open(gzf, "w").write("".join(json.dumps(x) + "\n" for x in ({"company_number": "11111111", "published": "2018-01-01"}, {"company_number": "22222222", "published": "2021-01-01"})))
+dz = g["director_cues"](pd.DataFrame({"company_number": ["1", "1", "2"], "filed": ["2019-06-01", "2017-06-01", "2019-06-01"]}), {"1": {"apps_fetched": True, "officers": [{"on": "2010-01-01", "off": None, "apps": [{"company_number": "11111111", "on": "2011-01-01"}, {"company_number": "22222222", "on": "2011-01-01"}, {"company_number": "33333333", "on": "2020-01-01"}]}]}}, gzf)
+check(list(dz["n_failed_before"].fillna(-1)) == [1, 0, -1] and list(dz["n_sisters"].fillna(-1)) == [2, 2, -1], "a director's other company counts as failed only from its first notice, and only once they had joined it")
 exec(open(f"{REPO}/v7/search.py").read(), g); R = g["R7"]
 lock = {json.loads(l)["company_number"] for l in open(f"{ROOT}/v7_records.jsonl") if json.loads(l)["locked"]}
 check(lock and not lock & set(g["d"]["company_number"]), f"none of the {len(lock)} locked companies is ever used"); check(abs(R["leak_checks"]["shuffled_answers"] - .5) < .06, "shuffled answers score about 0.5"); check(R["clue_cover"]["v5"] > .9, "clues are read from the saved downloads")
