@@ -17,17 +17,9 @@ for c in todo:
                 if i==2:raise
                 time.sleep(60)
         d=fitz.open(stream=b,filetype="pdf");J=[]
-        n=len(d);prev={r["company"]:r for r in json.load(open("top1000/prev.json"))};L=prev.get(c,{}).get("pl",[]);keep=sorted({k for p in L for k in range(p-5,p+8) if 1<=k<=n})
+        n=len(d);keep=[k for k in json.load(open("top1000/pages.json"))[c] if k<=n];L=[];best=[];T={k:"" for k in keep}
         for k in keep:
-            z=130;d[k-1].get_pixmap(dpi=z,colorspace=fitz.csGRAY).pil_save(f"out/pics/{c}_{k}.jpg",quality=50)
-        from PIL import Image
-        for a in range(0,n,60):
-            I=[]
-            for k in range(a,min(n,a+60)):q=d[k].get_pixmap(dpi=42,colorspace=fitz.csGRAY);I.append(Image.frombytes("L",(q.width,q.height),q.samples))
-            w=max(x.width for x in I);h=max(x.height for x in I);o=Image.new("L",(10*w,((len(I)+9)//10)*h),255)
-            for m,x in enumerate(I):o.paste(x,((m%10)*w,(m//10)*h))
-            o.save(f"out/pics/{c}_sheet{a+1}.jpg",quality=60)
-        best=[];T={k:"" for k in keep}
+            p=d[k-1];t=subprocess.run(["true"]);p.get_pixmap(dpi=220 if c=="01312454" else 150,colorspace=fitz.csGRAY).pil_save(f"out/pics/{c}_{k}.jpg",quality=60)
         rows.append({"company":c,"madeUp":made,"pages":len(d),"best":best,"pl":L,"keep":keep,"mu":[k for k in T if False][:20],"head":{k:T[k][:300] for k in keep}})
     except Exception as e:rows.append({"company":c,"err":str(e)[:200]})
     json.dump(rows,open(f"out/retry-{part}.json","w"));print(c,rows[-1].get("best"),rows[-1].get("err"),round(time.time()-t0),flush=True);time.sleep(max(0,25-(time.time()-t0)))
