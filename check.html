@@ -857,8 +857,8 @@ function notCovered(s) {
   return `RunwayCheck rates ${RATED_LIST}, the sectors it was tested on. This company is outside them, so there's no rating.`;
 }
 // a bank, insurer, holding or property company: why it has no score, by its first SIC code (null for any other kind)
-function noScoreKind(sics) {
-  const s = String((sics || [])[0] || "");
+function noScoreKind(sics, finance) {
+  const s = finance ? "64191" : String((sics || [])[0] || "");
   if (/^642/.test(s)) return ["No score for holding companies yet.", "Companies House lists this one as a holding company, and RunwayCheck's model hasn't been tested on companies listed that way. That says nothing about how healthy it is."];
   if (/^6[456]/.test(s)) return ["Banks, insurers and investment firms aren't scored.", "Holding other people's money is their business, so their accounts work differently: customers' savings or policies count as debts. A score built for ordinary companies would be misleading. That says nothing about how healthy this one is."];
   if (/^68/.test(s)) return ["Property companies aren't scored.", "They normally borrow heavily against their buildings, and RunwayCheck's model hasn't been tested on them. That says nothing about how healthy this one is."];
@@ -1106,7 +1106,7 @@ function render() {
   for (const d of ["madeUp", "filed", "incorporated"]) $(d + "_t").textContent = i[d] ? fmtDate(i[d]) : "";
   // which of the page's states the figures are in, decided in assets/score-core.js (the same decision My companies gets)
   const XD = SRC.kind === "company" && !SRC.edited ? EXTRA : null, st = RSC.rate(i, { XD, X: liveExtra(), data: DS, boxName });
-  const kindWhy = XD && ["uncovered", "group"].includes(st.state) ? noScoreKind(XD.sics) : null;
+  const kindWhy = XD && (XD.finance || ["uncovered", "group"].includes(st.state)) ? noScoreKind(XD.sics, XD.finance) : null;
   if (kindWhy) {
     last = null; $("band").textContent = "Not rated"; $("band").style.color = "var(--soft)";
     $("score").innerHTML = `<b>${esc(kindWhy[0])}</b><small>${esc(kindWhy[1])} Its filing record is below.</small>`;
@@ -1355,7 +1355,7 @@ async function lookupCompany() {
     if (d.balanceSheet) { for (const id of MONEY) set(id, d.balanceSheet[id] === null ? null : money(d.balanceSheet[id])); }
     $("goingConcern").value = "unknown";
     const sec = E.sectorOf(d.company.sics) || "other"; $("sector").value = sec; $("sector").classList.add("filled");
-    EXTRA = extrasFrom(d, d.filing, d.balanceSheet); EXTRA.sics = d.company.sics || [];
+    EXTRA = extrasFrom(d, d.filing, d.balanceSheet); EXTRA.sics = d.company.sics || []; EXTRA.finance = !!(pdf && pdf.finance);
     EXTRA.unread = !d.balanceSheet && !EXTRA.group && RunwayScan.is(d) && RunwayScan.bigKind(d);   // a big company's PDF that couldn't be read
     $("counts").open = COUNTS.filter(id => id !== "prevDaysLate").some(id => +($(id).value || 0) > 0);
     document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false"));
@@ -1366,7 +1366,7 @@ async function lookupCompany() {
     history.replaceState(null, "", `${location.pathname}?company=${encodeURIComponent(d.company.number)}`);
     if (!E.covered(sec, latest)) {   // nothing to type in: the company can't be rated, so say that first and only
       const sics = d.company.sics || [], code = sics.length ? ` (SIC code${sics.length > 1 ? "s" : ""} ${sics.join(", ")})` : "";
-      const kw = noScoreKind(sics);
+      const kw = noScoreKind(sics, EXTRA.finance);
       $("cnMsg").textContent = kw ? `${d.company.name}${code}: ${kw[0].charAt(0).toLowerCase() + kw[0].slice(1).replace(/\.$/, "")}. Its filing record is shown below.` : EXTRA.group && !RS.groupReady(EXTRA) ? `${d.company.name} files group accounts, and RunwayCheck couldn't score the whole group. Its filing record is shown below.` : EXTRA.unread ? `${d.company.name}: RunwayCheck couldn't read its scanned accounts, so there is no score. Its filing record is shown below.` : !sics.length ? `${d.company.name}: Companies House lists no SIC code for it, so RunwayCheck can't tell its sector and can't rate it. Its filing record is shown below.`
         : v5Only(sec) ? `${d.company.name} is in ${SECTOR_NAMES[sec]}${code}. RunwayCheck rates this sector only from accounts filed electronically, with the details its newer model needs, and these accounts weren't${d.filing ? "" : " found"}. ${pdf && pdf.ok ? `Its figures, read from a scanned PDF (page ${pdf.page} of ${pdf.pages}), and its filing record are shown below: check them against the filed accounts.` : "Its filing record is shown below."}`
         : sec === "wholesale_retail" ? `${d.company.name} is in wholesale and retail${code}, which RunwayCheck doesn't rate: the model wasn't accurate enough there when it was tested. Its filing record is shown below.`
@@ -1387,7 +1387,7 @@ async function lookupCompany() {
     SHARED_ON = null;
     if (FOUND_ON && String(d.company.number).replace(/^0+/, "") === String(FOUND_ON.number).replace(/^0+/, "")) parts.push(FOUND_ON.mismatch ? `Careful: this company's number is on the website you pasted${FOUND_ON.page ? ` (on ${FOUND_ON.page})` : ""}, but its name doesn't match the website, so it may be a partner or a different company. Check it's the one you meant, or search by the company's name.` : `Found from the website you pasted${FOUND_ON.page ? ` (the number was on ${FOUND_ON.page})` : ""}. Check this is the company you meant.`);
     FOUND_ON = null;
-    if (!d.balanceSheet) parts.unshift(pdf ? `No score yet: ${pdf.skipped ? "you skipped reading the scanned accounts" : pdf.none ? "Companies House has no PDF of these accounts for RunwayCheck to read" : pdf.slow ? "reading the scanned accounts took too long" : "the scanned accounts couldn't be read with confidence, so RunwayCheck isn't guessing"}. Type the figures in below from the filed accounts.` : "No score yet: the balance sheet couldn't be read automatically, so type the figures in from the accounts below.");
+    if (!d.balanceSheet) parts.unshift(pdf && pdf.finance ? "Banks, insurers and investment firms aren't scored." : pdf ? `No score yet: ${pdf.skipped ? "you skipped reading the scanned accounts" : pdf.none ? "Companies House has no PDF of these accounts for RunwayCheck to read" : pdf.slow ? "reading the scanned accounts took too long" : "the scanned accounts couldn't be read with confidence, so RunwayCheck isn't guessing"}. Type the figures in below from the filed accounts.` : "No score yet: the balance sheet couldn't be read automatically, so type the figures in from the accounts below.");
     // the routine part (where the figures came from, what to check) folds away, so on a phone the score comes into view first;
     // anything specific to this company (old accounts, its status, accounts that couldn't be read) stays in sight
     const routine = parts.splice(d.balanceSheet ? 0 : 1, todo.length ? 4 : 3); if (pdf && pdf.ok) parts.unshift(`${pdf.how === "helper" ? `Read ahead of time from the filed PDF (page ${pdf.page} of ${pdf.pages}) by an AI helper, because the scan is hard to read` : `Read from a scanned PDF (page ${pdf.page} of ${pdf.pages})`}. The figures add up, but check them against the filed accounts before relying on them.`);   // (a missing balance sheet's note goes first and stays)
