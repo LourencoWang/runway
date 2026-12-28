@@ -1,0 +1,10 @@
+# Checks famous companies on the live site. Starts only when top1000/LIVE changes.
+name: top1000-live
+on: { push: { branches: [top1000], paths: [top1000/LIVE] } }
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null && python top1000/live.py
