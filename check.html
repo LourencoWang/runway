@@ -599,7 +599,7 @@ body.busy .cohead,body.busy .dash,body.picking .cohead,body.picking .dash,body.f
 <script src="model/engine.js?v=53"></script>
 <script src="assets/data/benchmarks.js"></script>
 <script src="assets/score-core.js?v=60"></script>
-<script src="assets/scan.js?v=10"></script>
+<script src="assets/scan.js?v=11"></script>
 <script src="assets/resolve.js"></script>
 <script>
 {
@@ -856,6 +856,14 @@ function notCovered(s) {
   if (s === "real_estate") return "RunwayCheck doesn't rate real estate companies: they weren't part of the tests, so there's no evidence it works for them.";
   return `RunwayCheck rates ${RATED_LIST}, the sectors it was tested on. This company is outside them, so there's no rating.`;
 }
+// a bank, insurer, holding or property company: why it has no score, by its first SIC code (null for any other kind)
+function noScoreKind(sics) {
+  const s = String((sics || [])[0] || "");
+  if (/^642/.test(s)) return ["No score for holding companies yet.", "Companies House lists this one as a holding company, and RunwayCheck's model hasn't been tested on companies listed that way. That says nothing about how healthy it is."];
+  if (/^6[456]/.test(s)) return ["Banks, insurers and investment firms aren't scored.", "Holding other people's money is their business, so their accounts work differently: customers' savings or policies count as debts. A score built for ordinary companies would be misleading. That says nothing about how healthy this one is."];
+  if (/^68/.test(s)) return ["Property companies aren't scored.", "They normally borrow heavily against their buildings, and RunwayCheck's model hasn't been tested on them. That says nothing about how healthy this one is."];
+  return null;
+}
 const ALL = [...MONEY, ...COUNTS, ...OTHER];
 const PRESETS = {
   burn:{fixed:"420,000",current:"610,000",stocks:"0",debtors:"455,000",cash:"155,000",credShort:"720,000",credLong:"350,000",provisions:"0",equity:"(40,000)",reserve:"(3,900,000)",cashPrior:"980,000",goingConcern:"no",
@@ -1098,6 +1106,14 @@ function render() {
   for (const d of ["madeUp", "filed", "incorporated"]) $(d + "_t").textContent = i[d] ? fmtDate(i[d]) : "";
   // which of the page's states the figures are in, decided in assets/score-core.js (the same decision My companies gets)
   const XD = SRC.kind === "company" && !SRC.edited ? EXTRA : null, st = RSC.rate(i, { XD, X: liveExtra(), data: DS, boxName });
+  const kindWhy = XD && ["uncovered", "group"].includes(st.state) ? noScoreKind(XD.sics) : null;
+  if (kindWhy) {
+    last = null; $("band").textContent = "Not rated"; $("band").style.color = "var(--soft)";
+    $("score").innerHTML = `<b>${esc(kindWhy[0])}</b><small>${esc(kindWhy[1])} Its filing record is below.</small>`;
+    $("duty").hidden = true; $("trend").hidden = true; $("cards").innerHTML = ""; $("ratios").tBodies[0].innerHTML = "";
+    $("miniBand").textContent = "Not"; $("miniBand").style.color = "var(--soft)"; $("miniScore").textContent = "rated";
+    drawStrip(); drawDash(i, null); save(); return;
+  }
   if (st.state === "uncovered") {
     last = null; $("band").textContent = "Not rated"; $("band").style.color = "var(--soft)";
     $("score").innerHTML = `${XD && XD.unread ? "<b>These accounts couldn't be read.</b><small>They were filed as a scanned PDF, and RunwayCheck couldn't read figures it could trust from it. So there is no score, whatever the company's size or sector. Its filing record is below.</small>" : `<b>${v5Only(i.sector) ? "Not rated from these figures." : "Outside the sectors RunwayCheck covers."}</b><small>${esc(notCovered(i.sector))}</small>`}`;
@@ -1339,7 +1355,7 @@ async function lookupCompany() {
     if (d.balanceSheet) { for (const id of MONEY) set(id, d.balanceSheet[id] === null ? null : money(d.balanceSheet[id])); }
     $("goingConcern").value = "unknown";
     const sec = E.sectorOf(d.company.sics) || "other"; $("sector").value = sec; $("sector").classList.add("filled");
-    EXTRA = extrasFrom(d, d.filing, d.balanceSheet);
+    EXTRA = extrasFrom(d, d.filing, d.balanceSheet); EXTRA.sics = d.company.sics || [];
     EXTRA.unread = !d.balanceSheet && !EXTRA.group && RunwayScan.is(d) && RunwayScan.bigKind(d);   // a big company's PDF that couldn't be read
     $("counts").open = COUNTS.filter(id => id !== "prevDaysLate").some(id => +($(id).value || 0) > 0);
     document.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", "false"));
@@ -1350,7 +1366,8 @@ async function lookupCompany() {
     history.replaceState(null, "", `${location.pathname}?company=${encodeURIComponent(d.company.number)}`);
     if (!E.covered(sec, latest)) {   // nothing to type in: the company can't be rated, so say that first and only
       const sics = d.company.sics || [], code = sics.length ? ` (SIC code${sics.length > 1 ? "s" : ""} ${sics.join(", ")})` : "";
-      $("cnMsg").textContent = EXTRA.group && !RS.groupReady(EXTRA) ? `${d.company.name} files group accounts, and RunwayCheck couldn't score the whole group. Its filing record is shown below.` : EXTRA.unread ? `${d.company.name}: RunwayCheck couldn't read its scanned accounts, so there is no score. Its filing record is shown below.` : !sics.length ? `${d.company.name}: Companies House lists no SIC code for it, so RunwayCheck can't tell its sector and can't rate it. Its filing record is shown below.`
+      const kw = noScoreKind(sics);
+      $("cnMsg").textContent = kw ? `${d.company.name}${code}: ${kw[0].charAt(0).toLowerCase() + kw[0].slice(1).replace(/\.$/, "")}. Its filing record is shown below.` : EXTRA.group && !RS.groupReady(EXTRA) ? `${d.company.name} files group accounts, and RunwayCheck couldn't score the whole group. Its filing record is shown below.` : EXTRA.unread ? `${d.company.name}: RunwayCheck couldn't read its scanned accounts, so there is no score. Its filing record is shown below.` : !sics.length ? `${d.company.name}: Companies House lists no SIC code for it, so RunwayCheck can't tell its sector and can't rate it. Its filing record is shown below.`
         : v5Only(sec) ? `${d.company.name} is in ${SECTOR_NAMES[sec]}${code}. RunwayCheck rates this sector only from accounts filed electronically, with the details its newer model needs, and these accounts weren't${d.filing ? "" : " found"}. ${pdf && pdf.ok ? `Its figures, read from a scanned PDF (page ${pdf.page} of ${pdf.pages}), and its filing record are shown below: check them against the filed accounts.` : "Its filing record is shown below."}`
         : sec === "wholesale_retail" ? `${d.company.name} is in wholesale and retail${code}, which RunwayCheck doesn't rate: the model wasn't accurate enough there when it was tested. Its filing record is shown below.`
         : sec === "real_estate" ? `${d.company.name} is in real estate${code}, which RunwayCheck doesn't rate: it was left out before testing. Its filing record is shown below.`

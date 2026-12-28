@@ -81,6 +81,8 @@ function parseBalanceSheet(words, opts) {
   const o = opts || {}, b = sheetBasis(words, o.madeUp), use = o.group && b.words ? b.words : words; let r = parseEither(use, o);
   if (!r.ok && (o.group || o.full)) { for (const w of [use, beside(use, o.madeUp)]) if (w && !r.ok) { const q = parseEither(w.map(z => /\d[)\]}]?[!|¦]+$/.test(z.t) ? { ...z, t: z.t.replace(/[!|¦]+$/, "") } : z), { ...o, bare: true }); if (q.ok) r = q; } }   // a second try, for layouts only big companies use
   r.basis = b.basis === "both" ? null : b.basis || (o.group ? (o.assumeGroup ? "group" : null) : "company"); r.words = use;
+  // a table in the notes about joint ventures or associates can look just like a balance sheet, and add up
+  if (r.ok && (o.full || o.group) && /(summari[sz]ed|aggregated?) (aggregated? |summari[sz]ed )?financial (information|position|statement)/i.test(lines(use).slice(0, 14).map(textOf).join(" "))) { r.ok = false; r.why.push("this is a table in the notes, not the balance sheet"); }
   // full and group accounts are filed by companies too big for this to be pounds: the page is in thousands or millions but the reader missed it
   if (r.ok && (o.full || o.group) && r.unit === 1 && (r.balanceSheet.fixed || 0) + (r.balanceSheet.current || 0) < SMALLEST) { r.ok = false; r.why.push("the figures are too small to be in pounds"); }
   if (o.group && r.basis !== "group") { r.held = r.ok && b.basis === null; r.ok = false; r.why.push(b.basis === null ? "the page doesn't say it is the whole group's" : b.basis === "both" ? "the group's columns weren't found" : "this is the parent company's own balance sheet"); }
