@@ -17,9 +17,18 @@ for c in todo:
                 if i==2:raise
                 time.sleep(60)
         d=fitz.open(stream=b,filetype="pdf");J=[]
-        n=len(d);keep=[k for k in json.load(open("top1000/pages.json"))[c] if k<=n];L=[];best=[];T={k:"" for k in keep}
-        for k in keep:
-            p=d[k-1];t=subprocess.run(["true"]);p.get_pixmap(dpi=220 if c=="01312454" else 150,colorspace=fitz.csGRAY).pil_save(f"out/pics/{c}_{k}.jpg",quality=60)
-        rows.append({"company":c,"madeUp":made,"pages":len(d),"best":best,"pl":L,"keep":keep,"mu":[k for k in T if False][:20],"head":{k:T[k][:300] for k in keep}})
+        n=len(d);keep=[];L=[];best=[];T={};J=[]
+        def turn(ks,deg):
+            J=[]
+            for k in ks:
+                f=f"/tmp/{c}_{k}.png";d[k-1].get_pixmap(matrix=fitz.Matrix(100/72,100/72).prerotate(deg),colorspace=fitz.csGRAY).save(f);J.append((f,k))
+            with ThreadPoolExecutor(4) as ex:return dict(ex.map(ocr,J))
+        word=lambda t:len(re.findall(r"\b(the|and|of|to|in)\b",t))
+        T=turn(range(1,n+1),0)
+        for deg in (90,270):
+            for k,t in turn([k for k in T if word(T[k])<8],deg).items():
+                if word(t)>word(T[k]):T[k]=t
+        gc=[(k,m.group(0)[:500]) for k in T for m in re.finditer(r"(?im)^\W*material uncertaint(y|ies) (related|relating|in relation) to (the )?going concern[\s\S]{0,450}",T[k])]
+        rows.append({"company":c,"gc":gc,"madeUp":made,"pages":len(d),"best":best,"pl":L,"keep":keep,"mu":[k for k in T if False][:20],"head":{k:T[k][:300] for k in keep}})
     except Exception as e:rows.append({"company":c,"err":str(e)[:200]})
-    json.dump(rows,open(f"out/retry-{part}.json","w"));print(c,rows[-1].get("best"),rows[-1].get("err"),round(time.time()-t0),flush=True);time.sleep(max(0,25-(time.time()-t0)))
+    json.dump(rows,open(f"out/retry-{part}.json","w"));print(c,rows[-1].get("gc"),rows[-1].get("err"),round(time.time()-t0),flush=True);time.sleep(max(0,25-(time.time()-t0)))
