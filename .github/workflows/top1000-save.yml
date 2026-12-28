@@ -1,0 +1,19 @@
+# Puts the text readings of a finished top1000 run on top1000-data. Starts only when top1000/SAVE changes on its own branch.
+name: top1000-save
+on: { push: { branches: [top1000], paths: [top1000/SAVE] } }
+permissions: { contents: write, actions: read }
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          RUN=$(cat top1000/SAVE); mkdir -p /tmp/r
+          for i in 0 1 2; do gh run download $RUN -n read-$i -D /tmp/r/$i; gh run download $RUN -n img-$i -D /tmp/i/$i; done
+          find /tmp/r -type f | head; (cd /tmp/i && find . -type f -printf '%s %P\n') > /tmp/images.txt
+          git fetch -q origin top1000-data; git checkout -q top1000-data
+          cat $(find /tmp/r -name 'out-*.jsonl') | gzip -9 > read.jsonl.gz; cp /tmp/images.txt .; ls -la
+          git config user.name github-actions; git config user.email actions@github.com
+          git add read.jsonl.gz images.txt; git commit -qm "Readings of run $RUN"; git push -q origin top1000-data
