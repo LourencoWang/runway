@@ -1,0 +1,139 @@
+{
+ "frame": {
+  "register": "BasicCompanyDataAsOneFile-2026-12-27.zip",
+  "day": "2026-01-01",
+  "newest_notice": "2026-12-26",
+  "companies": 5667074,
+  "sizes": {
+   "going|tech": 29554,
+   "quiet|tech": 2282,
+   "insolvent|tech": 65
+  },
+  "left_out": {
+   "tech: accounts missing, old or dormant": 91242,
+   "tech: formed 2008 to 2022": 71585,
+   "tech: used before": 73,
+   "tech: insolvent status, no dated notice": 22,
+   "tech: insolvent before 1 January 2026": 1
+  }
+ },
+ "looked_up": {
+  "going|tech": 260,
+  "quiet|tech": 130,
+  "insolvent|tech": 65
+ },
+ "sectors": {
+  "tech": {
+   "outcomes": {
+    "going": 229,
+    "quiet": 126,
+    "insolvent": 62,
+    "accounts not found": 34,
+    "notice, but no insolvency at Companies House": 2,
+    "accounts filed after 1 January 2026": 2
+   },
+   "scored": {
+    "going": 211,
+    "quiet": 92,
+    "insolvent": 55
+   },
+   "scored_and_filed_in_2025": {
+    "going": 199,
+    "quiet": 90,
+    "insolvent": 53
+   },
+   "not_scored_why": {
+    "insolvent": {
+     "No score: the figures read from the accounts don't add up. Creditors d": 1,
+     "No score: some of the balance sheet couldn't be read from the accounts": 2,
+     "No score for now: RunwayCheck can't yet read group accounts reliably": 1,
+     "No readable balance sheet (accounts filed as a PDF or on paper)": 1,
+     "No score: the figures read from the accounts don't add up. The balance": 1,
+     "No score: the figures read from the accounts don't add up. Total asset": 1
+    },
+    "going": {
+     "No readable balance sheet (accounts filed as a PDF or on paper)": 5,
+     "model Big-2": 2,
+     "No score: the figures read from the accounts don't add up. Assets can'": 1,
+     "No score: the figures read from the accounts don't add up. The balance": 3,
+     "No score: the figures read from the accounts don't add up. Total asset": 5,
+     "Not rated: real estate isn't covered": 1,
+     "No score: some of the balance sheet couldn't be read from the accounts": 1
+    },
+    "quiet": {
+     "No readable balance sheet (accounts filed as a PDF or on paper)": 7,
+     "No score: the figures read from the accounts don't add up. Total asset": 19,
+     "No score: the figures read from the accounts don't add up. Creditors d": 3,
+     "No score: some of the balance sheet couldn't be read from the accounts": 3,
+     "No score: the figures read from the accounts don't add up. Assets can'": 1,
+     "Not rated: outside the sectors RunwayCheck covers": 1
+    }
+   },
+   "real_mix_share": {
+    "insolvent": 0.0022,
+    "going": 0.9327,
+    "quiet": 0.0651
+   },
+   "auc": [
+    0.786,
+    0.714,
+    0.852
+   ],
+   "auc_vs_going": [
+    0.791,
+    0.719,
+    0.857
+   ],
+   "auc_vs_quiet": [
+    0.721,
+    0.634,
+    0.802
+   ],
+   "auc_filed_october_to_december": [
+    0.962,
+    0.907,
+    0.996
+   ],
+   "auc_with_older_accounts": [
+    0.776,
+    0.702,
+    0.841
+   ],
+   "auc_before_2008": [
+    0.789,
+    0.69,
+    0.874
+   ],
+   "auc_from_2023": [
+    0.776,
+    0.673,
+    0.87
+   ],
+   "auc_equity_over_assets": [
+    0.687,
+    0.609,
+    0.763
+   ],
+   "effective_failures": 53.0,
+   "largest_failure_weight_share": 0.019,
+   "levels": {
+    "insolvent": {
+     "Low": 0.358,
+     "Medium": 0.358,
+     "High": 0.283
+    },
+    "going": {
+     "Low": 0.799,
+     "Medium": 0.176,
+     "High": 0.025
+    },
+    "quiet": {
+     "Low": 0.689,
+     "Medium": 0.233,
+     "High": 0.078
+    }
+   },
+   "decision": "keep"
+  }
+ }
+}
