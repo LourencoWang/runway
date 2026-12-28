@@ -49,4 +49,15 @@ exec(open(f"{REPO}/v7/search.py").read(), g); R = g["R7"]
 lock = {json.loads(l)["company_number"] for l in open(f"{ROOT}/v7_records.jsonl") if json.loads(l)["locked"]}
 check(lock and not lock & set(g["d"]["company_number"]), f"none of the {len(lock)} locked companies is ever used"); check(abs(R["leak_checks"]["shuffled_answers"] - .5) < .06, "shuffled answers score about 0.5"); check(R["clue_cover"]["v5"] > .9, "clues are read from the saved downloads")
 check(R["result"]["now"] >= R["result"]["live_recipe"] - .01, "the search does not end up worse than where it started"); check(os.path.exists(f"{ROOT}/v7_state.json") and os.path.exists(f"{ROOT}/v7_model.pkl"), "state and model saved")
+# ---- the exam, on the made-up locked companies, with stand-ins for the website's models
+import pickle
+base = {"models": [g["fit_lgb"](g["np"].arange(len(g["d"])), g["BASE"], g["BASEP"], 1)], "cols": g["BASE"]}
+for f in ("model_v5.pkl", "model_v51.pkl", "model_v5_tech.pkl"): pickle.dump(base, open(f"{ROOT}/{f}", "wb"))
+g2 = {"STAGE": "export", "__name__": "__main__", "REPO_DIR": REPO}
+for f in ("v4/runway_v4.py", "v5/phase1_inputs.py", "v7/cues.py"): exec(open(f"{REPO}/{f}").read(), g2)
+sys.modules["__main__"]._company, sys.modules["__main__"]._open = g2["_company"], g2["_open"]
+exec(open(f"{REPO}/v7/final.py").read(), g2); o = g2["out"]
+check(set(g2["L"]["company_number"]) <= lock and o["all"]["study_mix"]["failed"] > 5 and set(o["passes"]) <= set(SECTORS), "the exam uses only locked companies and reports every sector")
+try: exec(open(f"{REPO}/v7/final.py").read(), g2); check(False, "the exam can't be taken twice")
+except AssertionError as e: check("has been taken" in str(e), "the exam can't be taken twice")
 print("PASS" if not bad else "FAIL"); sys.exit(bool(bad))
