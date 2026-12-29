@@ -62,6 +62,7 @@ for f in ("v4/runway_v4.py", "v5/phase1_inputs.py", "v7/cues.py"): exec(open(f"{
 sys.modules["__main__"]._company, sys.modules["__main__"]._open = g2["_company"], g2["_open"]
 exec(open(f"{REPO}/v7/final.py").read(), g2); o = g2["out"]
 check(set(g2["L"]["company_number"]) <= lock and o["all"]["study_mix"]["failed"] > 5 and set(o["passes"]) <= set(SECTORS), "the exam uses only locked companies and reports every sector")
+check(all(len(v) == 10 for v in o["failure_rate_by_step"].values()), "the exam reports the real failure rate at each step of the score")
 try: exec(open(f"{REPO}/v7/final.py").read(), g2); check(False, "the exam can't be taken twice")
 except AssertionError as e: check("has been taken" in str(e), "the exam can't be taken twice")
 print("PASS" if not bad else "FAIL"); sys.exit(bool(bad))

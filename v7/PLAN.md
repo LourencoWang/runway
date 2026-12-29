@@ -28,3 +28,7 @@ adding filings dated after the accounts must not change a single clue.
 **Exam rule.** v7 replaces a sector's live model if, in the locked box, it has at least 50 failures, its AUC minus the live model's is above zero at
 the 95% low end across all sectors together, it is not more than 0.01 worse in that sector, and it is not worse on the register mix. The result is
 published whatever it is. Lourenço decides before it goes live.
+
+**Added 28 December 2026, before the locked box was opened: the score itself.** Ranking well isn't enough; a higher score should also mean a higher real chance of failing.
+The exam also reports, for the live and new models, the real failure rate at ten steps from the lowest scores to the highest, on the register mix. This is reported, not part of the
+pass rule. If v7 passes, its Low, Medium and Higher levels are set from the open companies' real failure rates, and the rate behind each level is shown on the accuracy page.

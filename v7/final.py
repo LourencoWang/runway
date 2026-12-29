@@ -55,5 +55,7 @@ def stat(g, w):
     return {"live": round(a[0], 4), "new": round(a[1], 4), "gain": [round(a[1] - a[0], 4)] + [round(float(q), 4) for q in np.percentile(B, [2.5, 97.5])], "accounts": int(len(g)), "companies": int(g["company_number"].nunique()), "failed": int(g["label"].sum())}
 out = {"all": {"study_mix": stat(L, False), "register_mix": stat(L, True)}, "sectors": {s: {"study_mix": stat(g, False), "register_mix": stat(g, True)} for s, g in L.groupby("sector") if g["label"].sum() > 1}}
 ok = out["all"]["study_mix"]["gain"][1] > 0; out["passes"] = {s: bool(ok and v["study_mix"]["failed"] >= 50 and v["study_mix"]["gain"][0] >= -.01 and v["register_mix"]["gain"][0] >= 0) for s, v in out["sectors"].items()}
+# does the score mean what it says? real failure rate, on the register mix, in ten steps from lowest score to highest, for both models
+out["failure_rate_by_step"] = {c: deciles(L["label"].values, L[c].values, L["w"].values) for c in ("live", "new")}
 out["model_session"] = NEW["session"]; json.dump(out, open(f"{ROOT}/v7_final.json", "w")); L[["company_number", "sector", "cohort", "stratum", "filed", "label", "live", "new", "w"]].to_csv(f"{ROOT}/v7_final_scores.csv", index=False)
 print("RUNWAY_V7_FINAL:" + json.dumps(out), flush=True)
