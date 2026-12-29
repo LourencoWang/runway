@@ -6,12 +6,13 @@ V51_RUN = False
 _s = requests.get(GH + "v5_1/collect.py", timeout=120).text; exec(_s, globals())     # v5's functions, the AA01 fix, SEEN51
 for p in glob.glob(f"{ROOT}/v51_sample_*.json"): SEEN51 |= {n for n, _ in json.load(open(p))["companies"]}
 # the website's lookups use the same allowance: take at most this many requests in any 5 minutes, and stop well before the daily refusal seen in v5
-PER_5MIN, MAX_CALLS = globals().get("PER_5MIN", 380), globals().get("MAX_CALLS", 52000)
+# (29 Dec: runs now follow each other, so the pace itself keeps any 24 hours under 52,000: 180 per 5 minutes; slower still until the first run's calls are a day old)
+PER_5MIN, MAX_CALLS, SLOW_UNTIL = globals().get("PER_5MIN", 180), globals().get("MAX_CALLS", 52000), 1798588800
 def _throttle():
     with _tl:
         now = time.time()
         while _calls and now - _calls[0] > 300: _calls.pop(0)
-        if len(_calls) >= PER_5MIN: time.sleep(300 - (now - _calls[0]) + 1)
+        if len(_calls) >= (60 if now < SLOW_UNTIL else PER_5MIN): time.sleep(300 - (now - _calls[0]) + 1)
         _calls.append(time.time())
 COHORTS = {"old": (1990, 2007), "mid": (2008, 2019), "new": (2020, 2023)}
 BLOCK = {"insolvent": 6, "dissolved": 4, "active": 5}; WAVE = globals().get("WAVE", 5)      # blocks per cell in one wave
