@@ -29,10 +29,12 @@ if new:
     assert not set(n7["company_number"]) & set(d["company_number"]), "a new company was already known"
     d = pd.concat([d, n7], ignore_index=True)
 assert not any(locked_(n) for n in d.loc[d["source"] == "v7", "company_number"]) if (locked_ := (lambda n: int(hashlib.sha256(("v7-lock|" + n).encode()).hexdigest(), 16) % 10 < 3)) else True
+d = d.reset_index(drop=True); ALLP = {**PEOPLE, **(P7 if new else {})}; LREF = lender_ref(d, ALLP); lc = lender_cues(d, ALLP, LREF); LEND_COLS = list(lc.columns); d = pd.concat([d, lc], axis=1)
 d["cohort"] = d["cohort"].fillna("mid") if "cohort" in d else "mid"; d.loc[d["young"], "cohort"] = "new"
 C = cues_for(d); cue_cols = [c for c in C.columns if c not in ("company_number", "made_up", "filed", "cue_error")] if len(C) else []
 d["made_up"], d["filed"] = d["made_up"].astype(str).str[:10], d["filed"].astype(str).str[:10]
 if cue_cols:
+    cue_cols += LEND_COLS
     if new: cue_cols += DIR_COLS
     say7("clue_errors", C["cue_error"].value_counts().head(5).to_dict() if "cue_error" in C else {})
     d = d.merge(C[[c for c in C.columns if c != "cue_error"]].dropna(subset=["made_up"]).drop_duplicates(["company_number", "made_up", "filed"]), on=["company_number", "made_up", "filed"], how="left")
@@ -212,6 +214,6 @@ for nm, cols, P, hh in (("live_recipe", BASE, BASEP, None), ("now", COLS, {**BAS
         if len(te): cs += cells(te, np.mean([fit_lgb(t, cols, P, s, half=hh).predict_proba(M.loc[te, cols])[:, 1] for s in SEEDF], axis=0))
     chk[nm] = cs
 say7("check_years", {k: round(total(v), 4) for k, v in chk.items()} | {"gain_z_share": [round(x, 4) for x in compare(*chk.values())] if all(chk.values()) else None})
-allr = np.arange(len(d)); pickle.dump({"models": [fit_lgb(allr, COLS, {**BASEP, **q}, s, half=h) for s in SEEDF], "cols": COLS, "params": best, "rel": rel, "state": S, "session": SES, "trained_on": int(len(d))}, open(f"{ROOT}/v7_model.pkl", "wb"))
+allr = np.arange(len(d)); pickle.dump({"models": [fit_lgb(allr, COLS, {**BASEP, **q}, s, half=h) for s in SEEDF], "cols": COLS, "params": best, "rel": rel, "state": S, "session": SES, "lender_ref": LREF, "trained_on": int(len(d))}, open(f"{ROOT}/v7_model.pkl", "wb"))
 S["log"].append([SES, "score", round(total(bestcs), 4), "check", chk and {k: round(total(v), 4) for k, v in chk.items()}]); json.dump(S, open(f"{ROOT}/v7_state.json", "w"), default=str); json.dump(R7, open(f"{ROOT}/v7_results_{SES}.json", "w"), default=str)
 print("RUNWAY_V7_SEARCH_DONE", flush=True)

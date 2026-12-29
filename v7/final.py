@@ -33,6 +33,7 @@ def combos(z, ref_d):
 if any(k.startswith("r_") for k in NEW["cols"]): CD = cues_for(d); d["made_up"], d["filed"] = d["made_up"].astype(str).str[:10], d["filed"].astype(str).str[:10]; d = d.merge(CD.drop(columns=["cue_error"], errors="ignore").drop_duplicates(["company_number", "made_up", "filed"]), on=["company_number", "made_up", "filed"], how="left")
 for k, v in combos(L, d).items(): L[k] = v
 L = pd.concat([L, director_cues(L, P7, f"{P1}/gazette.jsonl")], axis=1)
+L = pd.concat([L, lender_cues(L, P7, NEW["lender_ref"])], axis=1)
 Z = lambda cols: L.reindex(columns=cols).apply(pd.to_numeric, errors="coerce").replace([np.inf, -np.inf], [1e12, -1e12]).astype("float32")
 L["new"] = np.mean([m.predict_proba(Z(NEW["cols"]))[:, 1] for m in NEW["models"]], axis=0)
 live = {}
@@ -57,5 +58,18 @@ out = {"all": {"study_mix": stat(L, False), "register_mix": stat(L, True)}, "sec
 ok = out["all"]["study_mix"]["gain"][1] > 0; out["passes"] = {s: bool(ok and v["study_mix"]["failed"] >= 50 and v["study_mix"]["gain"][0] >= -.01 and v["register_mix"]["gain"][0] >= 0) for s, v in out["sectors"].items()}
 # does the score mean what it says? real failure rate, on the register mix, in ten steps from lowest score to highest, for both models
 out["failure_rate_by_step"] = {c: deciles(L["label"].values, L[c].values, L["w"].values) for c in ("live", "new")}
+# the live score against the filing-day score: same locked companies, same later days (PLAN.md, 29 December)
+LP = sorted(glob.glob("/kaggle/input/**/v7_live_model.pkl", recursive=True) + glob.glob(f"{ROOT}/v7_live_model.pkl"), key=os.path.getmtime)
+if LP:
+    LM = pickle.load(open(LP[-1], "rb")); pt = {}
+    if os.path.exists(f"{P1}/gazette.jsonl"):
+        z_ = pd.read_json(f"{P1}/gazette.jsonl", lines=True, dtype={"company_number": str, "code": str}); z_ = z_[z_["code"].isin(PETITION_CODES)].dropna(subset=["company_number", "published"])
+        for n, x in zip(z_["company_number"], z_["published"]): pt.setdefault(n, []).append(str(x)[:10])
+    L["_i"] = np.arange(len(L)); K_ = ["company_number", "made_up", "filed"]; LS = live_rows(L, pt, "2025-11-30").merge(L[K_ + ["_i", "sector", "w"]].drop_duplicates(K_), on=K_)
+    ZL = pd.concat([Z([c for c in LM["cols"] if not c.startswith("s_")]).iloc[LS["_i"].values].reset_index(drop=True), LS[[c for c in LM["cols"] if c.startswith("s_")]].astype("float32")], axis=1)
+    LS["live"] = np.mean([m.predict_proba(ZL[LM["static_cols"]])[:, 1] for m in LM["static"]], axis=0); LS["new"] = np.mean([m.predict_proba(ZL[LM["cols"]])[:, 1] for m in LM["models"]], axis=0); LS["label"] = LS["failed"]
+    two = lambda g: {"study_mix": stat(g, False), "register_mix": stat(g, True)}; q_ = two(LS)
+    out["live_score"] = {"note": "live = score stuck on the filing day; new = score kept up to date", "all": q_, "sectors": {s: two(g) for s, g in LS.groupby("sector") if g["label"].sum() > 1}, "by_days_since_filing": {int(a): stat(g, False) for a, g in LS.groupby("s_days") if g["label"].sum() >= 20},
+                         "failure_rate_by_step": deciles(LS["label"].values, LS["new"].values, LS["w"].values), "passes": bool(q_["study_mix"]["gain"][1] > 0 and q_["register_mix"]["gain"][1] > 0)}
 out["model_session"] = NEW["session"]; json.dump(out, open(f"{ROOT}/v7_final.json", "w")); L[["company_number", "sector", "cohort", "stratum", "filed", "label", "live", "new", "w"]].to_csv(f"{ROOT}/v7_final_scores.csv", index=False)
 print("RUNWAY_V7_FINAL:" + json.dumps(out), flush=True)

@@ -132,3 +132,91 @@ def director_cues(z, PEOPLE_, gazette):
         o.update(n_sisters=len(cos_), n_sisters_now=len({a["company_number"] for a in A if str(a.get("off") or "9") > fd}), n_failed_before=len(bad), n_failed_3y=sum(first[c] >= y3 for c in bad), n_failed_share=len(bad) / len(cos_) if cos_ else 0.0,
                  n_dir_new=sum(t < 1 for t in yrs), n_dir_tenure=max(yrs) if yrs else np.nan)
     return pd.DataFrame(rows, index=z.index)
+
+# ---------------------------------------------------------------- who the company borrows from (charges registered and public by the filing day)
+LENDERS = {"bank": r"barclays|hsbc|lloyds|natwest|national westminster|royal bank of scotland|santander|bank of scotland|tsb|clydesdale|yorkshire bank|co-operative bank|allied irish|bank of ireland|handelsbanken|virgin money",
+           "invoice": r"invoice|factor|bibby|commercial finance|receivables|gener8|skipton business|\bigf\b|pulse cashflow|sonovate|cashflow finance|ultimate finance|working capital",
+           "quick": r"funding circle|iwoca|youlend|liberis|esme|just ?cash ?flow|nucleus|fleximize|thincats|assetz|reward (finance|capital)|boost capital|merchant money|ezbob|365 finance|capify|spotcap|growth street|marketinvoice|caple|fundingcircle|bridging|together commercial|swishfund|cubefunder",
+           "asset": r"asset finance|leasing|close brothers|aldermore|shawbrook|lombard|paragon|hitachi|novuna|investec|metro bank|secure trust|hampshire trust|allica|oaknorth", "trustee": r"trustee|security agent|agency services"}
+LRE = {k: re.compile(v) for k, v in LENDERS.items()}; FIRM = re.compile(r"\b(ltd|limited|plc|llp|lp|bank|finance|funding|capital|council|inc|corporation|society|trustees?|pension|fund|partners|holdings|group|services|company)\b")
+def _lname(n): return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]|\b(ltd|limited|plc|the|uk|company|as .*trustee.*|and its .*)\b", " ", str(n).lower())).strip()
+def lender_ref(z, PEOPLE_):
+    """(lender, company, day filed, failed): what later rows may learn from, once those outcomes were known."""
+    out = []
+    for num, fd, lab in zip(z["company_number"], z["filed"].astype(str).str[:10], z["label"]):
+        for n in {_lname(n) for c in (PEOPLE_.get(num) or {}).get("charges") or [] if D(c.get("created_on")) and charge_public(D(c["created_on"])).isoformat() <= fd for n in c.get("entitled") or []}: out.append((n, num, fd, int(lab)))
+    return out
+def lender_cues(z, PEOPLE_, ref):
+    by = {}
+    for n, num, fd, lab in ref: by.setdefault(n, []).append((fd, num, lab))
+    for v in by.values(): v.sort()
+    allr = sorted((fd, lab) for v in by.values() for fd, _, lab in v); days = [a for a, _ in allr]; cum = np.concatenate([[0], np.cumsum([b for _, b in allr])]); import bisect
+    rows = []
+    for num, fd in zip(z["company_number"], z["filed"].astype(str).str[:10]):
+        o = {}; rows.append(o); p = PEOPLE_.get(num)
+        if not p: continue
+        C_ = [(D(c["created_on"]), [str(n).lower() for n in c.get("entitled") or []]) for c in p.get("charges") or [] if D(c.get("created_on")) and charge_public(D(c["created_on"])).isoformat() <= fd]
+        names = [n for _, e in C_ for n in e]; f = D(fd)
+        for k, r in LRE.items(): o[f"l_{k}"] = sum(bool(r.search(n)) for n in names)
+        o["l_person"] = sum(not FIRM.search(n) for n in names); o["l_count"] = len(C_); o["l_12m"] = sum((f - a).days <= 365 for a, _ in C_); o["l_lenders"] = len({_lname(n) for n in names})
+        firsts = {}
+        for a, e in sorted(C_, key=lambda x: x[0]):
+            for n in e: firsts.setdefault(_lname(n), a)
+        o["l_new_lender_24m"] = sum((f - a).days <= 731 for a in firsts.values()); o["l_switch"] = int(len(firsts) > 1 and (f - max(firsts.values())).days <= 731)
+        # how other companies with the same lenders did, using only outcomes already known a year before this filing
+        cut = (f - dt.timedelta(days=367)).isoformat(); i = bisect.bisect_left(days, cut); base = (cum[i] + 1) / (i + 10); worst = []
+        for n in firsts:
+            v = [lab for a, c, lab in by.get(n, []) if a < cut and c != num]
+            worst.append((sum(v) + 20 * base) / (len(v) + 20) / base)
+        o["l_record"] = max(worst) if worst else np.nan; o["l_record_mean"] = float(np.mean(worst)) if worst else np.nan
+    return pd.DataFrame(rows, index=z.index).reindex(columns=[f"l_{k}" for k in LRE] + ["l_person", "l_count", "l_12m", "l_lenders", "l_new_lender_24m", "l_switch", "l_record", "l_record_mean"]).astype(float)
+
+# ---------------------------------------------------------------- the live score: what has happened since the accounts were filed, on any later day
+STEPS = (0, 90, 180, 270, 365, 455, 545, 640)
+def after_row(mu, fd, day, filings, created, petitions=()):
+    """Clues known on `day` from everything filed after the accounts (fd) and by that day. None if newer accounts were already in."""
+    m, f, t = D(mu), D(fd), D(day); past = [(D(x.get("date")), x) for x in filings if D(x.get("date")) and D(x["date"]) <= t and x.get("category") != "insolvency"]
+    accts, aa01 = accounts_list([x for _, x in past])
+    if any(a["made_up"] > m for a in accts): return None
+    since = [(d, x) for d, x in past if d > f]; o = {"s_days": (t - f).days, "s_age": (t - m).days}
+    for k, codes in FT.items():
+        n = [d for d, x in since if (x.get("type") or "").startswith(codes)]; o[f"s_{k}"] = len(n)
+    o["s_strike_off"] = sum((x.get("type") or "").startswith("GAZ1") for _, x in since); o["s_all"] = len(since); o["s_quiet"] = (t - max((d for d, _ in past), default=f)).days
+    due = due_date({"made_up": add_months(m, 12), "filed": t}, accts, created, aa01); o["s_accounts_late"] = (t - due).days; o["s_accounts_overdue"] = int(t > due)
+    cs = [D((x.get("description_values") or {}).get("made_up_date")) for _, x in past if x.get("type") in ("CS01", "AR01")]; cs = [c for c in cs if c]
+    o["s_conf_late"] = (t - add_months(max(cs), 12)).days - 14 if cs else np.nan; o["s_conf_overdue"] = int(o["s_conf_late"] > 0) if cs else np.nan
+    o["s_petition"] = sum(fd < q <= day for q in petitions); return o
+def _after(t):
+    num, created, obs, end, pet = t; out = []
+    try:
+        fl, start = [], 0
+        while True:
+            pg = _get(f"/company/{num}/filing-history", {"items_per_page": 100, "start_index": start})
+            if not pg: break
+            b = pg.get("items") or []; fl += b; start += len(b)
+            if not b or start >= int(pg.get("total_count", 0) or 0) or start >= 500: break
+        if not fl: return []
+        # a company already closed or already in insolvency isn't there to be scored
+        end = min([end] + [str(x["date"])[:10] for x in fl if x.get("date") and ((x.get("type") or "").startswith("GAZ2") or x.get("category") == "insolvency")])
+        for mu, fd in obs:
+            for k in STEPS:
+                day = (D(fd) + dt.timedelta(days=k)).isoformat()
+                if day >= end: break                                             # failed, closed, or the year after isn't over yet
+                o = after_row(mu, fd, day, fl, D(created), pet)
+                if o is None: break
+                out.append({"company_number": num, "made_up": mu, "filed": fd, "day": day, **o})
+    except Exception as e: out.append({"company_number": num, "cue_error": f"{type(e).__name__}: {e}"[:120]})
+    return out
+def live_rows(d, petitions, last_day, workers=None):
+    """Every accounts row again on later days: day, clues since, and whether the company failed in the 12 months after that day."""
+    T = []
+    for n, g in d.groupby("company_number"):
+        x = g.iloc[0]; ends = [last_day] + [str(x[c])[:10] for c in ("fail_date", "date_of_cessation") if c in g and str(x[c])[:4].isdigit()]
+        T.append((n, str(x["created"]), [(str(a)[:10], str(b)[:10]) for a, b in zip(g["made_up"], g["filed"])], min(ends), tuple(petitions.get(n, ()))))
+    with _dbl: _db.commit()
+    out = []
+    with mp.get_context("fork").Pool(workers or os.cpu_count(), initializer=_open) as p:
+        for r in p.imap_unordered(_after, T, chunksize=50): out += r
+    s = pd.DataFrame(out); s = s[s["day"].notna()]; fail = d.drop_duplicates("company_number").set_index("company_number")
+    ok = fail["case_type"].isin(FAIL_CASE_TYPES); fd = fail["fail_date"].where(ok).to_dict()
+    s["failed"] = [int(str(fd.get(n))[:4].isdigit() and (D(fd[n]) - D(day)).days <= 366) for n, day in zip(s["company_number"], s["day"])]; return s.reset_index(drop=True)

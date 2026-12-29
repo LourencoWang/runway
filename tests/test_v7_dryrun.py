@@ -53,15 +53,43 @@ exec(open(f"{REPO}/v7/search.py").read(), g); R = g["R7"]
 lock = {json.loads(l)["company_number"] for l in open(f"{ROOT}/v7_records.jsonl") if json.loads(l)["locked"]}
 check(lock and not lock & set(g["d"]["company_number"]), f"none of the {len(lock)} locked companies is ever used"); check(abs(R["leak_checks"]["shuffled_answers"] - .5) < .06, "shuffled answers score about 0.5"); check(R["clue_cover"]["v5"] > .9, "clues are read from the saved downloads")
 check(R["result"]["now"] >= R["result"]["live_recipe"] - .01, "the search does not end up worse than where it started"); check(os.path.exists(f"{ROOT}/v7_state.json") and os.path.exists(f"{ROOT}/v7_model.pkl"), "state and model saved")
+# ---- lenders and the live score
+ref = [("quick cash", str(i), "2015-01-01", int(i < 30)) for i in range(40)] + [("big bank", "b%d" % i, "2015-01-01", int(i < 2)) for i in range(40)] + [("late lender", "c%d" % i, "2018-12-01", 1) for i in range(40)]
+pz = lambda n: {"charges": [{"created_on": "2014-01-01", "entitled": [n]}]}
+lz = g["lender_cues"](pd.DataFrame({"company_number": ["x", "y", "z", "w"], "filed": ["2019-01-01"] * 4}), {"x": pz("Quick Cash Ltd"), "y": pz("Big Bank PLC"), "z": pz("Late Lender Limited"), "w": {"charges": [{"created_on": "2018-12-28", "entitled": ["Quick Cash Ltd"]}]}}, ref)["l_record"].tolist()
+check(lz[0] > 1.4 > 1 > lz[1] and lz[2] == 1 and lz[3] != lz[3], f"a lender's record uses only outcomes known a year earlier, and only charges already public ({[round(v, 2) for v in lz]})")
+ar = lambda day, extra=[]: g["after_row"](a["made_up"], a["filed"], day, [f for f in it if f["date"] <= a["filed"]] + after + extra, D(r["created"]))
+d40 = (D(a["filed"]) + dt.timedelta(days=40)).isoformat(); u, v = ar(d40), ar(d40, [{"category": "officers", "type": "TM01", "date": (D(d40) + dt.timedelta(days=1)).isoformat(), "description_values": {}}, {"category": "insolvency", "type": "600", "date": d40, "description_values": {}}])
+check(u == v and u["s_director_left"] == 1 and u["s_strike_off"] == 1, "the live clues see what was filed by that day and nothing later, and never insolvency filings")
+newer = [{"category": "accounts", "type": "AA", "date": d40, "description": "x", "description_values": {"made_up_date": (D(a["made_up"]) + dt.timedelta(days=365)).isoformat()}, "links": {"document_metadata": "m"}}]
+check(ar(d40, newer) is None, "no live row once newer accounts are in")
+sys.modules["__main__"]._after = g["_after"]; g["_src7"] = lambda p: open(f"{REPO}/{p}").read(); g["R7"].clear(); g.pop("d")
+g3 = {"STAGE": "export", "__name__": "__main__", "REPO_DIR": REPO, "HOURS": 1, "_src7": g["_src7"]}
+for f in ("v4/runway_v4.py", "v5/phase1_inputs.py", "v7/cues.py"): exec(open(f"{REPO}/{f}").read(), g3)
+m_ = sys.modules["__main__"]; m_._company, m_._open, m_._after = g3["_company"], g3["_open"], g3["_after"]
+exec(open(f"{REPO}/v7/live.py").read(), g3); Q = g3["R7"]; sn = g3["SN"]
+check({"score_stuck_on_filing_day", "live_score", "by_days_since_filing", "live_shuffled_answers"} <= set(Q) and abs(Q["live_shuffled_answers"] - .5) < .07 and not lock & set(sn["company_number"]), "the live score is judged on the same days, passes the shuffle check and never sees a locked company")
+fdl = {x["company_number"]: x["fail_date"] for x in g3["d"][["company_number", "fail_date"]].to_dict("records") if str(x["fail_date"])[:4].isdigit()}
+check(all(dd < fdl[n] for n, dd in zip(sn["company_number"], sn["day"]) if n in fdl) and sn["day"].max() < "2025-11-30", "no live row on or after a failure, or with an unfinished year after it")
+# a company that closes, or enters insolvency, 100 days after filing is scored on days 0 and 90 only
+def lives(extra):
+    g3["_get"], old_ = (lambda u, p=None, *z: {"items": [f for f in it if f["date"] <= a["filed"]] + extra, "total_count": len(it) + 1} if (p or {}).get("start_index", 0) == 0 else None), g3["_get"]
+    try: return [x.get("s_days", x) for x in g3["_after"]((r["company_number"], r["created"], [(a["made_up"], a["filed"])], "2030-01-01", ()))]
+    finally: g3["_get"] = old_
+ev = lambda t, c: [{"type": t, "category": c, "date": (D(a["filed"]) + dt.timedelta(days=100)).isoformat(), "description_values": {}}]
+Lv = [lives([]), lives(ev("GAZ2", "gazette")), lives(ev("600", "insolvency"))]
+check(len(Lv[0]) == 8 and Lv[1] == Lv[2] == [0, 90], f"a company that has closed or is already insolvent is no longer scored ({Lv})")
+g["d"], g["BASE"], g["fit_lgb"] = g3["d"], g3["BASE"], g3["fit_lgb"]
 # ---- the exam, on the made-up locked companies, with stand-ins for the website's models
 import pickle
 base = {"models": [g["fit_lgb"](g["np"].arange(len(g["d"])), g["BASE"], g["BASEP"], 1)], "cols": g["BASE"]}
 for f in ("model_v5.pkl", "model_v51.pkl", "model_v5_tech.pkl"): pickle.dump(base, open(f"{ROOT}/{f}", "wb"))
 g2 = {"STAGE": "export", "__name__": "__main__", "REPO_DIR": REPO}
 for f in ("v4/runway_v4.py", "v5/phase1_inputs.py", "v7/cues.py"): exec(open(f"{REPO}/{f}").read(), g2)
-sys.modules["__main__"]._company, sys.modules["__main__"]._open = g2["_company"], g2["_open"]
+sys.modules["__main__"]._company, sys.modules["__main__"]._open, sys.modules["__main__"]._after = g2["_company"], g2["_open"], g2["_after"]
 exec(open(f"{REPO}/v7/final.py").read(), g2); o = g2["out"]
 check(set(g2["L"]["company_number"]) <= lock and o["all"]["study_mix"]["failed"] > 5 and set(o["passes"]) <= set(SECTORS), "the exam uses only locked companies and reports every sector")
+check({"all", "by_days_since_filing", "passes"} <= set(o.get("live_score", {})) and set(g2["LS"]["company_number"]) <= lock, "the exam also scores the live score, on locked companies only")
 check(all(len(v) == 10 for v in o["failure_rate_by_step"].values()), "the exam reports the real failure rate at each step of the score")
 try: exec(open(f"{REPO}/v7/final.py").read(), g2); check(False, "the exam can't be taken twice")
 except AssertionError as e: check("has been taken" in str(e), "the exam can't be taken twice")

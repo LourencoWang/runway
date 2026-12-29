@@ -32,3 +32,10 @@ published whatever it is. Lourenço decides before it goes live.
 **Added 28 December 2026, before the locked box was opened: the score itself.** Ranking well isn't enough; a higher score should also mean a higher real chance of failing.
 The exam also reports, for the live and new models, the real failure rate at ten steps from the lowest scores to the highest, on the register mix. This is reported, not part of the
 pass rule. If v7 passes, its Low, Medium and Higher levels are set from the open companies' real failure rates, and the rate behind each level is shown on the accuracy page.
+
+**Added 29 December 2026, before the locked box was opened: two more kinds of clue.**
+1. *Lenders.* Who holds the company's charges, how many, how new, and how other companies with the same lenders did, counting only outcomes known a year before the filing.
+2. *The live score* (`live.py`). Today a score is fixed on the day the accounts are filed. The live score is worked out again on later days from what has been filed since: overdue
+accounts, directors leaving, new charges, strike-off notices, petitions. The question on each day is whether the company fails in the 12 months after that day. It is judged against the
+filing-day score on the same companies and the same days, by the same backtest and leak checks. In the exam it is scored once on the locked companies on the same days, and replaces the
+filing-day score only if its gain is above zero at the 95% low end on both the study mix and the register mix. Insolvency filings are never used as clues.
