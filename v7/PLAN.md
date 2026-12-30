@@ -47,3 +47,7 @@ against the year before. Area is left out: Companies House shows today's address
 **Changed 30 December 2026: the shuffle check is the average of eight shuffles.** Session 3 stopped itself because its one shuffle scored 0.43 (limit: within 0.04 of 0.50; earlier sessions 0.48,
 0.50 and 0.48). A leak would push it above 0.50, not below, and one shuffle is noisy because it is marked against the real answers. The limit is unchanged and now applies to the average; every
 shuffle is printed.
+
+**Result, same day.** On the real data the eight shuffles averaged 0.465 (0.41 to 0.50): inside the limit, but below 0.50 every time, so not only noise. Likely cause, not yet shown: a model
+trained on shuffled answers still learns which sectors and years had more failures in the sample, and marking it against the real answers picks that up. The same check marked against the shuffled
+answers (`live.py`) gives 0.50. A leak would show above 0.50. To be looked into before the exam.
