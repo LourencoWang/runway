@@ -10,3 +10,14 @@ pdfonly TOTAL EXEMPTION FULL {'all': 1, 'tried': 1, 'read': 1} read 100%
 pdfonly UNAUDITED ABRIDGED {'all': 1, 'tried': 1, 'read': 1} read 100%
 wrong:
   ('02235387', 16, [('current', 24566125.0, 23718866), ('equity', 15755049.0, 15088955), ('cash', 12467927.0, 13130368), ('nca', 16163895.0, 15497521), ('talcl', 16738781.0, 16072687)])
+== 2026-12-30
+marked {'all': 50, 'tried': 50, 'read': 47, 'right': 47, 'refused': 3} read 94%
+pdfonly AUDIT EXEMPTION SUBSIDIARY {'all': 2, 'tried': 2, 'refused': 2} read 0%
+pdfonly AUDITED ABRIDGED {'all': 1, 'tried': 1, 'read': 1} read 100%
+pdfonly FULL {'all': 4, 'tried': 4, 'refused': 3, 'read': 1} read 25%
+pdfonly GROUP {'all': 2, 'tried': 2, 'read': 2} read 100%
+pdfonly MEDIUM {'all': 2, 'tried': 2, 'read': 2} read 100%
+pdfonly SMALL {'all': 1, 'tried': 1, 'read': 1} read 100%
+pdfonly TOTAL EXEMPTION FULL {'all': 2, 'tried': 2, 'read': 2} read 100%
+pdfonly UNAUDITED ABRIDGED {'all': 1, 'tried': 1, 'read': 1} read 100%
+wrong:
