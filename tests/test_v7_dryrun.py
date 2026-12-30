@@ -5,7 +5,7 @@ s = open("tests/test_v5_dryrun.py").read().replace("os.path.dirname(__file__)", 
 import datetime as dt
 g = {"STAGE": "export", "__name__": "__main__", "REPO_DIR": REPO, "HOURS": float(os.environ.get("HOURS", .06))}
 for f in ("v4/runway_v4.py", "v5/phase1_inputs.py", "v7/cues.py"): exec(open(f"{REPO}/{f}").read(), g)
-sys.modules["__main__"]._company, sys.modules["__main__"]._open = g["_company"], g["_open"]   # so the worker processes can find them
+sys.modules["__main__"]._spread = g["_spread"]; sys.modules["__main__"]._company, sys.modules["__main__"]._open = g["_company"], g["_open"]   # so the worker processes can find them
 # new companies in v7's shape, some locked
 with open(f"{ROOT}/v7_records.jsonl", "w") as fh, open(f"{ROOT}/v7_people.jsonl", "w") as fp:
     for i in range(900):
@@ -63,10 +63,22 @@ d40 = (D(a["filed"]) + dt.timedelta(days=40)).isoformat(); u, v = ar(d40), ar(d4
 check(u == v and u["s_director_left"] == 1 and u["s_strike_off"] == 1, "the live clues see what was filed by that day and nothing later, and never insolvency filings")
 newer = [{"category": "accounts", "type": "AA", "date": d40, "description": "x", "description_values": {"made_up_date": (D(a["made_up"]) + dt.timedelta(days=365)).isoformat()}, "links": {"document_metadata": "m"}}]
 check(ar(d40, newer) is None, "no live row once newer accounts are in")
+# ---- failures spreading
+psc = lambda t, n, day: {"type": t, "date": day, "description_values": {"psc_name": n}}
+ow = [psc("PSC02", "Alpha Holdings Limited", "2017-01-01"), psc("PSC02", "Beta Group Ltd", "2018-01-01"), psc("PSC07", "Alpha Holdings Limited", "2019-01-01"), psc("PSC02", "Gamma Parent Ltd", "2021-01-01"), psc("PSC01", "Mr A Person", "2017-01-01")]
+check(set(g["owners"](ow, "2018-06-01")) == {"alpha holdings", "beta group"} and set(g["owners"](ow, "2020-01-01")) == {"beta group"}, "a corporate owner counts from its filing until its removal, and people don't count")
+import tempfile
+tg = tempfile.mktemp(); open(tg, "w").write("".join(json.dumps({"company_number": n, "code": c, "published": x, "title": t}) + "\n" for n, c, x, t in (("77", "2441", a["filed"], "BETA GROUP LIMITED"), ("78", "2450", "2012-01-01", "ALPHA HOLDINGS LIMITED"), ("79", "2441", (D(a["filed"]) - dt.timedelta(days=1)).isoformat(), "Delta Parent (UK) Limited"))))
+old_sp = dict(g["_SP"]); g["spread_setup"](tg); g["_SP"]["code"]["Z1"] = "99"; g["_SP"]["size"]["99"] = 1000; g["_SP"]["days"]["99"] = sorted((D(a["filed"]) - dt.timedelta(days=k)).isoformat() for k in (0, 1, 100, 400, 900))
+sv = g["_get"]
+def sp(name): g["_get"] = lambda u, p=None, *z: {"items": [psc("PSC02", name, a["filed"])], "total_count": 1}; return g["_spread"](("Z1", [(a["made_up"], a["filed"])]))[0]
+q1, q2, q3 = sp("Beta Group Ltd"), sp("Alpha Holdings Limited"), sp("Delta Parent (UK) Limited"); g["_get"] = sv; g["_SP"].clear(); g["_SP"].update(old_sp)
+check((q1["p_owner_failed"], q2["p_owner_failed"], q3["p_owner_failed"]) == (0, 0, 1), "an owner's failure counts only if published before the accounts were filed, and a petition alone isn't one")
+check(q1["p_code_rate"] == 2.0 and abs(q1["p_code_trend"] - 7 / 6) < 1e-9, f"the activity's failures count only the year before the filing day ({q1['p_code_rate']}, {round(q1['p_code_trend'], 3)})")
 sys.modules["__main__"]._after = g["_after"]; g["_src7"] = lambda p: open(f"{REPO}/{p}").read(); g["R7"].clear(); g.pop("d")
 g3 = {"STAGE": "export", "__name__": "__main__", "REPO_DIR": REPO, "HOURS": 1, "_src7": g["_src7"]}
 for f in ("v4/runway_v4.py", "v5/phase1_inputs.py", "v7/cues.py"): exec(open(f"{REPO}/{f}").read(), g3)
-m_ = sys.modules["__main__"]; m_._company, m_._open, m_._after = g3["_company"], g3["_open"], g3["_after"]
+m_ = sys.modules["__main__"]; m_._spread = g3["_spread"]; m_._company, m_._open, m_._after = g3["_company"], g3["_open"], g3["_after"]
 exec(open(f"{REPO}/v7/live.py").read(), g3); Q = g3["R7"]; sn = g3["SN"]
 check({"score_stuck_on_filing_day", "live_score", "by_days_since_filing", "live_shuffled_answers"} <= set(Q) and abs(Q["live_shuffled_answers"] - .5) < .07 and not lock & set(sn["company_number"]), "the live score is judged on the same days, passes the shuffle check and never sees a locked company")
 fdl = {x["company_number"]: x["fail_date"] for x in g3["d"][["company_number", "fail_date"]].to_dict("records") if str(x["fail_date"])[:4].isdigit()}
@@ -86,7 +98,7 @@ base = {"models": [g["fit_lgb"](g["np"].arange(len(g["d"])), g["BASE"], g["BASEP
 for f in ("model_v5.pkl", "model_v51.pkl", "model_v5_tech.pkl"): pickle.dump(base, open(f"{ROOT}/{f}", "wb"))
 g2 = {"STAGE": "export", "__name__": "__main__", "REPO_DIR": REPO}
 for f in ("v4/runway_v4.py", "v5/phase1_inputs.py", "v7/cues.py"): exec(open(f"{REPO}/{f}").read(), g2)
-sys.modules["__main__"]._company, sys.modules["__main__"]._open, sys.modules["__main__"]._after = g2["_company"], g2["_open"], g2["_after"]
+sys.modules["__main__"]._spread = g2["_spread"]; sys.modules["__main__"]._company, sys.modules["__main__"]._open, sys.modules["__main__"]._after = g2["_company"], g2["_open"], g2["_after"]
 exec(open(f"{REPO}/v7/final.py").read(), g2); o = g2["out"]
 check(set(g2["L"]["company_number"]) <= lock and o["all"]["study_mix"]["failed"] > 5 and set(o["passes"]) <= set(SECTORS), "the exam uses only locked companies and reports every sector")
 check({"all", "by_days_since_filing", "passes"} <= set(o.get("live_score", {})) and set(g2["LS"]["company_number"]) <= lock, "the exam also scores the live score, on locked companies only")

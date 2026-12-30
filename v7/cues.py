@@ -1,5 +1,6 @@
 # Runway v7: new clues from the filing history and the accounts document, as they stood on the filing day. No API calls: reads the saved downloads.
 # Needs v4's functions and v5/phase1_inputs.py. cue_row(num, made_up, filed, filings, content, meta) is pure, so it can be tested and copied to the website.
+import bisect, glob
 import collections, multiprocessing as mp
 TAGS = {   # money lines most models ignore; each becomes a share of total assets and its change on last year
     "bank": ["BankBorrowingsOverdrafts", "BankLoansOverdrafts", "BankOverdrafts", "BankBorrowings", "OtherLoansBankLoans"], "trade_cr": ["TradeCreditorsTradePayables", "TradeCreditors"],
@@ -171,6 +172,71 @@ def lender_cues(z, PEOPLE_, ref):
         o["l_record"] = max(worst) if worst else np.nan; o["l_record_mean"] = float(np.mean(worst)) if worst else np.nan
     return pd.DataFrame(rows, index=z.index).reindex(columns=[f"l_{k}" for k in LRE] + ["l_person", "l_count", "l_12m", "l_lenders", "l_new_lender_24m", "l_switch", "l_record", "l_record_mean"]).astype(float)
 
+# ---------------------------------------------------------------- failures spreading: a corporate owner that has failed, and how the company's own line of business is doing
+GONE = {"2410", "2421", "2441", "2452"}; _SP = {}
+def _oname(n): n = _lname(re.sub(r"\(.*?\)", " ", str(n))); return n if len(n) > 5 else ""
+def spread_setup(gazette, sics=None):
+    """Dated insolvency notices by company name, and per activity code by month: register size from the saved company lists."""
+    _SP.clear(); _SP.update(first={}, days={}, size={}, code={})
+    for p in glob.glob(f"{ROOT}/universe_*.csv"):
+        for n, c in pd.read_csv(p, dtype=str)[["company_number", "sic"]].dropna().itertuples(index=False): _SP["code"][n] = c.split(",")[0]
+    for n, c in (sics or {}).items():
+        if c: _SP["code"].setdefault(n, c)
+    if not os.path.exists(gazette): return
+    q = pd.read_json(gazette, lines=True, dtype={"company_number": str, "code": str}); q = q[q["code"].isin(GONE)]; q["published"] = q["published"].astype(str).str[:10]
+    for t, x in zip(q.get("title", []), q["published"]):
+        k = _oname(t)
+        if k and x < _SP["first"].get(k, "9"): _SP["first"][k] = x
+    inlist = set()
+    for p in glob.glob(f"{ROOT}/universe_*.csv"): inlist |= set(pd.read_csv(p, dtype=str)["company_number"].dropna())
+    for n in inlist: c = _SP["code"].get(n); _SP["size"][c] = _SP["size"].get(c, 0) + 1
+    for n, x in q.dropna(subset=["company_number"]).groupby("company_number")["published"].min().items():
+        if n in inlist: _SP["days"].setdefault(_SP["code"].get(n), []).append(x)
+    for v in _SP["days"].values(): v.sort()
+def owners(filings, day):
+    """Companies named as owner (PSC02) or corporate director (AP02) in filings made by that day, less those since removed: name -> day filed."""
+    out = {}
+    for x in sorted((x for x in filings if x.get("date") and str(x["date"])[:10] <= day), key=lambda x: str(x["date"])):
+        v = x.get("description_values") or {}; t = x.get("type") or ""; k = _oname(v.get("psc_name") or v.get("officer_name") or "")
+        if not k: continue
+        if t in ("PSC02", "AP02"): out[k] = str(x["date"])[:10]
+        elif t in ("PSC07", "TM01"): out.pop(k, None)
+    return out
+def _spread(t):
+    num, obs = t; fl, start, out = [], 0, []
+    try:
+        while True:
+            pg = _get(f"/company/{num}/filing-history", {"items_per_page": 100, "start_index": start})
+            if not pg: break
+            b = pg.get("items") or []; fl += b; start += len(b)
+            if not b or start >= int(pg.get("total_count", 0) or 0) or start >= 500: break
+    except Exception: fl = []
+    c = _SP["code"].get(num); days, size = _SP["days"].get(c, []), _SP["size"].get(c, 0)
+    for mu, fd in obs:
+        o = {"company_number": num, "made_up": mu, "filed": fd}
+        if fl:
+            w = owners(fl, fd); y2 = (D(fd) - dt.timedelta(days=731)).isoformat()
+            o.update(p_owner=len(w), p_owner_new=sum(a >= y2 for a in w.values()), p_owner_failed=sum(_SP["first"].get(k, "9") < fd for k in w))
+        if size >= 200:
+            y1, y0 = [(D(fd) - dt.timedelta(days=k)).isoformat() for k in (365, 730)]; b1, b0, be = bisect.bisect_left(days, y1), bisect.bisect_left(days, y0), bisect.bisect_left(days, fd)
+            o.update(p_code_rate=(be - b1) / size * 1000, p_code_trend=(be - b1 + 5) / (b1 - b0 + 5))
+        out.append(o)
+    return out
+SPREAD_COLS = ["p_owner", "p_owner_new", "p_owner_failed", "p_code_rate", "p_code_trend"]
+def spread_cues(z, gazette, sics=None, workers=None):
+    spread_setup(gazette, sics); K = [z["company_number"], z["made_up"].astype(str).str[:10], z["filed"].astype(str).str[:10]]
+    T = [(n, list(zip(g["a"], g["b"]))) for n, g in pd.DataFrame({"n": K[0], "a": K[1], "b": K[2]}).groupby("n")]
+    with _dbl: _db.commit()
+    with mp.get_context("fork").Pool(workers or os.cpu_count(), initializer=_open) as p: out = [r for x in p.imap_unordered(_spread, T, chunksize=50) for r in x]
+    m = pd.DataFrame(out).drop_duplicates(["company_number", "made_up", "filed"]).set_index(["company_number", "made_up", "filed"]).reindex(columns=SPREAD_COLS)
+    r = m.reindex(pd.MultiIndex.from_arrays(K)); r.index = z.index; return r.astype(float)
+def sics7(nums):
+    """Activity code of version 7's companies (nothing else is read from the record)."""
+    nums = set(nums); return {r["company_number"]: (r.get("sics") or [None])[0] for r in jsonl(f"{ROOT}/v7_records.jsonl") if r.get("company_number") in nums}
+def people7():
+    """Directors and charges; the first companies' directors' other companies were fetched later, into a second file."""
+    return {r["company_number"]: r for f in ("v7_people", "v7_people_apps") for r in jsonl(f"{ROOT}/{f}.jsonl") if not r.get("error")}
+
 # ---------------------------------------------------------------- the live score: what has happened since the accounts were filed, on any later day
 STEPS = (0, 90, 180, 270, 365, 455, 545, 640)
 def after_row(mu, fd, day, filings, created, petitions=()):
@@ -185,7 +251,9 @@ def after_row(mu, fd, day, filings, created, petitions=()):
     due = due_date({"made_up": add_months(m, 12), "filed": t}, accts, created, aa01); o["s_accounts_late"] = (t - due).days; o["s_accounts_overdue"] = int(t > due)
     cs = [D((x.get("description_values") or {}).get("made_up_date")) for _, x in past if x.get("type") in ("CS01", "AR01")]; cs = [c for c in cs if c]
     o["s_conf_late"] = (t - add_months(max(cs), 12)).days - 14 if cs else np.nan; o["s_conf_overdue"] = int(o["s_conf_late"] > 0) if cs else np.nan
-    o["s_petition"] = sum(fd < q <= day for q in petitions); return o
+    o["s_petition"] = sum(fd < q <= day for q in petitions)
+    if _SP.get("first"): o["s_owner_failed"] = sum(_SP["first"].get(k, "9") <= day for k in owners([x for _, x in past], day))
+    return o
 def _after(t):
     num, created, obs, end, pet = t; out = []
     try:

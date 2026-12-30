@@ -39,3 +39,7 @@ pass rule. If v7 passes, its Low, Medium and Higher levels are set from the open
 accounts, directors leaving, new charges, strike-off notices, petitions. The question on each day is whether the company fails in the 12 months after that day. It is judged against the
 filing-day score on the same companies and the same days, by the same backtest and leak checks. In the exam it is scored once on the locked companies on the same days, and replaces the
 filing-day score only if its gain is above zero at the 95% low end on both the study mix and the register mix. Insolvency filings are never used as clues.
+
+**Added 30 December 2026, before the locked box was opened: failures spreading** (group `p`). Whether a corporate owner or corporate director named in the company's filings had already had an
+insolvency notice in The Gazette by the filing day (matched by name), and how many companies with the same activity code had one in the 12 months before, per 1,000 on the register and
+against the year before. Area is left out: Companies House shows today's address, which for a failed company is often its insolvency practitioner's.

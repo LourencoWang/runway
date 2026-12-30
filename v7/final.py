@@ -12,7 +12,7 @@ for r in reversed(ALL7):
     if r.get("drop") or not r.get("locked") or r["company_number"] in seen_: continue
     seen_.add(r["company_number"]); rows += [{**{k: r.get(k) for k in ("company_number", "sector", "name", "created", "sh01_dates", "status", "stratum", "cohort", "fail_date", "case_type")}, **o, "label": o["label12"]} for o in r["obs"] if not o.get("drop")]
 assert not seen_ & set(d["company_number"]), "a locked company was seen before"
-P7 = {r["company_number"]: r for r in jsonl(f"{ROOT}/v7_people.jsonl") if not r.get("error")}
+P7 = people7()
 L = add_petitions(add_v3_features(filters(build(pd.DataFrame(rows).drop_duplicates(["company_number", "made_up", "filed"]))), P7, {}, load_grants()))
 for c in P1_COLS: L[c] = pd.to_numeric(L[c], errors="coerce") if c in L else np.nan
 L["made_up"], L["filed"] = L["made_up"].astype(str).str[:10], L["filed"].astype(str).str[:10]
@@ -34,6 +34,7 @@ if any(k.startswith("r_") for k in NEW["cols"]): CD = cues_for(d); d["made_up"],
 for k, v in combos(L, d).items(): L[k] = v
 L = pd.concat([L, director_cues(L, P7, f"{P1}/gazette.jsonl")], axis=1)
 L = pd.concat([L, lender_cues(L, P7, NEW["lender_ref"])], axis=1)
+L = pd.concat([L, spread_cues(L, f"{P1}/gazette.jsonl", sics7(L["company_number"]))], axis=1)
 Z = lambda cols: L.reindex(columns=cols).apply(pd.to_numeric, errors="coerce").replace([np.inf, -np.inf], [1e12, -1e12]).astype("float32")
 L["new"] = np.mean([m.predict_proba(Z(NEW["cols"]))[:, 1] for m in NEW["models"]], axis=0)
 live = {}

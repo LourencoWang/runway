@@ -20,6 +20,11 @@ BLOCK = {"insolvent": 6, "dissolved": 4, "active": 5}; WAVE = globals().get("WAV
 FETCH_APPOINTMENTS = True
 _people0 = people
 def people(num): r = _people0(num); r["apps_fetched"] = True; return r
+# at this pace a batch of 1,000 could outlast Kaggle's 12 hours and lose everything: look at the clock, and save, every 100 companies
+_batch0 = run_batch
+def run_batch(items, fn, path, label, **k):
+    items = list(items); done = {r.get("company_number") for r in jsonl(path) if not r.get("error")}; items = [x for x in items if x not in done]
+    for i in range(0, len(items), 100): _batch0(items[i:i + 100], fn, path, label, **k)
 def locked(num): return int(hashlib.sha256(("v7-lock|" + num).encode()).hexdigest(), 16) % 10 < 3
 FAILED_STATUS = "liquidation,administration,receivership,insolvency-proceedings"
 
@@ -55,6 +60,9 @@ def v7_process(t):
     rec.update(test=False, cohort=co, locked=locked(num), stratum=s); return rec
 
 try:
+    # companies collected before the directors' other companies were being fetched: fill them in (the rest comes from the saved downloads)
+    miss = [r["company_number"] for r in jsonl(f"{ROOT}/v7_people.jsonl") if not r.get("error") and not r.get("apps_fetched")]
+    if miss: run_batch(miss, people, f"{ROOT}/v7_people_apps.jsonl", "v7 directors' other companies")
     k = 0
     while k < 400:
         W = wave(k)
