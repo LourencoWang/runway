@@ -103,10 +103,10 @@ BASE = [c for c in V5_COLS if c in M and M[c].notna().any()]
 base_cs, base_sc = run(BASE, seeds=(1, 2)); b0 = total(base_cs)
 by = lambda cs: {s: round(total([c for c in cs if c[0].rsplit("_", 1)[0] == s]), 4) for s in SECTOR_ORDER if any(c[0].rsplit("_", 1)[0] == s for c in cs)}
 say7("live_recipe", {"score": round(b0, 4), "sectors": by(base_cs)})
-sh = y.copy(); g_ = pd.Series(np.arange(len(y))).groupby(d["key"].values)
-for _, i in g_: i = i.values; sh[i] = RNG.permutation(sh[i])
+g_ = [i.values for _, i in pd.Series(np.arange(len(y))).groupby(d["key"].values)]
 def shuffled():
-    cs = []
+    sh = y.copy(); cs = []
+    for i in g_: sh[i] = RNG.permutation(sh[i])
     for Y, (tr, te) in F.items(): cs += cells(te, fit_lgb(tr, BASE + cue_cols, BASEP, 1, sh).predict_proba(M.loc[te, BASE + cue_cols])[:, 1])
     return total(cs)
 D7 = pd.DataFrame({"src": d["source"].astype("category").cat.codes, "coh": d["cohort"].astype("category").cat.codes, "inc": pd.to_datetime(d["created"], errors="coerce").dt.year, "no_cue": M[cue_cols[0]].isna().astype(int) if cue_cols else 0, "no_p1": M["delay_days"].isna().astype(int)})
@@ -114,7 +114,8 @@ def sampling():
     cs = []
     for Y, (tr, te) in F.items(): cs += cells(te, lgb.LGBMClassifier(num_leaves=7, n_estimators=80, verbose=-1).fit(D7.iloc[tr], y[tr]).predict_proba(D7.iloc[te])[:, 1])
     return total(cs)
-lk = {"shuffled_answers": round(shuffled(), 3), "sampling_only": round(sampling(), 3)}
+SHF = [round(shuffled(), 3) for _ in range(8)]      # one shuffle alone swings by several points either way (0.43 to 0.50 in the first four sessions), so the average of eight
+lk = {"shuffled_answers": round(float(np.mean(SHF)), 3), "each_shuffle": SHF, "sampling_only": round(sampling(), 3)}
 one = {}
 for c in BASE + cue_cols:
     v = M[c].fillna(M[c].median()).values; i = np.concatenate([F[Y][1] for Y in F]); i = np.sort(i); a = total(cells(i, v[i])) if np.isfinite(v[i]).all() else np.nan; one[c] = max(a, 1 - a) if a == a else np.nan

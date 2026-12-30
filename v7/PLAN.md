@@ -43,3 +43,7 @@ filing-day score only if its gain is above zero at the 95% low end on both the s
 **Added 30 December 2026, before the locked box was opened: failures spreading** (group `p`). Whether a corporate owner or corporate director named in the company's filings had already had an
 insolvency notice in The Gazette by the filing day (matched by name), and how many companies with the same activity code had one in the 12 months before, per 1,000 on the register and
 against the year before. Area is left out: Companies House shows today's address, which for a failed company is often its insolvency practitioner's.
+
+**Changed 30 December 2026: the shuffle check is the average of eight shuffles.** Session 3 stopped itself because its one shuffle scored 0.43 (limit: within 0.04 of 0.50; earlier sessions 0.48,
+0.50 and 0.48). A leak would push it above 0.50, not below, and one shuffle is noisy because it is marked against the real answers. The limit is unchanged and now applies to the average; every
+shuffle is printed.
