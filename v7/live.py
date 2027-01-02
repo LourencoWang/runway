@@ -1,6 +1,17 @@
 # Runway v7: the live score (v7/PLAN.md, amendment of 29 December 2026). No API calls. Uses search.py's rows, folds and leak checks, then asks:
 # on any day after the accounts were filed, does knowing what has happened since rank failures better than the score from the filing day?
 _q = _src7("v7/search.py"); exec(_q[:_q.index("# ---------------------------------------------------------------- 1. which clues earn their place")], globals())
+# why does search.py's shuffle check read a little below 0.50? Guess: shuffling inside each sector and year keeps their different failure rates, and the model learns those.
+# If so, shuffling over all rows at once (no rates left to learn), marked against the same real answers, gives 0.50, and the "rates only" answers alone give the low reading.
+def _why(make):
+    out = []
+    for _ in range(8):
+        sh, cs = make(), []
+        for Y, (tr, te) in F.items(): cs += cells(te, fit_lgb(tr, BASE + cue_cols, BASEP, 1, sh).predict_proba(M.loc[te, BASE + cue_cols])[:, 1])
+        out.append(round(total(cs), 3))
+    return [round(float(np.mean(out)), 3), out]
+_rate = pd.Series(y).groupby(d["key"].values).transform("mean").values
+say7("why_low", {"shuffled_over_all_rows": _why(lambda: RNG.permutation(y)), "only_the_rates_of_each_sector_and_year": _why(lambda: (RNG.random(len(y)) < _rate).astype(int))})
 pets = {}
 if os.path.exists(f"{P1}/gazette.jsonl"):
     z_ = pd.read_json(f"{P1}/gazette.jsonl", lines=True, dtype={"company_number": str, "code": str}); z_ = z_[z_["code"].isin(PETITION_CODES)].dropna(subset=["company_number", "published"])
