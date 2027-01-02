@@ -40,3 +40,14 @@ pdfonly GROUP {'all': 3, 'tried': 3, 'refused': 3} read 0%
 pdfonly SMALL {'all': 1, 'tried': 1, 'read': 1} read 100%
 pdfonly TOTAL EXEMPTION FULL {'all': 2, 'tried': 2, 'read': 2} read 100%
 wrong:
+== 2027-01-02
+marked {'all': 49, 'tried': 49, 'read': 39, 'right': 39, 'refused': 10} read 80%
+pdfonly AUDIT EXEMPTION SUBSIDIARY {'all': 1, 'tried': 1, 'read': 1} read 100%
+pdfonly AUDITED ABRIDGED {'all': 1, 'tried': 1, 'read': 1} read 100%
+pdfonly FULL {'all': 5, 'tried': 5, 'refused': 2, 'read': 3} read 60%
+pdfonly GROUP {'all': 2, 'tried': 2, 'read': 2} read 100%
+pdfonly MEDIUM {'all': 1, 'tried': 1, 'read': 1} read 100%
+pdfonly SMALL {'all': 3, 'tried': 3, 'read': 3} read 100%
+pdfonly TOTAL EXEMPTION FULL {'all': 2, 'tried': 2, 'refused': 1, 'read': 1} read 50%
+pdfonly UNAUDITED ABRIDGED {'all': 1, 'tried': 1, 'read': 1} read 100%
+wrong:
